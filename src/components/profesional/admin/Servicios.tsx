@@ -20,6 +20,7 @@ interface Control {
   voz_proveedor: "elevenlabs" | "dispositivo";
   clara_activa: boolean;
   push_activo: boolean;
+  avisos_app_modo: "local" | "push" | "ambos";
 }
 type Campo = keyof Control;
 
@@ -139,10 +140,35 @@ export function Servicios({ detalle, tc, etiquetaMes, onAviso }: { detalle: Cost
         </Interruptor>
         <Interruptor
           titulo="Avisos en la app del teléfono"
-          detalle="Para quien instaló la app: los mismos momentos que WhatsApp (mañana, tarde, noche anterior y semana nueva), como notificación. Sin costo por mensaje."
+          detalle="Para quien instaló la app: los mismos momentos que WhatsApp (mañana, tarde y noche anterior), como notificación. Sin costo por mensaje."
           activo={c.push_activo ?? true}
           onCambiar={onOff("push_activo", "Avisos en la app")}
-        />
+        >
+          <div className={`mt-2 border-t border-borde-suave pt-3 grid gap-2 ${c.push_activo === false ? "opacity-55 pointer-events-none" : ""}`}>
+            <PillToggle
+              value={c.avisos_app_modo ?? "local"}
+              onChange={(v) =>
+                set(
+                  "avisos_app_modo",
+                  v,
+                  v === "local" ? "Avisos: programados en cada teléfono." : v === "push" ? "Avisos: por push desde el servidor." : "Avisos: en el teléfono, y push para la semana nueva y los cambios.",
+                )
+              }
+              options={[
+                { value: "local", label: "En el teléfono" },
+                { value: "push", label: "Push" },
+                { value: "ambos", label: "Ambos" },
+              ]}
+            />
+            <span className="block text-[12.5px] leading-relaxed text-tinta-suave">
+              {(c.avisos_app_modo ?? "local") === "local"
+                ? "Cada teléfono programa sus avisos al abrir la app, con las semanas ya publicadas. No necesita cuentas ni claves. Si la clínica publica algo nuevo, el teléfono lo sabe la próxima vez que abran la app."
+                : (c.avisos_app_modo ?? "local") === "push"
+                  ? "Todos los avisos salen del servidor (necesita las claves de Apple y Google). Siempre al día, aunque no abran la app."
+                  : "Los recordatorios del día, programados en el teléfono; y por push, la semana nueva y los cambios de la clínica, para que abran la app y se actualice."}
+            </span>
+          </div>
+        </Interruptor>
         <Interruptor
           titulo="Correos a las familias"
           detalle="Semana publicada y respuesta a la solicitud. Los correos para entrar a la cuenta y los avisos de riesgo al equipo salen siempre."

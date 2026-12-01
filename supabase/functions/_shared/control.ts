@@ -16,6 +16,8 @@ export interface ControlServicios {
   voz_proveedor: "elevenlabs" | "dispositivo";
   clara_activa: boolean;
   push_activo: boolean;
+  // Avisos de la app: en el teléfono, por push o ambos.
+  avisos_app_modo: "local" | "push" | "ambos";
 }
 
 const POR_DEFECTO: ControlServicios = {
@@ -31,6 +33,7 @@ const POR_DEFECTO: ControlServicios = {
   voz_proveedor: "elevenlabs",
   clara_activa: true,
   push_activo: true,
+  avisos_app_modo: "local",
 };
 
 export async function controlServicios(): Promise<ControlServicios> {

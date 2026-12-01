@@ -1,4 +1,5 @@
-// Avisos push de la app instalable, invocado por pg_cron cada 10 minutos
+// Avisos push de la app instalable (modo «push» o «ambos» en Administración;
+// en «local» los programa cada teléfono), invocado por pg_cron cada 10 minutos
 // (x-cron-secret). Los mismos momentos que los recordatorios de WhatsApp,
 // para quien tiene la app con los avisos permitidos:
 //   - 8:00 a.m. y 2:45 p.m.: la siguiente actividad pendiente de hoy;
@@ -66,6 +67,10 @@ Deno.serve(async (req) => {
   const resumen = { personas: 0, enviados: 0, fallidos: 0, sin_configurar: 0 };
   const ctl = await controlServicios();
   if (ctl.push_activo === false) return Response.json({ ...resumen, nota: "Push apagado desde Administración" });
+  // En modo local cada teléfono programa sus avisos; en «ambos», el servidor
+  // solo avisa la semana nueva (los recordatorios ya están en el teléfono).
+  if (ctl.avisos_app_modo === "local") return Response.json({ ...resumen, nota: "Avisos locales: el servidor no manda push" });
+  const soloSemana = ctl.avisos_app_modo === "ambos";
   const conf = pushConfigurado();
   if (!conf.android && !conf.ios) return Response.json({ ...resumen, nota: "Push sin configurar (faltan las claves de Apple/Google)" });
 
@@ -151,6 +156,8 @@ Deno.serve(async (req) => {
         .in("plan_id", [...porPlan.keys()])
         .order("sort_order", { ascending: true });
       const tareas = (crudas ?? []).map((t) => ({ ...t, fecha: fechaDeTarea(porPlan.get(t.plan_id as string)!, t.dia as string) }));
+
+      if (soloSemana) continue;
 
       // Noche anterior: qué preparar.
       if (ctl.wa_noche && ahora >= prepUtc) {

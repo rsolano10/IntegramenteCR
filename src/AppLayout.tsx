@@ -2,6 +2,7 @@
 // Se carga aparte (lazy, ver App.tsx) para que el home público no descargue
 // la aplicación completa — en celular, con datos móviles, abre bastante más rápido.
 import { activarPush, pushDisponible } from "./lib/push";
+import { reprogramarAvisos } from "./lib/avisosLocales";
 import { useEffect, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppHeader } from "./components/layout/AppHeader";
@@ -104,11 +105,13 @@ function RouteGuard({ children }: { children: ReactNode }) {
   // cold navigation. isPending stays true until data or an error actually
   // arrives, regardless of whether a fetch is in flight yet.
   const { data: myPatient, isPending: patientLoading } = useMyPatient();
-  // App instalable: al entrar una familia, pedir permiso para los avisos y
-  // registrar el teléfono (en la web no hace nada).
+  // App instalable: al entrar una familia, programar los avisos locales en el
+  // teléfono y, si corresponde, registrarlo para push (en la web no hace nada).
   const rolAvisos = session.status === "authed" ? session.profile.role : null;
   useEffect(() => {
-    if (pushDisponible && (rolAvisos === "familiar" || rolAvisos === "paciente")) activarPush().catch(() => {});
+    if (rolAvisos !== "familiar" && rolAvisos !== "paciente") return;
+    reprogramarAvisos().catch(() => {});
+    if (pushDisponible) activarPush().catch(() => {});
   }, [rolAvisos]);
   // Consentimientos de la versión vigente (Ley 8968): sin ellos no se entra
   // a nada más. Ver src/lib/consentimientos.ts.

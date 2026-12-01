@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "./supabase";
+import { pedirReprogramarAvisos } from "./avisosLocales";
 import { useSession } from "./useSession";
 import type { PlanDay, PlanTask, PlanDayStatus } from "./mockData";
 import type { AdaptacionPorEtapa, MediaResource, ResourceExtras } from "./mediaResources";
@@ -366,6 +367,8 @@ export function useMarkRegistro(patientId: string | undefined) {
       });
     }
     await queryClient.invalidateQueries({ queryKey: ["plan", patientId] });
+    // App instalable: el aviso de esta actividad ya no hace falta.
+    pedirReprogramarAvisos();
   };
 }
 

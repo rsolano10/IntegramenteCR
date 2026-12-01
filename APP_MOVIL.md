@@ -28,6 +28,14 @@ npm run app:sync && (cd android && ./gradlew assembleDebug)
 - Android: el botón atrás vuelve; en el inicio, cierra la app.
 - Pagos: la app no cobra; todo sigue por WhatsApp.
 
+## Avisos de la app: en el teléfono, push o ambos
+
+Se elige en Administración → Servicios → «Avisos en la app del teléfono» (por defecto, **en el teléfono**).
+
+- **En el teléfono (local)**: al abrir la app, al volver a ella y al registrar una actividad, el teléfono reprograma sus avisos con las semanas publicadas de cada persona que acompaña la cuenta (`src/lib/avisosLocales.ts`; el cálculo, con tests, en `src/lib/avisosPlan.ts`). 8:00 a.m. y 2:45 p.m. con la siguiente actividad pendiente, 7:00 p.m. con qué preparar, y el último día de la semana un respaldo para abrir la app. Respeta los interruptores de cada momento. No necesita cuentas ni claves. Límite: si la clínica publica algo nuevo, el teléfono lo sabe la próxima vez que abran la app.
+- **Push**: todo sale del servidor (sección siguiente).
+- **Ambos**: recordatorios en el teléfono y, por push, solo la semana nueva y los cambios de la clínica (al publicar), para que abran la app y se reprogramen.
+
 ## Avisos push
 
 Mismos momentos que WhatsApp (8:00 a.m., 2:45 p.m., 7:00 p.m. y semana nueva), con su propio registro (`push_log`) y su interruptor en Administración → Servicios. Función: `supabase/functions/push-notify-tick` (pg_cron cada 10 minutos). Sin las claves no envía nada.

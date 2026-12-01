@@ -1,4 +1,5 @@
 import { olvidarPush } from "../../lib/push";
+import { borrarAvisos } from "../../lib/avisosLocales";
 import { useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAppStore } from "../../lib/store";
@@ -70,7 +71,7 @@ function AvatarMenu() {
   }
 
   async function doLogout() {
-    await olvidarPush();
+    await Promise.all([olvidarPush(), borrarAvisos()]);
     navigate("/");
     resetSessionState();
     await supabase.auth.signOut();

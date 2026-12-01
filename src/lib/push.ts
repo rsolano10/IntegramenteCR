@@ -16,6 +16,10 @@ let iniciado = false;
 // aviso, abre la actividad.
 export async function activarPush() {
   if (!pushDisponible || iniciado) return;
+  // En modo «local» (Administración) no hace falta registrar el teléfono.
+  const { data: serv } = await supabase.rpc("servicios_activos");
+  const modo = (serv as { avisos_app?: string } | null)?.avisos_app;
+  if (modo !== "push" && modo !== "ambos") return;
   iniciado = true;
   const { PushNotifications } = await import("@capacitor/push-notifications");
   await PushNotifications.addListener("registration", async ({ value }) => {

@@ -6,6 +6,7 @@
 // function is the one place that key is used.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { controlServicios } from "../_shared/control.ts";
+import { enviarPush } from "../_shared/push.ts";
 import { registrarUso } from "../_shared/uso.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -752,6 +753,26 @@ async function handleNotifyPlanAssigned(admin: ReturnType<typeof createClient>, 
         error: wa.error ?? null,
       });
     }
+  }
+
+  // App instalable (modo push o ambos): un aviso al teléfono para que abra la
+  // app; al abrirla, la app reprograma sus recordatorios con lo nuevo.
+  const ctl = await controlServicios();
+  if (ctl.push_activo && ctl.avisos_app_modo !== "local") {
+    const { data: tokens } = await admin.from("push_tokens").select("token, plataforma, profile_id").in("profile_id", profileIds);
+    const primer = patientNombre.split(" ")[0];
+    const aviso = {
+      titulo: primeraVez || !empiezaDespues ? `La semana de ${primer} ya está lista` : `Ya armamos la próxima semana de ${primer}`,
+      cuerpo: empiezaDespues ? `Empieza el ${desdeCuando}. Tocá para verla.` : "Tocá para ver las actividades.",
+      ruta: "/app/hoy",
+    };
+    let alguno = false;
+    for (const t of tokens ?? []) {
+      const r = await enviarPush(t.plataforma as string, t.token as string, aviso);
+      if (r.ok) alguno = true;
+      else if (r.tokenInvalido) await admin.from("push_tokens").delete().eq("token", t.token);
+    }
+    if (alguno) canales.add("la app del teléfono");
   }
 
   if (failures.length > 0 && !canales.has("correo")) {
