@@ -144,6 +144,24 @@ L["nutricion"] = ("Nutrición", "#e1ecd3", mezcla("#cfe0b8","#6f8f4e",0.5), f'''
 <rect x="96" y="198" width="48" height="10" rx="5" fill="{INK}"/>
 ''')
 
+# Juegos en pantalla (el piso de mosaico, las parejas…): cuatro baldosas;
+# dos boca abajo y dos dadas vuelta con la misma gota, la pareja encontrada.
+def baldosa(x, y, s, abierta, motivo=""):
+    if abierta:
+        return f'<rect x="{x}" y="{y}" width="{s}" height="{s}" rx="16" fill="{PAPEL}" stroke="{INK}" stroke-width="6"/>' + motivo
+    return (f'<rect x="{x}" y="{y}" width="{s}" height="{s}" rx="16" fill="{VP}" stroke="{INK}" stroke-width="6"/>'
+            f'<path d="M{x+18} {y+s/2} H{x+s-18} M{x+s/2} {y+18} V{y+s-18}" stroke="{VS}" stroke-width="6" stroke-linecap="round"/>')
+L["juego"] = ("Juego", "#dcebe8", mezcla("#bcd7d3","#5a8f8f",0.5), f'''
+{escenario()}
+<g transform="rotate(-6 120 120)">
+{baldosa(40,40,74,False)}
+{baldosa(126,40,74,True, gota(144,58,38,0,MOST))}
+{baldosa(40,126,74,True, gota(58,144,38,0,MOST))}
+{baldosa(126,126,74,False)}
+</g>
+{gota(176,22,26,0,TERRA)}
+''')
+
 # Bienvenida: el isotipo oficial, tal cual (public/marca/isotipo.png, sin
 # redibujar ni cambiar colores), sobre un fondo oscuro donde se ven sus tres
 # gotas (verde profundo de la marca). Sin grano encima, para no alterar el logo.

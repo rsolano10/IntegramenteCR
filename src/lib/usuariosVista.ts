@@ -1,14 +1,7 @@
 // Ayudas de la página de Usuarios (sin componentes).
 import type { ManagedAccount } from "./adminAccounts";
 
-export function iniciales(nombre: string) {
-  return nombre
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("");
-}
+export { iniciales } from "./iniciales";
 
 
 // Estado de la cuenta de un familiar: confirmada (anillo verde), sin

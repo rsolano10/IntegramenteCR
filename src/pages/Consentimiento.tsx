@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
+import { detenerVoz, lecturaDisponible, leerEnVoz } from "../lib/voz";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useSession } from "../lib/useSession";
-import { CheckRow } from "../components/ui/CheckRow";
 import { Button } from "../components/ui/Button";
 import {
   consentimientosDeRol,
   FECHA_LEGAL,
   useMisConsentimientos,
   useRegistrarConsentimientos,
+  type DefConsentimiento,
   type RolCuenta,
   type TipoConsentimiento,
 } from "../lib/consentimientos";
@@ -41,6 +42,8 @@ export function Consentimiento() {
   }, [guardados, opcionales, iniciado]);
 
   if (!rol) return null;
+  // El participante: letra más grande y cada permiso se puede escuchar.
+  const grande = rol === "paciente";
   const listo = obligatorios.every((d) => marcas[d.tipo]);
   const actualizacion = (guardados ?? []).some((g) => g.tipo === "terminos");
 
@@ -61,10 +64,10 @@ export function Consentimiento() {
       <h1 className="m-0 mb-3 font-serif font-normal text-[30px] sm:text-[36px] leading-tight">
         {actualizacion ? "Actualizamos nuestras condiciones" : "Antes de empezar"}
       </h1>
-      <p className="m-0 mb-2 text-[16.5px] leading-relaxed text-tinta-suave">
+      <p className={`m-0 mb-2 leading-relaxed text-tinta-suave ${grande ? "text-[19px]" : "text-[16.5px]"}`}>
         {rol === "profesional"
           ? "Para usar la plataforma con información de salud necesitamos tu aceptación y tu compromiso de confidencialidad."
-          : "Cuidamos información sensible. Por eso te pedimos cada autorización por separado: así sabés exactamente para qué se usa cada dato."}
+          : "Cuidamos información sensible. Por eso te pedimos cada autorización por separado, en pocas palabras; el texto completo de cada una está a un toque."}
       </p>
       <p className="m-0 mb-8 text-[15px] leading-relaxed text-tinta-suave">
         Podés leer las{" "}
@@ -81,10 +84,7 @@ export function Consentimiento() {
       <h2 className="m-0 mb-3 font-serif font-normal text-[22px]">Necesarias para usar el programa</h2>
       <div className="grid gap-3 mb-9">
         {obligatorios.map((d) => (
-          <CheckRow key={d.tipo} checked={!!marcas[d.tipo]} onToggle={() => alternar(d.tipo)}>
-            <strong className="block mb-1 text-tinta">{d.titulo}</strong>
-            <span className="text-[15px] text-tinta-suave">{d.texto(rol)}</span>
-          </CheckRow>
+          <Permiso key={d.tipo} def={d} rol={rol} grande={grande} marcado={!!marcas[d.tipo]} onAlternar={() => alternar(d.tipo)} />
         ))}
       </div>
 
@@ -96,10 +96,7 @@ export function Consentimiento() {
           </p>
           <div className="grid gap-3 mb-9">
             {opcionales.map((d) => (
-              <CheckRow key={d.tipo} checked={!!marcas[d.tipo]} onToggle={() => alternar(d.tipo)}>
-                <strong className="block mb-1 text-tinta">{d.titulo}</strong>
-                <span className="text-[15px] text-tinta-suave">{d.texto(rol)}</span>
-              </CheckRow>
+              <Permiso key={d.tipo} def={d} rol={rol} grande={grande} marcado={!!marcas[d.tipo]} onAlternar={() => alternar(d.tipo)} />
             ))}
           </div>
         </>
@@ -114,6 +111,65 @@ export function Consentimiento() {
         {registrar.isPending ? "Guardando…" : "Aceptar y seguir"}
       </Button>
       {!listo && <p className="m-0 mt-3 text-center text-[14px] text-tinta-tenue">Marcá las autorizaciones necesarias para seguir.</p>}
+    </div>
+  );
+}
+
+// Un permiso: el título y una línea en palabras simples; el texto completo
+// (lo que se acepta y queda registrado) a un toque. Para el participante,
+// más grande y con «Escuchar» (la voz del teléfono, sin enviar el texto).
+function Permiso({ def, rol, grande, marcado, onAlternar }: { def: DefConsentimiento; rol: RolCuenta; grande: boolean; marcado: boolean; onAlternar: () => void }) {
+  const [completo, setCompleto] = useState(false);
+  const [leyendo, setLeyendo] = useState(false);
+  useEffect(() => () => detenerVoz(), []);
+  const escuchar = () => {
+    if (leyendo) {
+      detenerVoz();
+      setLeyendo(false);
+      return;
+    }
+    setLeyendo(true);
+    leerEnVoz(`${def.titulo}. ${completo ? def.texto(rol) : def.resumen}`, () => setLeyendo(false), { soloDispositivo: true });
+  };
+  const chico = grande ? "text-[16px]" : "text-[14px]";
+  return (
+    <div className={`rounded-2xl border-[1.5px] ${marcado ? "border-verde-serenidad bg-verde-tenue" : "border-borde bg-white"}`}>
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={marcado}
+        onClick={onAlternar}
+        className={`w-full grid gap-3.5 items-start text-left border-0 bg-transparent font-sans text-tinta cursor-pointer ${grande ? "grid-cols-[36px_1fr] p-4.5 pb-2" : "grid-cols-[28px_1fr] p-3.5 pb-1.5"}`}
+      >
+        <span
+          aria-hidden="true"
+          className={`rounded-lg flex items-center justify-center text-white border-[1.5px] shrink-0 ${grande ? "w-9 h-9 text-[21px]" : "w-7 h-7 text-[17px]"} ${
+            marcado ? "bg-verde-serenidad border-verde-serenidad" : "bg-white border-[#c7c0a4]"
+          }`}
+        >
+          {marcado ? "✓" : ""}
+        </span>
+        <span className="leading-snug">
+          <strong className={`block mb-1 text-tinta ${grande ? "text-[19px]" : "text-[16px]"}`}>{def.titulo}</strong>
+          <span className={`text-tinta-suave ${grande ? "text-[17.5px]" : "text-[15px]"}`}>{def.resumen}</span>
+        </span>
+      </button>
+      {completo && <p className={`m-0 mx-3.5 mb-2 rounded-xl bg-white/70 border border-borde-suave px-3.5 py-3 leading-relaxed text-tinta-suave ${grande ? "text-[16.5px]" : "text-[14px]"}`}>{def.texto(rol)}</p>}
+      <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 pb-3 ${grande ? "pl-[70px] pr-4" : "pl-[56px] pr-3.5"}`}>
+        <button type="button" onClick={() => setCompleto((v) => !v)} aria-expanded={completo} className={`min-h-9 p-0 border-0 bg-transparent font-sans font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer ${chico}`}>
+          {completo ? "Ocultar el texto completo" : "Leer el texto completo"}
+        </button>
+        {grande && lecturaDisponible && (
+          <button type="button" onClick={escuchar} className={`min-h-9 inline-flex items-center gap-1.5 p-0 border-0 bg-transparent font-sans font-semibold text-verde-profundo cursor-pointer ${chico}`}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 10v4h4l5 4V6L8 10H4Z" />
+              {!leyendo && <path d="M16.5 8.5a5 5 0 0 1 0 7" />}
+              {leyendo && <path d="M16 9v6M19 9v6" />}
+            </svg>
+            {leyendo ? "Detener" : "Escuchar"}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

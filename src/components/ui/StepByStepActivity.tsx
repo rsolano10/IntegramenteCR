@@ -410,7 +410,7 @@ export function StepByStepActivity({
 
           <div className="relative mx-auto w-fit motion-safe:animate-[pueblo-aparece_480ms_ease-out_both]">
             <span className="block rounded-[30px] overflow-hidden ring-[6px] ring-white">
-              <IconoActividad modulo={task.modulo} lado={large ? 128 : 112} />
+              <IconoActividad modulo={task.modulo} juego={task.extras?.modo === "interactiva"} lado={large ? 128 : 112} />
             </span>
             {/* Sello de hecho */}
             <span

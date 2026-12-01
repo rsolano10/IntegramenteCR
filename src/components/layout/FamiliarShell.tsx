@@ -16,13 +16,15 @@ import { useCurrentPlanMeta, usePlan } from "../../lib/usePlan";
 import { semanaTerminada } from "../../lib/planWeek";
 import { NuevaSemanaModal } from "../ui/NuevaSemanaModal";
 import { semanaNuevaPendiente } from "../../lib/calendarPrompt";
+import { esNativa } from "../../lib/plataforma";
+import { useEstadoAvisos } from "../../lib/useEstadoAvisos";
 import { waEquipo } from "../../lib/whatsapp";
 import { BotonWhatsApp } from "../ui/BotonWhatsApp";
 import { AvisoEstadoCuenta, CuentaRechazada } from "./EstadoCuentaAviso";
-import { AvisoReferidor } from "../familiar/AvisoReferidor";
 import { useAplicarReferido } from "../../lib/referidos";
 import { terminarNuevoFamiliar } from "../../lib/pacienteActivo";
 import { useAlturaChat } from "../../lib/useAlturaChat";
+import { RecargarAlDeslizar } from "../ui/RecargarAlDeslizar";
 
 const pasosRevision = [
   { titulo: "Cuestionario recibido", detalle: "Ya tenemos toda la información que nos compartiste.", estado: "hecho" },
@@ -162,6 +164,9 @@ export function FamiliarShell() {
   const { data: planMeta } = useCurrentPlanMeta(!pendiente ? myPatient?.id : undefined);
   const { data: planDias } = usePlan(!pendiente ? myPatient?.id : undefined);
   const [semanaCerrada, setSemanaCerrada] = useState<string | null>(null);
+  // En la app, la hoja de semana nueva solo sirve para pedir el permiso de
+  // avisos: si ya se pidió (aceptado o no), no aparece.
+  const { estado: estadoAvisos } = useEstadoAvisos();
   useAplicarReferido(myPatient?.id);
   // Si empezó a registrar a otro familiar y volvió sin terminar, se cancela.
   useEffect(() => terminarNuevoFamiliar(), []);
@@ -229,9 +234,15 @@ export function FamiliarShell() {
         ) : (
           <>
             {pathname === "/app/hoy" && <SaludoDelDia nombre={nombreFamiliar} paciente={myPatient?.nombre?.split(" ")[0] ?? null} />}
-            {pathname === "/app/hoy" && myPatient && session.status === "authed" && (session.profile.role === "familiar" || session.profile.role === "paciente") && <AvisoReferidor rol={session.profile.role} />}
             {myPatient && conAvisoCuenta && <AvisoEstadoCuenta patient={myPatient} nombreCuenta={session.status === "authed" ? session.profile.nombre : ""} />}
-            <Outlet />
+            {/* Hoy y Mi semana: deslizar hacia abajo para actualizar. */}
+            {conAvisoCuenta ? (
+              <RecargarAlDeslizar>
+                <Outlet />
+              </RecargarAlDeslizar>
+            ) : (
+              <Outlet />
+            )}
           </>
         )}
       </div>
@@ -254,7 +265,8 @@ export function FamiliarShell() {
           // Una semana que ya terminó no se anuncia como «nueva».
           !semanaTerminada(planMeta.publish_at) &&
           semanaCerrada !== planMeta.id &&
-          semanaNuevaPendiente(userId, planMeta.id)
+          semanaNuevaPendiente(userId, planMeta.id) &&
+          (!esNativa || estadoAvisos === "sin-pedir")
         ) {
           return (
             <NuevaSemanaModal

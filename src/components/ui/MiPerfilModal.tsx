@@ -1,3 +1,5 @@
+import { iniciales } from "../../lib/iniciales";
+import { useEstadoAvisos } from "../../lib/useEstadoAvisos";
 import { useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -175,12 +177,7 @@ function MiPerfilContent({
     setSaved(true);
   }
 
-  const initials = nombre
-    .split(" ")
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+  const initials = iniciales(nombre);
 
   return (
     <div>
@@ -210,7 +207,6 @@ function MiPerfilContent({
         chips={
           <>
             <ChipMarca>{roleLabel}</ChipMarca>
-            {email && <ChipMarca>{email}</ChipMarca>}
           </>
         }
       />
@@ -295,6 +291,7 @@ function MiPerfilContent({
             <TituloPestana ceja="Avisos" detalle="Cómo y cuándo te avisamos de las actividades.">
               Recordatorios
             </TituloPestana>
+            <AvisosTelefono />
             <AvisosTab
               userId={user.id}
               hasPhone={!!profile.whatsapp_phone}
@@ -491,6 +488,47 @@ function SeguridadTab({
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+// Solo en la app: los avisos que programa el propio teléfono.
+function AvisosTelefono() {
+  const { estado, activar } = useEstadoAvisos();
+  const [pidiendo, setPidiendo] = useState(false);
+  if (!estado) return null;
+  return (
+    <div className="flex items-start justify-between gap-4 rounded-2xl border border-borde p-4.5">
+      <span>
+        <span className="block text-[15px] font-semibold text-tinta">Avisos en este teléfono</span>
+        <span className="block mt-0.5 text-[13.5px] leading-relaxed text-tinta-tenue">
+          {estado === "activos"
+            ? "Activos: en la mañana y en la tarde con la actividad que sigue, y la noche anterior lo que hay que preparar."
+            : estado === "bloqueados"
+              ? "Apagados. Activalos en Ajustes del teléfono → IntegraMente → Notificaciones."
+              : "En la mañana y en la tarde con la actividad que sigue, y la noche anterior lo que hay que preparar."}
+        </span>
+      </span>
+      {estado === "activos" ? (
+        <span className="shrink-0 mt-0.5 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-semaforo-verde-texto">
+          <span className="w-2 h-2 rounded-full bg-semaforo-verde-claro" />
+          Activos
+        </span>
+      ) : estado === "sin-pedir" ? (
+        <Button
+          variant="principal"
+          dense
+          className="shrink-0"
+          disabled={pidiendo}
+          onClick={async () => {
+            setPidiendo(true);
+            await activar();
+            setPidiendo(false);
+          }}
+        >
+          Activar
+        </Button>
+      ) : null}
     </div>
   );
 }

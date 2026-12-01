@@ -146,3 +146,20 @@ export function construirAvisos(s: Servicios, personas: PersonaConPlanes[], ahor
   }
   return avisos.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, MAXIMO);
 }
+
+// Cuántas actividades de hoy quedan sin registrar, sumando todas las
+// personas: el número del ícono de la app.
+export function pendientesDeHoy(personas: PersonaConPlanes[], ahora: Date): number {
+  const hoy = claveDia(ahora);
+  let n = 0;
+  for (const p of personas) {
+    for (const pl of p.planes ?? []) {
+      const dias = weekDays(new Date(pl.publish_at));
+      for (const t of pl.plan_tasks ?? []) {
+        const d = dias.find((x) => x.dia === t.dia)?.date;
+        if (d && claveDia(d) === hoy && (t.estado === "pendiente" || t.estado === "futuro")) n++;
+      }
+    }
+  }
+  return n;
+}

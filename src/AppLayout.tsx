@@ -1,6 +1,7 @@
 // Todo lo que vive bajo /app/*: guardas de sesión, shells y pantallas.
 // Se carga aparte (lazy, ver App.tsx) para que el home público no descargue
 // la aplicación completa — en celular, con datos móviles, abre bastante más rápido.
+import { AvisoSinConexion } from "./components/ui/AvisoSinConexion";
 import { activarPush, pushDisponible } from "./lib/push";
 import { reprogramarAvisos } from "./lib/avisosLocales";
 import { useEffect, type ReactNode } from "react";
@@ -262,6 +263,7 @@ export default function AppLayout() {
     // encabezados sticky siguen funcionando.
     <div className="min-h-screen grid overflow-x-clip" style={{ gridTemplateRows: "auto 1fr", gridTemplateColumns: "minmax(0, 1fr)" }}>
       <AppHeader />
+      <AvisoSinConexion />
       <RouteGuard>
       <Routes>
         <Route index element={<Navigate to="/app/login" replace />} />

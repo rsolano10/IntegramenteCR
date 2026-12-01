@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { construirAvisos, type PersonaConPlanes } from "./avisosPlan";
+import { construirAvisos, pendientesDeHoy, type PersonaConPlanes } from "./avisosPlan";
 
 // Semana que empieza el domingo 6 de diciembre de 2026 (hora local).
 const domingo = new Date(2026, 11, 6, 0, 0, 0);
@@ -75,4 +75,11 @@ test("nunca programa en el pasado ni más de 60", () => {
   const avisos = construirAvisos({ avisos_app: "local" }, [familia(muchas)], new Date(2026, 11, 6, 9, 0, 0))!;
   assert.ok(avisos.every((a) => a.at.getTime() > new Date(2026, 11, 6, 9, 0, 0).getTime()));
   assert.ok(avisos.length <= 60);
+});
+
+test("el número del ícono cuenta solo lo pendiente de hoy", () => {
+  const lunes10 = new Date(2026, 11, 7, 10, 0, 0);
+  const p = familia([t("a", "Lunes", "09:00"), t("b", "Lunes", "16:00", "realizado"), t("c", "Lunes", null, "futuro"), t("d", "Martes", "09:00")]);
+  assert.equal(pendientesDeHoy([p], lunes10), 2);
+  assert.equal(pendientesDeHoy([p], ahora), 0);
 });

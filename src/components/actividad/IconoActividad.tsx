@@ -11,8 +11,12 @@ export function IconoActividad({
   lado,
   apagado = false,
   redondez,
+  juego = false,
 }: {
   modulo: ResourceModulo | null | undefined;
+  // Un juego en pantalla (extras.modo «interactiva»): su propia imagen de
+  // baldosas, para reconocerlo de un vistazo entre las demás actividades.
+  juego?: boolean;
   // Tamaño en px.
   lado: number;
   // Ya registrada: un poco más tenue, sin perder la imagen.
@@ -21,7 +25,7 @@ export function IconoActividad({
 }) {
   return (
     <img
-      src={imagenDeCategoria(modulo)}
+      src={juego ? "/categorias/juego.svg" : imagenDeCategoria(modulo)}
       alt=""
       aria-hidden="true"
       width={lado}

@@ -1,3 +1,4 @@
+import { esNativa } from "./plataforma";
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
@@ -53,9 +54,13 @@ export function useSession(): SessionState {
         .single();
       if (cancelled) return;
       if (error || !data) {
-        setState(ANON);
+        // App instalable sin señal: el perfil guardado la última vez, para
+        // poder abrir y ver la semana. Cualquier otro error, a ingresar.
+        const guardado = sinConexion(error) ? perfilGuardado(session.user.id) : null;
+        setState(guardado ? { status: "authed", session, profile: guardado } : ANON);
         return;
       }
+      guardarPerfil(session.user.id, data as SessionProfile);
       setState({ status: "authed", session, profile: data as SessionProfile });
     }
 
@@ -71,6 +76,38 @@ export function useSession(): SessionState {
   }, []);
 
   return state;
+}
+
+// Solo en la app instalable (el teléfono es de la persona); en la web no se
+// guarda. Se borra al cerrar sesión (ver main.tsx).
+const clavePerfil = (uid: string) => `im-perfil:${uid}`;
+function guardarPerfil(uid: string, perfil: SessionProfile) {
+  if (!esNativa) return;
+  try {
+    window.localStorage.setItem(clavePerfil(uid), JSON.stringify(perfil));
+  } catch {
+    // Sin almacenamiento.
+  }
+}
+function perfilGuardado(uid: string): SessionProfile | null {
+  if (!esNativa) return null;
+  try {
+    const v = window.localStorage.getItem(clavePerfil(uid));
+    return v ? (JSON.parse(v) as SessionProfile) : null;
+  } catch {
+    return null;
+  }
+}
+export function borrarPerfilesGuardados() {
+  try {
+    for (const k of Object.keys(window.localStorage)) if (k.startsWith("im-perfil:")) window.localStorage.removeItem(k);
+  } catch {
+    // Sin almacenamiento.
+  }
+}
+function sinConexion(error: { message?: string } | null) {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
+  return /fetch|network|conexi/i.test(error?.message ?? "");
 }
 
 export function roleHome(role: AppRole): string {

@@ -33,6 +33,9 @@ export interface DefConsentimiento {
   obligatorio: boolean;
   roles: RolCuenta[];
   texto: (rol: RolCuenta) => string;
+  // Una línea en palabras simples, para mostrar primero (el texto completo,
+  // que es lo que se acepta y queda registrado, siempre a un toque).
+  resumen: string;
   // Solo para quien llegó referido por un profesional.
   soloConReferidor?: boolean;
 }
@@ -45,6 +48,7 @@ export const CONSENTIMIENTOS: DefConsentimiento[] = [
     titulo: "Condiciones y privacidad",
     obligatorio: true,
     roles: ["familiar", "paciente", "profesional", "equipo", "referidor"],
+    resumen: "Es un programa de estimulación, no un diagnóstico ni atención médica. Ante una urgencia, 9-1-1.",
     texto: () =>
       "Leí y acepto las Condiciones de uso y la Política de privacidad de IntegraMente en Casa. Entiendo que es un programa de estimulación con acompañamiento profesional, que no es un diagnóstico, que no reemplaza la atención médica y que ante una urgencia debo llamar al 9-1-1.",
   },
@@ -53,6 +57,7 @@ export const CONSENTIMIENTOS: DefConsentimiento[] = [
     titulo: "Datos de salud",
     obligatorio: true,
     roles: ["familiar", "paciente"],
+    resumen: "Usamos los datos de salud para armar el plan y darle seguimiento, solo con el equipo que acompaña.",
     texto: (rol) =>
       `Autorizo de forma expresa que IntegraMente trate ${deQuien(rol)}, incluidos los datos de salud (memoria, ánimo, movilidad, alimentación, autonomía y registros de las actividades), para armar y ajustar el plan semanal, dar seguimiento y compartirlos con el equipo profesional que acompaña el caso, bajo secreto profesional. Sé que dar datos sensibles no es obligatorio y que puedo revocar esta autorización.`,
   },
@@ -61,6 +66,7 @@ export const CONSENTIMIENTOS: DefConsentimiento[] = [
     titulo: "Proveedores fuera de Costa Rica",
     obligatorio: true,
     roles: ["familiar", "paciente"],
+    resumen: "Los datos se guardan con empresas de tecnología de Estados Unidos que hacen funcionar la app.",
     texto: () =>
       "Autorizo que mis datos se guarden y procesen con los proveedores tecnológicos que hacen funcionar el servicio, ubicados fuera de Costa Rica: Supabase (base de datos y archivos, Estados Unidos), Vercel (sitio web, Estados Unidos) y Resend (correos, Estados Unidos). Estos proveedores solo pueden usarlos para prestar el servicio.",
   },
@@ -69,6 +75,7 @@ export const CONSENTIMIENTOS: DefConsentimiento[] = [
     titulo: "Tu rol como familiar",
     obligatorio: true,
     roles: ["familiar"],
+    resumen: "Sos familiar o quien cuida, la persona participa con su acuerdo y los datos son verdaderos.",
     texto: () =>
       "Declaro que soy familiar o persona cuidadora de la persona participante, que le conté sobre el programa en palabras sencillas y que participa con su acuerdo, o que la represento o apoyo legalmente en estas decisiones. Me comprometo a que la información que ingreso sea veraz y a respetar su voluntad si decide no participar.",
   },
@@ -77,6 +84,7 @@ export const CONSENTIMIENTOS: DefConsentimiento[] = [
     titulo: "Confidencialidad profesional",
     obligatorio: true,
     roles: ["profesional", "equipo", "referidor"],
+    resumen: "La información de las familias se usa solo dentro del programa, bajo secreto profesional.",
     texto: () =>
       "Me comprometo a usar la información de las personas participantes y sus familias solo para la atención dentro del programa, bajo secreto profesional; a no copiarla ni compartirla fuera de la plataforma; a no compartir mi acceso; a validar todo lo que genere la inteligencia artificial antes de usarlo; y a avisar de inmediato a la administración ante cualquier acceso indebido o pérdida de datos.",
   },
@@ -85,6 +93,7 @@ export const CONSENTIMIENTOS: DefConsentimiento[] = [
     titulo: "Clara, la asistente con inteligencia artificial",
     obligatorio: false,
     roles: ["familiar", "paciente"],
+    resumen: "Clara es una asistente de inteligencia artificial, no una persona. No da diagnósticos ni indica medicamentos.",
     texto: () =>
       "Quiero usar a Clara, una asistente de inteligencia artificial (no una persona) que responde por texto y por voz. Para ayudarme usa mi nombre, la actividad que estoy haciendo y un resumen de conversaciones anteriores. Las conversaciones se procesan con ElevenLabs (Estados Unidos), solo para prestar este servicio. Clara no da diagnósticos ni indica medicamentos.",
   },
@@ -93,6 +102,7 @@ export const CONSENTIMIENTOS: DefConsentimiento[] = [
     titulo: "Inteligencia artificial para el equipo",
     obligatorio: false,
     roles: ["familiar", "paciente"],
+    resumen: "El equipo puede usar inteligencia artificial para preparar resúmenes; siempre decide una persona.",
     texto: () =>
       "Autorizo que el equipo use herramientas de inteligencia artificial (Google Gemini, Estados Unidos) para preparar el resumen del cuestionario, el panorama del caso y ajustes del plan semanal. Se envían los datos mínimos necesarios, nunca números de identificación, y siempre una persona del equipo revisa y decide. Sin esta autorización el equipo hace ese trabajo sin IA.",
   },
@@ -101,6 +111,7 @@ export const CONSENTIMIENTOS: DefConsentimiento[] = [
     titulo: "Voz natural para leer las actividades",
     obligatorio: false,
     roles: ["familiar", "paciente"],
+    resumen: "Las actividades se leen con una voz natural en lugar de la voz del teléfono.",
     texto: () =>
       "Quiero que las consignas de las actividades se lean con una voz natural generada por ElevenLabs (Estados Unidos). Se envía solo el texto que se va a leer. Sin esta autorización se usa la voz del teléfono o la computadora.",
   },
@@ -109,6 +120,7 @@ export const CONSENTIMIENTOS: DefConsentimiento[] = [
     titulo: "Recordatorios por WhatsApp",
     obligatorio: false,
     roles: ["familiar", "paciente"],
+    resumen: "Recordatorios de las actividades por WhatsApp. Podés dejarlos cuando quieras.",
     texto: () =>
       "Quiero recibir recordatorios de las actividades y avisos del programa por WhatsApp, enviados mediante la plataforma de Meta (Estados Unidos). Los mensajes incluyen el nombre de la persona participante y el de la actividad. Puedo dejar de recibirlos cuando quiera.",
   },
@@ -118,6 +130,7 @@ export const CONSENTIMIENTOS: DefConsentimiento[] = [
     obligatorio: false,
     roles: ["familiar", "paciente"],
     soloConReferidor: true,
+    resumen: "El profesional que les recomendó el programa ve el resumen de las actividades, no los mensajes.",
     texto: (rol) =>
       `Autorizo que el profesional de salud que me refirió al programa vea el resumen de seguimiento de ${rol === "paciente" ? "mis actividades" : "las actividades de la persona participante"}: qué actividades se hicieron en casa, cómo nos fue en cada semana y lo que contamos al equipo. No ve los mensajes ni el cuestionario. Puedo retirar este permiso cuando quiera.`,
   },

@@ -11,6 +11,7 @@ export function ActivarClara({ compacto = false, large = false }: { compacto?: b
   const rol = (session.status === "authed" ? session.profile.role : "familiar") as RolCuenta;
   const registrar = useRegistrarConsentimientos();
   const [abierto, setAbierto] = useState(!compacto);
+  const [completo, setCompleto] = useState(false);
   const def = CONSENTIMIENTOS.find((c) => c.tipo === "ia_clara")!;
   const cuerpo = large ? "text-[18px]" : "text-[15.5px]";
 
@@ -22,7 +23,19 @@ export function ActivarClara({ compacto = false, large = false }: { compacto?: b
       </p>
       {abierto ? (
         <>
-          <p className={`m-0 leading-relaxed text-tinta-suave ${cuerpo}`}>{def.texto(rol)}</p>
+          {/* Primero lo esencial; la autorización completa, a un toque. */}
+          <p className={`m-0 leading-relaxed text-tinta-suave ${cuerpo}`}>{def.resumen}</p>
+          {completo ? (
+            <p className={`m-0 rounded-2xl bg-campo border border-borde-suave px-4 py-3 leading-relaxed text-tinta-suave ${large ? "text-[16px]" : "text-[14px]"}`}>{def.texto(rol)}</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setCompleto(true)}
+              className={`justify-self-start -mt-1 p-0 border-0 bg-transparent font-sans font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer ${large ? "text-[16px]" : "text-[14px]"}`}
+            >
+              Qué datos usa y dónde se procesan
+            </button>
+          )}
           <button
             type="button"
             onClick={() => registrar.mutate({ rol, decisiones: { ia_clara: true } })}
@@ -31,6 +44,7 @@ export function ActivarClara({ compacto = false, large = false }: { compacto?: b
           >
             {registrar.isPending ? "Activando…" : "Activar a Clara"}
           </button>
+          <p className={`m-0 -mt-1 text-tinta-tenue ${large ? "text-[14.5px]" : "text-[12.5px]"}`}>Al activarla aceptás la autorización completa. La podés retirar en «Mis datos y permisos».</p>
           {registrar.isError && <p className="m-0 text-[14.5px] text-alerta-texto">No se pudo activar. Probá de nuevo.</p>}
         </>
       ) : (

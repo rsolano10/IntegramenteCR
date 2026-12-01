@@ -2,6 +2,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import "./index.css";
 import { App } from "./App.tsx";
 import { guardarReferidoDeUrl } from "./lib/referidos";
@@ -11,7 +13,14 @@ import { esNativa, plataforma } from "./lib/plataforma";
 // aplicarlo cuando la familia termine el registro.
 guardarReferidoDeUrl();
 
-const queryClient = new QueryClient();
+// App instalable: lo último que se cargó (la semana, la persona) queda
+// guardado en el teléfono, para abrir la app sin señal y ver qué toca hoy.
+// En la web no se guarda nada (un navegador puede ser compartido).
+const DIA = 86400_000;
+const queryClient = new QueryClient(esNativa ? { defaultOptions: { queries: { gcTime: DIA } } } : undefined);
+const CLAVE_CACHE = "im-cache-v1";
+const CONSULTAS_GUARDADAS = new Set(["plan", "plan-meta", "my-patient", "my-patients", "servicios-activos"]);
+const persister = esNativa ? createSyncStoragePersister({ storage: window.localStorage, key: CLAVE_CACHE }) : null;
 
 // A self-signup email-confirmation link auto-establishes a session (Supabase's
 // default detectSessionInUrl behavior) — but the person only meant to confirm
@@ -34,6 +43,19 @@ async function bootstrap() {
       ?.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover");
     if (window.location.pathname === "/") window.history.replaceState(null, "", "/app/login");
     import("./lib/nativo").then((m) => m.iniciarNativo());
+    // Al cerrar sesión, nada de esta cuenta queda guardado en el teléfono.
+    import("./lib/supabase.ts").then(({ supabase }) =>
+      supabase.auth.onAuthStateChange((evento) => {
+        if (evento !== "SIGNED_OUT") return;
+        queryClient.clear();
+        import("./lib/useSession").then((m) => m.borrarPerfilesGuardados());
+        try {
+          window.localStorage.removeItem(CLAVE_CACHE);
+        } catch {
+          // Sin almacenamiento.
+        }
+      }),
+    );
   }
   const params = new URLSearchParams(window.location.hash.replace(/^#/, "") || window.location.search);
   const type = params.get("type");
@@ -47,11 +69,28 @@ async function bootstrap() {
 
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </QueryClientProvider>
+      {persister ? (
+        <PersistQueryClientProvider
+          client={queryClient}
+          persistOptions={{
+            persister,
+            maxAge: 7 * DIA,
+            dehydrateOptions: {
+              shouldDehydrateQuery: (q) => q.state.status === "success" && CONSULTAS_GUARDADAS.has(String(q.queryKey[0])),
+            },
+          }}
+        >
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </PersistQueryClientProvider>
+      ) : (
+        <QueryClientProvider client={queryClient}>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </QueryClientProvider>
+      )}
     </StrictMode>,
   );
 }

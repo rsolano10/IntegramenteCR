@@ -5,6 +5,7 @@ import { esNativa, plataforma } from "./plataforma";
 //   - Barra de estado con los colores de la marca y pantalla de inicio.
 //   - Android: el botón «atrás» vuelve en la app y, en el inicio, la cierra.
 //   - Enlaces del sitio que abren la app (correos, WhatsApp): van a esa ruta.
+//   - El tamaño de texto que la persona eligió en su teléfono.
 
 // Navegar dentro de la app sin recargar (react-router escucha popstate).
 export function irARuta(ruta: string) {
@@ -45,5 +46,37 @@ export async function iniciarNativo() {
     }
   });
 
+  // El tamaño de texto del teléfono (Ajustes → Pantalla → Tamaño del
+  // texto): la app lo respeta, y se vuelve a leer al volver a la app por si
+  // lo cambiaron. Con un tope, para que las pantallas no se desarmen.
+  aplicarTamanoTexto();
+  App.addListener("resume", () => aplicarTamanoTexto());
+
   window.setTimeout(() => SplashScreen.hide().catch(() => {}), 300);
+}
+
+const ZOOM_MIN = 1;
+const ZOOM_MAX = 1.35;
+export async function aplicarTamanoTexto() {
+  if (!esNativa) return;
+  try {
+    const { TextZoom } = await import("@capacitor/text-zoom");
+    const { value } = await TextZoom.getPreferred();
+    const zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, value || 1));
+    await TextZoom.set({ value: Math.round(zoom * 100) / 100 });
+  } catch {
+    // Sin ajuste disponible: el tamaño de siempre.
+  }
+}
+
+// Una vibración suave al confirmar algo (registrar una actividad). Solo en
+// la app; en la web no hace nada.
+export async function vibracionSuave() {
+  if (!esNativa) return;
+  try {
+    const { Haptics, NotificationType } = await import("@capacitor/haptics");
+    await Haptics.notification({ type: NotificationType.Success });
+  } catch {
+    // Sin vibración disponible.
+  }
 }

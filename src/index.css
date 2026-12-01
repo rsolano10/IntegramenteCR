@@ -628,3 +628,19 @@ html.app-ios body:has([data-pantalla-completa])::before {
 html {
   touch-action: manipulation;
 }
+
+/* El menú de la cuenta en el celular: una hoja que sube desde abajo. */
+@keyframes hoja-menu {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.hoja-menu { animation: hoja-menu 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .hoja-menu { animation: none; }
+}
+
+/* El aviso de «sin conexión», debajo del encabezado (y de la isla en el iPhone). */
+.aviso-sin-conexion { top: calc(env(safe-area-inset-top, 0px) + 4.25rem); }
+
+/* App: sin el rebote del borde de arriba (la recarga al deslizar la dibuja la app). */
+html.app-nativa, html.app-nativa body { overscroll-behavior-y: none; }

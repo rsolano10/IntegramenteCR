@@ -1,8 +1,10 @@
+import { iniciales } from "../../lib/iniciales";
+import { etiquetaCorta, useVolverEncabezado } from "../../lib/volverEncabezado";
 import { olvidarPush } from "../../lib/push";
 import { esNativa } from "../../lib/plataforma";
 import { borrarAvisos } from "../../lib/avisosLocales";
 import { createPortal } from "react-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { EVENTO_ABRIR_CUENTA, type VentanaCuenta } from "../../lib/abrirCuenta";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAppStore } from "../../lib/store";
@@ -127,14 +129,7 @@ export function AppHeader() {
   const menuCuenta = (etiqueta?: string) => (
         <AccountMenu
           etiqueta={etiqueta}
-          initials={
-            nombre
-              .split(" ")
-              .map((w) => w[0])
-              .slice(0, 2)
-              .join("")
-              .toUpperCase() || "F"
-          }
+          initials={iniciales(nombre, "F")}
           name={nombre}
           subtitle={
             role === "paciente"
@@ -169,19 +164,19 @@ export function AppHeader() {
           // que acompaña (su ventana con pestañas). Para la cuenta de la
           // propia persona, sus opciones directo en el menú.
           items={[
-            { label: "Mi cuenta", onClick: () => setModal("mi-perfil") },
+            { label: "Mi cuenta", icono: "cuenta" as const, onClick: () => setModal("mi-perfil") },
             // Todo lo de la persona que acompaña, en su propia ventana.
-            ...(myPatient && role === "familiar" ? [{ label: `Perfil de ${myPatient.nombre.split(" ")[0]}`, onClick: () => setModal("perfil-persona") }] : []),
-            { label: "Mis datos y permisos", onClick: () => navigate("/app/mis-datos") },
+            ...(myPatient && role === "familiar" ? [{ label: `Perfil de ${myPatient.nombre.split(" ")[0]}`, icono: "persona" as const, onClick: () => setModal("perfil-persona") }] : []),
+            { label: "Mis datos y permisos", icono: "datos" as const, onClick: () => navigate("/app/mis-datos") },
             ...(myPatient && role === "paciente"
               ? [
-                  { label: "Mi perfil", onClick: () => navigate("/app/perfil/resumen") },
-                  { label: "Resumen para el médico", onClick: () => navigate("/app/resumen-medico") },
-                  { label: "Quiénes me acompañan", onClick: () => setModal("acompanante") },
+                  { label: "Mi perfil", icono: "persona" as const, onClick: () => navigate("/app/perfil/resumen") },
+                  { label: "Resumen para el médico", icono: "medico" as const, onClick: () => navigate("/app/resumen-medico") },
+                  { label: "Quiénes me acompañan", icono: "acompanan" as const, onClick: () => setModal("acompanante") },
                 ]
               : []),
-            { label: "Contactanos", onClick: () => setModal("contacto") },
-            { label: "Cerrar sesión", onClick: () => doLogout(), danger: true },
+            { label: "Contactanos", icono: "contacto" as const, onClick: () => setModal("contacto") },
+            { label: "Cerrar sesión", icono: "salir" as const, onClick: () => doLogout(), danger: true },
           ]}
         />
   );
@@ -241,29 +236,8 @@ export function AppHeader() {
   const enAppFamilia =
     role === "familiar" && (RUTAS_FAMILIA.some((r) => pathname === r || pathname.startsWith(`${r}/`)) || (inscripcionHecha && pathname.startsWith("/app/perfil/")));
   if (enAppFamilia) {
-    const pendiente = !!myPatient && (myPatient.estado_cuenta === "rechazada" || (myPatient.plan_status === "pendiente" && !myPatient.tiene_plan_visible));
-    return (
-      <header className="sticky top-0 z-20 bg-fondo-papel/95 backdrop-blur-sm border-b border-borde">
-        {/* A todo el ancho: logo a la izquierda y avatar a la derecha, con
-            aire; las pestañas centradas sobre la columna del contenido. */}
-        <div className="relative h-16 lg:h-[76px] px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4">
-          <span className="shrink-0">
-            <LogoEnCasa />
-          </span>
-          {!pendiente && (
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <PestanasFamilia />
-            </div>
-          )}
-          {/* Con varios familiares: a quién acompaña ahora, y cambiar.
-              El botón de la cuenta dice quién entró. */}
-          <div className="shrink-0">{menuCuenta(nombre.split(" ")[0] || "Mi cuenta")}</div>
-        </div>
-        {ventanas}
-      </header>
-    );
+    return <EncabezadoFamilia myPatient={myPatient} menuCuenta={menuCuenta(nombre.split(" ")[0] || "Mi cuenta")} ventanas={ventanas} />;
   }
-
   const isAuthed = session.status === "authed";
   // Logo del libro de marca (isotipo + logotipo), igual que en el home.
   const logoContent = <Logo size="sm" />;
@@ -290,14 +264,7 @@ export function AppHeader() {
 
       {role === "profesional" && (
         <AccountMenu
-          initials={
-            nombre
-              .split(" ")
-              .map((w) => w[0])
-              .slice(0, 2)
-              .join("")
-              .toUpperCase() || "P"
-          }
+          initials={iniciales(nombre, "P")}
           name={nombre}
           subtitle={esAdmin ? "Administrador del sistema" : (especialidad ?? "Equipo clínico")}
           badge={esAdmin ? "Administrador" : undefined}
@@ -312,14 +279,7 @@ export function AppHeader() {
 
       {(role === "equipo" || role === "referidor") && (
         <AccountMenu
-          initials={
-            nombre
-              .split(" ")
-              .map((w) => w[0])
-              .slice(0, 2)
-              .join("")
-              .toUpperCase() || "P"
-          }
+          initials={iniciales(nombre, "P")}
           name={nombre}
           subtitle={[ROL_ETIQUETA[role], especialidad].filter(Boolean).join(" · ")}
           items={[
@@ -340,6 +300,50 @@ export function AppHeader() {
         </button>
       )}
 
+      {ventanas}
+    </header>
+  );
+}
+
+// El encabezado de la app de la familia (Hoy, Mi semana, Ayuda y sus
+// pantallas): logo, pestañas en escritorio y la cuenta. En el celular, en
+// una pantalla secundaria, el «‹ Volver» reemplaza al logo.
+function EncabezadoFamilia({ myPatient, menuCuenta, ventanas }: { myPatient: ReturnType<typeof useMyPatient>["data"]; menuCuenta: ReactNode; ventanas: ReactNode }) {
+  const volverEnc = useVolverEncabezado((s) => s.volver);
+  const montarEncabezado = useVolverEncabezado((s) => s.montarEncabezado);
+  useEffect(() => montarEncabezado(), [montarEncabezado]);
+  const pendiente = !!myPatient && (myPatient.estado_cuenta === "rechazada" || (myPatient.plan_status === "pendiente" && !myPatient.tiene_plan_visible));
+  return (
+    <header className="sticky top-0 z-20 bg-fondo-papel/95 backdrop-blur-sm border-b border-borde">
+      {/* A todo el ancho: logo a la izquierda y avatar a la derecha, con
+          aire; las pestañas centradas sobre la columna del contenido. */}
+      <div className="relative h-14 sm:h-16 lg:h-[76px] px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4">
+        {/* En el celular, en una pantalla secundaria: «‹ Hoy» en lugar del
+            logo, como en una app de iPhone. */}
+        {volverEnc && (
+          <button
+            type="button"
+            onClick={volverEnc.accion}
+            className="lg:hidden min-w-0 inline-flex items-center gap-1 min-h-11 -ml-2 pl-1 pr-2 border-none bg-transparent font-sans text-[16px] font-semibold text-verde-profundo cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-verde-profundo"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+            <span className="truncate max-w-[52vw]">{etiquetaCorta(volverEnc.texto)}</span>
+          </button>
+        )}
+        <span className={`shrink-0 ${volverEnc ? "hidden lg:inline" : ""}`}>
+          <LogoEnCasa />
+        </span>
+        {!pendiente && (
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <PestanasFamilia />
+          </div>
+        )}
+        {/* Con varios familiares: a quién acompaña ahora, y cambiar.
+            El botón de la cuenta dice quién entró. */}
+        <div className="shrink-0">{menuCuenta}</div>
+      </div>
       {ventanas}
     </header>
   );

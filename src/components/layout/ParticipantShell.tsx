@@ -1,8 +1,9 @@
+import { iniciales } from "../../lib/iniciales";
 import { olvidarPush } from "../../lib/push";
 import { esNativa } from "../../lib/plataforma";
 import { borrarAvisos } from "../../lib/avisosLocales";
 import { useRef, useState } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAppStore } from "../../lib/store";
 import { useSession } from "../../lib/useSession";
 import { CuentaRechazada } from "./EstadoCuentaAviso";
@@ -19,7 +20,8 @@ import { useProductTour } from "../../lib/useProductTour";
 import { CalendarSyncCard } from "../ui/CalendarSyncCard";
 import { BigActionButton } from "../ui/BigActionButton";
 import { useAplicarReferido } from "../../lib/referidos";
-import { Logo } from "../ui/Logo";
+import { LogoEnCasa } from "../ui/Logo";
+import { RecargarAlDeslizar } from "../ui/RecargarAlDeslizar";
 
 const bigInputClass = "w-full rounded-2xl border-[1.5px] border-borde-campo bg-campo px-5 py-4 font-sans text-[20px] text-tinta";
 
@@ -62,7 +64,7 @@ function AvatarMenu() {
 
   if (session.status !== "authed") return null;
   const { nombre, foto_url } = session.profile;
-  const initials = nombre.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "P";
+  const initials = iniciales(nombre, "P");
 
   function closeAll() {
     setOpen(false);
@@ -251,19 +253,22 @@ export function ParticipantShell() {
   // tiene que quedar arriba.
   const { pathname } = useLocation();
   const conSaludo = pathname === "/app/participante/hoy" || pendiente;
+  // «Necesito ayuda» siempre a mano en Hoy: fijo abajo, grande.
+  const conBotonAyuda = pathname === "/app/participante/hoy" && !pendiente;
 
   return (
     <div className="im-in min-h-full flex flex-col">
-      {/* Logo del libro de marca, como en el resto de la app. */}
-      <div className="bg-white border-b border-borde px-5 py-3 sm:px-8">
-        <div className="max-w-xl mx-auto">
-          <Logo size="sm" />
+      {/* El mismo encabezado que la app de la familia (fijo arriba, color
+          papel, «en casa» junto al logo): una sola app para todos. */}
+      <header className="sticky top-0 z-20 bg-fondo-papel/95 backdrop-blur-sm border-b border-borde px-5 sm:px-8">
+        <div className="max-w-xl mx-auto h-14 sm:h-16 flex items-center">
+          <LogoEnCasa />
         </div>
-      </div>
+      </header>
       {/* Compacto: el día y el saludo ayudan a orientarse, sin robarle
           lugar a las actividades. */}
       {conSaludo && (
-      <div className="bg-beige-serenidad px-5 py-3 sm:px-8">
+      <div className="px-5 pt-5 pb-1 sm:px-8">
         <div className="max-w-xl mx-auto flex items-center justify-between gap-4">
           <div>
             <p className="m-0 text-[17px] leading-snug text-tinta-suave first-letter:uppercase">
@@ -275,7 +280,7 @@ export function ParticipantShell() {
         </div>
       </div>
       )}
-      <div className="flex-1 px-5 py-6 sm:px-8 flex justify-center">
+      <div className={`flex-1 px-5 py-6 sm:px-8 flex justify-center ${conBotonAyuda ? "pb-32" : ""}`}>
         <div className="w-full max-w-xl flex flex-col gap-5.5">
           {rechazada && myPatient ? (
             <CuentaRechazada patient={myPatient} />
@@ -285,11 +290,33 @@ export function ParticipantShell() {
             <>
               {/* Sin el aviso de la semana gratis: el participante no compra
                   nada, y menos en la pantalla de pedir ayuda. */}
-              <Outlet />
+              {conBotonAyuda ? (
+                <RecargarAlDeslizar>
+                  <div className="flex flex-col gap-5.5">
+                    <Outlet />
+                  </div>
+                </RecargarAlDeslizar>
+              ) : (
+                <Outlet />
+              )}
             </>
           )}
         </div>
       </div>
+
+      {conBotonAyuda && (
+        <div className="fixed bottom-0 inset-x-0 z-20 px-5 pt-3 pb-4 sm:px-8 bg-[linear-gradient(to_top,var(--color-fondo-papel)_75%,transparent)]">
+          <Link
+            to="/app/participante/ayuda"
+            className="max-w-xl mx-auto flex items-center justify-center gap-3 min-h-16 rounded-2xl border-[1.5px] border-[#ecd9ae] bg-aviso text-aviso-texto font-sans font-bold text-[20px] no-underline shadow-elevada"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 21s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 8.2a4.3 4.3 0 0 1 7.5 2.6C19.5 16.4 12 21 12 21Z" />
+            </svg>
+            Necesito ayuda
+          </Link>
+        </div>
+      )}
 
       {(() => {
         if (tour.pending) return <ProductTour steps={participanteTourSteps} onFinish={tour.dismiss} />;

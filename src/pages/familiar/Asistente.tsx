@@ -110,7 +110,7 @@ export function Asistente({ extras }: { extras?: ReactNode }) {
   if (!permitido || !servicios.clara)
     return (
       <div className="max-w-[720px] w-full mx-auto px-5 py-8 sm:px-8 grid gap-5">
-        {servicios.clara && <ActivarClara />}
+        {/* Lo humano y lo urgente primero; Clara, después. */}
         <section className="rounded-3xl border border-borde bg-white p-5 sm:p-6 grid gap-3">
           <p className="m-0 text-[16px] font-semibold text-tinta">Para hablar con el equipo</p>
           <p className="m-0 text-[15.5px] leading-relaxed text-tinta-suave">
@@ -120,6 +120,7 @@ export function Asistente({ extras }: { extras?: ReactNode }) {
             Escribir al equipo
           </BotonWhatsApp>
         </section>
+        {servicios.clara && <ActivarClara />}
         {extras}
       </div>
     );

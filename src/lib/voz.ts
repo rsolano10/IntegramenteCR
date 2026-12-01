@@ -70,12 +70,14 @@ let sonando: HTMLAudioElement | null = null;
 let turno = 0;
 let sinServicio = false;
 
-export function leerEnVoz(texto: string, alTerminar: () => void) {
+// `soloDispositivo`: con la voz del teléfono o del navegador, sin enviar el
+// texto a ningún servicio (por ejemplo, antes de tener el permiso de voz).
+export function leerEnVoz(texto: string, alTerminar: () => void, { soloDispositivo = false }: { soloDispositivo?: boolean } = {}) {
   detenerVoz();
   const limpio = texto.replace(/•/g, "").replace(/\s+/g, " ").trim();
   if (!limpio) return alTerminar();
   const mio = ++turno;
-  if (sinServicio) return leerConNavegador(limpio, alTerminar);
+  if (sinServicio || soloDispositivo) return leerConNavegador(limpio, alTerminar);
   vozNatural(limpio)
     .then((url) => {
       if (mio !== turno) return;

@@ -7,6 +7,7 @@ import { AvisoEvaluarSemana, AvisoSemanaEnRevision } from "../../components/fami
 import { Cargando } from "../../components/ui/Cargando";
 import { estaRegistrada } from "../../lib/estadoActividad";
 import { semanaTerminada } from "../../lib/planWeek";
+import { AvisoReferidor } from "../../components/familiar/AvisoReferidor";
 
 const rutaActividad = (id: string) => `/app/hoy/actividad/${id}`;
 
@@ -37,6 +38,7 @@ export function Hoy() {
           mensaje={`El equipo está armando las actividades${quien ? ` de ${quien}` : ""}. Te avisamos cuando estén listas.`}
           extras={extras}
         />
+        <AvisoReferidor />
         {!planMeta.family_reviewed_at && <AvisoEvaluarSemana completa={weekComplete} publishAt={planMeta.publish_at} to={`/app/revision?plan=${planMeta.id}`} />}
       </div>
     );
@@ -46,11 +48,15 @@ export function Hoy() {
     <div className="grid gap-6">
       <AvisoPedidoAyuda patientId={myPatient?.id} nombre={quien ?? "Tu familiar"} />
       {tasks.length === 0 ? (
-        <DiaLibre mensaje="No hay actividades programadas para hoy. Podés mirar lo que viene en la pestaña de la semana." extras={extras} />
+        <>
+          <DiaLibre mensaje="No hay actividades programadas para hoy. Podés mirar lo que viene en la pestaña de la semana." extras={extras} />
+          <AvisoReferidor />
+        </>
       ) : (
         <>
           <ResumenDelDia tasks={tasks} quien={quien} />
           <LineaDelDia tasks={tasks} rutaActividad={rutaActividad} />
+          <AvisoReferidor />
           {!weekComplete && <CierreDelDia pendientes={tasks.filter((t) => !estaRegistrada(t)).length} siguiente={siguienteDia(days ?? [])} extras={extras} />}
         </>
       )}

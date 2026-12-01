@@ -1,7 +1,7 @@
 import { esNativa, plataforma } from "./plataforma";
 import { irARuta } from "./nativo";
 import { supabase } from "./supabase";
-import { HORIZONTE_DIAS, construirAvisos, type Aviso, type PersonaConPlanes, type Servicios } from "./avisosPlan";
+import { HORIZONTE_DIAS, construirAvisos, pendientesDeHoy, type Aviso, type PersonaConPlanes, type Servicios } from "./avisosPlan";
 import { elegirPacienteActivo } from "./pacienteActivo";
 
 // Avisos locales de la app instalable: al abrir la app (o volver a ella, o
@@ -50,10 +50,9 @@ async function iniciar() {
   });
 }
 
-async function calcular(): Promise<Aviso[] | null> {
+async function calcular(): Promise<{ avisos: Aviso[] | null; pendientesHoy: number }> {
   const { data: serv } = await supabase.rpc("servicios_activos");
   const s = (serv ?? {}) as Servicios;
-  if (s.avisos_app !== "local" && s.avisos_app !== "ambos") return null;
   const ahora = new Date();
   const { data: personas } = await supabase.rpc("my_patients");
   const conPlanes: PersonaConPlanes[] = [];
@@ -68,7 +67,19 @@ async function calcular(): Promise<Aviso[] | null> {
       .order("publish_at", { ascending: true });
     conPlanes.push({ ...p, planes: (planes ?? []) as PersonaConPlanes["planes"] });
   }
-  return construirAvisos(s, conPlanes, ahora);
+  return { avisos: construirAvisos(s, conPlanes, ahora), pendientesHoy: pendientesDeHoy(conPlanes, ahora) };
+}
+
+// El número en el ícono de la app: lo que queda sin registrar hoy. Se
+// actualiza al abrir la app, al volver a ella y al registrar.
+async function ponerNumeroIcono(n: number) {
+  try {
+    const { Badge } = await import("@capawesome/capacitor-badge");
+    if (n > 0) await Badge.set({ count: n });
+    else await Badge.clear();
+  } catch {
+    // Sin número en el ícono (no es grave).
+  }
 }
 
 // Borra los avisos programados y los vuelve a programar con lo último.
@@ -79,12 +90,14 @@ export async function reprogramarAvisos() {
     try {
       await iniciar();
       const { LocalNotifications: LN } = await modulo();
-      const avisos = await calcular();
+      const { avisos, pendientesHoy } = await calcular();
+      // El permiso se pide en el momento justo (la hoja de semana nueva o
+      // Mi cuenta → Avisos), nunca de golpe al abrir la app.
+      const permiso = await LN.checkPermissions();
+      if (permiso.display === "granted") await ponerNumeroIcono(pendientesHoy);
       const pendientes = await LN.getPending();
       if (pendientes.notifications.length) await LN.cancel({ notifications: pendientes.notifications.map((n) => ({ id: n.id })) });
       if (!avisos?.length) return;
-      let permiso = await LN.checkPermissions();
-      if (permiso.display === "prompt" || permiso.display === "prompt-with-rationale") permiso = await LN.requestPermissions();
       if (permiso.display !== "granted") return;
       await LN.schedule({
         notifications: avisos.map((a) => ({
@@ -108,6 +121,7 @@ export async function reprogramarAvisos() {
 // Al cerrar sesión: el teléfono deja de avisar lo de esta cuenta.
 export async function borrarAvisos() {
   if (!esNativa) return;
+  await ponerNumeroIcono(0);
   try {
     const { LocalNotifications: LN } = await modulo();
     const pendientes = await LN.getPending();
@@ -121,4 +135,39 @@ export async function borrarAvisos() {
 // después de registrar una actividad). En la web no hace nada.
 export function pedirReprogramarAvisos() {
   if (esNativa) window.dispatchEvent(new Event("avisos:reprogramar"));
+}
+
+export type EstadoAvisos = "activos" | "sin-pedir" | "bloqueados";
+
+// Si el teléfono puede avisar de las actividades: null en la web o cuando la
+// clínica no usa avisos en el teléfono (Administración → Servicios).
+export async function estadoAvisos(): Promise<EstadoAvisos | null> {
+  if (!esNativa) return null;
+  try {
+    const { data: serv } = await supabase.rpc("servicios_activos");
+    const modo = ((serv ?? {}) as Servicios).avisos_app;
+    if (modo !== "local" && modo !== "ambos") return null;
+    const { LocalNotifications: LN } = await modulo();
+    const p = await LN.checkPermissions();
+    if (p.display === "granted") return "activos";
+    if (p.display === "denied") return "bloqueados";
+    return "sin-pedir";
+  } catch {
+    return null;
+  }
+}
+
+// «Sí, avisame»: pide el permiso del teléfono y programa los avisos.
+export async function activarAvisos(): Promise<EstadoAvisos | null> {
+  if (!esNativa) return null;
+  try {
+    const { LocalNotifications: LN } = await modulo();
+    let p = await LN.checkPermissions();
+    if (p.display === "prompt" || p.display === "prompt-with-rationale") p = await LN.requestPermissions();
+    if (p.display !== "granted") return p.display === "denied" ? "bloqueados" : "sin-pedir";
+    await reprogramarAvisos().catch(() => {});
+    return "activos";
+  } catch {
+    return null;
+  }
 }

@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabase";
 import { Button } from "./Button";
 import { Modal } from "./Modal";
 import { marcarCalendarioSuscrito } from "../../lib/calendarPrompt";
+import { esNativa } from "../../lib/plataforma";
 
 // The .ics feed itself lives in supabase/functions/calendar-feed — these
 // components just surface the subscribe link. `calendar_feed_token` is
@@ -44,11 +45,11 @@ export function CalendarSyncActions({ patientId, onAdded }: { patientId: string;
     <div className="grid gap-3">
       <div className="flex gap-2.5 flex-wrap">
         {/* Button only routes internally (`to`) — a webcal:// href stays an
-            <a>, styled exactly like the "ink" Button. */}
+            <a>, styled exactly like the "principal" Button. */}
         <a
           href={urls.webcalUrl}
           onClick={onAdded}
-          className="inline-flex items-center justify-center rounded-full font-sans font-semibold transition-colors cursor-pointer min-h-[48px] px-5 text-[15px] bg-tinta text-white hover:bg-verde-profundo no-underline"
+          className="inline-flex items-center justify-center rounded-full font-sans font-semibold transition-colors cursor-pointer min-h-[48px] px-5 text-[15px] bg-verde-profundo text-white hover:bg-tinta no-underline"
         >
           Agregar a mi calendario
         </a>
@@ -57,8 +58,8 @@ export function CalendarSyncActions({ patientId, onAdded }: { patientId: string;
         </Button>
       </div>
       <p className="m-0 text-[12.5px] leading-relaxed text-tinta-tenue">
-        Se agregan las actividades que tienen hora, con un aviso a esa hora. En Google Calendar desde la computadora, pegá el enlace en "Otros
-        calendarios → Desde URL".
+        Se agregan las actividades que tienen hora, con un aviso a esa hora.
+        {!esNativa && " En Google Calendar desde la computadora, pegá el enlace en «Otros calendarios → Desde URL»."}
       </p>
     </div>
   );

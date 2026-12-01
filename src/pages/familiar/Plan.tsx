@@ -8,6 +8,9 @@ import { FilaSemana } from "../../components/familiar/FilaSemana";
 import { Cargando } from "../../components/ui/Cargando";
 import { CajaAvance } from "../../components/ui/CajaAvance";
 import { TarjetaActividad } from "../../components/actividad/TarjetaActividad";
+import { GrupoRepetida } from "../../components/actividad/GrupoRepetida";
+import { agruparRepetidas } from "../../lib/agruparRepetidas";
+import { estaRegistrada } from "../../lib/estadoActividad";
 import { AvisoEvaluarSemana } from "../../components/familiar/AvisoEvaluarSemana";
 import { contarHechas } from "../../lib/estadoActividad";
 import { rangoSemana, semanaTerminada } from "../../lib/planWeek";
@@ -85,12 +88,37 @@ function EstaSemana({ plan, publishAt }: { plan: PlanDay[]; publishAt: string | 
         />
       </div>
 
+      {/* Celular: los días de la semana en una tira, para saltar a uno. */}
+      {dias.length > 2 && (
+        <nav aria-label="Días de la semana" className="sm:hidden -mx-5 px-5 mb-5 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {dias.map((day) => {
+            const fecha = fechas.get(day.dia);
+            const listo = day.tasks.every(estaRegistrada);
+            return (
+              <button
+                key={day.dia}
+                type="button"
+                onClick={() => document.getElementById(`dia-${day.dia}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                aria-label={`${day.dia}${fecha ? ` ${fecha.getDate()}` : ""}${day.isToday ? ", hoy" : ""}${listo ? ", todo registrado" : ""}`}
+                className={`shrink-0 w-[52px] rounded-2xl py-2 text-center border cursor-pointer ${
+                  day.isToday ? "bg-verde-profundo border-verde-profundo text-white" : "bg-white border-borde text-tinta"
+                }`}
+              >
+                <span className={`block text-[12px] font-semibold uppercase tracking-wide ${day.isToday ? "text-[#c4dbdb]" : "text-tinta-suave"}`}>{day.dia.slice(0, 3)}</span>
+                <span className="block font-serif text-[21px] leading-tight">{fecha ? fecha.getDate() : "·"}</span>
+                <span aria-hidden="true" className={`mx-auto mt-1 block w-1.5 h-1.5 rounded-full ${listo ? (day.isToday ? "bg-mostaza-vital" : "bg-semaforo-verde-claro") : "bg-transparent"}`} />
+              </button>
+            );
+          })}
+        </nav>
+      )}
+
       <ol className="list-none m-0 p-0 grid gap-6">
         {dias.map((day, i) => {
           const fecha = fechas.get(day.dia);
           const pasado = hoyIdx >= 0 && i < hoyIdx;
           return (
-            <li key={day.dia} className={`grid gap-2.5 sm:grid-cols-[64px_1fr] sm:gap-4 ${pasado ? "opacity-75" : ""}`}>
+            <li key={day.dia} id={`dia-${day.dia}`} className={`scroll-mt-24 grid gap-2.5 sm:grid-cols-[64px_1fr] sm:gap-4 ${pasado ? "opacity-75" : ""}`}>
               {/* Celular: el día como encabezado, así las tarjetas usan todo el ancho. */}
               <p className={`sm:hidden m-0 flex items-center gap-2 text-[15px] font-semibold ${day.isToday ? "text-verde-profundo" : "text-tinta-suave"}`}>
                 <span className="first-letter:uppercase">
@@ -114,9 +142,13 @@ function EstaSemana({ plan, publishAt }: { plan: PlanDay[]; publishAt: string | 
                 {i < dias.length - 1 && <span aria-hidden="true" className="flex-1 w-px bg-borde mt-2" />}
               </div>
               <div className="grid gap-2.5 min-w-0">
-                {day.tasks.map((task) => (
-                  <TarjetaActividad key={task.id} task={task} to={`/app/plan/actividad/${task.id}`} />
-                ))}
+                {agruparRepetidas(day.tasks).map((g) =>
+                  g.length > 1 ? (
+                    <GrupoRepetida key={g[0]!.id} tasks={g} ruta={(id) => `/app/plan/actividad/${id}`} />
+                  ) : (
+                    <TarjetaActividad key={g[0]!.id} task={g[0]!} to={`/app/plan/actividad/${g[0]!.id}`} />
+                  ),
+                )}
               </div>
             </li>
           );
