@@ -622,3 +622,9 @@ html.app-ios body:has([data-pantalla-completa]) {
 html.app-ios body:has([data-pantalla-completa])::before {
   display: none;
 }
+
+/* Sin zoom por doble toque (los juegos se tocan rápido y agrandaban la
+   página); el zoom con dos dedos sigue disponible en la web. */
+html {
+  touch-action: manipulation;
+}

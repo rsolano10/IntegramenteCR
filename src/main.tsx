@@ -27,7 +27,11 @@ async function bootstrap() {
     // Antes de dibujar: la clase de plataforma (CSS solo de la app) y la
     // pantalla completa (las zonas seguras las pone el CSS).
     document.documentElement.classList.add("app-nativa", `app-${plataforma}`);
-    document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1.0, viewport-fit=cover");
+    // Sin zoom, como una app nativa: un doble toque en un juego o tocar un
+    // campo con letra chica dejaba la pantalla agrandada al volver a «Hoy».
+    document
+      .querySelector('meta[name="viewport"]')
+      ?.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover");
     if (window.location.pathname === "/") window.history.replaceState(null, "", "/app/login");
     import("./lib/nativo").then((m) => m.iniciarNativo());
   }
