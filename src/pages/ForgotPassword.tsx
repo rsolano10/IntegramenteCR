@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { Button } from "../components/ui/Button";
 import { Logo } from "../components/ui/Logo";
+import { origenPublico } from "../lib/plataforma";
 
 export function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -13,7 +14,7 @@ export function ForgotPassword() {
     if (!email.trim()) return;
     setLoading(true);
     await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/restablecer-contrasena`,
+      redirectTo: `${origenPublico()}/restablecer-contrasena`,
     });
     // Deliberately shown regardless of whether the email has an account —
     // Supabase already avoids leaking that either way, and the copy below

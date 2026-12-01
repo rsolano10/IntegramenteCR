@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "./supabase";
 import type { ResumenDatos } from "../components/resumen/ResumenSeguimiento";
+import { origenPublico } from "./plataforma";
 
 // Resumen de seguimiento (RPC resumen_seguimiento). Sin paciente: el de la
 // cuenta que mira (familia o participante).
@@ -80,4 +81,4 @@ export function useRevocarEnlace() {
   });
 }
 
-export const urlResumen = (token: string) => `${window.location.origin}/resumen/${token}`;
+export const urlResumen = (token: string) => `${origenPublico()}/resumen/${token}`;

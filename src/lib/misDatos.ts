@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "./supabase";
+import { esNativa } from "./plataforma";
+import { compartirArchivo } from "./compartir";
 import type { Answers } from "./onboardingSchema";
 
 // Derechos de la Ley 8968 en autoservicio (sin trabajo manual del equipo):
@@ -50,11 +52,18 @@ export function useInformeDatos() {
 
 // La copia técnica (JSON), para llevar los datos a otro servicio.
 export function descargarJson(datos: InformeDatos) {
+  const nombre = `integramente-mis-datos-${new Date().toISOString().slice(0, 10)}.json`;
+  // En la app no se puede descargar: se comparte el archivo (guardar en
+  // Archivos, mandarlo por correo…).
+  if (esNativa) {
+    compartirArchivo(nombre, JSON.stringify(datos, null, 2), "Mis datos de IntegraMente").catch(() => {});
+    return;
+  }
   const blob = new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `integramente-mis-datos-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = nombre;
   a.click();
   URL.revokeObjectURL(url);
 }

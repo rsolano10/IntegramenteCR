@@ -5,6 +5,7 @@ import { CONSENTIMIENTOS } from "../lib/consentimientos";
 import { describeAnswer, groupAnswerableByModule, resolveText } from "../lib/onboardingSchema";
 import { moodMeta } from "../lib/seguimiento";
 import { planTiers } from "../lib/mockData";
+import { puedeImprimir } from "../lib/plataforma";
 import { descargarJson, useInformeDatos, type InformeDatos } from "../lib/misDatos";
 
 // «Todo lo que tenemos sobre vos», legible: lo mismo que la copia técnica
@@ -35,6 +36,7 @@ export function InformeDatosPage() {
         <BotonVolver respaldo="/app/mis-datos" />
         {data && (
           <div className="flex flex-wrap gap-2.5">
+            {puedeImprimir && (
             <button
               type="button"
               onClick={() => window.print()}
@@ -45,6 +47,7 @@ export function InformeDatosPage() {
               </svg>
               Imprimir o guardar como PDF
             </button>
+            )}
             <button
               type="button"
               onClick={() => descargarJson(data)}

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Button } from "../ui/Button";
 import { urlResumen, useCrearEnlace, useEnlacesResumen, useRevocarEnlace } from "../../lib/resumen";
+import { puedeImprimir } from "../../lib/plataforma";
+import { compartirEnlace } from "../../lib/compartir";
 
 // Imprimir o compartir el resumen con el médico: un enlace que vence (30
 // días) y se puede anular. El médico lo abre sin cuenta.
@@ -29,12 +31,14 @@ export function CompartirResumen({ patientId, nombre }: { patientId?: string | n
     <section className="print:hidden rounded-[24px] bg-white border border-borde px-5 py-5 grid gap-4">
       <div>
         <h2 className="m-0 font-serif font-normal text-[22px] text-tinta">Compartirlo con el médico</h2>
-        <p className="m-0 mt-1 text-[14.5px] leading-relaxed text-tinta-suave">Llevalo impreso a la consulta o mandale un enlace. El enlace se abre sin cuenta, vence en 30 días y lo podés anular cuando quieras.</p>
+        <p className="m-0 mt-1 text-[14.5px] leading-relaxed text-tinta-suave">{puedeImprimir ? "Llevalo impreso a la consulta o mandale un enlace." : "Mandale un enlace."} El enlace se abre sin cuenta, vence en 30 días y lo podés anular cuando quieras.</p>
       </div>
       <div className="flex flex-wrap gap-2.5">
-        <Button variant="principal" onClick={() => window.print()}>
-          Imprimir o guardar PDF
-        </Button>
+        {puedeImprimir && (
+          <Button variant="principal" onClick={() => window.print()}>
+            Imprimir o guardar PDF
+          </Button>
+        )}
         <Button variant="secondary" onClick={() => crear.mutate(30)} disabled={crear.isPending}>
           {crear.isPending ? "Creando…" : "Crear enlace para el médico"}
         </Button>
@@ -48,6 +52,15 @@ export function CompartirResumen({ patientId, nombre }: { patientId?: string | n
                 Enlace creado el {fecha(e.created_at)} · vence el {fecha(e.expira)} · {e.vistas === 0 ? "todavía no lo abrieron" : e.vistas === 1 ? "lo abrieron 1 vez" : `lo abrieron ${e.vistas} veces`}
               </span>
               <div className="flex flex-wrap gap-2">
+                {!puedeImprimir && (
+                  <Button
+                    variant="principal"
+                    dense
+                    onClick={() => compartirEnlace("Resumen para el médico", `Resumen de las actividades en casa${nombre ? ` de ${nombre}` : ""} (IntegraMente en Casa)`, urlResumen(e.token)).catch(() => {})}
+                  >
+                    Compartir
+                  </Button>
+                )}
                 <Button variant="secondary" dense onClick={() => copiar(e.token)}>
                   {copiado === e.token ? "¡Copiado!" : "Copiar enlace"}
                 </Button>

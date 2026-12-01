@@ -1,3 +1,4 @@
+import { esNativa } from "./plataforma";
 import { useEffect, useRef, useState } from "react";
 
 // Dictado y lectura en voz alta con las APIs del navegador (sin servicios
@@ -62,7 +63,7 @@ export function useDictado(onTexto: (texto: string) => void) {
 // servicio o no hay conexión, la mejor voz en español del dispositivo,
 // evitando las voces de efectos (graves, lentas o robóticas).
 
-export const lecturaDisponible = typeof window !== "undefined" && (typeof Audio !== "undefined" || "speechSynthesis" in window);
+export const lecturaDisponible = esNativa || (typeof window !== "undefined" && (typeof Audio !== "undefined" || "speechSynthesis" in window));
 
 const audios = new Map<string, string>(); // texto → URL del audio ya bajado
 let sonando: HTMLAudioElement | null = null;
@@ -120,6 +121,9 @@ function mejorVoz(): SpeechSynthesisVoice | null {
 }
 
 function leerConNavegador(texto: string, alTerminar: () => void) {
+  // App instalable: la voz del teléfono (en Android el navegador interno no
+  // trae voz). En la web, la del navegador como siempre.
+  if (esNativa) return leerConTelefono(texto, alTerminar);
   if (!("speechSynthesis" in window)) return alTerminar();
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(texto);
@@ -133,12 +137,24 @@ function leerConNavegador(texto: string, alTerminar: () => void) {
   window.speechSynthesis.speak(u);
 }
 
+async function leerConTelefono(texto: string, alTerminar: () => void) {
+  const mio = turno;
+  try {
+    const { TextToSpeech } = await import("@capacitor-community/text-to-speech");
+    await TextToSpeech.speak({ text: texto, lang: "es-MX", rate: 1, pitch: 1, volume: 1, category: "playback" });
+  } catch {
+    // Sin voz en el teléfono: se sigue igual.
+  }
+  if (mio === turno) alTerminar();
+}
+
 export function detenerVoz() {
   turno++;
   if (sonando) {
     sonando.pause();
     sonando = null;
   }
+  if (esNativa) import("@capacitor-community/text-to-speech").then(({ TextToSpeech }) => TextToSpeech.stop()).catch(() => {});
   if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
 }
 

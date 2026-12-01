@@ -19,6 +19,7 @@ interface Control {
   ia_familia: boolean;
   voz_proveedor: "elevenlabs" | "dispositivo";
   clara_activa: boolean;
+  push_activo: boolean;
 }
 type Campo = keyof Control;
 
@@ -136,6 +137,12 @@ export function Servicios({ detalle, tc, etiquetaMes, onAviso }: { detalle: Cost
             </label>
           </div>
         </Interruptor>
+        <Interruptor
+          titulo="Avisos en la app del teléfono"
+          detalle="Para quien instaló la app: los mismos momentos que WhatsApp (mañana, tarde, noche anterior y semana nueva), como notificación. Sin costo por mensaje."
+          activo={c.push_activo ?? true}
+          onCambiar={onOff("push_activo", "Avisos en la app")}
+        />
         <Interruptor
           titulo="Correos a las familias"
           detalle="Semana publicada y respuesta a la solicitud. Los correos para entrar a la cuenta y los avisos de riesgo al equipo salen siempre."

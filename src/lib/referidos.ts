@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "./supabase";
 import { useMyPatient } from "./useMyPatient";
+import { origenPublico } from "./plataforma";
 
 // Profesionales referidores: el enlace con su código y lo que ven.
 const CLAVE_REF = "ref-referido";
@@ -36,7 +37,7 @@ export function olvidarReferido() {
   }
 }
 
-export const enlaceReferido = (codigo: string) => `${window.location.origin}/ingresar?mode=register&ref=${encodeURIComponent(codigo)}`;
+export const enlaceReferido = (codigo: string) => `${origenPublico()}/ingresar?mode=register&ref=${encodeURIComponent(codigo)}`;
 
 export interface MiReferido {
   patient_id: string;

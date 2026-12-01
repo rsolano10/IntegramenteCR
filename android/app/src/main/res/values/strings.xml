@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">IntegraMente</string>
+    <string name="title_activity_main">IntegraMente</string>
+    <string name="package_name">com.integramentecr.app</string>
+    <string name="custom_url_scheme">com.integramentecr.app</string>
+</resources>

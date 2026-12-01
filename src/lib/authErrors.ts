@@ -1,3 +1,4 @@
+import { origenPublico } from "./plataforma";
 // Supabase returns the same shape (an AuthError with a message, and on
 // recent versions a `code`) for "wrong password" and "email not confirmed" —
 // callers need to tell them apart to show the right recovery action.
@@ -19,7 +20,7 @@ export function emailIssue(email: string): string | null {
 // Where the signup confirmation link lands — ConfirmarCorreo.tsx verifies
 // the token and signs the person in directly, no second login form.
 export function confirmEmailRedirect(): string {
-  return `${window.location.origin}/confirmar-correo`;
+  return `${origenPublico()}/confirmar-correo`;
 }
 
 // Remembered so the "enlace vencido" screen can resend without asking for

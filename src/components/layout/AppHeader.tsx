@@ -1,3 +1,4 @@
+import { olvidarPush } from "../../lib/push";
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { EVENTO_ABRIR_CUENTA, type VentanaCuenta } from "../../lib/abrirCuenta";
@@ -107,6 +108,7 @@ export function AppHeader() {
     // this navigate("/") and (last-write-wins) can leave you on the login
     // screen instead of home. Unmounting RouteGuard before signOut ever
     // starts its async work removes the race entirely.
+    await olvidarPush();
     navigate("/");
     resetSessionState();
     await supabase.auth.signOut({ scope });

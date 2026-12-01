@@ -2,6 +2,7 @@ import { lazy, Suspense, useLayoutEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ResumenPublico } from "./pages/ResumenPublico";
 import { Landing } from "./pages/Landing";
+import { esNativa } from "./lib/plataforma";
 
 // El home se carga de inmediato; el resto (la app, el registro, las páginas
 // legales) en archivos separados que se piden recién cuando se visitan.
@@ -54,6 +55,8 @@ function EmailLinkFallback() {
   const params = new URLSearchParams(search);
   const dest = params.get("token_hash") ? LINK_DESTINATIONS[params.get("type") ?? ""] : undefined;
   if (dest) return <Navigate to={`${dest}${search}`} replace />;
+  // En la app instalable no hay portada pública: al salir, vuelve al ingreso.
+  if (esNativa) return <Navigate to="/app/login" replace />;
   return <Landing />;
 }
 

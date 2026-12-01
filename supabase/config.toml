@@ -454,3 +454,7 @@ verify_jwt = false
 # persona (la función valida su sesión con getUser).
 [functions.derechos-datos]
 verify_jwt = false
+
+# Avisos push de la app: la llama pg_cron con x-cron-secret (sin sesión).
+[functions.push-notify-tick]
+verify_jwt = false

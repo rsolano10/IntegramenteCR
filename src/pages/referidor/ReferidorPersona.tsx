@@ -1,3 +1,4 @@
+import { puedeImprimir } from "../../lib/plataforma";
 import { Link, useParams } from "react-router-dom";
 import { useResumen } from "../../lib/resumen";
 import { ResumenSeguimiento } from "../../components/resumen/ResumenSeguimiento";
@@ -11,7 +12,7 @@ export function ReferidorPersona() {
     <div className="max-w-3xl mx-auto w-full grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link to="/app/referidor" className="text-[14.5px] font-semibold text-verde-profundo no-underline">‹ Mis personas</Link>
-        {data && (
+        {data && puedeImprimir && (
           <button type="button" onClick={() => window.print()} className="min-h-10 px-4 rounded-full border-[1.5px] border-borde bg-white text-[14px] font-semibold text-tinta cursor-pointer hover:border-verde-serenidad">
             Imprimir
           </button>

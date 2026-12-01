@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "./index.css";
 import { App } from "./App.tsx";
 import { guardarReferidoDeUrl } from "./lib/referidos";
+import { esNativa } from "./lib/plataforma";
 
 // El enlace de un profesional referidor (?ref=CODIGO): se recuerda para
 // aplicarlo cuando la familia termine el registro.
@@ -20,6 +21,12 @@ const queryClient = new QueryClient();
 // screen. Recovery/invite links are untouched — SetPasswordForm relies on
 // their session to let the person set a password.
 async function bootstrap() {
+  // App instalable: sin la portada pública, abre directo en el ingreso. En la
+  // web no cambia nada.
+  if (esNativa) {
+    if (window.location.pathname === "/") window.history.replaceState(null, "", "/app/login");
+    import("./lib/nativo").then((m) => m.iniciarNativo());
+  }
   const params = new URLSearchParams(window.location.hash.replace(/^#/, "") || window.location.search);
   const type = params.get("type");
   if (type === "signup" || type === "email_change") {

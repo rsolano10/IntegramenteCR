@@ -15,6 +15,7 @@ export interface ControlServicios {
   ia_familia: boolean;
   voz_proveedor: "elevenlabs" | "dispositivo";
   clara_activa: boolean;
+  push_activo: boolean;
 }
 
 const POR_DEFECTO: ControlServicios = {
@@ -29,6 +30,7 @@ const POR_DEFECTO: ControlServicios = {
   ia_familia: true,
   voz_proveedor: "elevenlabs",
   clara_activa: true,
+  push_activo: true,
 };
 
 export async function controlServicios(): Promise<ControlServicios> {
