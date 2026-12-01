@@ -1,16 +1,21 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { Logo } from "../ui/Logo";
+import { ConfianzaAcceso, PantallaAcceso } from "./PantallaAcceso";
 
-export function AuthCard({ children }: { children: ReactNode }) {
+// Marco de las pantallas de cuenta (completar la cuenta, contraseña nueva,
+// confirmar el correo): la misma pantalla de marca que el ingreso, para
+// que toda la entrada se sienta como una sola.
+export function AuthCard({
+  children,
+  titulo = "Tu cuenta, en buenas manos",
+  bajada = "La familia, la persona y el equipo profesional, en un mismo lugar.",
+}: {
+  children: ReactNode;
+  titulo?: ReactNode;
+  bajada?: ReactNode;
+}) {
   return (
-    <div className="font-sans text-tinta bg-fondo-papel min-h-screen flex items-center justify-center px-5 py-14 sm:px-8">
-      <div className="w-full max-w-[480px] bg-white border border-borde rounded-3xl p-6 sm:p-9 shadow-elevada">
-        <Link to="/" aria-label="IntegraMente en Casa, ir al inicio" className="inline-flex mb-6 no-underline">
-          <Logo size="sm" />
-        </Link>
-        {children}
-      </div>
-    </div>
+    <PantallaAcceso titulo={titulo} bajada={bajada} pie={<ConfianzaAcceso />}>
+      {children}
+    </PantallaAcceso>
   );
 }

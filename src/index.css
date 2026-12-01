@@ -585,3 +585,40 @@ html.app-ios .min-h-dvh {
 html.app-ios .h-screen {
   height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
+
+/* Acceso (ingreso y registro): las gotas del isotipo se juntan al entrar y
+   después flotan apenas. Ver src/components/auth/GotasMarca.tsx. */
+@keyframes gota-junta {
+  from { transform: translate(var(--dx, 0), var(--dy, 0)) scale(0.6); opacity: 0; }
+  to { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes gota-flota {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(0, -3px); }
+}
+.gota {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gota-junta 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both, gota-flota 6s ease-in-out 1.2s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gota { animation: none; }
+}
+/* La hoja del formulario sube desde abajo (celular y app). */
+@keyframes hoja-sube {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.hoja-sube { animation: hoja-sube 520ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .hoja-sube { animation: none; }
+}
+/* Pantallas que dibujan su propio fondo de punta a punta (acceso): sin la
+   franja ni los márgenes de la barra de estado en la app de iPhone. */
+html.app-ios body:has([data-pantalla-completa]) {
+  padding-top: 0 !important;
+  padding-bottom: 0;
+}
+html.app-ios body:has([data-pantalla-completa])::before {
+  display: none;
+}

@@ -13,7 +13,7 @@ export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export function emailIssue(email: string): string | null {
   const v = email.trim();
   if (!v) return "Escribí tu correo electrónico.";
-  if (!EMAIL_PATTERN.test(v)) return "Ese correo no parece válido — revisá que tenga @ y un dominio (ej. nombre@correo.com).";
+  if (!EMAIL_PATTERN.test(v)) return "Ese correo no parece válido: revisá que tenga @ y un dominio (por ejemplo, nombre@correo.com).";
   return null;
 }
 

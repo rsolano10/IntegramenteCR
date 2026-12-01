@@ -62,7 +62,7 @@ function EnlaceInvalido({ expired }: { expired: boolean }) {
     setMsg(
       error
         ? { ok: false, text: authErrorMessage(error, "No pudimos reenviarlo. Probá de nuevo en un minuto.") }
-        : { ok: true, text: `Listo — te enviamos un enlace nuevo a ${email.trim()}.` },
+        : { ok: true, text: `Listo: te enviamos un enlace nuevo a ${email.trim()}.` },
     );
   }
 
@@ -72,7 +72,7 @@ function EnlaceInvalido({ expired }: { expired: boolean }) {
         {expired ? "Este enlace ya se usó o venció" : "Este enlace no es válido"}
       </h1>
       <p className="text-base leading-relaxed text-tinta-suave m-0 mb-6">
-        Si ya habías confirmado tu correo, simplemente iniciá sesión. Si no, te mandamos un enlace nuevo — solo funciona una vez y vence
+        Si ya habías confirmado tu correo, simplemente iniciá sesión. Si no, te mandamos un enlace nuevo: solo funciona una vez y vence
         en una hora.
       </p>
       <div className="grid gap-4">
@@ -86,12 +86,12 @@ function EnlaceInvalido({ expired }: { expired: boolean }) {
           error={touched ? (emailError ?? undefined) : undefined}
           placeholder="nombre@correo.com"
         />
-        <Button variant="ink" fullWidth onClick={resend} disabled={loading}>
+        <Button variant="principal" fullWidth onClick={resend} disabled={loading}>
           {loading ? "Enviando…" : "Enviarme un enlace nuevo"}
         </Button>
         {msg && <p className={`m-0 text-[14px] ${msg.ok ? "text-semaforo-verde-texto" : "text-alerta-texto"}`}>{msg.text}</p>}
         <Link to="/ingresar" className="text-[15px] text-verde-profundo justify-self-start">
-          Ya confirmé — iniciar sesión
+          Ya confirmé, iniciar sesión
         </Link>
       </div>
     </AuthCard>

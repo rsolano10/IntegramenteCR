@@ -234,6 +234,9 @@ export function AppHeader() {
   // avatar con el nombre de la persona del programa (el resto, en el menú).
   // El perfil (y su edición) también, una vez terminada la inscripción;
   // durante la inscripción esas mismas pantallas siguen con su encabezado.
+  // El ingreso tiene su propia pantalla de marca (PantallaAcceso), sin encabezado.
+  if (pathname === "/app/login" && role === null) return null;
+
   const inscripcionHecha = !!myPatient && myPatient.programa_elegido && !myPatient.needsReregistration;
   const enAppFamilia =
     role === "familiar" && (RUTAS_FAMILIA.some((r) => pathname === r || pathname.startsWith(`${r}/`)) || (inscripcionHecha && pathname.startsWith("/app/perfil/")));

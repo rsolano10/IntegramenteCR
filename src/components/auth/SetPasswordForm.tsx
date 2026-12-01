@@ -76,7 +76,7 @@ export function SetPasswordForm({ title, subtitle, cta }: { title: string; subti
           )}
         </label>
         {error && <p className="m-0 text-[14px] text-alerta-texto">{error}</p>}
-        <Button variant="ink" fullWidth onClick={submit} disabled={loading || !password || !confirm}>
+        <Button variant="principal" fullWidth onClick={submit} disabled={loading || !password || !confirm}>
           {loading ? "Guardando…" : cta}
         </Button>
       </div>
