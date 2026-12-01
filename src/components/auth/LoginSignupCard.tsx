@@ -325,7 +325,8 @@ export function LoginSignupCard({
             )}
           </div>
 
-          <p className="m-0 mt-6 text-center text-[14.5px] text-tinta-suave">
+          {/* Escritorio: cambiar de modo con texto y la tarjeta de pacientes. */}
+          <p className="hidden lg:block m-0 mt-6 text-center text-[14.5px] text-tinta-suave">
             {isRegister ? "¿Ya tenés cuenta? " : "¿Primera vez? "}
             <button
               type="button"
@@ -340,7 +341,7 @@ export function LoginSignupCard({
             href={whatsappHome.accesoPaciente}
             target="_blank"
             rel="noreferrer"
-            className="mt-6 flex items-center gap-3 rounded-2xl bg-white border border-borde px-4 py-3.5 no-underline hover:border-verde-serenidad transition-colors"
+            className="hidden lg:flex mt-6 items-center gap-3 rounded-2xl bg-white border border-borde px-4 py-3.5 no-underline hover:border-verde-serenidad transition-colors"
           >
             <span aria-hidden="true" className="w-10 h-10 shrink-0 rounded-full bg-[#e7f7ec] text-[#1fa855] inline-flex items-center justify-center">
               <WhatsAppIcon size={20} />
@@ -353,6 +354,15 @@ export function LoginSignupCard({
               <path d="M9 6l6 6-6 6" />
             </svg>
           </a>
+
+          {/* Celular y app: una sola línea, para que todo entre sin scroll. */}
+          <p className="lg:hidden m-0 mt-5 text-center text-[13.5px] text-tinta-tenue">
+            ¿Ya sos paciente?{" "}
+            <a href={whatsappHome.accesoPaciente} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-verde-profundo no-underline">
+              <WhatsAppIcon size={14} className="text-[#1fa855]" />
+              Escribinos
+            </a>
+          </p>
         </>
       )}
     </>
