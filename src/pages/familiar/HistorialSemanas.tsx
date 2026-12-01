@@ -3,8 +3,8 @@ import { useSemanasAnteriores } from "../../lib/semanasAnteriores";
 import { FilaSemana } from "../../components/familiar/FilaSemana";
 import { BotonVolver } from "../../components/ui/BotonVolver";
 
-// Historial completo de semanas anteriores (se llega desde «Ver historial
-// completo» en Mi semana). «Volver» regresa a la pantalla de la que se vino.
+// Historial completo de semanas anteriores (se llega desde «Ver semanas
+// anteriores» al final de Mi semana). «Volver» regresa a la pantalla de la que se vino.
 export function HistorialSemanas() {
   const { data: myPatient } = useMyPatient();
   const { data, isLoading } = useSemanasAnteriores(myPatient?.id, null);

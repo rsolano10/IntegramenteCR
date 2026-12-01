@@ -4,7 +4,6 @@ import { useCurrentPlanMeta, usePendingReviews, usePlan } from "../../lib/usePla
 import { weekDays } from "../../lib/planWeek";
 import type { PlanDay } from "../../lib/mockData";
 import { useSemanasAnteriores } from "../../lib/semanasAnteriores";
-import { FilaSemana } from "../../components/familiar/FilaSemana";
 import { Cargando } from "../../components/ui/Cargando";
 import { CajaAvance } from "../../components/ui/CajaAvance";
 import { TarjetaActividad } from "../../components/actividad/TarjetaActividad";
@@ -158,30 +157,21 @@ function EstaSemana({ plan, publishAt }: { plan: PlanDay[]; publishAt: string | 
   );
 }
 
-// Historial corto: las últimas 4 semanas ya terminadas. Si hay más, «Ver
-// historial completo» lleva a su pantalla (/app/historial).
-const SEMANAS_VISIBLES = 4;
+// Las semanas anteriores no se despliegan acá: al final, un enlace lleva
+// al historial completo (/app/historial), solo si hay alguna.
 function SemanasAnteriores({ patientId }: { patientId: string }) {
   const navigate = useNavigate();
-  const { data } = useSemanasAnteriores(patientId, SEMANAS_VISIBLES);
-  if (!data || data.semanas.length === 0) return null;
+  const { data } = useSemanasAnteriores(patientId, 1);
+  if (!data || data.totalAnteriores === 0) return null;
   return (
-    <section>
-      <p className="m-0 mb-3 text-[13px] tracking-[0.14em] uppercase text-tinta-suave">Semanas anteriores</p>
-      <div className="grid gap-2">
-        {data.semanas.map((s) => (
-          <FilaSemana key={s.id} semana={s} />
-        ))}
-      </div>
-      {data.totalAnteriores > SEMANAS_VISIBLES && (
-        <button
-          type="button"
-          onClick={() => navigate("/app/historial")}
-          className="mt-3 inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full border-[1.5px] border-borde bg-white text-[14.5px] font-semibold text-verde-profundo cursor-pointer hover:border-verde-serenidad focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
-        >
-          Ver historial completo ({data.totalAnteriores} semanas) <span aria-hidden="true">→</span>
-        </button>
-      )}
+    <section className="flex justify-center">
+      <button
+        type="button"
+        onClick={() => navigate("/app/historial")}
+        className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full border-[1.5px] border-borde bg-white text-[14.5px] font-semibold text-verde-profundo cursor-pointer hover:border-verde-serenidad focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+      >
+        Ver semanas anteriores <span aria-hidden="true">→</span>
+      </button>
     </section>
   );
 }

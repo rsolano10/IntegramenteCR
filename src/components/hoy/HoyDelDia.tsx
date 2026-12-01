@@ -100,7 +100,7 @@ export function LineaDelDia({ tasks, size = "compact", rutaActividad }: { tasks:
 export function EnlaceExtras({ to }: { to: string }) {
   return (
     <Link to={to} className="inline-flex items-center gap-1.5 min-h-11 text-[15px] font-semibold text-verde-profundo underline decoration-verde-serenidad/50 underline-offset-4 hover:decoration-verde-profundo">
-      ¿Con ganas de más? Ver actividades extra
+      ¿Con ganas de más?
       <span aria-hidden="true">›</span>
     </Link>
   );
