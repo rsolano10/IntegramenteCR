@@ -549,24 +549,33 @@
    de la app; la web no lo usa): la página ocupa toda la pantalla y acá se
    deja el lugar de la muesca y de la barra de inicio. */
 html.app-ios body {
-  padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
 }
-/* Franja fija bajo la barra de estado: lo que se desplaza no pasa por debajo
-   de la hora y la batería. */
-html.app-ios body::before {
+/* El encabezado de la página sube detrás de la hora y la batería con su
+   propio color (el borde transparente muestra el fondo del encabezado). */
+html.app-ios header.sticky.top-0 {
+  border-top: env(safe-area-inset-top) solid transparent;
+}
+/* Pantallas sin encabezado: el lugar de la barra de estado con una franja. */
+html.app-ios body:not(:has(header.sticky.top-0)) {
+  padding-top: env(safe-area-inset-top);
+}
+html.app-ios body:not(:has(header.sticky.top-0))::before {
   content: "";
   position: fixed;
   inset: 0 0 auto;
   height: env(safe-area-inset-top);
-  background: #ffffff;
+  background: var(--color-fondo-papel);
   z-index: 60;
-}
-html.app-ios .sticky.top-0 {
-  top: env(safe-area-inset-top);
 }
 html.app-ios .fixed.bottom-0 {
   padding-bottom: env(safe-area-inset-bottom);
+}
+/* Las ventanas que suben desde abajo dejan lugar a la barra de inicio. */
+html.app-ios [role="dialog"]::after {
+  content: "";
+  display: block;
+  height: env(safe-area-inset-bottom);
 }
 /* «Pantalla completa» descontando esas zonas: sin scroll de más. */
 html.app-ios .min-h-screen,

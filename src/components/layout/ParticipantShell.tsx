@@ -1,4 +1,5 @@
 import { olvidarPush } from "../../lib/push";
+import { esNativa } from "../../lib/plataforma";
 import { borrarAvisos } from "../../lib/avisosLocales";
 import { useRef, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -72,6 +73,12 @@ function AvatarMenu() {
 
   async function doLogout() {
     await Promise.all([olvidarPush(), borrarAvisos()]);
+    if (esNativa) {
+      resetSessionState();
+      await supabase.auth.signOut();
+      navigate("/app/login", { replace: true });
+      return;
+    }
     navigate("/");
     resetSessionState();
     await supabase.auth.signOut();

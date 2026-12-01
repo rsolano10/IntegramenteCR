@@ -15,9 +15,11 @@ import { elegirPacienteActivo } from "./pacienteActivo";
 
 const CANAL = "recordatorios";
 
-async function plugin() {
-  const { LocalNotifications } = await import("@capacitor/local-notifications");
-  return LocalNotifications;
+// Se devuelve el módulo, nunca el complemento: un complemento de Capacitor
+// devuelto desde una función async se toma como promesa (su «then» no
+// existe en el teléfono) y la llamada fallaba en silencio.
+async function modulo() {
+  return import("@capacitor/local-notifications");
 }
 
 let iniciado = false;
@@ -27,7 +29,7 @@ let enCurso: Promise<void> | null = null;
 async function iniciar() {
   if (iniciado) return;
   iniciado = true;
-  const LN = await plugin();
+  const { LocalNotifications: LN } = await modulo();
   if (plataforma === "android") {
     await LN.createChannel({ id: CANAL, name: "Recordatorios de actividades", importance: 4, visibility: 1 }).catch(() => {});
   }
@@ -76,7 +78,7 @@ export async function reprogramarAvisos() {
   enCurso = (async () => {
     try {
       await iniciar();
-      const LN = await plugin();
+      const { LocalNotifications: LN } = await modulo();
       const avisos = await calcular();
       const pendientes = await LN.getPending();
       if (pendientes.notifications.length) await LN.cancel({ notifications: pendientes.notifications.map((n) => ({ id: n.id })) });
@@ -107,7 +109,7 @@ export async function reprogramarAvisos() {
 export async function borrarAvisos() {
   if (!esNativa) return;
   try {
-    const LN = await plugin();
+    const { LocalNotifications: LN } = await modulo();
     const pendientes = await LN.getPending();
     if (pendientes.notifications.length) await LN.cancel({ notifications: pendientes.notifications.map((n) => ({ id: n.id })) });
   } catch {

@@ -174,7 +174,8 @@ function CarruselProgramas({ nombres, inicial, children }: { nombres: string[]; 
     el.scrollTo({ left: k * el.clientWidth, behavior: "smooth" });
   };
   // Flechas a los costados del cuadro, centradas en su alto; la que no
-  // lleva a ningún lado se esconde.
+  // lleva a ningún lado se esconde. En celular no van (quedaban flotando
+  // sobre el borde de una tarjeta alta): se desliza con el dedo o los puntos.
   const flecha = (dir: -1 | 1) => {
     const fin = dir < 0 ? actual === 0 : actual === nombres.length - 1;
     return (
@@ -183,7 +184,7 @@ function CarruselProgramas({ nombres, inicial, children }: { nombres: string[]; 
         onClick={() => ir(actual + dir)}
         disabled={fin}
         aria-label={dir < 0 ? "Programa anterior" : "Programa siguiente"}
-        className={`absolute top-1/2 z-10 w-11 h-11 rounded-full border border-borde bg-white text-verde-profundo inline-flex items-center justify-center cursor-pointer shadow-[0_8px_20px_-8px_rgba(31,51,56,0.45)] hover:border-verde-serenidad transition-opacity duration-200 ${
+        className={`absolute top-1/2 z-10 w-11 h-11 rounded-full border border-borde bg-white text-verde-profundo hidden sm:inline-flex items-center justify-center cursor-pointer shadow-[0_8px_20px_-8px_rgba(31,51,56,0.45)] hover:border-verde-serenidad transition-opacity duration-200 ${
           dir < 0 ? "left-0 -translate-x-1/2" : "right-0 translate-x-1/2"
         } -translate-y-1/2 ${fin ? "opacity-0 pointer-events-none" : "opacity-100"}`}
       >

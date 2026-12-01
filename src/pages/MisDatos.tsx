@@ -10,6 +10,7 @@ import { useMiReferidor } from "../lib/referidos";
 import { abrirVentanaCuenta } from "../lib/abrirCuenta";
 import { waEquipo } from "../lib/whatsapp";
 import { useAccionEliminacion, useEliminacionProgramada } from "../lib/misDatos";
+import { puedeImprimir } from "../lib/plataforma";
 import { CONSENTIMIENTOS, consentimientosDeRol, useMisConsentimientos, useRegistrarConsentimientos, type RolCuenta } from "../lib/consentimientos";
 
 // Mis datos y permisos: los derechos de la Ley 8968 en autoservicio, sin
@@ -108,7 +109,7 @@ export function MisDatos() {
         <Tarjeta
           icono={<IconoDoc />}
           titulo="Ver todo lo que tenemos"
-          texto="Un informe para leer, imprimir o guardar como PDF. Incluye las notas del equipo."
+          texto={`Un informe para leer, ${puedeImprimir ? "imprimir o guardar como PDF" : "guardar o compartir"}. Incluye las notas del equipo.`}
         >
           <Link
             to="/app/mis-datos/informe"

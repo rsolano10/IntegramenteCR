@@ -67,16 +67,26 @@ export function Modal({
         onClick={(e) => e.stopPropagation()}
         className={`relative w-full ${sizeClass} max-h-[85vh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl ${bare ? "p-0" : "p-6 sm:p-7"} shadow-elevada ${toneClass} ${closing ? "modal-panel-out" : "modal-panel-in"} ${className}`}
       >
-        <button
-          type="button"
-          onClick={requestClose}
-          aria-label="Cerrar"
-          className={`${bare ? "absolute top-4 right-4 z-10 bg-white/85 backdrop-blur" : "float-right -mt-1 -mr-1 bg-campo"} w-9 h-9 inline-flex items-center justify-center rounded-full text-tinta-tenue hover:bg-borde-suave hover:text-tinta transition-colors cursor-pointer`}
-        >
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-            <path d="M3.5 3.5l11 11M14.5 3.5l-11 11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-        </button>
+        {(() => {
+          const BOTON = (
+          <button
+            type="button"
+            onClick={requestClose}
+            aria-label="Cerrar"
+            className={`${bare ? "absolute top-3 right-3 sm:top-4 sm:right-4 bg-white/90 backdrop-blur shadow-sm" : "float-right -mt-1 -mr-1 bg-campo"} w-9 h-9 inline-flex items-center justify-center rounded-full text-tinta-tenue hover:bg-borde-suave hover:text-tinta transition-colors cursor-pointer`}
+          >
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M3.5 3.5l11 11M14.5 3.5l-11 11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
+          );
+          return bare ? (
+            // Ventana sin márgenes: el ✕ queda fijo arriba aunque se baje.
+            <div className="sticky top-0 z-30 h-0">{BOTON}</div>
+          ) : (
+            BOTON
+          );
+        })()}
         {children}
       </div>
     </div>

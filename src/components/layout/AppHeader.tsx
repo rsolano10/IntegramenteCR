@@ -1,4 +1,5 @@
 import { olvidarPush } from "../../lib/push";
+import { esNativa } from "../../lib/plataforma";
 import { borrarAvisos } from "../../lib/avisosLocales";
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
@@ -110,6 +111,14 @@ export function AppHeader() {
     // screen instead of home. Unmounting RouteGuard before signOut ever
     // starts its async work removes the race entirely.
     await Promise.all([olvidarPush(), borrarAvisos()]);
+    // En la app no hay portada: «/» lleva al ingreso, que con la sesión
+    // todavía abierta devolvía adentro. Primero se cierra, después se va.
+    if (esNativa) {
+      resetSessionState();
+      await supabase.auth.signOut({ scope });
+      navigate("/app/login", { replace: true });
+      return;
+    }
     navigate("/");
     resetSessionState();
     await supabase.auth.signOut({ scope });

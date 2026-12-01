@@ -45,7 +45,7 @@ export function ChipMarca({ children }: { children: ReactNode }) {
 
 export function PestanasMarca<T extends string>({ tabs, tab, onTab }: { tabs: { id: T; label: string }[]; tab: T; onTab: (t: T) => void }) {
   return (
-    <div role="tablist" className="sticky top-0 z-[1] flex sm:gap-1 px-2 sm:px-6 border-b border-borde bg-campo">
+    <div role="tablist" className="sticky top-0 z-[1] flex sm:gap-1 pl-2 pr-12 sm:px-6 border-b border-borde bg-campo">
       {tabs.map((t) => (
         <button
           key={t.id}
@@ -53,7 +53,7 @@ export function PestanasMarca<T extends string>({ tabs, tab, onTab }: { tabs: { 
           role="tab"
           aria-selected={tab === t.id}
           onClick={() => onTab(t.id)}
-          className={`flex-1 sm:flex-none px-1.5 sm:px-3 py-3.5 text-[14px] sm:text-[15px] font-semibold whitespace-nowrap border-b-[2.5px] -mb-px cursor-pointer transition-colors ${
+          className={`flex-1 sm:flex-none px-1 sm:px-3 py-3.5 text-[13px] sm:text-[15px] font-semibold whitespace-nowrap border-b-[2.5px] -mb-px cursor-pointer transition-colors ${
             tab === t.id ? "border-verde-profundo text-tinta" : "border-transparent text-tinta-tenue hover:text-tinta"
           }`}
         >

@@ -21,8 +21,9 @@ export function Revision() {
   const revisionBase = isParticipante ? "/app/participante/revision" : "/app/revision";
   const resumenBase = isParticipante ? "/app/participante/resumen" : "/app/resumen";
 
-  const { data: myPatient } = useMyPatient();
-  const { data: pending, isLoading: loadingPending } = usePendingReviews(myPatient?.id);
+  const { data: myPatient, isPending: cargandoPersona } = useMyPatient();
+  const { data: pending, isPending: pendienteSinDatos } = usePendingReviews(myPatient?.id);
+  const loadingPending = cargandoPersona || (!!myPatient && pendienteSinDatos);
   const submitWeekReview = useSubmitWeekReview(myPatient?.id);
 
   const weekMood = useAppStore((s) => s.weekMood);
