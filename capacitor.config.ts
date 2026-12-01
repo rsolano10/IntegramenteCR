@@ -27,9 +27,12 @@ const config: CapacitorConfig = {
       showSpinner: false,
     },
     StatusBar: {
-      // Android: la app empieza debajo de la barra de estado, que toma el
-      // blanco del encabezado con letras oscuras.
-      overlaysWebView: false,
+      // iPhone: la app ocupa toda la pantalla, también detrás de la isla
+      // dinámica (con false iOS achica la app y deja un hueco en blanco
+      // arriba); el lugar de la hora y la batería lo pone el CSS
+      // (html.app-ios). En Android se pide lo contrario al arrancar
+      // (src/lib/nativo.ts): la app empieza debajo de la barra de estado.
+      overlaysWebView: true,
       style: "LIGHT",
       backgroundColor: "#ffffff",
     },

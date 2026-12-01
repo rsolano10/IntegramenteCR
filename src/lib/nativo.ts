@@ -20,7 +20,11 @@ export async function iniciarNativo() {
 
   try {
     await StatusBar.setStyle({ style: Style.Light });
-    if (plataforma === "android") await StatusBar.setBackgroundColor({ color: "#ffffff" });
+    if (plataforma === "android") {
+      // Android: debajo de la barra de estado, que toma el blanco del encabezado.
+      await StatusBar.setOverlaysWebView({ overlay: false });
+      await StatusBar.setBackgroundColor({ color: "#ffffff" });
+    }
   } catch {
     // Sin barra de estado configurable (no es grave).
   }
