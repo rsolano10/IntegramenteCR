@@ -16,7 +16,6 @@ export function irARuta(ruta: string) {
 
 export async function iniciarNativo() {
   if (!esNativa) return;
-  document.documentElement.classList.add("app-nativa", `app-${plataforma}`);
   const [{ App }, { StatusBar, Style }, { SplashScreen }] = await Promise.all([import("@capacitor/app"), import("@capacitor/status-bar"), import("@capacitor/splash-screen")]);
 
   try {

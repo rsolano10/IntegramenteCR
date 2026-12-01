@@ -10,10 +10,11 @@ const config: CapacitorConfig = {
   webDir: "dist",
   backgroundColor: "#f7f4e9",
   ios: {
-    // El contenido respeta la muesca y la barra de inicio del iPhone sin
-    // tocar el CSS de la web.
-    contentInset: "always",
-    backgroundColor: "#f7f4e9",
+    // La app ocupa toda la pantalla; el espacio de la muesca y de la barra
+    // de inicio lo pone el CSS solo dentro de la app (html.app-ios, ver
+    // src/index.css). Con "always" la página quedaba con scroll de más.
+    contentInset: "never",
+    backgroundColor: "#ffffff",
   },
   android: {
     backgroundColor: "#f7f4e9",

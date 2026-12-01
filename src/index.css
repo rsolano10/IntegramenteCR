@@ -544,3 +544,35 @@
     background: #fff;
   }
 }
+
+/* App instalable en iPhone (html.app-ios, lo pone src/main.tsx solo dentro
+   de la app; la web no lo usa): la página ocupa toda la pantalla y acá se
+   deja el lugar de la muesca y de la barra de inicio. */
+html.app-ios body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+/* Franja fija bajo la barra de estado: lo que se desplaza no pasa por debajo
+   de la hora y la batería. */
+html.app-ios body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
+  background: #ffffff;
+  z-index: 60;
+}
+html.app-ios .sticky.top-0 {
+  top: env(safe-area-inset-top);
+}
+html.app-ios .fixed.bottom-0 {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+/* «Pantalla completa» descontando esas zonas: sin scroll de más. */
+html.app-ios .min-h-screen,
+html.app-ios .min-h-dvh {
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+html.app-ios .h-screen {
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}

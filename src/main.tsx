@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "./index.css";
 import { App } from "./App.tsx";
 import { guardarReferidoDeUrl } from "./lib/referidos";
-import { esNativa } from "./lib/plataforma";
+import { esNativa, plataforma } from "./lib/plataforma";
 
 // El enlace de un profesional referidor (?ref=CODIGO): se recuerda para
 // aplicarlo cuando la familia termine el registro.
@@ -24,6 +24,10 @@ async function bootstrap() {
   // App instalable: sin la portada pública, abre directo en el ingreso. En la
   // web no cambia nada.
   if (esNativa) {
+    // Antes de dibujar: la clase de plataforma (CSS solo de la app) y la
+    // pantalla completa (las zonas seguras las pone el CSS).
+    document.documentElement.classList.add("app-nativa", `app-${plataforma}`);
+    document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1.0, viewport-fit=cover");
     if (window.location.pathname === "/") window.history.replaceState(null, "", "/app/login");
     import("./lib/nativo").then((m) => m.iniciarNativo());
   }
