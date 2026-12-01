@@ -107,27 +107,6 @@ export function PantallaAcceso({
   );
 }
 
-// La línea de confianza de abajo.
-export function ConfianzaAcceso() {
-  return (
-    <ul className="m-0 p-0 list-none flex flex-wrap justify-center gap-x-5 gap-y-2 text-[12.5px] text-tinta-tenue">
-      <li className="inline-flex items-center gap-1.5">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <rect x="4" y="10" width="16" height="11" rx="2.5" />
-          <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-        </svg>
-        Tus datos protegidos (Ley 8968)
-      </li>
-      <li className="inline-flex items-center gap-1.5">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z" />
-        </svg>
-        Equipo profesional en Costa Rica
-      </li>
-    </ul>
-  );
-}
-
 // La tarjeta cambia de alto con una transición (al pasar de «Iniciar
 // sesión» a «Crear cuenta»), sin que nada salte. Solo en escritorio: en el
 // celular el formulario es parte de la hoja y crece hacia abajo.

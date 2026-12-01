@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LoginSignupCard, type ParaQuien } from "./LoginSignupCard";
-import { ConfianzaAcceso, PantallaAcceso } from "./PantallaAcceso";
+import { PantallaAcceso } from "./PantallaAcceso";
 
 // Ingreso y registro en la misma pantalla de marca (web y app): el titular
 // acompaña lo que la persona está haciendo.
@@ -14,7 +14,6 @@ export function Acceso({ defaultMode = "login", defaultPara }: { defaultMode?: "
           ? "Un plan semanal armado por profesionales, para acompañar en casa."
           : "Saber qué hacer hoy, sin improvisar."
       }
-      pie={<ConfianzaAcceso />}
     >
       <LoginSignupCard defaultMode={defaultMode} defaultPara={defaultPara} onModo={setModo} />
     </PantallaAcceso>

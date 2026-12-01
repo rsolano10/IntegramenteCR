@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ConfianzaAcceso, PantallaAcceso } from "./PantallaAcceso";
+import { PantallaAcceso } from "./PantallaAcceso";
 
 // Marco de las pantallas de cuenta (completar la cuenta, contraseña nueva,
 // confirmar el correo): la misma pantalla de marca que el ingreso, para
@@ -14,7 +14,7 @@ export function AuthCard({
   bajada?: ReactNode;
 }) {
   return (
-    <PantallaAcceso titulo={titulo} bajada={bajada} pie={<ConfianzaAcceso />}>
+    <PantallaAcceso titulo={titulo} bajada={bajada}>
       {children}
     </PantallaAcceso>
   );
