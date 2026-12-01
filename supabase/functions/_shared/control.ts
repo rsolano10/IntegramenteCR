@@ -15,9 +15,13 @@ export interface ControlServicios {
   ia_familia: boolean;
   voz_proveedor: "elevenlabs" | "dispositivo";
   clara_activa: boolean;
+  // Avisos de la app del teléfono (rediseño 2026-12-02): el interruptor
+  // general y uno por tipo de aviso.
   push_activo: boolean;
-  // Avisos de la app: en el teléfono, por push o ambos.
-  avisos_app_modo: "local" | "push" | "ambos";
+  app_resumen: boolean;
+  app_actividad: boolean;
+  app_cierre: boolean;
+  app_semana: boolean;
 }
 
 const POR_DEFECTO: ControlServicios = {
@@ -33,7 +37,10 @@ const POR_DEFECTO: ControlServicios = {
   voz_proveedor: "elevenlabs",
   clara_activa: true,
   push_activo: true,
-  avisos_app_modo: "local",
+  app_resumen: true,
+  app_actividad: true,
+  app_cierre: true,
+  app_semana: true,
 };
 
 export async function controlServicios(): Promise<ControlServicios> {

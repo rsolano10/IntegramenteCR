@@ -1,19 +1,19 @@
 import { esNativa, plataforma } from "./plataforma";
 import { irARuta } from "./nativo";
 import { supabase } from "./supabase";
-import { HORIZONTE_DIAS, construirAvisos, pendientesDeHoy, type Aviso, type PersonaConPlanes, type Servicios } from "./avisosPlan";
+import { HORIZONTE_DIAS, PREFERENCIAS_POR_DEFECTO, construirAvisos, pendientesDeHoy, type Aviso, type PersonaConPlanes, type Preferencias, type Servicios } from "./avisosPlan";
 import { elegirPacienteActivo } from "./pacienteActivo";
 
-// Avisos locales de la app instalable: al abrir la app (o volver a ella, o
-// registrar una actividad), el teléfono programa sus propios recordatorios
-// con lo que ya sabe de las semanas publicadas. Mismos momentos y textos
-// que WhatsApp: 8:00 a.m. y 2:45 p.m. con la siguiente actividad pendiente
-// del día y 7:00 p.m. con qué preparar para mañana. El último día de la
-// última semana, un respaldo para abrir la app y ver la próxima.
-// Se usa en modo «local» y «ambos» (Administración → Servicios). La web no
-// usa nada de esto.
+// Avisos del teléfono (app instalable): al abrir la app, al volver a ella y
+// al registrar una actividad, el teléfono programa sus propios avisos con
+// lo que sabe de las semanas publicadas: el resumen de la mañana, cada
+// actividad a su hora (con [Empezar] y [En 30 min]) y el cierre del día.
+// El cálculo, con tests, está en avisosPlan.ts. Push queda para lo que
+// cambia (push.ts) y WhatsApp se calla mientras la app avise.
+// La web no usa nada de esto.
 
 const CANAL = "recordatorios";
+const POSPONER_MIN = 30;
 
 // Se devuelve el módulo, nunca el complemento: un complemento de Capacitor
 // devuelto desde una función async se toma como promesa (su «then» no
@@ -25,7 +25,17 @@ async function modulo() {
 let iniciado = false;
 let enCurso: Promise<void> | null = null;
 
-// Escucha el toque en un aviso y la vuelta a la app (una sola vez).
+// Qué se hace con los avisos, para saber si sirven (sin contenido).
+export function registrarEventoAviso(origen: "local" | "push", tipo: string | undefined, accion: "abrir" | "empezar" | "posponer") {
+  supabase.rpc("registrar_evento_aviso", { p_origen: origen, p_tipo: tipo ?? "otro", p_accion: accion }).then(
+    () => {},
+    () => {},
+  );
+}
+
+type ExtraAviso = Aviso["extra"];
+
+// Escucha los toques y botones de los avisos y la vuelta a la app (una sola vez).
 async function iniciar() {
   if (iniciado) return;
   iniciado = true;
@@ -33,10 +43,30 @@ async function iniciar() {
   if (plataforma === "android") {
     await LN.createChannel({ id: CANAL, name: "Recordatorios de actividades", importance: 4, visibility: 1 }).catch(() => {});
   }
-  await LN.addListener("localNotificationActionPerformed", ({ notification }) => {
-    const extra = notification.extra as { ruta?: string; patientId?: string } | undefined;
-    const uid = supabase.auth.getSession().then(({ data }) => data.session?.user.id ?? null);
-    uid.then((u) => {
+  // Los botones. Los dos abren la app: así funcionan siempre, aunque el
+  // teléfono la haya cerrado (un botón «de fondo» no siempre llega a correr).
+  await LN.registerActionTypes({
+    types: [
+      {
+        id: "actividad",
+        actions: [
+          { id: "empezar", title: "Empezar", foreground: true },
+          { id: "posponer", title: `En ${POSPONER_MIN} min`, foreground: true },
+        ],
+      },
+      { id: "actividad-simple", actions: [{ id: "empezar", title: "Empezar", foreground: true }] },
+    ],
+  }).catch(() => {});
+  await LN.addListener("localNotificationActionPerformed", ({ actionId, notification }) => {
+    const extra = notification.extra as ExtraAviso | undefined;
+    if (actionId === "posponer") {
+      registrarEventoAviso("local", extra?.tipo, "posponer");
+      posponer(notification.title ?? "", notification.body ?? "", extra).catch(() => {});
+      return;
+    }
+    registrarEventoAviso("local", extra?.tipo, actionId === "empezar" ? "empezar" : "abrir");
+    supabase.auth.getSession().then(({ data }) => {
+      const u = data.session?.user.id ?? null;
       if (u && extra?.patientId) elegirPacienteActivo(u, extra.patientId);
       if (extra?.ruta) irARuta(extra.ruta);
     });
@@ -50,24 +80,62 @@ async function iniciar() {
   });
 }
 
-async function calcular(): Promise<{ avisos: Aviso[] | null; pendientesHoy: number }> {
-  const { data: serv } = await supabase.rpc("servicios_activos");
+// «En 30 min»: el mismo aviso, media hora después. La app queda abierta en
+// Hoy con la confirmación (ver AvisoPospuesto).
+async function posponer(titulo: string, cuerpo: string, extra: ExtraAviso | undefined) {
+  const { LocalNotifications: LN } = await modulo();
+  const at = new Date(Date.now() + POSPONER_MIN * 60_000);
+  await LN.schedule({
+    notifications: [
+      {
+        id: extra?.posponerId ?? Math.floor(Math.random() * 1_000_000_000),
+        title: titulo.replace(/^(Ahora|En 15 minutos): /, ""),
+        body: cuerpo,
+        schedule: { at, allowWhileIdle: true },
+        extra,
+        actionTypeId: "actividad",
+        threadIdentifier: extra?.patientId ? `persona-${extra.patientId}` : undefined,
+        group: extra?.patientId ? `persona-${extra.patientId}` : undefined,
+        channelId: plataforma === "android" ? CANAL : undefined,
+        smallIcon: "ic_stat_aviso",
+        iconColor: "#3f6a70",
+      },
+    ],
+  });
+  const hora = at.toLocaleTimeString("es-CR", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s?a\.?\s?m\.?/i, " a.m.").replace(/\s?p\.?\s?m\.?/i, " p.m.");
+  window.dispatchEvent(new CustomEvent("avisos:pospuesto", { detail: { hora } }));
+}
+
+interface PreferenciasServidor extends Preferencias {
+  avisos_participante: Record<string, boolean>;
+}
+
+async function calcular(): Promise<{ avisos: Aviso[] | null; pendientesHoy: number; hechas: Set<string> }> {
+  const [{ data: serv }, { data: pref }, { data: personas }] = await Promise.all([
+    supabase.rpc("servicios_activos"),
+    supabase.rpc("preferencias_avisos"),
+    supabase.rpc("my_patients"),
+  ]);
   const s = (serv ?? {}) as Servicios;
+  const pr = (pref ?? null) as PreferenciasServidor | null;
+  const prefs: Preferencias = pr ? { resumen: pr.resumen, actividad: pr.actividad, cierre: pr.cierre, anticipacion: pr.anticipacion === 15 ? 15 : 0, canal: pr.canal } : PREFERENCIAS_POR_DEFECTO;
   const ahora = new Date();
-  const { data: personas } = await supabase.rpc("my_patients");
   const conPlanes: PersonaConPlanes[] = [];
   for (const p of (personas ?? []) as { id: string; nombre: string; relation: string }[]) {
     const { data: planes } = await supabase
       .from("plans")
-      .select("id, publish_at, plan_tasks(id, dia, hora, titulo, estado, media_resources(materiales))")
+      .select("id, publish_at, plan_tasks(id, dia, hora, titulo, estado, duracion, media_resources(materiales))")
       .eq("patient_id", p.id)
       .eq("status", "published")
       .gte("publish_at", new Date(ahora.getTime() - 9 * 86400_000).toISOString())
-      .lte("publish_at", new Date(ahora.getTime() + HORIZONTE_DIAS * 86400_000).toISOString())
+      .lte("publish_at", new Date(ahora.getTime() + (HORIZONTE_DIAS + 1) * 86400_000).toISOString())
       .order("publish_at", { ascending: true });
-    conPlanes.push({ ...p, planes: (planes ?? []) as PersonaConPlanes["planes"] });
+    conPlanes.push({ ...p, avisos_participante: pr?.avisos_participante?.[p.id] ?? true, planes: (planes ?? []) as PersonaConPlanes["planes"] });
   }
-  return { avisos: construirAvisos(s, conPlanes, ahora), pendientesHoy: pendientesDeHoy(conPlanes, ahora) };
+  const hechas = new Set(
+    conPlanes.flatMap((p) => p.planes.flatMap((pl) => (pl.plan_tasks ?? []).filter((t) => t.estado !== "pendiente" && t.estado !== "futuro").map((t) => t.id))),
+  );
+  return { avisos: construirAvisos(s, prefs, conPlanes, ahora), pendientesHoy: pendientesDeHoy(conPlanes, ahora), hechas };
 }
 
 // El número en el ícono de la app: lo que queda sin registrar hoy. Se
@@ -90,15 +158,26 @@ export async function reprogramarAvisos() {
     try {
       await iniciar();
       const { LocalNotifications: LN } = await modulo();
-      const { avisos, pendientesHoy } = await calcular();
+      const { avisos, pendientesHoy, hechas } = await calcular();
       // El permiso se pide en el momento justo (la hoja de semana nueva o
       // Mi cuenta → Avisos), nunca de golpe al abrir la app.
       const permiso = await LN.checkPermissions();
-      if (permiso.display === "granted") await ponerNumeroIcono(pendientesHoy);
+      const conPermiso = permiso.display === "granted";
+      // El servidor sabe así que este teléfono avisa (y WhatsApp se calla);
+      // sin permiso, deja de contar como teléfono con avisos.
+      import("./push").then(({ activarPush, olvidarPush }) => (conPermiso ? activarPush() : olvidarPush())).catch(() => {});
+      if (conPermiso) await ponerNumeroIcono(pendientesHoy);
+      // Se conservan los «En 30 min» que todavía no sonaron, salvo que esa
+      // actividad ya esté registrada.
       const pendientes = await LN.getPending();
-      if (pendientes.notifications.length) await LN.cancel({ notifications: pendientes.notifications.map((n) => ({ id: n.id })) });
-      if (!avisos?.length) return;
-      if (permiso.display !== "granted") return;
+      const aCancelar = pendientes.notifications.filter((n) => {
+        const extra = n.extra as ExtraAviso | undefined;
+        if (!extra?.posponerId || extra.posponerId !== n.id) return true;
+        const tarea = extra.ruta.match(/\/actividad\/([^/]+)\//)?.[1];
+        return !!tarea && hechas.has(tarea);
+      });
+      if (aCancelar.length) await LN.cancel({ notifications: aCancelar.map((n) => ({ id: n.id })) });
+      if (!avisos?.length || !conPermiso) return;
       await LN.schedule({
         notifications: avisos.map((a) => ({
           id: a.id,
@@ -106,6 +185,9 @@ export async function reprogramarAvisos() {
           body: a.body,
           schedule: { at: a.at, allowWhileIdle: true },
           extra: a.extra,
+          actionTypeId: a.actionTypeId,
+          threadIdentifier: a.grupo,
+          group: a.grupo,
           channelId: plataforma === "android" ? CANAL : undefined,
           smallIcon: "ic_stat_aviso",
           iconColor: "#3f6a70",
@@ -139,14 +221,13 @@ export function pedirReprogramarAvisos() {
 
 export type EstadoAvisos = "activos" | "sin-pedir" | "bloqueados";
 
-// Si el teléfono puede avisar de las actividades: null en la web o cuando la
-// clínica no usa avisos en el teléfono (Administración → Servicios).
+// Si el teléfono puede avisar de las actividades: null en la web o cuando
+// la administración apagó los avisos de la app.
 export async function estadoAvisos(): Promise<EstadoAvisos | null> {
   if (!esNativa) return null;
   try {
     const { data: serv } = await supabase.rpc("servicios_activos");
-    const modo = ((serv ?? {}) as Servicios).avisos_app;
-    if (modo !== "local" && modo !== "ambos" && modo !== "push") return null;
+    if (((serv ?? {}) as Servicios).avisos_app !== "local") return null;
     const { LocalNotifications: LN } = await modulo();
     const p = await LN.checkPermissions();
     if (p.display === "granted") return "activos";
@@ -165,9 +246,8 @@ export async function activarAvisos(): Promise<EstadoAvisos | null> {
     let p = await LN.checkPermissions();
     if (p.display === "prompt" || p.display === "prompt-with-rationale") p = await LN.requestPermissions();
     if (p.display !== "granted") return p.display === "denied" ? "bloqueados" : "sin-pedir";
+    // Reprogramar también registra el teléfono para los avisos del servidor.
     await reprogramarAvisos().catch(() => {});
-    // El mismo permiso sirve para los avisos del servidor: registrar el teléfono.
-    import("./push").then(({ activarPush }) => activarPush()).catch(() => {});
     return "activos";
   } catch {
     return null;

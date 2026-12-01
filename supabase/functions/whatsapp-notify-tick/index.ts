@@ -4,6 +4,8 @@
 //   - la noche anterior (7 p.m.): qué preparar para mañana;
 //   - 8:00 a.m. y 2:45 p.m.: la siguiente actividad pendiente de hoy;
 //   - el día en que empieza una semana: que ya está disponible.
+// Respaldo de la app (rediseño 2026-12-02): no le escribe a quien tiene la
+// app con avisos activos (ver _shared/avisosApp.ts).
 //
 // Si WHATSAPP_ACCESS_TOKEN/WHATSAPP_PHONE_NUMBER_ID no están configurados
 // todavía (falta terminar el alta en Meta Business), esta función sigue
@@ -12,6 +14,7 @@
 // horas de silencio, contenido del mensaje) es verificable sin esperar el
 // token real.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { cuentasConAppActiva } from "../_shared/avisosApp.ts";
 import { controlServicios } from "../_shared/control.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -209,7 +212,16 @@ Deno.serve(async (req) => {
     (await admin.from("patient_links").select("patient_id").eq("relation", "familiar_admin")).data?.map((l) => l.patient_id as string) ?? [],
   );
 
+  // Un solo canal por persona y por momento: quien tiene la app con los
+  // avisos activos los recibe en el teléfono, no por WhatsApp (si eligió
+  // WhatsApp o hace días que no abre la app, vuelve solo).
+  const appActiva = await cuentasConAppActiva(admin, [...new Set((links ?? []).map((l) => l.profile_id as string))], ctl.push_activo);
+
   for (const link of links ?? []) {
+    if (appActiva.has(link.profile_id as string)) {
+      summary.skipped++;
+      continue;
+    }
     // Participante solo si no hay familiar: si no, le escribimos al familiar.
     if (link.relation === "participante" && conFamiliar.has(link.patient_id as string)) continue;
     summary.evaluated++;

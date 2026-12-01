@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "./supabase";
+import { avisarRegistro } from "./avisosSync";
 import { pedirReprogramarAvisos } from "./avisosLocales";
 import { vibracionSuave } from "./nativo";
 import { useSession } from "./useSession";
@@ -370,8 +371,10 @@ export function useMarkRegistro(patientId: string | undefined) {
     // App instalable: una vibración suave confirma que quedó registrada.
     vibracionSuave();
     await queryClient.invalidateQueries({ queryKey: ["plan", patientId] });
-    // App instalable: el aviso de esta actividad ya no hace falta.
+    // App instalable: el aviso de esta actividad ya no hace falta, ni en
+    // este teléfono ni en los de las otras personas de la familia.
     pedirReprogramarAvisos();
+    avisarRegistro(taskId);
   };
 }
 

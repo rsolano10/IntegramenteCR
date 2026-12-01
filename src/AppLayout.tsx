@@ -2,7 +2,7 @@
 // Se carga aparte (lazy, ver App.tsx) para que el home público no descargue
 // la aplicación completa — en celular, con datos móviles, abre bastante más rápido.
 import { AvisoSinConexion } from "./components/ui/AvisoSinConexion";
-import { activarPush, pushDisponible } from "./lib/push";
+import { AvisoPospuesto } from "./components/ui/AvisoPospuesto";
 import { reprogramarAvisos } from "./lib/avisosLocales";
 import { useEffect, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -106,13 +106,13 @@ function RouteGuard({ children }: { children: ReactNode }) {
   // cold navigation. isPending stays true until data or an error actually
   // arrives, regardless of whether a fetch is in flight yet.
   const { data: myPatient, isPending: patientLoading } = useMyPatient();
-  // App instalable: al entrar una familia, programar los avisos locales en el
-  // teléfono y, si corresponde, registrarlo para push (en la web no hace nada).
+  // App instalable: al entrar una familia, programar los avisos del teléfono
+  // (reprogramar también lo registra para los avisos del servidor si ya dio
+  // permiso). En la web no hace nada.
   const rolAvisos = session.status === "authed" ? session.profile.role : null;
   useEffect(() => {
     if (rolAvisos !== "familiar" && rolAvisos !== "paciente") return;
     reprogramarAvisos().catch(() => {});
-    if (pushDisponible) activarPush().catch(() => {});
   }, [rolAvisos]);
   // Consentimientos de la versión vigente (Ley 8968): sin ellos no se entra
   // a nada más. Ver src/lib/consentimientos.ts.
@@ -264,6 +264,7 @@ export default function AppLayout() {
     <div className="min-h-screen grid overflow-x-clip" style={{ gridTemplateRows: "auto 1fr", gridTemplateColumns: "minmax(0, 1fr)" }}>
       <AppHeader />
       <AvisoSinConexion />
+      <AvisoPospuesto />
       <RouteGuard>
       <Routes>
         <Route index element={<Navigate to="/app/login" replace />} />

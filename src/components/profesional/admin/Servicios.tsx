@@ -20,7 +20,10 @@ interface Control {
   voz_proveedor: "elevenlabs" | "dispositivo";
   clara_activa: boolean;
   push_activo: boolean;
-  avisos_app_modo: "local" | "push" | "ambos";
+  app_resumen: boolean;
+  app_actividad: boolean;
+  app_cierre: boolean;
+  app_semana: boolean;
 }
 type Campo = keyof Control;
 
@@ -96,6 +99,12 @@ export function Servicios({ detalle, tc, etiquetaMes, onAviso }: { detalle: Cost
   const set = (campo: Campo, valor: boolean | number | string, texto: string) => cambiar.mutate({ campo, valor, texto });
   const onOff = (campo: Campo, nombre: string) => (v: boolean) => set(campo, v, `${nombre}: ${v ? "encendido" : "apagado"}.`);
   const sub = "flex items-center justify-between gap-3 py-2 text-[14px] text-tinta";
+  const app = (campo: Campo, etiqueta: string, nombre: string) => (
+    <label key={campo} className={`${sub} ${c.push_activo ? "cursor-pointer" : "opacity-55"}`}>
+      <span>{etiqueta}</span>
+      <input type="checkbox" checked={c[campo] as boolean} disabled={!c.push_activo} onChange={(e) => onOff(campo, nombre)(e.target.checked)} className="w-5 h-5 accent-[#2f5d62] cursor-pointer" />
+    </label>
+  );
   const mini = (campo: Campo, etiqueta: string, nombre: string) => (
     <label className={`${sub} ${c.wa_activo ? "cursor-pointer" : "opacity-55"}`}>
       <span>{etiqueta}</span>
@@ -140,33 +149,15 @@ export function Servicios({ detalle, tc, etiquetaMes, onAviso }: { detalle: Cost
         </Interruptor>
         <Interruptor
           titulo="Avisos en la app del teléfono"
-          detalle="Para quien instaló la app: los mismos momentos que WhatsApp (mañana, tarde y noche anterior), como notificación. Sin costo por mensaje."
+          detalle="Para quien instaló la app. Cada teléfono avisa a su hora; el servidor solo avisa lo que cambia (semana nueva y cambios de la clínica). Mientras la app avise, a esa familia no le llega WhatsApp. Sin costo por mensaje."
           activo={c.push_activo ?? true}
           onCambiar={onOff("push_activo", "Avisos en la app")}
         >
-          <div className={`mt-2 border-t border-borde-suave pt-3 grid gap-2 ${c.push_activo === false ? "opacity-55 pointer-events-none" : ""}`}>
-            <PillToggle
-              value={c.avisos_app_modo ?? "local"}
-              onChange={(v) =>
-                set(
-                  "avisos_app_modo",
-                  v,
-                  v === "local" ? "Avisos: programados en cada teléfono." : v === "push" ? "Avisos: por push desde el servidor." : "Avisos: en el teléfono, y push para la semana nueva y los cambios.",
-                )
-              }
-              options={[
-                { value: "local", label: "En el teléfono" },
-                { value: "push", label: "Push" },
-                { value: "ambos", label: "Ambos" },
-              ]}
-            />
-            <span className="block text-[12.5px] leading-relaxed text-tinta-suave">
-              {(c.avisos_app_modo ?? "local") === "local"
-                ? "Cada teléfono programa sus avisos al abrir la app, con las semanas ya publicadas. No necesita cuentas ni claves. Si la clínica publica algo nuevo, el teléfono lo sabe la próxima vez que abran la app."
-                : (c.avisos_app_modo ?? "local") === "push"
-                  ? "Todos los avisos salen del servidor (necesita las claves de Apple y Google). Siempre al día, aunque no abran la app."
-                  : "Los recordatorios del día, programados en el teléfono; y por push, la semana nueva y los cambios de la clínica, para que abran la app y se actualice."}
-            </span>
+          <div className="mt-2 ml-0 sm:ml-1 grid sm:grid-cols-2 gap-x-8 border-t border-borde-suave pt-1">
+            {app("app_resumen", "Resumen de la mañana, 7:30 a.m.", "Resumen de la mañana")}
+            {app("app_actividad", "A la hora de cada actividad", "Aviso de cada actividad")}
+            {app("app_cierre", "Cierre del día, 7:00 p.m. (qué preparar)", "Cierre del día")}
+            {app("app_semana", "Semana nueva y cambios de la clínica", "Semana nueva y cambios")}
           </div>
         </Interruptor>
         <Interruptor

@@ -28,25 +28,33 @@ npm run app:sync && (cd android && ./gradlew assembleDebug)
 - Android: el botón atrás vuelve; en el inicio, cierra la app.
 - Pagos: la app no cobra; todo sigue por WhatsApp.
 
-## Avisos de la app: en el teléfono, push o ambos
+## Avisos de la app (rediseño 2026-12-02)
 
-Se elige en Administración → Servicios → «Avisos en la app del teléfono» (por defecto, **en el teléfono**).
+Cada canal hace lo que mejor hace, y **un solo canal por persona y por momento**:
 
-- **En el teléfono (local)**: al abrir la app, al volver a ella y al registrar una actividad, el teléfono reprograma sus avisos con las semanas publicadas de cada persona que acompaña la cuenta (`src/lib/avisosLocales.ts`; el cálculo, con tests, en `src/lib/avisosPlan.ts`). 8:00 a.m. y 2:45 p.m. con la siguiente actividad pendiente, 7:00 p.m. con qué preparar, y el último día de la semana un respaldo para abrir la app. Respeta los interruptores de cada momento. No necesita cuentas ni claves. Límite: si la clínica publica algo nuevo, el teléfono lo sabe la próxima vez que abran la app.
-- **Push**: todo sale del servidor (sección siguiente).
-- **Ambos**: recordatorios en el teléfono y, por push, solo la semana nueva y los cambios de la clínica (al publicar), para que abran la app y se reprogramen.
+- **El teléfono (local)** programa todo lo que tiene hora (`src/lib/avisosLocales.ts`; el cálculo, con tests, en `src/lib/avisosPlan.ts`), 7 días hacia adelante:
+  - 7:30 a.m., resumen del día (solo con 2 o más actividades, o alguna sin hora);
+  - a la hora de cada actividad (o 15 min antes), con [Empezar] y [En 30 min]; las que caen a menos de 30 min van en un solo aviso;
+  - 7:00 p.m., cierre: lo que quedó sin anotar (una línea amable) y qué dejar a mano para mañana.
+  - Nada entre 9 p.m. y 7 a.m. Agrupados por persona.
+  - El participante: solo a la hora de cada actividad (texto simple, solo [Empezar]) y qué preparar; nunca «quedó sin anotar». La familia lo puede apagar en Mi cuenta → Avisos (`patients.avisos_participante`, por defecto encendido).
+- **Push** solo para lo que cambia: semana nueva (`push-notify-tick` el día que empieza, o `admin-accounts` al publicar), cambios de la clínica en una semana en curso (`avisos-sync`, «Cambió la semana») y, en silencio, la actividad que otra persona registró o que la clínica quitó: el iPhone cancela ese aviso aunque la app esté cerrada (`AppDelegate.swift`, con los mismos ids que `avisosPlan.ts` y `_shared/avisosIds.ts`; hay un test que los compara). En Android el silencioso solo actúa con la app abierta.
+- **WhatsApp** es el respaldo: no le escribe a quien tiene un teléfono con avisos activos visto en los últimos 3 días (`_shared/avisosApp.ts`, por `push_tokens.actualizado_en`, que se renueva cada vez que la app reprograma).
+- Preferencias de cada cuenta (`preferencias_avisos`): resumen, actividad, cierre, anticipación y canal («En la app» / «Por WhatsApp»).
+- Administración → Gastos → Servicios: el interruptor general de la app y uno por tipo (resumen, actividad, cierre, semana y cambios).
+- Toques y botones quedan en `avisos_eventos` (tipo y acción, sin contenido) para medir si sirven.
 
 ## Avisos push
 
-Mismos momentos que WhatsApp (8:00 a.m., 2:45 p.m., 7:00 p.m. y semana nueva), con su propio registro (`push_log`) y su interruptor en Administración → Servicios. Función: `supabase/functions/push-notify-tick` (pg_cron cada 10 minutos). Sin las claves no envía nada.
+Solo lo que cambia (ver la sección anterior), con su propio registro (`push_log`). Funciones: `push-notify-tick` (pg_cron cada 10 minutos, semana nueva), `avisos-sync` (registros y cambios de la clínica) y `admin-accounts` (al publicar). Sin las claves no envía nada.
 
 Para activarlos:
 
 1. **iPhone: listo.** La capacidad de avisos está en `ios/App/App/App.entitlements` y las claves de Apple en Supabase (2026-12-01). `VITE_PUSH_NATIVO=0` lo apaga.
 2. **Android: listo.** `android/app/google-services.json` (proyecto Firebase integramente-en-casa-a6745) y el secreto `FCM_SERVICE_ACCOUNT` en Supabase (2026-12-01). Sin ese archivo la app se cerraría al registrarse: no borrarlo.
-3. El permiso nunca se pide al abrir la app: es el mismo de los avisos del teléfono (hoja de semana nueva o Mi cuenta → Avisos). Con el permiso dado, el teléfono se registra siempre; el servidor decide qué manda según el modo de Administración.
+3. El permiso nunca se pide al abrir la app: es el mismo de los avisos del teléfono (hoja de semana nueva o Mi cuenta → Avisos). Con el permiso dado, el teléfono se registra siempre; el servidor decide qué manda según los interruptores de Administración y las preferencias de la cuenta.
 4. El servidor prueba primero el entorno de `APNS_PRODUCTION` y, si Apple no reconoce el teléfono, el otro: sirven igual la app instalada desde Xcode y la de TestFlight.
-4. **Secretos en Supabase** (los pone el dueño de la cuenta, nunca en el código):
+5. **Secretos en Supabase** (los pone el dueño de la cuenta, nunca en el código):
    - `FCM_SERVICE_ACCOUNT`: el JSON completo de la cuenta de servicio de Firebase.
    - `APNS_KEY_P8`, `APNS_KEY_ID`, `APNS_TEAM_ID`: la clave de Apple (.p8) y sus identificadores.
    - `APNS_PRODUCTION=1` para TestFlight y la tienda (sin eso, el entorno de desarrollo de Xcode).

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../../lib/supabase";
 import { callAdminAccounts } from "../../../lib/adminAccounts";
+import { avisarCambioSemana } from "../../../lib/avisosSync";
 import { moduloLabel } from "../../../lib/mediaResources";
 import {
   addDays,
@@ -260,6 +261,8 @@ export function PlanificadorTab({
     }
     queryClient.invalidateQueries({ queryKey: ["planner-plan-tasks", planId] });
     queryClient.invalidateQueries({ queryKey: ["seguimiento-tasks", patientId] });
+    // Los teléfonos de la familia dejan de avisar esa actividad.
+    avisarCambioSemana(patientId, { quitadas: [taskId] });
   }
 
   const validDias = new Set(days.map((d) => d.dia));
@@ -421,6 +424,10 @@ export function PlanificadorTab({
       return;
     }
     let canales = "";
+    // Semana en curso sin mensaje: los teléfonos se enteran igual («Cambió
+    // la semana») y reprograman sus avisos. Una semana que todavía no
+    // empezó llega con su aviso de semana nueva.
+    if (target.kind === "plan" && !conMensaje && new Date(target.plan.publish_at).getTime() <= Date.now()) avisarCambioSemana(patientId, { agregadas: draftsInWeek.length });
     if (conMensaje) {
       if (isFirstAssignment) canales = "la app";
       try {

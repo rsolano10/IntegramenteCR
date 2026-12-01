@@ -12,6 +12,23 @@ export interface Push {
   cuerpo: string;
   // Ruta de la app a la que lleva el toque (/app/hoy/actividad/…).
   ruta?: string;
+  // Qué aviso es (para medir los toques): semana, cambio.
+  tipo?: string;
+  // La app reprograma sus avisos al recibirlo (si está abierta).
+  reprogramar?: boolean;
+  // Silencioso: no se muestra; solo cancela los avisos del teléfono con
+  // estos ids (iPhone, también con la app cerrada; ver AppDelegate.swift).
+  silencioso?: boolean;
+  cancelar?: number[];
+}
+
+// Los datos que viajan con el aviso (FCM exige textos).
+function datosDe(p: Push): Record<string, string> {
+  const d: Record<string, string> = {};
+  if (p.ruta) d.ruta = p.ruta;
+  if (p.tipo) d.tipo = p.tipo;
+  if (p.reprogramar) d.reprogramar = "1";
+  return d;
 }
 export type ResultadoPush = { ok: true } | { ok: false; error: string; tokenInvalido?: boolean };
 
@@ -54,12 +71,14 @@ async function enviarAndroid(token: string, p: Push): Promise<ResultadoPush> {
     method: "POST",
     headers: { Authorization: `Bearer ${await tokenFcm(cuenta)}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      message: {
-        token,
-        notification: { title: p.titulo, body: p.cuerpo },
-        data: p.ruta ? { ruta: p.ruta } : {},
-        android: { priority: "high", notification: { color: "#3f6a70", channel_id: "recordatorios" } },
-      },
+      message: p.silencioso
+        ? { token, data: { ...datosDe(p), reprogramar: "1", cancelar: (p.cancelar ?? []).join(",") }, android: { priority: "normal" } }
+        : {
+            token,
+            notification: { title: p.titulo, body: p.cuerpo },
+            data: datosDe(p),
+            android: { priority: "high", notification: { color: "#3f6a70", channel_id: "recordatorios" } },
+          },
     }),
   });
   if (r.ok) return { ok: true };
@@ -98,8 +117,14 @@ async function enviarIos(token: string, p: Push): Promise<ResultadoPush> {
   for (const host of hosts) {
     const r = await fetch(`https://${host}/3/device/${token}`, {
       method: "POST",
-      headers: { authorization: `bearer ${jwt}`, "apns-topic": topic, "apns-push-type": "alert", "apns-priority": "10", "Content-Type": "application/json" },
-      body: JSON.stringify({ aps: { alert: { title: p.titulo, body: p.cuerpo }, sound: "default" }, ...(p.ruta ? { ruta: p.ruta } : {}) }),
+      headers: p.silencioso
+        ? { authorization: `bearer ${jwt}`, "apns-topic": topic, "apns-push-type": "background", "apns-priority": "5", "Content-Type": "application/json" }
+        : { authorization: `bearer ${jwt}`, "apns-topic": topic, "apns-push-type": "alert", "apns-priority": "10", "Content-Type": "application/json" },
+      body: JSON.stringify(
+        p.silencioso
+          ? { aps: { "content-available": 1 }, reprogramar: "1", cancelar: (p.cancelar ?? []).map(String) }
+          : { aps: { alert: { title: p.titulo, body: p.cuerpo }, sound: "default", "thread-id": p.tipo ?? "avisos" }, ...datosDe(p) },
+      ),
     });
     if (r.ok) return { ok: true };
     const j = await r.json().catch(() => null);

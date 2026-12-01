@@ -62,7 +62,7 @@ function NuevaSemanaApp({
       <p className="m-0 mb-1 text-[12px] tracking-[0.14em] uppercase text-verde-profundo font-semibold">Semana nueva</p>
       <h2 className="font-serif font-normal text-[26px] leading-tight m-0 mb-2">La semana de {patientNombre.split(" ")[0]} ya está lista</h2>
       <p className="m-0 mb-5 text-[15px] leading-relaxed text-tinta-suave">
-        {texto} ¿Te avisamos en este teléfono? En la mañana y en la tarde, con la actividad que sigue; y la noche anterior, lo que hay que preparar.
+        {texto} ¿Te avisamos en este teléfono? A la hora de cada actividad, con un resumen en la mañana y lo que hay que preparar en la noche.
       </p>
       {resultado === "activos" ? (
         <>

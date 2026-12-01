@@ -34,8 +34,17 @@ export async function activarPush() {
       await supabase.rpc("registrar_push_token", { p_token: value, p_plataforma: plataforma });
     });
     await PushNotifications.addListener("pushNotificationActionPerformed", ({ notification }) => {
-      const ruta = (notification.data as { ruta?: string } | undefined)?.ruta;
-      if (ruta) irARuta(ruta);
+      const datos = notification.data as { ruta?: string; tipo?: string } | undefined;
+      import("./avisosLocales").then(({ registrarEventoAviso }) => registrarEventoAviso("push", datos?.tipo, "abrir")).catch(() => {});
+      if (datos?.ruta) irARuta(datos.ruta);
+    });
+    // Con la app abierta: un cambio de la semana (o una actividad que otra
+    // persona registró) reprograma los avisos del teléfono al instante. Con
+    // la app cerrada, el iPhone cancela en silencio el aviso de esa
+    // actividad (AppDelegate.swift) y el resto se reprograma al abrirla.
+    await PushNotifications.addListener("pushNotificationReceived", (notification) => {
+      const datos = notification.data as { reprogramar?: string | boolean } | undefined;
+      if (datos?.reprogramar) window.dispatchEvent(new Event("avisos:reprogramar"));
     });
     if (plataforma === "android") {
       await PushNotifications.createChannel({ id: "recordatorios", name: "Recordatorios de actividades", importance: 4, visibility: 1 }).catch(() => {});

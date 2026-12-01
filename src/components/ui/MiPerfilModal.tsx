@@ -1,5 +1,6 @@
 import { iniciales } from "../../lib/iniciales";
 import { useEstadoAvisos } from "../../lib/useEstadoAvisos";
+import { PreferenciasAvisos } from "./PreferenciasAvisos";
 import { useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -292,6 +293,7 @@ function MiPerfilContent({
               Recordatorios
             </TituloPestana>
             <AvisosTelefono />
+            {profile.role !== "paciente" && <PreferenciasAvisos />}
             <AvisosTab
               userId={user.id}
               hasPhone={!!profile.whatsapp_phone}
@@ -503,10 +505,10 @@ function AvisosTelefono() {
         <span className="block text-[15px] font-semibold text-tinta">Avisos en este teléfono</span>
         <span className="block mt-0.5 text-[13.5px] leading-relaxed text-tinta-tenue">
           {estado === "activos"
-            ? "Activos: en la mañana y en la tarde con la actividad que sigue, y la noche anterior lo que hay que preparar."
+            ? "Activos: a la hora de cada actividad, y lo que hay que preparar."
             : estado === "bloqueados"
               ? "Apagados. Activalos en Ajustes del teléfono → IntegraMente → Notificaciones."
-              : "En la mañana y en la tarde con la actividad que sigue, y la noche anterior lo que hay que preparar."}
+              : "A la hora de cada actividad, y lo que hay que preparar para el día siguiente."}
         </span>
       </span>
       {estado === "activos" ? (
@@ -576,7 +578,11 @@ function AvisosTab({
     <div className="grid gap-4">
       <SwitchRow
         title="Recordatorios por WhatsApp"
-        detail={hasPhone ? "En la mañana y antes del café de la tarde, con la próxima actividad; y la noche anterior, lo que hay que preparar." : "Agregá tu número en Mi perfil para activarlos."}
+        detail={
+          hasPhone
+            ? "En la mañana y antes del café de la tarde, con la próxima actividad; y la noche anterior, lo que hay que preparar. Si tenés la app con los avisos activos, te avisa la app y WhatsApp queda de respaldo."
+            : "Agregá tu número en Mi perfil para activarlos."
+        }
         checked={conPermisoWa && prefs.whatsapp_notifications_enabled && hasPhone}
         disabled={!hasPhone || saving || registrar.isPending}
         onChange={(v) => {

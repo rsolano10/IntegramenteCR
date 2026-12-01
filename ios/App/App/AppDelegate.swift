@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import UserNotifications
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -41,6 +42,20 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+    }
+
+    // Aviso silencioso del servidor (otra persona registró una actividad o
+    // la clínica la quitó): cancela los avisos de esa actividad que el
+    // teléfono tenía programados, aunque la app esté cerrada. Los ids son
+    // los mismos que calcula la app (src/lib/avisosPlan.ts, idActividad).
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+        guard let ids = userInfo["cancelar"] as? [Any], !ids.isEmpty else {
+            completionHandler(.noData)
+            return
+        }
+        let identificadores = ids.map { "\($0)" }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identificadores)
+        completionHandler(.newData)
     }
 
     func application(_ application: UIApplication,

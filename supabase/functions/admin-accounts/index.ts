@@ -7,6 +7,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { controlServicios } from "../_shared/control.ts";
 import { enviarPush } from "../_shared/push.ts";
+import { cuentasConAppActiva, cuentasConWhatsapp } from "../_shared/avisosApp.ts";
 import { registrarUso } from "../_shared/uso.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -682,7 +683,7 @@ async function handleNotifyPlanAssigned(admin: ReturnType<typeof createClient>, 
   // Para WhatsApp: cómo llamar a la persona y qué semana se publicó.
   const [{ data: onb }, { data: ultimoPlan }] = await Promise.all([
     admin.from("onboarding_answers").select("answers").eq("patient_id", patientId).maybeSingle(),
-    admin.from("plans").select("publish_at").eq("patient_id", patientId).eq("status", "published").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    admin.from("plans").select("id, publish_at").eq("patient_id", patientId).eq("status", "published").order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const personaWa = personaConTratamiento((onb?.answers ?? null) as Record<string, unknown> | null, patientNombre.split(" ")[0]);
   const semanaWa = ultimoPlan?.publish_at ? rangoDeSemana(ultimoPlan.publish_at as string) : "esta semana";
@@ -695,7 +696,7 @@ async function handleNotifyPlanAssigned(admin: ReturnType<typeof createClient>, 
 
   const { data: links } = await admin
     .from("patient_links")
-    .select("profile_id")
+    .select("profile_id, relation")
     .eq("patient_id", patientId)
     .in("relation", ["familiar_admin", "participante"]);
 
@@ -703,6 +704,11 @@ async function handleNotifyPlanAssigned(admin: ReturnType<typeof createClient>, 
   if (profileIds.length === 0) {
     return json({ ok: true, warning: "El plan se asignó, pero no encontramos cuentas vinculadas para avisar." });
   }
+
+  // Un solo canal: quien tiene la app con avisos activos recibe el push y
+  // no el WhatsApp (ver _shared/avisosApp.ts).
+  const ctl = await controlServicios();
+  const appActiva = await cuentasConAppActiva(admin, profileIds, ctl.push_activo);
 
   // Sin chat en la app (WhatsApp es el único canal): la bienvenida se ve
   // al entrar, como aviso de una sola vía.
@@ -736,7 +742,7 @@ async function handleNotifyPlanAssigned(admin: ReturnType<typeof createClient>, 
       if (mailError) failures.push(mailError);
       else canales.add("correo");
     }
-    const phone = !empiezaDespues && prof?.whatsapp_notifications_enabled && (await conWhatsapp(admin, profileId)) ? prof?.whatsapp_phone : null;
+    const phone = !empiezaDespues && !appActiva.has(profileId) && prof?.whatsapp_notifications_enabled && (await conWhatsapp(admin, profileId)) ? prof?.whatsapp_phone : null;
     if (phone) {
       const wa = await sendWhatsappTemplate(phone, TEMPLATE_PROGRAMA_LISTO, [waParam(nombre || "familia"), waParam(personaWa), waParam(semanaWa)]);
       if (wa.ok) canales.add("WhatsApp");
@@ -755,24 +761,41 @@ async function handleNotifyPlanAssigned(admin: ReturnType<typeof createClient>, 
     }
   }
 
-  // App instalable (modo push o ambos): un aviso al teléfono para que abra la
-  // app; al abrirla, la app reprograma sus recordatorios con lo nuevo.
-  const ctl = await controlServicios();
-  if (ctl.push_activo && ctl.avisos_app_modo !== "local") {
-    const { data: tokens } = await admin.from("push_tokens").select("token, plataforma, profile_id").in("profile_id", profileIds);
+  // App instalable: un aviso al teléfono para que abra la app; al abrirla
+  // (o al instante, si está abierta) reprograma sus avisos con lo nuevo.
+  // No a quien eligió WhatsApp, ni al teléfono del participante si la
+  // familia apagó sus avisos. Si la semana ya empezó, queda registrado para
+  // que push-notify-tick no lo repita hoy.
+  if (ctl.push_activo && ctl.app_semana) {
+    const [conWa, { data: pac }] = await Promise.all([
+      cuentasConWhatsapp(admin, profileIds),
+      admin.from("patients").select("avisos_participante").eq("id", patientId).maybeSingle(),
+    ]);
+    const participantes = new Set((links ?? []).filter((l) => l.relation === "participante").map((l) => l.profile_id as string));
+    const destino = profileIds.filter((id) => !conWa.has(id) && !(participantes.has(id) && pac?.avisos_participante === false));
+    const { data: tokens } = destino.length ? await admin.from("push_tokens").select("token, plataforma, profile_id").in("profile_id", destino) : { data: [] };
     const primer = patientNombre.split(" ")[0];
-    const aviso = {
-      titulo: primeraVez || !empiezaDespues ? `La semana de ${primer} ya está lista` : `Ya armamos la próxima semana de ${primer}`,
-      cuerpo: empiezaDespues ? `Empieza el ${desdeCuando}. Tocá para verla.` : "Tocá para ver las actividades.",
-      ruta: "/app/hoy",
-    };
-    let alguno = false;
+    const enviados = new Set<string>();
     for (const t of tokens ?? []) {
-      const r = await enviarPush(t.plataforma as string, t.token as string, aviso);
-      if (r.ok) alguno = true;
+      const propia = participantes.has(t.profile_id as string);
+      const r = await enviarPush(t.plataforma as string, t.token as string, {
+        titulo: propia
+          ? empiezaDespues ? "Ya armamos tu próxima semana" : "Tu semana ya está lista"
+          : empiezaDespues ? `Ya armamos la próxima semana de ${primer}` : `La semana de ${primer} ya está lista`,
+        cuerpo: empiezaDespues ? `Empieza el ${desdeCuando}. Tocá para verla.` : "Tocá para ver las actividades.",
+        ruta: propia ? "/app/participante/hoy" : "/app/hoy",
+        tipo: "semana",
+        reprogramar: true,
+      });
+      if (r.ok) enviados.add(t.profile_id as string);
       else if (r.tokenInvalido) await admin.from("push_tokens").delete().eq("token", t.token);
     }
-    if (alguno) canales.add("la app del teléfono");
+    if (enviados.size) canales.add("la app del teléfono");
+    if (!empiezaDespues && ultimoPlan?.id) {
+      for (const id of enviados) {
+        await admin.from("push_log").upsert({ profile_id: id, patient_id: patientId, tipo: "semana", clave: `${patientId}|${ultimoPlan.id}`, estado: "enviado" }, { onConflict: "profile_id,tipo,clave", ignoreDuplicates: true });
+      }
+    }
   }
 
   if (failures.length > 0 && !canales.has("correo")) {
