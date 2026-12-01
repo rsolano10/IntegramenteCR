@@ -144,7 +144,7 @@ export function LoginSignupCard({
   return (
     <>
       {/* Iniciar sesión / Crear cuenta: un indicador que se desliza. */}
-      <div role="tablist" aria-label="Acceso" className="relative grid grid-cols-2 p-1 mb-7 rounded-full bg-white border border-borde shadow-[0_6px_18px_-14px_rgba(31,51,56,0.5)]">
+      <div role="tablist" aria-label="Acceso" className="relative grid grid-cols-2 p-1 mb-5 lg:mb-7 rounded-full bg-white border border-borde shadow-[0_6px_18px_-14px_rgba(31,51,56,0.5)]">
         <span
           aria-hidden="true"
           className={`absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-verde-profundo shadow-[0_8px_18px_-10px_rgba(63,106,112,0.9)] transition-transform duration-300 ease-out ${isRegister ? "translate-x-full" : "translate-x-0"}`}
@@ -190,14 +190,15 @@ export function LoginSignupCard({
         </div>
       ) : (
         <>
-          <div className="mb-6">
-            <h2 className="m-0 font-serif font-normal text-[28px] leading-tight text-tinta">{isRegister ? "Creá tu cuenta" : "Entrá a tu cuenta"}</h2>
-            <p className="m-0 mt-1.5 text-[15px] leading-relaxed text-tinta-suave">
+          <div className="mb-4 lg:mb-6">
+            <h2 className="m-0 font-serif font-normal text-[26px] lg:text-[28px] leading-tight text-tinta">{isRegister ? "Creá tu cuenta" : "Entrá a tu cuenta"}</h2>
+            {/* En el celular y la app, directo al formulario. */}
+            <p className="hidden lg:block m-0 mt-1.5 text-[15px] leading-relaxed text-tinta-suave">
               {isRegister ? "En un minuto: después te hacemos unas preguntas para armar el plan." : "Con el correo y la contraseña que usaste al registrarte."}
             </p>
           </div>
 
-          <div className="grid gap-4.5">
+          <div className="grid gap-4 lg:gap-4.5">
             {isRegister && para && (
               <div className="grid gap-2">
                 <span className="text-[14px] font-semibold text-tinta-suave">¿Para quién es la cuenta?</span>

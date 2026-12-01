@@ -53,30 +53,51 @@ export function PantallaAcceso({
   );
   return (
     <div data-pantalla-completa="" className="min-h-[100dvh] bg-verde-profundo lg:bg-fondo-papel lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-      {/* Panel de marca */}
-      <aside className="relative overflow-hidden bg-verde-profundo text-white px-6 sm:px-10 pt-[calc(env(safe-area-inset-top,0px)+22px)] pb-16 lg:pb-14 lg:pt-14 lg:px-14 lg:sticky lg:top-0 lg:h-[100dvh] flex flex-col">
+      {/* Panel de marca. En el celular y la app, solo la marca (quien abre la
+          app ya sabe qué es): las gotas y el nombre, compacto, para que el
+          formulario sea lo primero que se ve. */}
+      <aside className="relative overflow-hidden bg-verde-profundo text-white px-6 sm:px-10 pt-[calc(env(safe-area-inset-top,0px)+18px)] pb-12 lg:pb-14 lg:pt-14 lg:px-14 lg:sticky lg:top-0 lg:h-[100dvh] flex flex-col">
         <div aria-hidden="true" className="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-verde-serenidad/35" />
         <div aria-hidden="true" className="absolute -left-20 bottom-[-9rem] w-72 h-72 rounded-full bg-mostaza-vital/15 lg:bottom-[-6rem]" />
-        <div className="relative flex items-center justify-between">
+
+        {/* Celular y app */}
+        {(() => {
+          const marca = (
+            <>
+              <GotasMarca tamano={68} />
+              <span className="block mt-2 font-serif text-[24px] leading-none tracking-[-0.01em] text-white">IntegraMente</span>
+              <span className="block mt-1.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#cfe2e2]">en Casa</span>
+            </>
+          );
+          const cls = "relative flex flex-col items-center text-center lg:hidden";
+          return esNativa ? (
+            <div className={cls}>{marca}</div>
+          ) : (
+            <Link to="/" aria-label="IntegraMente en Casa, ir al inicio" className={`${cls} no-underline self-center`}>
+              {marca}
+            </Link>
+          );
+        })()}
+
+        {/* Escritorio */}
+        <div className="relative hidden lg:flex items-center justify-between">
           {esNativa ? logo : (
             <Link to="/" aria-label="IntegraMente en Casa, ir al inicio" className="no-underline">
               {logo}
             </Link>
           )}
         </div>
-
-        <div className="relative mt-6 lg:mt-0 lg:flex-1 lg:flex lg:flex-col lg:justify-center lg:items-start grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 lg:gap-0">
-          <GotasMarca tamano={104} className="order-2 lg:hidden" />
-          <GotasMarca tamano={300} className="hidden lg:block lg:-ml-4 lg:mb-6" />
-          <div className="order-1 min-w-0">
+        <div className="relative hidden lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:items-start">
+          <GotasMarca tamano={300} className="-ml-4 mb-6" />
+          <div className="min-w-0">
             <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#cfe2e2]">IntegraMente en Casa</p>
-            <h1 className="m-0 mt-2 font-serif font-normal text-[30px] sm:text-[36px] lg:text-[52px] leading-[1.05] text-balance">{titulo}</h1>
-            <p className="m-0 mt-3 max-w-[30rem] text-[15px] lg:text-[17px] leading-relaxed text-[#e1ecec]">{bajada}</p>
+            <h1 className="m-0 mt-2 font-serif font-normal text-[52px] leading-[1.05] text-balance">{titulo}</h1>
+            <p className="m-0 mt-3 max-w-[30rem] text-[17px] leading-relaxed text-[#e1ecec]">{bajada}</p>
           </div>
         </div>
 
         {/* Lo que se integra: las tres gotas, con nombre. */}
-        <ul className="relative m-0 mt-8 p-0 list-none hidden sm:flex flex-wrap gap-2 lg:mt-10">
+        <ul className="relative m-0 mt-10 p-0 list-none hidden lg:flex flex-wrap gap-2">
           {PARTES.map((p) => (
             <li key={p.texto} className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-2 text-[13.5px] font-semibold">
               <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full" style={{ background: p.color }} />
@@ -87,11 +108,10 @@ export function PantallaAcceso({
       </aside>
 
       {/* El formulario: una hoja que sube en el celular, una tarjeta al lado en escritorio. */}
-      <main className="hoja-sube relative -mt-8 lg:mt-0 rounded-t-[32px] lg:rounded-none bg-fondo-papel px-5 sm:px-8 pt-7 sm:pt-9 pb-[calc(env(safe-area-inset-bottom,0px)+32px)] lg:px-14 lg:py-14 flex lg:items-center lg:justify-center min-h-[62dvh]">
+      <main className="hoja-sube relative -mt-7 lg:mt-0 rounded-t-[30px] lg:rounded-none bg-fondo-papel px-5 sm:px-8 pt-6 sm:pt-8 pb-[calc(env(safe-area-inset-bottom,0px)+28px)] lg:px-14 lg:py-14 flex lg:items-center lg:justify-center min-h-[70dvh]">
         <div className="w-full max-w-[440px] mx-auto">
-          <div aria-hidden="true" className="mx-auto mb-6 h-1.5 w-11 rounded-full bg-borde lg:hidden" />
           <div className="lg:bg-white lg:border lg:border-borde lg:rounded-[30px] lg:p-10 lg:shadow-elevada">{children}</div>
-          {pie && <div className="mt-6">{pie}</div>}
+          {pie && <div className="mt-6 lg:mt-6">{pie}</div>}
         </div>
       </main>
     </div>
