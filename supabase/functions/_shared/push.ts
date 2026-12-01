@@ -89,16 +89,26 @@ async function enviarIos(token: string, p: Push): Promise<ResultadoPush> {
   const jwt = await jwtApns();
   const topic = Deno.env.get("APNS_TOPIC") ?? "com.integramentecr.app";
   if (!jwt) return { ok: false, error: "sin_configurar" };
-  const host = Deno.env.get("APNS_PRODUCTION") === "1" ? "api.push.apple.com" : "api.sandbox.push.apple.com";
-  const r = await fetch(`https://${host}/3/device/${token}`, {
-    method: "POST",
-    headers: { authorization: `bearer ${jwt}`, "apns-topic": topic, "apns-push-type": "alert", "apns-priority": "10", "Content-Type": "application/json" },
-    body: JSON.stringify({ aps: { alert: { title: p.titulo, body: p.cuerpo }, sound: "default" }, ...(p.ruta ? { ruta: p.ruta } : {}) }),
-  });
-  if (r.ok) return { ok: true };
-  const j = await r.json().catch(() => null);
-  const razon = j?.reason as string | undefined;
-  return { ok: false, error: razon ?? `HTTP ${r.status}`, tokenInvalido: r.status === 410 || razon === "BadDeviceToken" || razon === "Unregistered" };
+  // La app de TestFlight y la tienda usa el entorno de producción; la
+  // instalada desde Xcode, el de desarrollo. Se prueba primero el que dice
+  // APNS_PRODUCTION y, si Apple no reconoce el teléfono ahí, el otro.
+  const prod = Deno.env.get("APNS_PRODUCTION") === "1";
+  const hosts = prod ? ["api.push.apple.com", "api.sandbox.push.apple.com"] : ["api.sandbox.push.apple.com", "api.push.apple.com"];
+  let ultimo: ResultadoPush = { ok: false, error: "sin_envio" };
+  for (const host of hosts) {
+    const r = await fetch(`https://${host}/3/device/${token}`, {
+      method: "POST",
+      headers: { authorization: `bearer ${jwt}`, "apns-topic": topic, "apns-push-type": "alert", "apns-priority": "10", "Content-Type": "application/json" },
+      body: JSON.stringify({ aps: { alert: { title: p.titulo, body: p.cuerpo }, sound: "default" }, ...(p.ruta ? { ruta: p.ruta } : {}) }),
+    });
+    if (r.ok) return { ok: true };
+    const j = await r.json().catch(() => null);
+    const razon = j?.reason as string | undefined;
+    ultimo = { ok: false, error: razon ?? `HTTP ${r.status}`, tokenInvalido: r.status === 410 || razon === "BadDeviceToken" || razon === "Unregistered" };
+    // Solo un teléfono de otro entorno justifica probar el siguiente.
+    if (razon !== "BadDeviceToken") return ultimo;
+  }
+  return ultimo;
 }
 
 export function pushConfigurado(): { android: boolean; ios: boolean } {

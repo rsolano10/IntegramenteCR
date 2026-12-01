@@ -42,9 +42,10 @@ Mismos momentos que WhatsApp (8:00 a.m., 2:45 p.m., 7:00 p.m. y semana nueva), c
 
 Para activarlos:
 
-1. **Build**: compilar con `VITE_PUSH_NATIVO=1` (en `.env.local` o en la línea del comando). Sin eso la app no pide permiso.
-2. **Android**: copiar `google-services.json` (Firebase) en `android/app/`.
-3. **iOS**: en Xcode, *Signing & Capabilities* → agregar *Push Notifications*.
+1. **iPhone: listo.** La capacidad de avisos está en `ios/App/App/App.entitlements` y las claves de Apple en Supabase (2026-12-01). `VITE_PUSH_NATIVO=0` lo apaga.
+2. **Android**: copiar `google-services.json` (Firebase) en `android/app/` y compilar con `VITE_PUSH_NATIVO=1`. Sin el archivo, la app se cierra.
+3. El permiso nunca se pide al abrir la app: es el mismo de los avisos del teléfono (hoja de semana nueva o Mi cuenta → Avisos). Con el permiso dado, el teléfono se registra siempre; el servidor decide qué manda según el modo de Administración.
+4. El servidor prueba primero el entorno de `APNS_PRODUCTION` y, si Apple no reconoce el teléfono, el otro: sirven igual la app instalada desde Xcode y la de TestFlight.
 4. **Secretos en Supabase** (los pone el dueño de la cuenta, nunca en el código):
    - `FCM_SERVICE_ACCOUNT`: el JSON completo de la cuenta de servicio de Firebase.
    - `APNS_KEY_P8`, `APNS_KEY_ID`, `APNS_TEAM_ID`: la clave de Apple (.p8) y sus identificadores.
@@ -75,5 +76,6 @@ supabase secrets set APNS_KEY_P8="$(cat AuthKey_XXXX.p8)" APNS_KEY_ID=XXXX APNS_
 
 ## Pendiente antes de las tiendas
 
-- Enlaces universales (que los correos abran la app en lugar del navegador): necesitan el Team ID de Apple y la huella de la clave de Android.
+- Enlaces universales en Android: necesitan la huella de la clave de firma (`/.well-known/assetlinks.json`).
+- iPhone (listo): los enlaces `test.integramentecr.com/app/...` abren la app (`public/.well-known/apple-app-site-association`, Team ID 49ZS3YHPTR, y `applinks:` en `App.entitlements`). El resumen para el médico y los enlaces de contraseña siguen en el navegador. Si se cambia de dominio, actualizar los dos archivos.
 - Ícono en alta resolución: hoy sale del de 512 px ampliado (`recursos-app/`).

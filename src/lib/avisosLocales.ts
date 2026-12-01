@@ -146,7 +146,7 @@ export async function estadoAvisos(): Promise<EstadoAvisos | null> {
   try {
     const { data: serv } = await supabase.rpc("servicios_activos");
     const modo = ((serv ?? {}) as Servicios).avisos_app;
-    if (modo !== "local" && modo !== "ambos") return null;
+    if (modo !== "local" && modo !== "ambos" && modo !== "push") return null;
     const { LocalNotifications: LN } = await modulo();
     const p = await LN.checkPermissions();
     if (p.display === "granted") return "activos";
@@ -166,6 +166,8 @@ export async function activarAvisos(): Promise<EstadoAvisos | null> {
     if (p.display === "prompt" || p.display === "prompt-with-rationale") p = await LN.requestPermissions();
     if (p.display !== "granted") return p.display === "denied" ? "bloqueados" : "sin-pedir";
     await reprogramarAvisos().catch(() => {});
+    // El mismo permiso sirve para los avisos del servidor: registrar el teléfono.
+    import("./push").then(({ activarPush }) => activarPush()).catch(() => {});
     return "activos";
   } catch {
     return null;

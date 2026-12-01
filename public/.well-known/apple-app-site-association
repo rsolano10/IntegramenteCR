@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["49ZS3YHPTR.com.integramentecr.app"],
+        "components": [
+          { "/": "/app/*", "comment": "La app: Hoy, Mi semana, actividades. El resumen para el médico (/resumen) y los enlaces de contraseña siguen en el navegador." }
+        ]
+      }
+    ]
+  }
+}
