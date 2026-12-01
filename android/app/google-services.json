@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "171462535713",
+    "project_id": "integramente-en-casa-a6745",
+    "storage_bucket": "integramente-en-casa-a6745.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:171462535713:android:a244b94e42cc7381fed160",
+        "android_client_info": {
+          "package_name": "com.integramentecr.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCKlougj16gQ-gBJ6Jn3Y3PsGON7Bdes5g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

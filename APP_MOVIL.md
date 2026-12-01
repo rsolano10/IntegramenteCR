@@ -43,7 +43,7 @@ Mismos momentos que WhatsApp (8:00 a.m., 2:45 p.m., 7:00 p.m. y semana nueva), c
 Para activarlos:
 
 1. **iPhone: listo.** La capacidad de avisos está en `ios/App/App/App.entitlements` y las claves de Apple en Supabase (2026-12-01). `VITE_PUSH_NATIVO=0` lo apaga.
-2. **Android**: copiar `google-services.json` (Firebase) en `android/app/` y compilar con `VITE_PUSH_NATIVO=1`. Sin el archivo, la app se cierra.
+2. **Android: listo.** `android/app/google-services.json` (proyecto Firebase integramente-en-casa-a6745) y el secreto `FCM_SERVICE_ACCOUNT` en Supabase (2026-12-01). Sin ese archivo la app se cerraría al registrarse: no borrarlo.
 3. El permiso nunca se pide al abrir la app: es el mismo de los avisos del teléfono (hoja de semana nueva o Mi cuenta → Avisos). Con el permiso dado, el teléfono se registra siempre; el servidor decide qué manda según el modo de Administración.
 4. El servidor prueba primero el entorno de `APNS_PRODUCTION` y, si Apple no reconoce el teléfono, el otro: sirven igual la app instalada desde Xcode y la de TestFlight.
 4. **Secretos en Supabase** (los pone el dueño de la cuenta, nunca en el código):

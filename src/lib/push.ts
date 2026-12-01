@@ -2,14 +2,12 @@ import { esNativa, plataforma } from "./plataforma";
 import { irARuta } from "./nativo";
 import { supabase } from "./supabase";
 
-// Avisos push de la app instalable. Solo dentro de la app:
-//   - iPhone: activo (la app ya tiene la capacidad y las claves de Apple
-//     están en Supabase); VITE_PUSH_NATIVO=0 lo apaga.
-//   - Android: solo con VITE_PUSH_NATIVO=1, porque necesita el archivo de
-//     Firebase (android/app/google-services.json); sin él, la app se cierra.
+// Avisos push de la app instalable. Solo dentro de la app, en iPhone
+// (capacidad en App.entitlements, claves de Apple en Supabase) y en Android
+// (android/app/google-services.json de Firebase; sin ese archivo la app se
+// cerraría al registrarse). VITE_PUSH_NATIVO=0 los apaga.
 // La web no usa nada de esto.
-const flagPush = import.meta.env.VITE_PUSH_NATIVO;
-export const pushDisponible = esNativa && (plataforma === "ios" ? flagPush !== "0" : flagPush === "1");
+export const pushDisponible = esNativa && import.meta.env.VITE_PUSH_NATIVO !== "0";
 const CLAVE = "push-token";
 
 let iniciado = false;
