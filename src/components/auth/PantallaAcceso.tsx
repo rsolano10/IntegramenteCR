@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "../ui/Logo";
 import { GotasMarca } from "./GotasMarca";
@@ -9,11 +9,6 @@ import { esNativa } from "../../lib/plataforma";
 // familia, la persona y el equipo) y el formulario al lado. En el celular y
 // en la app, el panel queda arriba (detrás de la hora y la batería) y el
 // formulario sube como una hoja. Igual en la web y en la app.
-const PARTES = [
-  { color: "#f3c272", texto: "Tu familia" },
-  { color: "#ebe6ce", texto: "La persona que acompañás" },
-  { color: "#5a989e", texto: "El equipo profesional" },
-];
 
 export function PantallaAcceso({
   titulo,
@@ -91,26 +86,19 @@ export function PantallaAcceso({
           <GotasMarca tamano={300} className="-ml-4 mb-6" />
           <div className="min-w-0">
             <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#cfe2e2]">IntegraMente en Casa</p>
-            <h1 className="m-0 mt-2 font-serif font-normal text-[52px] leading-[1.05] text-balance">{titulo}</h1>
-            <p className="m-0 mt-3 max-w-[30rem] text-[17px] leading-relaxed text-[#e1ecec]">{bajada}</p>
+            <h1 className="m-0 mt-2 font-serif font-normal text-[52px] leading-[1.05] text-balance min-h-[1.05em]">{titulo}</h1>
+            <p className="m-0 mt-3 max-w-[30rem] min-h-[3.25em] text-[17px] leading-relaxed text-[#e1ecec]">{bajada}</p>
           </div>
         </div>
 
-        {/* Lo que se integra: las tres gotas, con nombre. */}
-        <ul className="relative m-0 mt-10 p-0 list-none hidden lg:flex flex-wrap gap-2">
-          {PARTES.map((p) => (
-            <li key={p.texto} className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-2 text-[13.5px] font-semibold">
-              <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full" style={{ background: p.color }} />
-              {p.texto}
-            </li>
-          ))}
-        </ul>
       </aside>
 
       {/* El formulario: una hoja que sube en el celular, una tarjeta al lado en escritorio. */}
-      <main className="hoja-sube relative -mt-7 lg:mt-0 rounded-t-[30px] lg:rounded-none bg-fondo-papel px-5 sm:px-8 pt-5 sm:pt-7 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] lg:px-14 lg:py-14 flex-1 flex lg:items-center lg:justify-center">
+      <main className="hoja-sube relative -mt-7 lg:mt-0 rounded-t-[30px] lg:rounded-none bg-fondo-papel px-5 sm:px-8 pt-5 sm:pt-7 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] lg:px-14 lg:pt-16 lg:pb-14 flex-1 flex lg:items-start lg:justify-center">
         <div className="w-full max-w-[440px] mx-auto">
-          <div className="lg:bg-white lg:border lg:border-borde lg:rounded-[30px] lg:p-10 lg:shadow-elevada">{children}</div>
+          <AltoSuave className="lg:bg-white lg:border lg:border-borde lg:rounded-[30px] lg:shadow-elevada">
+            <div className="lg:p-10">{children}</div>
+          </AltoSuave>
           {/* La línea de confianza, en escritorio (en el celular, sin scroll). */}
           {pie && <div className="hidden lg:block mt-6">{pie}</div>}
         </div>
@@ -137,5 +125,35 @@ export function ConfianzaAcceso() {
         Equipo profesional en Costa Rica
       </li>
     </ul>
+  );
+}
+
+// La tarjeta cambia de alto con una transición (al pasar de «Iniciar
+// sesión» a «Crear cuenta»), sin que nada salte. Solo en escritorio: en el
+// celular el formulario es parte de la hoja y crece hacia abajo.
+function AltoSuave({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const interior = useRef<HTMLDivElement>(null);
+  const [alto, setAlto] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = interior.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const escritorio = window.matchMedia("(min-width: 1024px)");
+    const medir = () => setAlto(escritorio.matches ? el.offsetHeight : null);
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    escritorio.addEventListener("change", medir);
+    return () => {
+      ro.disconnect();
+      escritorio.removeEventListener("change", medir);
+    };
+  }, []);
+  return (
+    <div
+      className={`${className} ${alto !== null ? "overflow-hidden transition-[height] duration-300 ease-out motion-reduce:transition-none" : ""}`}
+      style={alto !== null ? { height: alto + 2 } : undefined}
+    >
+      <div ref={interior}>{children}</div>
+    </div>
   );
 }

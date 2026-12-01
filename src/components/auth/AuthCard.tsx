@@ -7,7 +7,7 @@ import { ConfianzaAcceso, PantallaAcceso } from "./PantallaAcceso";
 export function AuthCard({
   children,
   titulo = "Tu cuenta, en buenas manos",
-  bajada = "La familia, la persona y el equipo profesional, en un mismo lugar.",
+  bajada = "Saber qué hacer hoy, sin improvisar.",
 }: {
   children: ReactNode;
   titulo?: ReactNode;

@@ -11,8 +11,8 @@ export function Acceso({ defaultMode = "login", defaultPara }: { defaultMode?: "
       titulo={modo === "register" ? "Empecemos juntos" : "Qué bueno verte de nuevo"}
       bajada={
         modo === "register"
-          ? "Un plan semanal armado por profesionales, para acompañar en casa sin improvisar."
-          : "La familia, la persona y el equipo profesional, en un mismo lugar."
+          ? "Un plan semanal armado por profesionales, para acompañar en casa."
+          : "Saber qué hacer hoy, sin improvisar."
       }
       pie={<ConfianzaAcceso />}
     >
