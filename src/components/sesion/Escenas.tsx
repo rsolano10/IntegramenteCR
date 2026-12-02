@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ExtrasInteractiva } from "../../lib/actividades/contrato";
 import { cuandoParar } from "../../lib/bloquesGerontogimnasia";
 import { moduloLabel } from "../../lib/modulos";
@@ -9,7 +9,7 @@ import { lecturaDisponible } from "../../lib/voz";
 import { MaterialDeApoyo } from "../ui/ResourceDetailView";
 import { Ceja, Marca, Nota, Pie, Titulo } from "./comun";
 import { IconoActividad } from "../actividad/IconoActividad";
-import { LEER_CADA_PANTALLA, useSesion, useTam } from "./contexto";
+import { EnGrupo, LEER_CADA_PANTALLA, useSesion, useTam } from "./contexto";
 import { Colores, DescansoEntre, Objetos, Orientacion, Reaccion, Reto } from "./EscenasGer";
 
 type De<T extends Escena["tipo"]> = Extract<Escena, { tipo: T }>;
@@ -164,27 +164,36 @@ export function Seguridad() {
 }
 
 // ─── Preparar: tocar cada cosa cuando esté lista ───
+// «Ya la hicieron antes»: ir directo al ejercicio.
+function YaLaHicieron() {
+  const { saltarAlTrabajo } = useSesion();
+  const t = useTam();
+  if (!saltarAlTrabajo) return null;
+  return (
+    <section className="ses-sube mb-5 rounded-[22px] border-[1.5px] border-verde-serenidad bg-verde-tenue px-4 py-4">
+      <p className={`m-0 font-semibold text-verde-profundo ${t.cuerpo}`}>Ya la hicieron antes</p>
+      <p className={`m-0 mt-1 text-tinta-suave ${t.chico}`}>Si ya tienen todo listo, pueden ir directo al ejercicio.</p>
+      <button
+        type="button"
+        onClick={saltarAlTrabajo}
+        className={`mt-3 min-h-12 px-5 rounded-full border-0 bg-verde-profundo text-white font-semibold cursor-pointer hover:bg-tinta ${t.chico}`}
+      >
+        Ir directo al ejercicio
+      </button>
+    </section>
+  );
+}
+
 export function Preparar({ e }: { e: De<"preparar"> }) {
-  const { tema, saltarAlTrabajo } = useSesion();
+  const { tema } = useSesion();
+  const enGrupo = useContext(EnGrupo);
   const t = useTam();
   const [listos, setListos] = useState<boolean[]>(() => e.items.map(() => false));
   const todos = listos.every(Boolean);
   const faltan = listos.filter((x) => !x).length;
   return (
     <>
-      {saltarAlTrabajo && (
-        <section className="ses-sube mb-5 rounded-[22px] border-[1.5px] border-verde-serenidad bg-verde-tenue px-4 py-4">
-          <p className={`m-0 font-semibold text-verde-profundo ${t.cuerpo}`}>Ya la hicieron antes</p>
-          <p className={`m-0 mt-1 text-tinta-suave ${t.chico}`}>Si ya tienen todo listo, pueden ir directo al ejercicio.</p>
-          <button
-            type="button"
-            onClick={saltarAlTrabajo}
-            className={`mt-3 min-h-12 px-5 rounded-full border-0 bg-verde-profundo text-white font-semibold cursor-pointer hover:bg-tinta ${t.chico}`}
-          >
-            Ir directo al ejercicio
-          </button>
-        </section>
-      )}
+      {!enGrupo && <YaLaHicieron />}
       <Titulo>{e.titulo}</Titulo>
       <Nota className="mt-2">{e.nota ?? "Marcá cada cosa cuando esté lista."}</Nota>
       <ul className="m-0 mt-5 p-0 list-none rounded-[22px] bg-white border border-borde divide-y divide-borde-suave overflow-hidden">
@@ -1264,26 +1273,23 @@ function Petalos() {
 }
 
 function Dato({ texto }: { texto: string }) {
+  // Compacto: una línea que se abre al tocarla (lo principal del cierre es
+  // contar cómo salió; el dato es un extra).
   const t = useTam();
-  const [vuelta, setVuelta] = useState(false);
-  return (
+  const [abierto, setAbierto] = useState(false);
+  return abierto ? (
+    <div className="ses-sube w-full rounded-[22px] bg-white border border-borde px-4 py-4 text-left">
+      <span className={`block mb-1.5 tracking-[0.14em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>¿Sabías que…?</span>
+      <span className={`block leading-relaxed text-tinta ${t.chico}`}>{texto}</span>
+    </div>
+  ) : (
     <button
       type="button"
-      onClick={() => setVuelta(true)}
-      aria-label={vuelta ? undefined : "Ver un dato para hoy"}
-      className="ses-carta mt-7 w-full max-w-md border-0 bg-transparent p-0 cursor-pointer text-left"
-      data-vuelta={vuelta}
+      onClick={() => setAbierto(true)}
+      className={`w-full min-h-12 flex items-center gap-3 rounded-[18px] bg-beige-serenidad border border-borde px-4 py-2.5 text-left font-semibold text-tinta cursor-pointer ${t.chico}`}
     >
-      <span className="ses-carta-interior grid min-h-[150px]">
-        <span className="ses-carta-cara [grid-area:1/1] flex flex-col items-center justify-center gap-2 rounded-[24px] bg-beige-serenidad border border-borde px-5 py-5 text-center">
-          <Icono nombre="luz" className="w-11 h-11 text-tinta" relleno="#f4c372" />
-          <span className={`font-semibold text-tinta ${t.cuerpo}`}>Tocá para ver un dato</span>
-        </span>
-        <span className="ses-carta-cara ses-carta-dorso [grid-area:1/1] flex flex-col justify-center rounded-[24px] bg-white border border-borde px-5 py-5 shadow-elevada">
-          <span className={`block mb-1.5 tracking-[0.14em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>¿Sabías que…?</span>
-          <span className={`block leading-relaxed text-tinta ${t.chico}`}>{texto}</span>
-        </span>
-      </span>
+      <Icono nombre="luz" className="w-8 h-8 shrink-0 text-tinta" relleno="#f4c372" />
+      ¿Sabías que…? Tocá para ver un dato
     </button>
   );
 }
@@ -1329,47 +1335,56 @@ function Pregunta<T extends string>({
   );
 }
 
-const RAZONES = ["Me cansé", "No entendí", "No tenía ganas", "Me sentí mal"];
+// Por qué no salió o qué ayuda hizo falta: opcional, con un toque.
+const RAZONES_NO = ["Se cansó", "No entendió", "No tenía ganas", "Se sintió mal"];
+const RAZONES_NO_PROPIA = ["Me cansé", "No entendí", "No tenía ganas", "Me sentí mal"];
+const AYUDAS = ["Recordarle los pasos", "Ayuda para empezar", "Acompañarle de cerca", "La hicimos más corta"];
+const AYUDAS_PROPIA = ["Me recordaron los pasos", "Ayuda para empezar", "Me acompañaron", "La hice más corta"];
 
+// El cierre: el festejo y, si se registra, una sola pregunta con tres
+// botones grandes. «Sí» guarda al tocarlo; «En parte» y «Hoy no» abren
+// motivos opcionales (sin texto obligatorio) y «Guardar». En ejercicio,
+// antes, cómo se siente (seguridad). «¿Qué tan fácil fue?» solo a veces
+// (preguntarFacil), opcional.
 export function Cierre({ e }: { e: De<"cierre"> }) {
-  const { datos, terminar, registro, participante, paradaAntes, respuestas, responder, guion } = useSesion();
+  const { datos, terminar, registro, participante, paradaAntes, respuestas, responder, guion, preguntarFacil } = useSesion();
   const sentir = valorUno(respuestas, "sentir") as "bien" | "cansado" | "molestia" | null;
   const t = useTam();
-  const [v, setV] = useState<"done" | "partial" | "no" | null>(null);
-  const [ayuda, setAyuda] = useState("");
-  const [razon, setRazon] = useState<string | null>(null);
+  const [v, setV] = useState<"partial" | "no" | null>(null);
+  const [motivos, setMotivos] = useState<string[]>([]);
+  // Al elegir «En parte» o «Hoy no», los motivos quedan a la vista.
+  const motivosRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (v) motivosRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [v]);
+  const [texto, setTexto] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState(false);
   const clara = valorUno(respuestas, "_clara") as "si" | "masomenos" | "no" | null;
-  const listo = !registro || (v !== null && (v !== "partial" || ayuda.trim().length > 0));
-  // El festejo, recién cuando cuentan que salió (entera o en parte): si
-  // responden «No», un «¡Lo lograron!» contradiría la respuesta.
-  const salio = !registro || v === "done" || v === "partial";
-  const ceja = paradaAntes
-    ? "Por hoy, hasta acá"
-    : salio
-      ? participante ? "¡Lo lograste!" : "¡Lo lograron!"
-      : v === "no"
-        ? "Gracias por contarlo"
-        : participante ? "Llegaste al final" : "Llegaron al final";
-  // Por qué todavía no se puede guardar, dicho en palabras.
-  const falta = !registro || guardando ? null : v === null ? "Elegí una respuesta para guardar." : v === "partial" && !ayuda.trim() ? "Contá qué ayuda hizo falta para guardar." : null;
+  const ceja = paradaAntes ? "Por hoy, hasta acá" : participante ? "¡Llegaste al final!" : "¡Llegaron al final!";
 
-  async function terminarAhora() {
+  async function guardar(r: "done" | "partial" | "no" | null) {
     setGuardando(true);
     setError(false);
+    const comentario = [...motivos, texto.trim()].filter(Boolean).join(". ");
     try {
-      await terminar(registro && v ? { v, comentario: v === "partial" ? ayuda.trim() : v === "no" ? (razon ?? undefined) : undefined } : undefined);
+      await terminar(registro && r ? { v: r, comentario: r === "done" ? undefined : comentario || undefined } : undefined);
     } catch {
       setGuardando(false);
       setError(true);
     }
   }
 
+  const opcionesMotivo = v === "no" ? (participante ? RAZONES_NO_PROPIA : RAZONES_NO) : participante ? AYUDAS_PROPIA : AYUDAS;
+  const boton = (activo: boolean) =>
+    `w-full min-h-[60px] px-5 rounded-2xl border-2 font-semibold cursor-pointer transition-colors disabled:opacity-60 ${t.cuerpo} ${
+      activo ? "border-verde-profundo bg-verde-tenue text-verde-profundo" : "border-borde bg-white text-tinta hover:border-verde-serenidad"
+    }`;
+
   return (
     <>
       <div className="relative flex flex-col items-center text-center pt-4">
-        {!paradaAntes && salio && <Petalos />}
+        {!paradaAntes && <Petalos />}
         <div className="ses-sube w-[120px] h-[120px] rounded-full bg-white border border-borde flex items-center justify-center shadow-elevada">
           <Icono nombre={paradaAntes ? "corazon" : "estrella"} className="w-16 h-16 text-tinta" relleno="#f4c372" />
         </div>
@@ -1377,13 +1392,10 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
           <span className="block mt-5">{ceja}</span>
         </Ceja>
         <p className={`m-0 max-w-md font-serif italic leading-snug text-verde-profundo ${t.grande}`}>{paradaAntes ? "Parar a tiempo también es cuidarse." : e.texto}</p>
-        {!paradaAntes && e.dato && datos.sabiasQue && <Dato texto={datos.sabiasQue} />}
       </div>
 
-      {/* Antes de terminar: lo que el equipo necesita saber, en la misma pantalla */}
-      <section className="mt-7 w-full rounded-[24px] bg-white border border-borde px-4 py-5 grid gap-5 text-left">
-        <p className={`m-0 font-serif text-tinta ${t.grande}`}>Antes de terminar</p>
-        {/* Ejercicio físico: cómo quedó el cuerpo (antes era otra pantalla). */}
+      <section className="mt-7 w-full grid gap-5 text-left">
+        {/* Ejercicio físico: cómo quedó el cuerpo (seguridad). */}
         {guion.ejercicio && (
           <>
             <Pregunta
@@ -1402,73 +1414,78 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
             )}
           </>
         )}
+        {preguntarFacil && (
+          <Pregunta
+            titulo={participante ? "¿Qué tan fácil te resultó?" : "¿Qué tan fácil les resultó?"}
+            ayuda="Opcional. Nos ayuda a mejorar la actividad."
+            opciones={[
+              { id: "si", texto: "Fácil" },
+              { id: "masomenos", texto: "Más o menos" },
+              { id: "no", texto: "Difícil" },
+            ]}
+            valor={clara}
+            onElegir={(x) => responder("_clara", x)}
+          />
+        )}
+
         {registro ? (
-          <>
-            <Pregunta
-              titulo={participante ? "¿Pudiste hacer la actividad?" : "¿Pudieron hacer la actividad?"}
-              ayuda="Contale a tu equipo cómo salió. No hay respuestas malas."
-              opciones={[
-                { id: "done", texto: "Sí" },
-                { id: "partial", texto: "En parte" },
-                { id: "no", texto: "No" },
-              ]}
-              valor={v}
-              onElegir={setV}
-            />
-            {v === "partial" && (
-              <label className="grid gap-1.5">
-                <span className={`font-semibold text-tinta ${t.chico}`}>{participante ? "¿Qué ayuda necesitaste?" : "¿Qué ayuda necesitó?"}</span>
-                <textarea
-                  value={ayuda}
-                  onChange={(ev) => setAyuda(ev.target.value)}
-                  rows={3}
-                  placeholder="Por ejemplo: hubo que recordarle el siguiente paso."
-                  className={`w-full rounded-2xl border-[1.5px] border-borde-campo bg-campo px-4 py-3 font-sans leading-relaxed text-tinta resize-y ${t.chico}`}
-                />
-              </label>
-            )}
-            {v === "no" && (
-              <div className="grid gap-2">
-                <span className={`font-semibold text-tinta ${t.chico}`}>¿Por qué? (si querés contarlo)</span>
+          <fieldset className="m-0 p-0 border-0 grid gap-2.5">
+            <legend className={`w-full p-0 mb-1 font-semibold text-tinta [text-wrap:balance] ${t.cuerpo}`}>
+              {participante ? "¿Pudiste hacer la actividad?" : "¿Pudieron hacer la actividad?"}
+            </legend>
+            <button
+              type="button"
+              disabled={guardando}
+              onClick={() => guardar("done")}
+              className={v ? boton(false) : `${boton(false)} !border-verde-profundo !bg-verde-profundo !text-white hover:!bg-tinta`}
+            >
+              {guardando && v === null ? "Guardando…" : participante ? "Sí, la hice" : "Sí, la hicimos"}
+            </button>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button type="button" aria-pressed={v === "partial"} disabled={guardando} onClick={() => { setV("partial"); setMotivos([]); }} className={boton(v === "partial")}>
+                En parte
+              </button>
+              <button type="button" aria-pressed={v === "no"} disabled={guardando} onClick={() => { setV("no"); setMotivos([]); }} className={boton(v === "no")}>
+                Hoy no
+              </button>
+            </div>
+            {v && (
+              <div ref={motivosRef} className="ses-sube mt-2 grid gap-3 rounded-[22px] bg-white border border-borde px-4 py-4 scroll-mb-32">
+                <p className={`m-0 font-semibold text-tinta ${t.chico}`}>
+                  {v === "partial" ? (participante ? "¿Qué ayuda necesitaste? (opcional)" : "¿Qué ayuda necesitó? (opcional)") : "¿Por qué? (opcional)"}
+                </p>
                 <div className="flex flex-wrap gap-2">
-                  {RAZONES.map((r) => (
+                  {opcionesMotivo.map((r) => (
                     <button
                       key={r}
                       type="button"
-                      aria-pressed={razon === r}
-                      onClick={() => setRazon((x) => (x === r ? null : r))}
-                      className={`min-h-11 px-4 rounded-full border-[1.5px] font-semibold cursor-pointer ${t.chico} ${razon === r ? "border-verde-profundo bg-verde-tenue text-verde-profundo" : "border-borde bg-white text-tinta-suave"}`}
+                      aria-pressed={motivos.includes(r)}
+                      onClick={() => setMotivos((xs) => (xs.includes(r) ? xs.filter((x) => x !== r) : [...xs, r]))}
+                      className={`min-h-11 px-4 rounded-full border-[1.5px] font-semibold cursor-pointer ${t.chico} ${motivos.includes(r) ? "border-verde-profundo bg-verde-tenue text-verde-profundo" : "border-borde bg-white text-tinta-suave"}`}
                     >
                       {r}
                     </button>
                   ))}
                 </div>
-                <p className={`m-0 text-tinta-tenue ${t.chico}`}>No pasa nada: queda registrado sin penalizar.</p>
+                <textarea
+                  value={texto}
+                  onChange={(ev) => setTexto(ev.target.value)}
+                  rows={2}
+                  placeholder="Si querés, contá algo más."
+                  className={`w-full rounded-2xl border-[1.5px] border-borde-campo bg-campo px-4 py-3 font-sans leading-relaxed text-tinta resize-y ${t.chico}`}
+                />
+                {v === "no" && <p className={`m-0 text-tinta-tenue ${t.chico}`}>No pasa nada: queda registrado sin penalizar.</p>}
               </div>
             )}
-          </>
+          </fieldset>
         ) : (
           <p className={`m-0 leading-relaxed text-tinta-suave ${t.chico}`}>Esta vez la actividad no se registra.</p>
         )}
-        <Pregunta
-          titulo={participante ? "¿Te resultó fácil seguir los pasos?" : "¿Les resultó fácil seguir los pasos?"}
-          ayuda="Opcional. Nos ayuda a mejorar la actividad."
-          opciones={[
-            { id: "si", texto: "Sí" },
-            { id: "masomenos", texto: "Más o menos" },
-            { id: "no", texto: "No" },
-          ]}
-          valor={clara}
-          onElegir={(x) => responder("_clara", x)}
-        />
         {error && <p className="m-0 text-[15px] text-alerta-texto">No pudimos guardar. Revisá la conexión y probá de nuevo.</p>}
-        {falta && (
-          <p className={`m-0 rounded-2xl bg-campo px-4 py-2.5 font-semibold text-tinta-suave ${t.chico}`} aria-live="polite">
-            {falta}
-          </p>
-        )}
+        {/* El dato, al final y opcional: primero se cuenta cómo salió. */}
+        {!paradaAntes && e.dato && datos.sabiasQue && <Dato texto={datos.sabiasQue} />}
       </section>
-      <Pie etiqueta={guardando ? "Guardando…" : registro ? "Guardar y terminar" : "Terminar"} onClick={terminarAhora} habilitado={listo && !guardando} solo />
+      {(!registro || v) && <Pie etiqueta={guardando ? "Guardando…" : registro ? "Guardar y terminar" : "Terminar"} onClick={() => guardar(registro ? v : null)} habilitado={!guardando} solo />}
     </>
   );
 }
@@ -1568,10 +1585,34 @@ function OfertaDesafio() {
   );
 }
 
+// Varias pantallas cortas juntas (ver agruparEscenas): cada parte como
+// siempre, una debajo de la otra, y un solo botón al final.
+function Grupo({ e }: { e: De<"grupo"> }) {
+  const conVideo = e.partes.some((p) => p.tipo === "video");
+  const conPreparar = e.partes.some((p) => p.tipo === "preparar");
+  const ultima = e.partes[e.partes.length - 1];
+  const etiqueta = ultima.tipo === "consigna" ? (ultima.paso ? "Hecho" : "Siguiente") : conVideo ? "Ya lo vimos" : "Siguiente";
+  return (
+    <>
+      {conPreparar && <YaLaHicieron />}
+      <EnGrupo.Provider value={true}>
+        {e.partes.map((p, i) => (
+          <div key={i} className={`flex flex-col ${i > 0 ? "mt-9 pt-7 border-t border-borde-suave" : ""}`}>
+            <VistaEscena e={p} />
+          </div>
+        ))}
+      </EnGrupo.Provider>
+      <Pie etiqueta={etiqueta} />
+    </>
+  );
+}
+
 export function VistaEscena({ e }: { e: Escena }) {
   const { respuestas } = useSesion();
   if (esDesafio(e) && !valorUno(respuestas, "_reto")) return <OfertaDesafio />;
   switch (e.tipo) {
+    case "grupo":
+      return <Grupo e={e} />;
     case "pasos":
       return <Pasos e={e} />;
     case "seguridad":

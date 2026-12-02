@@ -77,6 +77,35 @@ export const escenasVisibles = (g: Guion, r: Respuestas, o: OpcionesVisibles = {
     return true;
   });
 
+// Menos pantallas sin quitar contenido: las pantallas previas seguidas
+// (cuándo parar, cuidados, qué preparar) van juntas en una; los cuidados
+// justo antes del primer paso, con ese paso; y el video con «así se hace»
+// justo después, también. Lo demás queda igual (los pasos de hacer, uno
+// por pantalla: se hacen con las manos ocupadas).
+const PREVIAS = new Set<Escena["tipo"]>(["seguridad", "cuidados", "preparar"]);
+export function agruparEscenas(es: Escena[]): Escena[] {
+  const out: Escena[] = [];
+  for (let i = 0; i < es.length; i++) {
+    const e = es[i];
+    if (PREVIAS.has(e.tipo) && !esDesafio(e)) {
+      const partes = [e];
+      while (i + 1 < es.length && PREVIAS.has(es[i + 1].tipo) && !esDesafio(es[i + 1])) partes.push(es[++i]);
+      // Los cuidados (solo para leer) van con el primer paso que sigue.
+      if (partes[partes.length - 1].tipo === "cuidados" && es[i + 1]?.tipo === "consigna" && !esDesafio(es[i + 1])) partes.push(es[++i]);
+      out.push(partes.length > 1 ? { tipo: "grupo", partes } : e);
+      continue;
+    }
+    const sig = es[i + 1];
+    if (e.tipo === "video" && sig?.tipo === "pasos" && !esDesafio(e) && !esDesafio(sig)) {
+      out.push({ tipo: "grupo", partes: [e, sig] });
+      i++;
+      continue;
+    }
+    out.push(e);
+  }
+  return out;
+}
+
 // La escena «elegir» de una clave (para buscar sus opciones).
 function eleccion(g: Guion, clave: string) {
   for (const e of g.escenas) if (e.tipo === "elegir" && e.clave === clave) return e;
@@ -165,6 +194,8 @@ export function textoPrincipal(e: Escena): string {
     case "seguridad":
     case "juego":
       return "";
+    case "grupo":
+      return e.partes.map(textoPrincipal).filter(Boolean).join(" ");
     default:
       return e.titulo;
   }
@@ -174,6 +205,7 @@ export function textoPrincipal(e: Escena): string {
 // que prepara las voces).
 export function textoDeVoz(e: Escena | null, g: Guion, r: Respuestas, titulo?: string): string {
   if (!e) return titulo ? `${titulo}. ${g.frase}` : g.frase;
+  if (e.tipo === "grupo") return e.partes.map((p) => textoDeVoz(p, g, r)).filter(Boolean).join(" ");
   if (e.tipo === "seguridad") return cuandoParar;
   if (e.tipo === "elegir") return `${e.titulo} ${e.opciones.map((o) => o.texto).join(", ")}.`;
   if (e.tipo === "pasos") return plantilla(`${e.titulo}. ${e.pasos.filter((p) => !p.si || p.si.es.includes(valorUno(r, p.si.clave) ?? "")).map((p, i) => `${i + 1}. ${p.texto}`).join(" ")}`, g, r);
@@ -299,7 +331,7 @@ export function resumenPasos(g: Guion, conVideo: boolean): PasoResumen[] {
         out.push({ icono: "estrella", texto: "Jugar en pantalla", detalle: "Ejercicio por ejercicio, a su ritmo." });
         break;
       case "cierre":
-        out.push({ icono: "estrella", texto: "Terminar y contar cómo les fue", detalle: "Cuentan si pudieron hacerla y si fue fácil de seguir." });
+        out.push({ icono: "estrella", texto: "Terminar y contar cómo les fue", detalle: "Cuentan si pudieron hacerla, con un toque." });
         break;
     }
   }

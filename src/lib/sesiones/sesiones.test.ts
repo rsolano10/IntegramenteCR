@@ -296,3 +296,26 @@ test("gerontogimnasia: consignas juntas, guía en el trabajo y sin «¿Cómo se 
     if (trabajo && (trabajo.tipo === "repeticiones" || trabajo.tipo === "tiempo")) assert.ok(trabajo.guia?.length, `${g.codigo}: guía a la vista`);
   }
 });
+
+// ─── Menos pantallas: agruparEscenas ───
+test("las pantallas previas seguidas van juntas, sin perder ninguna", async () => {
+  const { agruparEscenas, escenasVisibles, LISTA_GUIONES } = await import("./index");
+  for (const g of LISTA_GUIONES) {
+    const es = escenasVisibles(g, {}, { dobleTarea: false });
+    const ag = agruparEscenas(es);
+    const planas = ag.flatMap((e) => (e.tipo === "grupo" ? e.partes : [e]));
+    assert.deepEqual(planas, es, `${g.codigo}: se perdió o se movió una pantalla`);
+    assert.ok(ag.length <= es.length);
+    assert.equal(ag[ag.length - 1].tipo, "cierre", `${g.codigo}: el cierre sigue al final`);
+    for (const e of ag) if (e.tipo === "grupo") assert.ok(e.partes.length >= 2 && e.partes.every((p) => p.tipo !== "cierre"));
+  }
+});
+
+test("una actividad física queda en 5 pantallas", async () => {
+  const { agruparEscenas, escenasVisibles, GUIONES } = await import("./index");
+  const ag = agruparEscenas(escenasVisibles(GUIONES["GER-009"], {}, { dobleTarea: false }));
+  assert.deepEqual(
+    ag.map((e) => (e.tipo === "grupo" ? e.partes.map((p) => p.tipo).join("+") : e.tipo)),
+    ["seguridad+cuidados+preparar", "video+pasos", "repeticiones", "descanso", "cierre"],
+  );
+});

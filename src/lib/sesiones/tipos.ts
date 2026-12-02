@@ -174,6 +174,10 @@ export type Escena = Base &
     | { tipo: "cierre"; texto: string; dato?: boolean }
     // Un juego en pantalla («Un día en el pueblo»), con su propio cuadro.
     | { tipo: "juego" }
+    // Varias pantallas cortas de antes de empezar (cuándo parar, cuidados,
+    // qué preparar; o el video y cómo se hace), juntas en una sola. No se
+    // escribe en los guiones: la arma agruparEscenas() al mostrar la sesión.
+    | { tipo: "grupo"; partes: Escena[] }
   );
 
 export interface Categoria {

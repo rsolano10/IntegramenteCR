@@ -2,7 +2,7 @@
 // Se carga aparte (lazy, ver App.tsx) para que el home público no descargue
 // la aplicación completa — en celular, con datos móviles, abre bastante más rápido.
 import { AvisoSinConexion } from "./components/ui/AvisoSinConexion";
-import { AvisoPospuesto } from "./components/ui/AvisoPospuesto";
+import { AvisoBreve } from "./components/ui/AvisoBreve";
 import { reprogramarAvisos } from "./lib/avisosLocales";
 import { useEffect, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
@@ -264,7 +264,7 @@ export default function AppLayout() {
     <div className="min-h-screen grid overflow-x-clip" style={{ gridTemplateRows: "auto 1fr", gridTemplateColumns: "minmax(0, 1fr)" }}>
       <AppHeader />
       <AvisoSinConexion />
-      <AvisoPospuesto />
+      <AvisoBreve />
       <RouteGuard>
       <Routes>
         <Route index element={<Navigate to="/app/login" replace />} />

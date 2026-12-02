@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { avisoBreve } from "../../lib/avisoBreve";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useVolver } from "../../lib/useVolver";
 import { useMyPatient } from "../../lib/useMyPatient";
@@ -30,6 +31,9 @@ import type { PlanTask } from "../../lib/mockData";
 
 type Fase = { tipo: "preparacion" } | { tipo: "video" } | { tipo: "paso"; i: number } | { tipo: "juego" } | { tipo: "cierre" };
 const ETAPAS: NivelCognitivo[] = ["preventivo", "dcl", "leve", "moderada", "avanzada"];
+
+const AYUDAS = ["Recordarle los pasos", "Ayuda para empezar", "Acompañarle de cerca", "La hicimos más corta"];
+const AYUDAS_PROPIA = ["Me recordaron los pasos", "Ayuda para empezar", "Me acompañaron", "La hice más corta"];
 
 export function StepByStepActivity({
   taskId,
@@ -64,6 +68,7 @@ export function StepByStepActivity({
   const [error, setError] = useState("");
   // «practica»: se hizo sin registrar (desde la pantalla de la actividad).
   const [saved, setSaved] = useState<"done" | "partial" | "no" | "practica" | null>(null);
+  const [ayudas, setAyudas] = useState<string[]>([]);
   // Cómo se empezó: normal, cambiando un registro anterior o sin registrar.
   const [params] = useSearchParams();
   const modo = params.get("modo");
@@ -138,6 +143,14 @@ export function StepByStepActivity({
           const d = p.respuestas?._dificultad;
           const dificultad = d === "facil" || d === "justo" || d === "dificil" ? d : null;
           if (reg) await markRegistro(task.id, reg.v, reg.comentario, dificultad);
+          // El cierre de la sesión ya festejó: se vuelve directo a la lista
+          // con un aviso breve, sin otra pantalla. Solo el participante que
+          // no pudo hacerla ve el final con «Necesito ayuda».
+          if (!(large && reg?.v === "no")) {
+            avisoBreve(!reg ? "Listo. Esta vez no se registra." : reg.v === "no" ? "Quedó registrado. Gracias por contarlo." : "Quedó registrada. ¡Bien hecho!");
+            navigate(backTo, { replace: true });
+            return;
+          }
           setSaved(reg ? reg.v : "practica");
           setScreen("registro");
         }}
@@ -186,9 +199,9 @@ export function StepByStepActivity({
     }
   }
 
+  // «En parte»: qué ayuda hizo falta, opcional (con un toque o escrito).
   function confirmHelp() {
-    if (!helpText.trim()) return;
-    save("partial", helpText.trim());
+    save("partial", [...ayudas, helpText.trim()].filter(Boolean).join(". ") || undefined);
   }
 
   const titleClass = large ? "font-serif font-normal text-[30px] leading-tight m-0 mb-5" : "font-serif font-normal text-2xl sm:text-[28px] leading-tight m-0 mb-4";
@@ -365,13 +378,26 @@ export function StepByStepActivity({
   if (screen === "helpPrompt") {
     return shell(
       <div>
-        <h1 className={titleClass}>¿Qué ayuda necesitó?</h1>
+        <h1 className={titleClass}>{large ? "¿Qué ayuda necesitaste?" : "¿Qué ayuda necesitó?"}</h1>
+        <p className={`m-0 -mt-2 mb-4 text-tinta-tenue ${smallClass}`}>Opcional. Podés guardar sin elegir nada.</p>
+        <div className="flex flex-wrap gap-2 mb-4">
+          {(large ? AYUDAS_PROPIA : AYUDAS).map((r) => (
+            <button
+              key={r}
+              type="button"
+              aria-pressed={ayudas.includes(r)}
+              onClick={() => setAyudas((xs) => (xs.includes(r) ? xs.filter((x) => x !== r) : [...xs, r]))}
+              className={`min-h-11 px-4 rounded-full border-[1.5px] font-semibold cursor-pointer ${large ? "text-[17px]" : "text-[15px]"} ${ayudas.includes(r) ? "border-verde-profundo bg-verde-tenue text-verde-profundo" : "border-borde bg-white text-tinta-suave"}`}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
         <textarea
           value={helpText}
           onChange={(e) => setHelpText(e.target.value)}
-          rows={4}
-          autoFocus
-          placeholder="Ej.: hubo que recordarle el siguiente paso, se le acompañó físicamente…"
+          rows={2}
+          placeholder="Si querés, contá algo más."
           className={`w-full rounded-xl border-[1.5px] border-borde-campo bg-campo px-4 py-3 font-sans leading-relaxed text-tinta resize-y mb-5 ${large ? "text-[19px]" : "text-[16px]"}`}
         />
         {error && <p className="m-0 mb-4 text-[14px] text-alerta-texto">{error}</p>}
@@ -379,7 +405,7 @@ export function StepByStepActivity({
           <Button variant="secondary" onClick={() => setScreen("registro")} disabled={saving}>
             Cancelar
           </Button>
-          <Button variant="principal" onClick={confirmHelp} disabled={!helpText.trim() || saving}>
+          <Button variant="principal" onClick={confirmHelp} disabled={saving}>
             {saving ? "Guardando…" : "Guardar"}
           </Button>
         </div>

@@ -357,7 +357,7 @@ export default function ActividadInteractiva({ extras, size = "compact", enSesio
 }
 
 // Registro en el cierre: cómo le resultó (opcional) y si lo pudieron hacer.
-// «En parte» pide qué ayuda necesitó, como en el resto de la app.
+// «En parte» pregunta qué ayuda necesitó (opcional), como en el resto de la app.
 function CierreConRegistro({ registro, large }: { registro: RegistroJuego; large: boolean }) {
   const [dificultad, setDificultad] = useState<Dificultad | null>(null);
   const [paso, setPaso] = useState<"preguntas" | "ayuda" | "listo">("preguntas");
@@ -395,14 +395,14 @@ function CierreConRegistro({ registro, large }: { registro: RegistroJuego; large
     return (
       <div className="w-full max-w-md grid gap-3 mt-2 text-left">
         <label className={titulo} htmlFor="ayuda-juego">
-          ¿Qué ayuda necesitó?
+          {large ? "¿Qué ayuda necesitaste?" : "¿Qué ayuda necesitó?"}
         </label>
+        <p className={`m-0 -mt-2 text-tinta-tenue ${large ? "text-[17px]" : "text-[15px]"}`}>Opcional. Podés guardar sin escribir nada.</p>
         <textarea
           id="ayuda-juego"
           value={ayuda}
           onChange={(e) => setAyuda(e.target.value)}
-          rows={3}
-          autoFocus
+          rows={2}
           placeholder="Ej.: hubo que recordarle la consigna, le ayudamos a tocar las piezas…"
           className={`w-full rounded-2xl border-[1.5px] border-borde-campo bg-white px-4 py-3 font-sans leading-relaxed text-tinta resize-y ${large ? "text-[19px]" : "text-[17px]"}`}
         />
@@ -411,7 +411,7 @@ function CierreConRegistro({ registro, large }: { registro: RegistroJuego; large
           <Boton variante="secundario" large={large} onClick={() => setPaso("preguntas")} disabled={guardando}>
             Atrás
           </Boton>
-          <Boton large={large} onClick={() => ayuda.trim() && guardar("partial", ayuda.trim())} disabled={!ayuda.trim() || guardando}>
+          <Boton large={large} onClick={() => guardar("partial", ayuda.trim() || undefined)} disabled={guardando}>
             {guardando ? "Guardando…" : "Guardar"}
           </Boton>
         </div>

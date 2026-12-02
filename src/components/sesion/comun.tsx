@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
 import { detenerVoz, lecturaDisponible, leerEnVoz } from "../../lib/voz";
-import { useSesion, useTam } from "./contexto";
+import { EnGrupo, useSesion, useTam } from "./contexto";
 
 export function Ceja({ children }: { children: ReactNode }) {
   const t = useTam();
@@ -47,7 +47,9 @@ export function Pie({
   solo?: boolean;
 }) {
   const { siguiente, anterior, abrirAyuda, large } = useSesion();
+  const enGrupo = useContext(EnGrupo);
   const alto = large ? "min-h-[64px] text-[20px]" : "min-h-[56px] text-[17px]";
+  if (enGrupo) return null;
   return (
     <div data-pie="" className={`sticky bottom-0 z-10 -mx-5 mt-auto px-5 pb-[max(18px,env(safe-area-inset-bottom))] ${compacto ? "pt-4 sm:mt-4 sm:pb-6" : "pt-6 sm:mt-10 sm:pb-10"} bg-gradient-to-t from-fondo-papel from-70% to-transparent`}>
       <div className="flex items-center gap-2.5">

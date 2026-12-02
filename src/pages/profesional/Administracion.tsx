@@ -20,6 +20,7 @@ import { AjustesCuentasModal } from "../../components/profesional/CuentaSeguimie
 import { SolicitudesDatos } from "../../components/profesional/SolicitudesDatos";
 import { Indicador, Seccion } from "../../components/profesional/admin/Piezas";
 import { Gastos } from "../../components/profesional/admin/Gastos";
+import { Uso } from "../../components/profesional/admin/Uso";
 import { Referidos } from "../../components/profesional/admin/Referidos";
 
 // Administración: la vista de negocio del administrador (una persona de
@@ -32,7 +33,7 @@ import { Referidos } from "../../components/profesional/admin/Referidos";
 //   Configuración  semana gratis, inactividad, IA, horarios de WhatsApp
 //   Cumplimiento   permisos (Ley 8968) y solicitudes de datos
 
-type Pestana = "resumen" | "cobros" | "gastos" | "referidos" | "equipo" | "configuracion" | "cumplimiento";
+type Pestana = "resumen" | "cobros" | "gastos" | "uso" | "referidos" | "equipo" | "configuracion" | "cumplimiento";
 
 interface EstadoCobro {
   patient_id: string;
@@ -124,6 +125,7 @@ export function Administracion() {
     { id: "resumen", label: "Resumen" },
     { id: "cobros", label: "Cobros" },
     { id: "gastos", label: "Gastos" },
+    { id: "uso", label: "Uso" },
     { id: "referidos", label: "Referidos" },
     { id: "equipo", label: "Equipo" },
     { id: "configuracion", label: "Configuración" },
@@ -139,7 +141,7 @@ export function Administracion() {
           </>
         }
         titulo={`Hola${nombre ? `, ${nombre}` : ""}`}
-        descripcion="Cómo va el programa: familias, cobros, gastos, equipo y cumplimiento."
+        descripcion="Cómo va el programa: familias, cobros, gastos, uso, equipo y cumplimiento."
         pie={<CajaPestanas etiqueta="Administración" pestanas={pestanas} activa={pestana} onCambiar={setPestana} />}
       >
         {aviso && <CajaAviso texto={aviso.text} error={aviso.error} onCerrar={() => setAviso(null)} />}
@@ -147,6 +149,7 @@ export function Administracion() {
           {pestana === "resumen" && <Resumen onIr={setPestana} />}
           {pestana === "cobros" && <Cobros onAviso={(text, error) => setAviso({ text, error })} />}
           {pestana === "gastos" && <Gastos onAviso={(text, error) => setAviso({ text, error })} />}
+          {pestana === "uso" && <Uso />}
           {pestana === "referidos" && <Referidos onAviso={(text, error) => setAviso({ text, error })} />}
           {pestana === "equipo" && <Equipo />}
           {pestana === "configuracion" && <Configuracion />}

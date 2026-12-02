@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { NivelCognitivo } from "../../lib/mediaResources";
 import { nivelCognitivoLabel } from "../../lib/mediaResources";
 import { moduloTheme } from "../../lib/modulos";
-import { aTenerAMano, ayudaDeEtapa, escenasVisibles, opcionDe, plantilla, textoDeVoz, valorUno, type Guion, type Progreso, type Respuestas, type UsoSesion } from "../../lib/sesiones";
+import { aTenerAMano, agruparEscenas, ayudaDeEtapa, escenasVisibles, opcionDe, plantilla, textoDeVoz, valorUno, type Guion, type Progreso, type Respuestas, type UsoSesion } from "../../lib/sesiones";
 import { detenerVoz, leerEnVoz } from "../../lib/voz";
 import { BotonVoz, Hoja } from "./comun";
 import { LEER_CADA_PANTALLA, SesionContexto, type CtxSesion, type DatosSesion, type RegistroSesion } from "./contexto";
@@ -52,6 +52,8 @@ export function SesionGuiada({
   const [idx, setIdx] = useState(inicio); // -1: portada
   const [respuestas, setRespuestas] = useState<Respuestas>(() => progreso?.respuestas ?? {});
   const escenaMision = guion.escenas.find((e) => e.tipo === "mision");
+  // «¿Qué tan fácil les resultó?»: en una de cada cuatro sesiones.
+  const [preguntarFacil] = useState(() => Math.random() < 0.25);
   const veces = escenaMision?.tipo === "mision" ? escenaMision.veces : 0;
   const [marcas, setMarcas] = useState<boolean[]>(() => Array.from({ length: veces }, (_, i) => !!progreso?.mision?.marcas[i]));
   const [panel, setPanelEstado] = useState<null | "ayuda" | "parar">(null);
@@ -76,7 +78,8 @@ export function SesionGuiada({
   // Los desafíos, solo con la doble tarea activada; los cuidados de
   // nutrición, solo los que le aplican a la persona.
   const escenas = useMemo(
-    () => escenasVisibles(guion, respuestas, { dobleTarea: !!datos.dobleTarea, nutricion: datos.nutricion ?? null }).filter((e) => e.tipo !== "video" || !!datos.videoUrl),
+    // Las pantallas previas seguidas van juntas en una (agruparEscenas).
+    () => agruparEscenas(escenasVisibles(guion, respuestas, { dobleTarea: !!datos.dobleTarea, nutricion: datos.nutricion ?? null }).filter((e) => e.tipo !== "video" || !!datos.videoUrl)),
     [guion, respuestas, datos.videoUrl, datos.dobleTarea, datos.nutricion],
   );
   // ¿Ya la hicieron antes en este dispositivo? Entonces se ofrece ir directo
@@ -190,6 +193,7 @@ export function SesionGuiada({
       );
     },
     registro,
+    preguntarFacil,
     paradaAntes,
     leerSiempre,
     alternarLeer: () => {

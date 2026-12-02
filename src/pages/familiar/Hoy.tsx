@@ -8,6 +8,7 @@ import { Cargando } from "../../components/ui/Cargando";
 import { estaRegistrada } from "../../lib/estadoActividad";
 import { semanaTerminada } from "../../lib/planWeek";
 import { AvisoReferidor } from "../../components/familiar/AvisoReferidor";
+import { PreguntaConformidad } from "../../components/familiar/PreguntaConformidad";
 
 const rutaActividad = (id: string) => `/app/hoy/actividad/${id}`;
 
@@ -68,6 +69,7 @@ export function Hoy() {
           <EnlaceExtras to={extras} />
         </div>
       )}
+      <PreguntaConformidad />
     </div>
   );
 }

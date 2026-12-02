@@ -80,8 +80,8 @@ async function iniciar() {
   });
 }
 
-// «En 30 min»: el mismo aviso, media hora después. La app queda abierta en
-// Hoy con la confirmación (ver AvisoPospuesto).
+// «En 30 min»: el mismo aviso, media hora después. La app queda abierta con
+// la confirmación (ver AvisoBreve).
 async function posponer(titulo: string, cuerpo: string, extra: ExtraAviso | undefined) {
   const { LocalNotifications: LN } = await modulo();
   const at = new Date(Date.now() + POSPONER_MIN * 60_000);
@@ -103,7 +103,7 @@ async function posponer(titulo: string, cuerpo: string, extra: ExtraAviso | unde
     ],
   });
   const hora = at.toLocaleTimeString("es-CR", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s?a\.?\s?m\.?/i, " a.m.").replace(/\s?p\.?\s?m\.?/i, " p.m.");
-  window.dispatchEvent(new CustomEvent("avisos:pospuesto", { detail: { hora } }));
+  window.dispatchEvent(new CustomEvent("aviso:breve", { detail: { texto: `Listo. Te avisamos de nuevo a las ${hora}.`, icono: "reloj" } }));
 }
 
 interface PreferenciasServidor extends Preferencias {

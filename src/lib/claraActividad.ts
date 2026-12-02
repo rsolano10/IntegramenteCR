@@ -25,6 +25,8 @@ export function describirEscena(e: Escena, g: Guion, r: Respuestas = {}): string
   const tx = (t: string) => plantilla(t, g, r);
   const nota = "nota" in e && e.nota ? ` Nota en pantalla: ${tx(e.nota)}` : "";
   switch (e.tipo) {
+    case "grupo":
+      return `Una pantalla con varias partes. ${e.partes.map((x) => describirEscena(x, g, r)).join(" ")}`;
     case "seguridad":
       return `Pantalla «Cuándo parar», antes del ejercicio. ${cuandoParar}`;
     case "preparar":

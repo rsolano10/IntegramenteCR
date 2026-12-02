@@ -68,6 +68,9 @@ export interface CtxSesion {
   paradaAntes: boolean;
   leerSiempre: boolean;
   alternarLeer: () => void;
+  // «¿Qué tan fácil les resultó?» (esfuerzo, CES): solo en una de cada
+  // cuatro sesiones, para no preguntar siempre.
+  preguntarFacil: boolean;
 }
 
 // «Leer cada pantalla en voz alta» (lectura automática al llegar a cada
@@ -76,6 +79,10 @@ export interface CtxSesion {
 export const LEER_CADA_PANTALLA = false;
 
 export const SesionContexto = createContext<CtxSesion | null>(null);
+
+// Dentro de una pantalla agrupada (varias partes juntas), cada parte no
+// dibuja su propio pie: hay uno solo, al final.
+export const EnGrupo = createContext(false);
 
 export function useSesion(): CtxSesion {
   const c = useContext(SesionContexto);
