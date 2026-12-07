@@ -1,3 +1,4 @@
+import { MovimientoTab } from "../profesional/paciente/MovimientoTab";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
@@ -237,6 +238,9 @@ export function RevisionTarea({ t, onTerminada }: { t: TareaEquipo; onTerminada?
           </div>
         </div>
       )}
+
+      {/* Sesiones de movimiento con cámara: el mismo panel que la ficha. */}
+      {t.tipo === "sesion_movimiento" && t.patient_id && <MovimientoTab patientId={t.patient_id} patientNombre={t.paciente ?? undefined} tareaId={t.id} />}
 
       {obj?.objeto === "valoracion" && t.patient_id && (
         <ValoracionCard patientId={t.patient_id} patientNombre={t.paciente ?? ""} modo="revisor" tareaId={t.id} ejeTarea={(t.eje as Eje) ?? null} onAviso={(text, error) => setAviso({ text, error })} />

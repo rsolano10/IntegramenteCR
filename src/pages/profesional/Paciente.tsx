@@ -20,6 +20,7 @@ import { AsistenteTab } from "../../components/profesional/paciente/AsistenteTab
 import { usePendientesAsistente } from "../../lib/asistenteRevision";
 import { VinculosTab } from "../../components/profesional/paciente/VinculosTab";
 import { Caja, CajaAviso, CajaPestanas, Pagina } from "../../components/profesional/Caja";
+import { MovimientoTab } from "../../components/profesional/paciente/MovimientoTab";
 import { Avatar } from "../../components/profesional/usuarios/piezas";
 import { AlertasRiesgoBanner } from "../../components/profesional/AlertasRiesgoBanner";
 import { PedidosAyudaPaciente } from "../../components/profesional/PedidosAyudaPaciente";
@@ -30,7 +31,7 @@ import { NuevaTareaModal } from "../../components/profesional/tareas/NuevaTareaM
 import { ValoracionCard } from "../../components/revision/ValoracionCard";
 import { PermisosPaciente } from "../../components/profesional/paciente/PermisosPaciente";
 
-type Tab = "evaluacion" | "semana" | "planificar" | "asistente" | "cuentas";
+type Tab = "evaluacion" | "semana" | "planificar" | "asistente" | "movimiento" | "cuentas";
 
 const respondenteLabel: Record<string, string> = {
   propia_persona: "la propia persona",
@@ -123,6 +124,7 @@ export function Paciente() {
         { id: "planificar", label: "Planificar", dot: patient.needs_assignment },
         { id: "asistente", label: "Asistente", dot: asistentePendiente },
         { id: "evaluacion", label: "Valoración y perfil" },
+        { id: "movimiento", label: "Movimiento" },
         { id: "cuentas", label: "Cuentas" },
       ];
   const requested = searchParams.get("tab") as Tab | null;
@@ -282,6 +284,7 @@ export function Paciente() {
         ))}
 
       {tab === "asistente" && <AsistenteTab patientId={patient.id} />}
+      {tab === "movimiento" && <MovimientoTab patientId={patient.id} patientNombre={patient.nombre} />}
       {tab === "cuentas" && (
         <>
           <VinculosTab patient={patient} onChanged={changed} />
