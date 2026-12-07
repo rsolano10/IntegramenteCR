@@ -1,10 +1,13 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "integramente.en.casa",
       "sha256_cert_fingerprints": [
+        "DA:EB:AA:72:15:E8:37:AA:D4:2F:41:95:A4:6E:9F:6C:4E:FB:FF:07:D9:8F:5B:62:09:D2:36:C4:4F:72:DB:F0",
         "E0:11:6A:38:E7:B5:38:B1:14:91:B7:C1:5B:27:A6:D2:09:11:6D:E8:A4:A6:23:1B:81:04:7A:A4:3B:AF:D0:CC"
       ]
     }

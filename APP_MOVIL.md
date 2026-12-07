@@ -89,9 +89,16 @@ npm run app:sync && (cd android && ./gradlew bundleRelease)
 # android/app/build/outputs/bundle/release/app-release.aab
 ```
 
-Antes de cada subida, subir `versionCode` en `android/app/build.gradle` (Play no acepta repetirlo) y, si corresponde, `versionName`.
+**Publicar en pruebas internas (desde la segunda versión, sin entrar a la consola):**
 
-Enlaces que abren la app en Android: `public/.well-known/assetlinks.json` con la huella SHA-256 de la upload key. Después de la primera subida, agregar también la huella de la clave de firma de Google (Play Console → Prueba y lanzamiento → Configuración → Integridad de la app).
+```sh
+python3 -I scripts/play/publicar.py --notas "Qué cambió"   # compila, firma, sube y publica
+python3 -I scripts/play/publicar.py --validar              # todo menos publicar
+```
+
+El script toma el `versionCode` más alto que tiene Play y usa el siguiente (lo escribe en `build.gradle`). Usa la cuenta de servicio `play-publicador@integramente-en-casa-a6745.iam.gserviceaccount.com` (JSON en `~/IntegraMente-firma-android/`, o la ruta en `PLAY_SERVICE_ACCOUNT`), invitada en Play Console con «Publicar en pruebas» y «Ver información de la app». El proyecto de Google Cloud es de una cuenta de Google y Play Console de otra: funciona igual.
+
+Enlaces que abren la app en Android: `public/.well-known/assetlinks.json` con dos huellas SHA-256: la de la clave de firma de Google Play (`DA:EB:…:DB:F0`, la que llevan las instalaciones desde Play) y la de la upload key (`E0:11:…:D0:CC`, la de los APK de prueba).
 
 ### Google Play Console (USD 25, una vez)
 1. play.google.com/console → crear la cuenta (organización evita la prueba obligatoria de 12 personas por 14 días).
@@ -100,6 +107,6 @@ Enlaces que abren la app en Android: `public/.well-known/assetlinks.json` con la
 
 ## Pendiente antes de las tiendas
 
-- Enlaces en Android: falta sumar a `assetlinks.json` la huella de la clave de firma de Google Play (ver «Paquete para Google Play»).
+- Android (listo): los enlaces `test.integramentecr.com/app/...` abren la app (`assetlinks.json` con las dos huellas).
 - iPhone (listo): los enlaces `test.integramentecr.com/app/...` abren la app (`public/.well-known/apple-app-site-association`, Team ID 49ZS3YHPTR, y `applinks:` en `App.entitlements`). El resumen para el médico y los enlaces de contraseña siguen en el navegador. Si se cambia de dominio, actualizar los dos archivos.
 - Ícono en alta resolución: hoy sale del de 512 px ampliado (`recursos-app/`).
