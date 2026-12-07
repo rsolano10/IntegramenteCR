@@ -1,0 +1,697 @@
+{
+ "almost": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Casi! Faltó sostenerlo un poquito más.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "avoided-1": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡No te engañé! Simón no lo dijo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "avoided-2": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Bien! Ni te moviste. Era una trampa.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "avoided-3": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Qué concentración! Simón no dijo nada.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "caught-1": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Te agarré! Simón no lo dijo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "caught-2": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Uy! Era una trampa: no dije «Simón dice».",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "caught-3": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Casi te salvás! Pero Simón no lo dijo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "end-great": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Terminamos! Jugaste muy bien. ¡Gracias por jugar conmigo!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "end-ok": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Terminamos! Gracias por jugar. La próxima vamos por más.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "end-record": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Terminamos! Y hoy hiciste tu mejor marca. ¡Felicitaciones!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "fast-1": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Qué reflejos!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "fast-2": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Rapidísimo!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "fast-3": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Qué rápido! Muy bien.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "fix-left": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Ups! Esa es la derecha. Probá con la izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "fix-right": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Ups! Esa es la izquierda. Probá con la derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "fixed": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Eso! Lo corregiste a tiempo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-add-arm-left": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Bien la rodilla! Ahora sumá el brazo izquierdo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-add-arm-right": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Bien la rodilla! Ahora sumá el brazo derecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-add-knee-left": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Bien el brazo! Ahora sumá la rodilla izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-add-knee-right": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Bien el brazo! Ahora sumá la rodilla derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-add-out-left": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Bien! Ahora abrí el brazo izquierdo al costado.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-add-out-right": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Bien! Ahora abrí el brazo derecho al costado.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-add-up-left": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Bien! Ahora subí el brazo izquierdo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-add-up-right": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Bien! Ahora subí el brazo derecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-both-arms": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Los dos brazos!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-both-arms-out": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Abrí los dos brazos!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-both-hands": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Con las dos manos!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-clap-together": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Ahora juntá las manos arriba!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-cross-knee-left": {
+  "model": "eleven_multilingual_v2",
+  "text": "Casi: cruzá a la rodilla izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-cross-knee-right": {
+  "model": "eleven_multilingual_v2",
+  "text": "Casi: cruzá a la rodilla derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-cross-shoulder-left": {
+  "model": "eleven_multilingual_v2",
+  "text": "Casi: cruzá al hombro izquierdo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-cross-shoulder-right": {
+  "model": "eleven_multilingual_v2",
+  "text": "Casi: cruzá al hombro derecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-hand-left": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Ups! Es con la mano izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-hand-right": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Ups! Es con la mano derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-heart-elbows": {
+  "model": "eleven_multilingual_v2",
+  "text": "Abrí bien los codos, como un corazón.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-heart-hands": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Ahora juntá las manos arriba de la cabeza!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-knee-higher": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Un poquito más arriba la rodilla!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-lean-more": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Un poquito más de inclinación!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-out-not-up": {
+  "model": "eleven_multilingual_v2",
+  "text": "Al costado, a la altura del hombro. No hacia arriba.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-palms-higher": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Un poco más arriba, frente al pecho!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-part-arm-left": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Ups! La rodilla está bien, pero el brazo es el izquierdo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-part-arm-right": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Ups! La rodilla está bien, pero el brazo es el derecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-part-knee-left": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Ups! El brazo está bien, pero la rodilla es la izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-part-knee-right": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Ups! El brazo está bien, pero la rodilla es la derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-part-up-left": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Ups! El brazo de arriba es el izquierdo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-part-up-right": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Ups! El brazo de arriba es el derecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-was-arm-left": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, esa es la rodilla. Era el brazo izquierdo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-was-arm-right": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, esa es la rodilla. Era el brazo derecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-was-arms": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, esa es la rodilla. Era con los dos brazos.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-was-knee-left": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, ese es el brazo. Era la rodilla izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "hint-was-knee-right": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, ese es el brazo. Era la rodilla derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "intro": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Hola! Soy Clara. Jugamos a Simón dice. Mirá la ruleta: cuando pare, te digo qué hacer. Pero ojo: solo lo hacés si digo «Simón dice». Si no lo digo, te quedás quieto.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "intro-short": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Hola! Soy Clara. ¿Jugamos a Simón dice? Solo hacé lo que Simón dice.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "last": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Última ronda!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "level-1": {
+  "model": "eleven_multilingual_v2",
+  "text": "Empezamos en el nivel uno. Tranquilo, sin apuro.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "level-2": {
+  "model": "eleven_multilingual_v2",
+  "text": "Empezamos en el nivel dos: movimientos cruzados y un poco más rápido.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "level-3": {
+  "model": "eleven_multilingual_v2",
+  "text": "Empezamos en el nivel tres: movimientos combinados. ¡Atención total!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "levelup-2": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Subimos al nivel dos! Ahora vienen movimientos nuevos, un poco más rápido.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "levelup-3": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Nivel tres! Ahora combinamos movimientos. ¡Vos podés!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "ok-1": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Eso es!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "ok-2": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Muy bien!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "ok-3": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Perfecto!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "ok-4": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Así se hace!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "ok-5": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Excelente!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "ok-6": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Bien hecho!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-leanLeft": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, te inclinaste a la derecha, y era a la izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-leanRight": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, te inclinaste a la izquierda, y era a la derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-leftArmOut": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, abriste el brazo derecho, y era el izquierdo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-leftArmRightKnee": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, al revés: era brazo izquierdo y rodilla derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-leftArmUp": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, levantaste el brazo derecho, y era el izquierdo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-leftHandRightKnee": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, al revés: era la mano izquierda a la rodilla derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-leftHandRightShoulder": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, usaste la mano derecha. Era con la izquierda, al hombro derecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-leftKneeUp": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, levantaste la rodilla derecha, y era la izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-leftUpRightOut": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, al revés: era el izquierdo arriba y el derecho al costado.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-rightArmLeftKnee": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, al revés: era brazo derecho y rodilla izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-rightArmOut": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, abriste el brazo izquierdo, y era el derecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-rightArmUp": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, levantaste el brazo izquierdo, y era el derecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-rightHandLeftKnee": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, al revés: era la mano derecha a la rodilla izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-rightHandLeftShoulder": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, usaste la mano izquierda. Era con la derecha, al hombro izquierdo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-rightKneeUp": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, levantaste la rodilla izquierda, y era la derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "oops-rightUpLeftOut": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, al revés: era el derecho arriba y el izquierdo al costado.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "rest": {
+  "model": "eleven_multilingual_v2",
+  "text": "Bajá los brazos, listo para la próxima.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-armsOut": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: abrí los dos brazos a los costados, como un avión.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-bigHeart": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: hacé un corazón grande con los brazos sobre la cabeza.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-bothArmsUp": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: levantá los dos brazos.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-clapAbove": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: aplaudí arriba de la cabeza.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-handsOnHead": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: poné las dos manos en la cabeza.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-hug": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: date un abrazo, cada mano en el hombro contrario.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-leanLeft": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: inclinate un poco hacia tu izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-leanRight": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: inclinate un poco hacia tu derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-leftArmOut": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: abrí el brazo izquierdo al costado.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-leftArmRightKnee": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: levantá el brazo izquierdo y la rodilla derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-leftArmUp": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: levantá el brazo izquierdo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-leftHandRightKnee": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: con la mano izquierda, tocá la rodilla derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-leftHandRightShoulder": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: con la mano izquierda, tocá el hombro derecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-leftKneeUp": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: levantá la rodilla izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-leftUpRightOut": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: brazo izquierdo arriba y brazo derecho al costado.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-palmsTogether": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: juntá las palmas frente al pecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-rightArmLeftKnee": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: levantá el brazo derecho y la rodilla izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-rightArmOut": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: abrí el brazo derecho al costado.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-rightArmUp": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: levantá el brazo derecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-rightHandLeftKnee": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: con la mano derecha, tocá la rodilla izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-rightHandLeftShoulder": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: con la mano derecha, tocá el hombro izquierdo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-rightKneeUp": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: levantá la rodilla derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "simon-rightUpLeftOut": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: brazo derecho arriba y brazo izquierdo al costado.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "streak-10": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Diez seguidas! ¡Imparable!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "streak-3": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Tres seguidas!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "streak-4": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Cuatro seguidas! Vas muy bien.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "streak-5": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Cinco seguidas! ¡Qué racha!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "streak-6": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Seis seguidas!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "streak-7": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Siete seguidas! Impresionante.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "streak-8": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Ocho seguidas!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "streak-9": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Nueve seguidas! ¡No parás!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "timeout-1": {
+  "model": "eleven_multilingual_v2",
+  "text": "Se acabó el tiempo. ¡La próxima sale!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "timeout-2": {
+  "model": "eleven_multilingual_v2",
+  "text": "Uy, no alcanzó el tiempo. Vamos con otra.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-armsOut": {
+  "model": "eleven_multilingual_v2",
+  "text": "Abrí los dos brazos a los costados, como un avión.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-bigHeart": {
+  "model": "eleven_multilingual_v2",
+  "text": "Hacé un corazón grande con los brazos sobre la cabeza.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-bothArmsUp": {
+  "model": "eleven_multilingual_v2",
+  "text": "Levantá los dos brazos.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-clapAbove": {
+  "model": "eleven_multilingual_v2",
+  "text": "Aplaudí arriba de la cabeza.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-handsOnHead": {
+  "model": "eleven_multilingual_v2",
+  "text": "Poné las dos manos en la cabeza.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-hug": {
+  "model": "eleven_multilingual_v2",
+  "text": "Date un abrazo, cada mano en el hombro contrario.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-leanLeft": {
+  "model": "eleven_multilingual_v2",
+  "text": "Inclinate un poco hacia tu izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-leanRight": {
+  "model": "eleven_multilingual_v2",
+  "text": "Inclinate un poco hacia tu derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-leftArmOut": {
+  "model": "eleven_multilingual_v2",
+  "text": "Abrí el brazo izquierdo al costado.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-leftArmRightKnee": {
+  "model": "eleven_multilingual_v2",
+  "text": "Levantá el brazo izquierdo y la rodilla derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-leftArmUp": {
+  "model": "eleven_multilingual_v2",
+  "text": "Levantá el brazo izquierdo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-leftHandRightKnee": {
+  "model": "eleven_multilingual_v2",
+  "text": "Con la mano izquierda, tocá la rodilla derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-leftHandRightShoulder": {
+  "model": "eleven_multilingual_v2",
+  "text": "Con la mano izquierda, tocá el hombro derecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-leftKneeUp": {
+  "model": "eleven_multilingual_v2",
+  "text": "Levantá la rodilla izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-leftUpRightOut": {
+  "model": "eleven_multilingual_v2",
+  "text": "Brazo izquierdo arriba y brazo derecho al costado.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-palmsTogether": {
+  "model": "eleven_multilingual_v2",
+  "text": "Juntá las palmas frente al pecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-rightArmLeftKnee": {
+  "model": "eleven_multilingual_v2",
+  "text": "Levantá el brazo derecho y la rodilla izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-rightArmOut": {
+  "model": "eleven_multilingual_v2",
+  "text": "Abrí el brazo derecho al costado.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-rightArmUp": {
+  "model": "eleven_multilingual_v2",
+  "text": "Levantá el brazo derecho.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-rightHandLeftKnee": {
+  "model": "eleven_multilingual_v2",
+  "text": "Con la mano derecha, tocá la rodilla izquierda.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-rightHandLeftShoulder": {
+  "model": "eleven_multilingual_v2",
+  "text": "Con la mano derecha, tocá el hombro izquierdo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-rightKneeUp": {
+  "model": "eleven_multilingual_v2",
+  "text": "Levantá la rodilla derecha.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "trap-rightUpLeftOut": {
+  "model": "eleven_multilingual_v2",
+  "text": "Brazo derecho arriba y brazo izquierdo al costado.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "wrong": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ups, ese movimiento no era. ¡Vamos con otra!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ }
+}
