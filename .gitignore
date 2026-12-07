@@ -32,3 +32,6 @@ scripts/asistente-eval/resultados.json
 # Videos originales y transcodificados (scripts/recursos/videos.py)
 assets/
 docs/
+
+# Motor de MediaPipe: lo copia scripts/movimiento/copiar-mediapipe.mjs
+public/movimiento/mediapipe/

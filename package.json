@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/movimiento/copiar-mediapipe.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/movimiento/copiar-mediapipe.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
@@ -28,6 +30,7 @@
     "@capacitor/text-zoom": "8.0.1",
     "@capawesome/capacitor-badge": "8.0.4",
     "@elevenlabs/react": "^1.21.1",
+    "@mediapipe/tasks-vision": "1.2.3",
     "@supabase/supabase-js": "^2.112.3",
     "@tanstack/query-sync-storage-persister": "5.101.4",
     "@tanstack/react-query": "^5.101.4",
