@@ -53,7 +53,6 @@ select id,
 - D6: modo sin cámara como recurso aparte (por ahora, no).
 - D7: acceso por tareas «sesion_movimiento» o asignación permanente por área (por ahora, tareas).
 - D8: áreas que dirigen sesiones (por ahora, Gerontogimnasia, Fisioterapia y Terapia ocupacional).
-- Niveles cognitivos y motores propuestos (preventivo, DCL y leve; rutas verde y amarilla): a validar.
-- Faltan los audios de Clara: next-1, next-2, nocam-ready, end-nocam (se usa la voz del dispositivo).$c$
+- Niveles cognitivos y motores propuestos (preventivo, DCL y leve; rutas verde y amarilla): a validar.$c$
 from public.media_resources where codigo = $c$GER-031$c$
 on conflict (resource_id) do update set objetivo = excluded.objetivo, areas_trabajo = excluded.areas_trabajo, fuente = excluded.fuente, pendientes = excluded.pendientes, updated_at = now();

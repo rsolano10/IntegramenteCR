@@ -39,6 +39,11 @@
   "text": "¡Terminamos! Jugaste muy bien. ¡Gracias por jugar conmigo!",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
+ "end-nocam": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Terminamos! Gracias por jugar conmigo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
  "end-ok": {
   "model": "eleven_multilingual_v2",
   "text": "¡Terminamos! Gracias por jugar. La próxima vamos por más.",
@@ -292,6 +297,21 @@
  "levelup-3": {
   "model": "eleven_multilingual_v2",
   "text": "¡Nivel tres! Ahora combinamos movimientos. ¡Vos podés!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "next-1": {
+  "model": "eleven_multilingual_v2",
+  "text": "Vamos con otra. ¡Esta sale!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "next-2": {
+  "model": "eleven_multilingual_v2",
+  "text": "Tranquilo, seguimos con otra.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "nocam-ready": {
+  "model": "eleven_multilingual_v2",
+  "text": "Cuando lo hagás, tocá Listo.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
  "ok-1": {
