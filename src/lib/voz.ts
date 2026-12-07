@@ -122,21 +122,49 @@ function mejorVoz(): SpeechSynthesisVoice | null {
   return voces.sort((a, b) => puntaje(b) - puntaje(a))[0] ?? null;
 }
 
+// Chrome y Safari cargan la lista de voces tarde: la primera vez viene vacía.
+// Sin esperarla, el navegador leía el texto en español con su voz en inglés.
+function vocesListas(): Promise<void> {
+  if (window.speechSynthesis.getVoices().length) return Promise.resolve();
+  return new Promise((listo) => {
+    const t = window.setTimeout(listo, 1200);
+    window.speechSynthesis.addEventListener(
+      "voiceschanged",
+      () => {
+        window.clearTimeout(t);
+        listo();
+      },
+      { once: true },
+    );
+  });
+}
+
 function leerConNavegador(texto: string, alTerminar: () => void) {
   // App instalable: la voz del teléfono (en Android el navegador interno no
   // trae voz). En la web, la del navegador como siempre.
   if (esNativa) return leerConTelefono(texto, alTerminar);
   if (!("speechSynthesis" in window)) return alTerminar();
+  const mio = turno;
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(texto);
-  const voz = mejorVoz();
-  if (voz) u.voice = voz;
-  u.lang = voz?.lang ?? "es-CR";
-  u.rate = 1;
-  u.pitch = 1;
-  u.onend = alTerminar;
-  u.onerror = alTerminar;
-  window.speechSynthesis.speak(u);
+  void vocesListas().then(() => {
+    if (mio !== turno) return;
+    const voz = mejorVoz();
+    // Sin ninguna voz en español, mejor no leer que leer con acento de otro
+    // idioma: el texto sigue en pantalla y se avisa el fin con el tiempo que
+    // llevaría leerlo.
+    if (!voz) {
+      window.setTimeout(() => mio === turno && alTerminar(), Math.max(1200, texto.length * 60));
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(texto);
+    u.voice = voz;
+    u.lang = voz.lang;
+    u.rate = 1;
+    u.pitch = 1;
+    u.onend = alTerminar;
+    u.onerror = alTerminar;
+    window.speechSynthesis.speak(u);
+  });
 }
 
 async function leerConTelefono(texto: string, alTerminar: () => void) {

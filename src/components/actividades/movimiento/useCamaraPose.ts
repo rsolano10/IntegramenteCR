@@ -24,14 +24,40 @@ export interface CamaraPose {
   luz: number | null;
   aspect: number;
   camaras: MediaDeviceInfo[];
+  // La cámara en uso (para el selector) y cómo cambiarla (se recuerda en este dispositivo).
+  camaraId: string | null;
+  cambiarCamara: (deviceId: string | null) => void;
   detener: () => void;
 }
+
+const CLAVE_CAMARA = "movimiento-camara";
+const leerCamara = () => {
+  try {
+    return localStorage.getItem(CLAVE_CAMARA);
+  } catch {
+    return null;
+  }
+};
+// La cámara de continuidad del iPhone (o «Desk View») aparece como la frontal
+// en una Mac cerca de un iPhone: si hay otra, se prefiere la otra.
+const ES_CONTINUIDAD = /iphone|continuity|continuidad|desk view|vista de escritorio/i;
 
 const LUZ_CADA_MS = 500;
 const VENTANA_FPS_MS = 1000;
 const PRUEBA_FPS_MS = 2000;
 
-export function useCamaraPose({ activa, modeloInicial, deviceId }: { activa: boolean; modeloInicial: Modelo; deviceId?: string | null }): CamaraPose {
+export function useCamaraPose({ activa, modeloInicial }: { activa: boolean; modeloInicial: Modelo }): CamaraPose {
+  const [deviceId, setDeviceId] = useState<string | null>(() => leerCamara());
+  const [camaraId, setCamaraId] = useState<string | null>(null);
+  const cambiarCamara = useCallback((id: string | null) => {
+    try {
+      if (id) localStorage.setItem(CLAVE_CAMARA, id);
+      else localStorage.removeItem(CLAVE_CAMARA);
+    } catch {
+      // Sin almacenamiento: vale para esta sesión.
+    }
+    setDeviceId(id);
+  }, []);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const poseRef = useRef<PoseFrame | null>(null);
   const [estado, setEstado] = useState<EstadoCamara>("inactiva");
@@ -158,6 +184,11 @@ export function useCamaraPose({ activa, modeloInicial, deviceId }: { activa: boo
         stream = await pedir(1280, 720).catch(() => pedir(640, 480));
       } catch (e) {
         const nombre = (e as { name?: string })?.name;
+        // La cámara elegida ya no está (se desconectó el monitor): la de siempre.
+        if (deviceId && (nombre === "OverconstrainedError" || nombre === "NotFoundError" || nombre === "NotReadableError")) {
+          cambiarCamara(null);
+          return;
+        }
         setEstado(nombre === "NotAllowedError" || nombre === "SecurityError" ? "denegada" : nombre === "NotFoundError" ? "sinCamara" : "error");
         return;
       }
@@ -165,9 +196,21 @@ export function useCamaraPose({ activa, modeloInicial, deviceId }: { activa: boo
         stream.getTracks().forEach((t) => t.stop());
         return;
       }
+      const track = stream.getVideoTracks()[0];
+      const actual = track?.getSettings().deviceId ?? null;
+      setCamaraId(actual);
       try {
-        const lista = await navigator.mediaDevices.enumerateDevices();
-        if (vivo) setCamaras(lista.filter((d) => d.kind === "videoinput"));
+        const lista = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+        if (vivo) setCamaras(lista);
+        // Sin elección guardada y con la cámara del iPhone por defecto: si hay
+        // otra (la del monitor o la de la compu), se usa esa.
+        if (vivo && !deviceId && ES_CONTINUIDAD.test(track?.label ?? "")) {
+          const otra = lista.find((d) => d.deviceId && d.deviceId !== actual && !ES_CONTINUIDAD.test(d.label));
+          if (otra) {
+            setDeviceId(otra.deviceId);
+            return;
+          }
+        }
       } catch {
         // Sin lista de cámaras: se usa la frontal.
       }
@@ -211,7 +254,7 @@ export function useCamaraPose({ activa, modeloInicial, deviceId }: { activa: boo
       window.clearInterval(reloj);
       parar();
     };
-  }, [activa, modeloInicial, deviceId]);
+  }, [activa, modeloInicial, deviceId, cambiarCamara]);
 
-  return { videoRef, poseRef, estado, modelo, fps, fpsMedio, luz, aspect, camaras, detener };
+  return { videoRef, poseRef, estado, modelo, fps, fpsMedio, luz, aspect, camaras, camaraId, cambiarCamara, detener };
 }

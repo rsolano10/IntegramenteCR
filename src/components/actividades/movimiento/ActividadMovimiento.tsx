@@ -182,6 +182,9 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
             <VideoEspejo videoRef={camara.videoRef} />
             <Colocacion
               variante="casa"
+              camaras={camara.camaras}
+              camaraId={camara.camaraId}
+              onCambiarCamara={camara.cambiarCamara}
               estado={camara.estado}
               luz={camara.luz}
               poseRef={camara.poseRef}
@@ -390,7 +393,7 @@ function JuegoConCamara({
       />
       {recolocar && (
         // La ronda sigue en pausa mientras se vuelve a colocar; al verse bien, sigue sola.
-        <Colocacion variante="casa" estado={camara.estado} luz={camara.luz} poseRef={camara.poseRef} onEmpezar={() => setRecolocar(false)} onSinCamara={onSinCamara} />
+        <Colocacion variante="casa" camaras={camara.camaras} camaraId={camara.camaraId} onCambiarCamara={camara.cambiarCamara} estado={camara.estado} luz={camara.luz} poseRef={camara.poseRef} onEmpezar={() => setRecolocar(false)} onSinCamara={onSinCamara} />
       )}
     </>
   );

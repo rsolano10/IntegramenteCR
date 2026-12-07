@@ -4,6 +4,7 @@ import { confiable, type PoseFrame } from "../../../lib/movimiento/pose/tipos";
 import { plataforma } from "../../../lib/plataforma";
 import { leerEnVoz } from "../../../lib/voz";
 import type { EstadoCamara } from "./useCamaraPose";
+import { SelectorCamara } from "./SelectorCamara";
 
 // Antes de jugar: seguridad y colocación frente a la cámara.
 //   - Casa: casillas obligatorias de seguridad y un asistente para la familia
@@ -95,6 +96,9 @@ export function Colocacion({
   onEmpezar,
   onSinCamara,
   onVolver,
+  camaras = [],
+  camaraId = null,
+  onCambiarCamara,
 }: {
   variante: "casa" | "consultorio";
   estado: EstadoCamara;
@@ -103,6 +107,10 @@ export function Colocacion({
   onEmpezar: (empezoIgual: boolean, segundos: number) => void;
   onSinCamara?: () => void;
   onVolver?: () => void;
+  // Elegir otra cámara (si hay más de una).
+  camaras?: MediaDeviceInfo[];
+  camaraId?: string | null;
+  onCambiarCamara?: (id: string | null) => void;
 }) {
   const [ev, setEv] = useState<Evaluacion | null>(null);
   const [listo, setListo] = useState(false);
@@ -179,6 +187,7 @@ export function Colocacion({
     <div ref={caja} className="absolute inset-0">
       <div className="absolute inset-0 bg-tinta/25" aria-hidden="true" />
       <Silueta w={tam.w} h={tam.h} ok={listo} />
+      {onCambiarCamara && <SelectorCamara camaras={camaras} camaraId={camaraId} onCambiar={onCambiarCamara} className="absolute left-[max(16px,env(safe-area-inset-left))] top-[max(16px,env(safe-area-inset-top))] z-20" />}
       <div className="absolute inset-x-0 bottom-0 flex justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))]">
         <div className="grid w-full max-w-2xl gap-3 rounded-[24px] bg-fondo-papel/95 p-4 sm:p-5 text-tinta shadow-elevada">
           <div className="flex items-start justify-between gap-3">

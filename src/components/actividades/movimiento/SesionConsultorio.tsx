@@ -16,6 +16,7 @@ import { EscenarioSimon, VideoEspejo } from "./EscenarioSimon";
 import { PanelTerapeuta } from "./PanelTerapeuta";
 import { Colocacion, Seguridad } from "./Preparar";
 import { ResumenSimon } from "./ResumenSimon";
+import { SelectorCamara } from "./SelectorCamara";
 import { ahoraSeg, useBucleSimon } from "./useBucleSimon";
 import { useCamaraPose } from "./useCamaraPose";
 
@@ -36,12 +37,11 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
   const [ajustes, setAjustes] = useState<AjustesSesion>({ nivel: 1, rondas: RONDAS.consultorio.porDefecto, trampas: true, subirSolo: true, puntos: true });
   const [rodillas, setRodillas] = useState<KneeLift | null>(null);
   const [baselineId, setBaselineId] = useState<string | null>(null);
-  const [deviceId, setDeviceId] = useState<string | null>(null);
   const [recalibrar, setRecalibrar] = useState(false);
   const [fin, setFin] = useState<{ rondas: SimonRoundInfo[]; puntos: number | null; nivelFinal: number; seguimiento: { valido: number | null; pausas: number }; id: string; inicio: string; fin: string; telemetria: Record<string, unknown> } | null>(null);
   const clara = useRef(new ClaraAudio()).current;
   const dispositivo = useMemo(() => tipoDispositivo(), []);
-  const camara = useCamaraPose({ activa: paso === "calibrar" || paso === "colocar" || paso === "juego", modeloInicial: "full", deviceId });
+  const camara = useCamaraPose({ activa: paso === "calibrar" || paso === "colocar" || paso === "juego", modeloInicial: "full" });
 
   // La última calibración del paciente, si hay.
   useEffect(() => {
@@ -103,7 +103,7 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
         return (
           <>
             <VideoEspejo videoRef={camara.videoRef} />
-            <SelectorCamara camaras={camara.camaras} deviceId={deviceId} onCambiar={setDeviceId} />
+            <SelectorCamara camaras={camara.camaras} camaraId={camara.camaraId} onCambiar={camara.cambiarCamara} className="absolute left-[max(16px,env(safe-area-inset-left))] top-[max(16px,env(safe-area-inset-top))] z-20" />
             <CalibrarRodillas
               poseRef={camara.poseRef}
               anterior={rodillas}
@@ -125,7 +125,7 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
         return (
           <>
             <VideoEspejo videoRef={camara.videoRef} />
-            <SelectorCamara camaras={camara.camaras} deviceId={deviceId} onCambiar={setDeviceId} />
+            <SelectorCamara camaras={camara.camaras} camaraId={camara.camaraId} onCambiar={camara.cambiarCamara} className="absolute left-[max(16px,env(safe-area-inset-left))] top-[max(16px,env(safe-area-inset-top))] z-20" />
             <Colocacion variante="consultorio" estado={camara.estado} luz={camara.luz} poseRef={camara.poseRef} onVolver={() => setPaso("ajustes")} onEmpezar={() => setPaso("juego")} />
           </>
         );
@@ -225,23 +225,6 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
 
 function Centro({ children }: { children: ReactNode }) {
   return <div className="absolute inset-0 overflow-auto bg-fondo-papel p-4 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] flex items-start sm:items-center justify-center">{children}</div>;
-}
-
-function SelectorCamara({ camaras, deviceId, onCambiar }: { camaras: MediaDeviceInfo[]; deviceId: string | null; onCambiar: (id: string | null) => void }) {
-  if (camaras.length < 2) return null;
-  return (
-    <label className="absolute left-[max(16px,env(safe-area-inset-left))] top-[max(16px,env(safe-area-inset-top))] z-20 flex items-center gap-2 rounded-full bg-fondo-papel/95 px-3 py-2 text-[14px] font-semibold text-tinta shadow-elevada">
-      Cámara
-      <select value={deviceId ?? ""} onChange={(e) => onCambiar(e.target.value || null)} className="max-w-[14rem] rounded-lg border border-borde bg-white px-2 py-1 text-[14px]">
-        <option value="">La de siempre</option>
-        {camaras.map((c, i) => (
-          <option key={c.deviceId} value={c.deviceId}>
-            {c.label || `Cámara ${i + 1}`}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
 }
 
 function Ajustes({
