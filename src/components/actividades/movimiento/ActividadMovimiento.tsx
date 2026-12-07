@@ -11,6 +11,7 @@ import { configCasa, type ExtrasMovimiento } from "../../../lib/movimiento/simon
 import { crearJuego, textoFrase } from "../../../lib/movimiento/simon/juego";
 import { ruleta } from "../../../lib/movimiento/simon/movimientos";
 import { plataforma } from "../../../lib/plataforma";
+import { redondear, telemetriaInicial, type TelemetriaCasa } from "../../../lib/movimiento/telemetria";
 import { useMyPatient } from "../../../lib/useMyPatient";
 import { useSession } from "../../../lib/useSession";
 import { Depuracion, type FilaBitacora } from "./Depuracion";
@@ -50,20 +51,6 @@ const guardarAviso = (v: "camara" | "sin") => {
   }
 };
 
-export interface TelemetriaCasa {
-  camara: "si" | "no" | "denegada" | "lenta";
-  modelo: "full" | "lite" | null;
-  fpsMedio: number | null;
-  preparacionSeg: number | null;
-  empezoIgual: boolean;
-  seguimientoValido: number | null;
-  pausasSeguimiento: number;
-  rondasJugadas: number;
-  rondasPasadas: number;
-  paradaAntes: boolean;
-  plataforma: "web" | "ios" | "android";
-  dispositivo: "telefono" | "tablet" | "escritorio";
-}
 
 export default function ActividadMovimiento({ extras, size = "compact" }: { extras: ExtrasMovimiento; size?: "compact" | "large" }) {
   const registro = useContext(RegistroJuegoContexto);
@@ -79,20 +66,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
   const [params] = useSearchParams();
   const rolClinico = session.status === "authed" && ["profesional", "equipo"].includes(session.profile.role);
   const depurar = rolClinico && params.get("depurar") === "pose";
-  const tel = useRef<TelemetriaCasa>({
-    camara: "no",
-    modelo: null,
-    fpsMedio: null,
-    preparacionSeg: null,
-    empezoIgual: false,
-    seguimientoValido: null,
-    pausasSeguimiento: 0,
-    rondasJugadas: 0,
-    rondasPasadas: 0,
-    paradaAntes: false,
-    plataforma,
-    dispositivo,
-  });
+  const tel = useRef<TelemetriaCasa>(telemetriaInicial(plataforma, dispositivo));
   const large = size === "large";
   const pantallaCompleta = paso !== "inicio";
 
@@ -127,6 +101,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
 
   function terminarTelemetria(parcial: Partial<TelemetriaCasa>) {
     Object.assign(tel.current, parcial);
+    tel.current.seguimientoValido = redondear(tel.current.seguimientoValido);
     if (camara.modelo) tel.current.modelo = camara.modelo;
     if (camara.fpsMedio) tel.current.fpsMedio = camara.fpsMedio;
     void registro?.guardarTelemetria?.({ movimiento: { ...tel.current } }).catch(() => {});
