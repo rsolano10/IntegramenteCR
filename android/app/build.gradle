@@ -16,8 +16,26 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Firma de las versiones para Google Play. La clave y su contraseña viven
+    // FUERA del repositorio: ~/IntegraMente-firma-android/keystore.properties
+    // (u otra ruta en INTEGRAMENTE_KEYSTORE). Sin ese archivo, la versión
+    // release sale sin firmar y el resto (debug, APK de prueba) sigue igual.
+    def propsFirma = new Properties()
+    def archivoFirma = file(System.getenv("INTEGRAMENTE_KEYSTORE") ?: "${System.getProperty('user.home')}/IntegraMente-firma-android/keystore.properties")
+    if (archivoFirma.exists()) archivoFirma.withInputStream { propsFirma.load(it) }
+    signingConfigs {
+        if (propsFirma['storeFile']) {
+            release {
+                storeFile file(propsFirma['storeFile'])
+                storePassword propsFirma['storePassword']
+                keyAlias propsFirma['keyAlias']
+                keyPassword propsFirma['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            if (propsFirma['storeFile']) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

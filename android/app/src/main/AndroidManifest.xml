@@ -18,6 +18,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Enlaces del sitio que abren la app (correos, WhatsApp): solo
+                 /app/...; Android lo verifica con /.well-known/assetlinks.json. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="test.integramentecr.com" android:pathPrefix="/app/" />
+            </intent-filter>
         </activity>
 
         <!-- Ícono y color de los avisos push (Firebase). -->

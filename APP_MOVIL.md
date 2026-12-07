@@ -77,6 +77,20 @@ supabase secrets set APNS_KEY_P8="$(cat AuthKey_XXXX.p8)" APNS_KEY_ID=XXXX APNS_
 3. *Keys* → nueva clave con *Apple Push Notifications service (APNs)* → descargar el `.p8` (se baja una sola vez) y anotar *Key ID* y *Team ID*.
 4. appstoreconnect.apple.com → *Mis apps* → nueva app con ese bundle ID → TestFlight para probar.
 
+### Paquete para Google Play (.aab)
+
+La clave de firma (upload key) vive **fuera del repositorio**, en `~/IntegraMente-firma-android/` (`integramente-upload.jks` y `keystore.properties` con la contraseña). Respaldala en un gestor de contraseñas: si se pierde, hay que pedirle a Google que la cambie. Otra ruta: variable `INTEGRAMENTE_KEYSTORE` con el `.properties`.
+
+```sh
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21 ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+npm run app:sync && (cd android && ./gradlew bundleRelease)
+# android/app/build/outputs/bundle/release/app-release.aab
+```
+
+Antes de cada subida, subir `versionCode` en `android/app/build.gradle` (Play no acepta repetirlo) y, si corresponde, `versionName`.
+
+Enlaces que abren la app en Android: `public/.well-known/assetlinks.json` con la huella SHA-256 de la upload key. Después de la primera subida, agregar también la huella de la clave de firma de Google (Play Console → Prueba y lanzamiento → Configuración → Integridad de la app).
+
 ### Google Play Console (USD 25, una vez)
 1. play.google.com/console → crear la cuenta (organización evita la prueba obligatoria de 12 personas por 14 días).
 2. Crear la app → *Pruebas internas* → subir el `.aab` firmado.
@@ -84,6 +98,6 @@ supabase secrets set APNS_KEY_P8="$(cat AuthKey_XXXX.p8)" APNS_KEY_ID=XXXX APNS_
 
 ## Pendiente antes de las tiendas
 
-- Enlaces universales en Android: necesitan la huella de la clave de firma (`/.well-known/assetlinks.json`).
+- Enlaces en Android: falta sumar a `assetlinks.json` la huella de la clave de firma de Google Play (ver «Paquete para Google Play»).
 - iPhone (listo): los enlaces `test.integramentecr.com/app/...` abren la app (`public/.well-known/apple-app-site-association`, Team ID 49ZS3YHPTR, y `applinks:` en `App.entitlements`). El resumen para el médico y los enlaces de contraseña siguen en el navegador. Si se cambia de dominio, actualizar los dos archivos.
 - Ícono en alta resolución: hoy sale del de 512 px ampliado (`recursos-app/`).
