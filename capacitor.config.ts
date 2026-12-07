@@ -5,6 +5,8 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // usan nada de esto. Para la app: `npm run app:sync` y abrir el proyecto
 // nativo con `npm run app:ios` o `npm run app:android`.
 const config: CapacitorConfig = {
+  // Identificador de iPhone. En Android, Google Play reservó otro:
+  // integramente.en.casa (applicationId en android/app/build.gradle).
   appId: "com.integramentecr.app",
   appName: "IntegraMente",
   webDir: "dist",

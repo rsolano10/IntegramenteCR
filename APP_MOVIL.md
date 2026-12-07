@@ -51,7 +51,7 @@ Solo lo que cambia (ver la sección anterior), con su propio registro (`push_log
 Para activarlos:
 
 1. **iPhone: listo.** La capacidad de avisos está en `ios/App/App/App.entitlements` y las claves de Apple en Supabase (2026-12-01). `VITE_PUSH_NATIVO=0` lo apaga.
-2. **Android: listo.** `android/app/google-services.json` (proyecto Firebase integramente-en-casa-a6745) y el secreto `FCM_SERVICE_ACCOUNT` en Supabase (2026-12-01). Sin ese archivo la app se cerraría al registrarse: no borrarlo.
+2. **Android: listo.** `android/app/google-services.json` (proyecto Firebase integramente-en-casa-a6745, con las apps `com.integramentecr.app` e `integramente.en.casa`) y el secreto `FCM_SERVICE_ACCOUNT` en Supabase (2026-12-01). Sin ese archivo la app se cerraría al registrarse: no borrarlo.
 3. El permiso nunca se pide al abrir la app: es el mismo de los avisos del teléfono (hoja de semana nueva o Mi cuenta → Avisos). Con el permiso dado, el teléfono se registra siempre; el servidor decide qué manda según los interruptores de Administración y las preferencias de la cuenta.
 4. El servidor prueba primero el entorno de `APNS_PRODUCTION` y, si Apple no reconoce el teléfono, el otro: sirven igual la app instalada desde Xcode y la de TestFlight.
 5. **Secretos en Supabase** (los pone el dueño de la cuenta, nunca en el código):
@@ -78,6 +78,8 @@ supabase secrets set APNS_KEY_P8="$(cat AuthKey_XXXX.p8)" APNS_KEY_ID=XXXX APNS_
 4. appstoreconnect.apple.com → *Mis apps* → nueva app con ese bundle ID → TestFlight para probar.
 
 ### Paquete para Google Play (.aab)
+
+Identificador en Android: **`integramente.en.casa`** (el que reservó Google Play; `applicationId` en `android/app/build.gradle`). En iPhone sigue `com.integramentecr.app`.
 
 La clave de firma (upload key) vive **fuera del repositorio**, en `~/IntegraMente-firma-android/` (`integramente-upload.jks` y `keystore.properties` con la contraseña). Respaldala en un gestor de contraseñas: si se pierde, hay que pedirle a Google que la cambie. Otra ruta: variable `INTEGRAMENTE_KEYSTORE` con el `.properties`.
 

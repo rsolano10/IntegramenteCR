@@ -4,7 +4,10 @@ android {
     namespace = "com.integramentecr.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.integramentecr.app"
+        // El identificador en Google Play (reservado ahí): distinto del de
+        // iPhone (com.integramentecr.app). `namespace` es el paquete del
+        // código Java y puede quedar como está.
+        applicationId "integramente.en.casa"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
