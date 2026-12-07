@@ -81,7 +81,7 @@ function MiPerfilContent({
   const phoneError = phone.trim() && !normalizeCrPhone(phone) ? "Usá los 8 dígitos de un número de Costa Rica." : null;
   const dirty =
     nombre.trim() !== profile.nombre ||
-    (isProfesional && especialidad.trim() !== (profile.especialidad ?? "")) ||
+    (isProfesional && profile.role !== "equipo" && especialidad.trim() !== (profile.especialidad ?? "")) ||
     (!isProfesional && (phone.trim() ? normalizeCrPhone(phone) : null) !== (profile.whatsapp_phone ?? null)) ||
     (!!myPatient && (patientNombre.trim() !== myPatient.nombre || (patientEdad.trim() || null) !== (myPatient.edad ?? null)));
 
@@ -147,7 +147,7 @@ function MiPerfilContent({
     setSaving(true);
 
     const profileUpdate: Record<string, string | null> = { nombre: nombre.trim() };
-    if (isProfesional) profileUpdate.especialidad = especialidad.trim() || null;
+    if (isProfesional && profile.role !== "equipo") profileUpdate.especialidad = especialidad.trim() || null;
     else profileUpdate.whatsapp_phone = phone.trim() ? normalizeCrPhone(phone) : null;
 
     const { error: profileError } = await supabase.from("profiles").update(profileUpdate).eq("id", user.id);
@@ -220,7 +220,10 @@ function MiPerfilContent({
             <Field label="Tu nombre">
               <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" className={inputClass} />
             </Field>
-            {isProfesional ? (
+            {profile.role === "equipo" ? (
+              // La especialidad de una cuenta del equipo la cambia la coordinación (da permisos).
+              <ReadOnlyRow label="Especialidad" value={profile.especialidad || "Sin especialidad"} note="La cambia la coordinación." />
+            ) : isProfesional ? (
               <Field label="Especialidad">
                 <input
                   type="text"

@@ -5,6 +5,7 @@ import { usePatients } from "../../../lib/patients";
 import { rangoSemana } from "../../../lib/planWeek";
 import { ROL_ETIQUETA } from "../../../lib/areasSalud";
 import { TIPO_TAREA, useEquipoClinico, type TipoTarea } from "../../../lib/tareasEquipo";
+import { AREAS_MOVIMIENTO } from "../../../lib/areasSalud";
 import { Modal } from "../../ui/Modal";
 import { Button } from "../../ui/Button";
 import { callAdminAccounts } from "../../../lib/adminAccounts";
@@ -32,6 +33,7 @@ const tituloSugerido = (tipo: TipoTarea, c: ContextoTarea) => {
   if (tipo === "armar_semana") return quien ? `Proponer la próxima semana de ${quien}` : "Proponer una semana";
   if (tipo === "revisar_plantilla") return c.plantillaNombre ? `Revisar la plantilla «${c.plantillaNombre}»` : "Revisar una plantilla";
   if (tipo === "revisar_borrador") return quien ? `Revisar la semana de ${quien} antes de publicar` : "Revisar una semana antes de publicar";
+  if (tipo === "sesion_movimiento") return quien ? `Sesiones de movimiento con ${quien}` : "Sesiones de movimiento";
   if (tipo === "valorar_paciente") return `${c.eje ? `Valorar ${c.eje === "etapa" ? "la etapa" : `el eje ${ejeLabel(c.eje).toLowerCase()}`}` : "Valorar"}${quien ? ` de ${quien}` : ""}`;
   return "Consulta al equipo";
 };
@@ -51,7 +53,8 @@ export function NuevaTareaModal({ contexto = {}, onClose, onCreada }: { contexto
   const [vence, setVence] = useState("");
   const [detalle, setDetalle] = useState("");
   const { data: equipoTodo } = useEquipoClinico();
-  const areasSugeridas = contexto.areas ?? (tipo === "valorar_paciente" ? (EJES.find((e) => e.id === eje)?.area ?? []) : []);
+  // Sesiones de movimiento: las áreas que pueden dirigirlas (decisión D8).
+  const areasSugeridas = contexto.areas ?? (tipo === "valorar_paciente" ? (EJES.find((e) => e.id === eje)?.area ?? []) : tipo === "sesion_movimiento" ? [...AREAS_MOVIMIENTO] : []);
   const sugerido = (m: { especialidad: string | null }) => !!m.especialidad && areasSugeridas.includes(m.especialidad);
   const equipo = equipoTodo ? [...equipoTodo].sort((a, b) => Number(sugerido(b)) - Number(sugerido(a)) || a.pendientes - b.pendientes) : undefined;
   const primeroSugerido = equipo?.find(sugerido)?.profile_id;

@@ -6,7 +6,7 @@ import { rangoSemana } from "./planWeek";
 // paciente, una semana, una plantilla) a alguien del equipo, que responde
 // desde su perfil. Así queda registrado que todo lo revisa el equipo.
 
-export type TipoTarea = "revisar_paciente" | "revisar_semana" | "armar_semana" | "revisar_plantilla" | "revisar_borrador" | "valorar_paciente" | "otra";
+export type TipoTarea = "revisar_paciente" | "revisar_semana" | "armar_semana" | "revisar_plantilla" | "revisar_borrador" | "valorar_paciente" | "sesion_movimiento" | "otra";
 export type EstadoTarea = "pendiente" | "en_curso" | "resuelta" | "cancelada";
 export type ResultadoTarea = "aprobado" | "con_cambios" | "comentario";
 
@@ -17,6 +17,7 @@ export const TIPO_TAREA: Record<TipoTarea, string> = {
   revisar_plantilla: "Revisar una plantilla",
   revisar_borrador: "Revisar la semana antes de publicar",
   valorar_paciente: "Valorar un eje o la etapa",
+  sesion_movimiento: "Sesiones de movimiento con cámara",
   otra: "Otra consulta",
 };
 export const ESTADO_TAREA: Record<EstadoTarea, string> = { pendiente: "Pendiente", en_curso: "En curso", resuelta: "Resuelta", cancelada: "Cancelada" };
@@ -111,5 +112,6 @@ export function dondeVive(t: TareaEquipo): string | null {
   if (t.tipo === "revisar_borrador" || t.tipo === "armar_semana") return `${base}?tab=planificar`;
   if (t.tipo === "revisar_semana") return `${base}?tab=semana`;
   if (t.tipo === "valorar_paciente" || t.tipo === "revisar_paciente") return `${base}?tab=evaluacion`;
+  if (t.tipo === "sesion_movimiento") return `${base}?tab=movimiento`;
   return base;
 }

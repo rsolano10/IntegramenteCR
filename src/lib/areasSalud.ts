@@ -14,6 +14,11 @@ export const AREAS_SALUD = [
   "Fisioterapia",
 ] as const;
 
+// Las que pueden dirigir sesiones de movimiento con cámara en el consultorio
+// (con una tarea «sesion_movimiento»). Igual que public.es_area_movimiento.
+export const AREAS_MOVIMIENTO = ["Gerontogimnasia", "Fisioterapia", "Terapia ocupacional"] as const;
+export const esAreaMovimiento = (e: string | null | undefined) => !!e && AREAS_MOVIMIENTO.some((a) => a.toLowerCase() === e.trim().toLowerCase());
+
 // Para los profesionales referidores (externos).
 export const ESPECIALIDADES_REFERIDOR = ["Geriatría", "Medicina general", "Neurología", "Psiquiatría", "Psicología", "Fisioterapia", "Terapia ocupacional", "Nutrición", "Trabajo social"] as const;
 
