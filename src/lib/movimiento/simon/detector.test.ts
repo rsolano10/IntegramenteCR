@@ -1,11 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { Joint } from "../pose/tipos";
 import { SimonDetector } from "./detector";
 import { espejo, lado, MOVIMIENTOS, ruleta, type SimonMove } from "./movimientos";
-import { espejar, poseDe, REPOSO } from "./poseDe";
-
-type Cambios = Partial<Record<Joint, [number, number]>>;
+import { CUMPLE, espejar, inclinar, manoAHombro, poseDe, REPOSO, brazoArriba, rodillaArriba } from "./poseDe";
 
 // Un detector con la altura de reposo de las rodillas ya tomada (como en el juego).
 function detector(knees: ConstructorParameters<typeof SimonDetector>[0] = null, aspect = 1) {
@@ -14,51 +11,6 @@ function detector(knees: ConstructorParameters<typeof SimonDetector>[0] = null, 
   d.kneeNeutral = { right: p.joints.rightKnee!.y, left: p.joints.leftKnee!.y };
   return d;
 }
-
-const brazoArriba = (s: "right" | "left"): Cambios => (s === "right" ? { rightWrist: [0.6, -1.2], rightElbow: [0.6, -0.5] } : { leftWrist: [-0.6, -1.2], leftElbow: [-0.6, -0.5] });
-const rodillaArriba = (s: "right" | "left"): Cambios => (s === "right" ? { rightKnee: [0.3, 1.85] } : { leftKnee: [-0.3, 1.85] });
-const brazoAfuera = (s: "right" | "left"): Cambios => (s === "right" ? { rightWrist: [1.6, 0], rightElbow: [1.05, 0] } : { leftWrist: [-1.6, 0], leftElbow: [-1.05, 0] });
-const manoAHombro = (mano: "right" | "left", hombroDe: "right" | "left"): Cambios => {
-  const hx = hombroDe === "right" ? 0.5 : -0.5;
-  // Codo afuera del lado de la mano; muñeca casi en el hombro, del lado del codo.
-  const ex = mano === "right" ? 0.75 : -0.75;
-  const wx = hx + (ex > hx ? 0.15 : -0.15);
-  const c: Cambios = {};
-  c[mano === "right" ? "rightWrist" : "leftWrist"] = [wx, 0.1];
-  c[mano === "right" ? "rightElbow" : "leftElbow"] = [ex, 0.6];
-  return c;
-};
-const inclinar = (grados: number): Cambios => {
-  const dx = Math.tan((grados * Math.PI) / 180) * 1.35;
-  return { rightShoulder: [0.5 + dx, 0], leftShoulder: [-0.5 + dx, 0], nose: [dx, -0.6] };
-};
-
-// Una pose que cumple cada movimiento.
-const CUMPLE: Record<SimonMove, Cambios> = {
-  rightArmUp: brazoArriba("right"),
-  leftArmUp: brazoArriba("left"),
-  bothArmsUp: { ...brazoArriba("right"), ...brazoArriba("left") },
-  handsOnHead: { rightWrist: [0.4, -0.6], rightElbow: [0.9, -0.3], leftWrist: [-0.4, -0.6], leftElbow: [-0.9, -0.3] },
-  clapAbove: { rightWrist: [0.1, -1.3], rightElbow: [0.4, -0.6], leftWrist: [-0.1, -1.3], leftElbow: [-0.4, -0.6] },
-  palmsTogether: { rightWrist: [0.1, 0.6], leftWrist: [-0.1, 0.6], rightElbow: [0.6, 0.9], leftElbow: [-0.6, 0.9] },
-  bigHeart: { rightWrist: [0.15, -1.4], leftWrist: [-0.15, -1.4], rightElbow: [1.0, -0.6], leftElbow: [-1.0, -0.6] },
-  rightKneeUp: rodillaArriba("right"),
-  leftKneeUp: rodillaArriba("left"),
-  rightHandLeftShoulder: manoAHombro("right", "left"),
-  leftHandRightShoulder: manoAHombro("left", "right"),
-  armsOut: { ...brazoAfuera("right"), ...brazoAfuera("left") },
-  rightArmOut: brazoAfuera("right"),
-  leftArmOut: brazoAfuera("left"),
-  leanRight: inclinar(16),
-  leanLeft: inclinar(-16),
-  rightArmLeftKnee: { ...brazoArriba("right"), ...rodillaArriba("left") },
-  leftArmRightKnee: { ...brazoArriba("left"), ...rodillaArriba("right") },
-  rightUpLeftOut: { ...brazoArriba("right"), ...brazoAfuera("left") },
-  leftUpRightOut: { ...brazoArriba("left"), ...brazoAfuera("right") },
-  hug: { ...manoAHombro("right", "left"), ...manoAHombro("left", "right") },
-  rightHandLeftKnee: { rightWrist: [-0.2, 1.95], rightElbow: [0.3, 1.2] },
-  leftHandRightKnee: { leftWrist: [0.2, 1.95], leftElbow: [-0.3, 1.2] },
-};
 
 test("los 23 movimientos y las ruletas son los del Swift", () => {
   assert.equal(MOVIMIENTOS.length, 23);

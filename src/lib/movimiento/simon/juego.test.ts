@@ -1,0 +1,299 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { crearAzar } from "../../actividades/azar";
+import type { PoseFrame } from "../pose/tipos";
+import { crearJuego, EXCLUIDAS_CASA, type ConfigSimon, type EstadoSimon, type JuegoSimon } from "./juego";
+import { espejo } from "./movimientos";
+import { CUMPLE, espejar, poseDe } from "./poseDe";
+import { multiplicador, ganancia, record } from "./puntos";
+import { resumenSimon, describirError } from "./resumen";
+
+const DT = 1 / 30;
+const base = (c: Partial<ConfigSimon> = {}): ConfigSimon => ({ modo: "consultorio", nivel: 1, rondas: 8, trampas: true, subirSolo: false, correccionDeLado: true, mostrarPuntos: true, ...c });
+
+type Jugador = (e: EstadoSimon, t: number) => PoseFrame | null;
+// Hace lo que Simón dice; en las trampas se queda quieto.
+const obediente: Jugador = (e) => (e.fase === "orden" && e.esSimon && e.escuchando && e.movimiento ? poseDe(CUMPLE[e.movimiento]) : poseDe());
+
+// Simula el bucle a 30 cuadros por segundo. Clara tarda `voz` s en cada frase.
+function simular(j: JuegoSimon, jugador: Jugador, o: { voz?: number; hasta?: number; seguimiento?: (t: number) => boolean; cada?: (e: EstadoSimon, t: number) => void } = {}) {
+  const voz = o.voz ?? 0.8;
+  const pedidas: string[] = [];
+  let t = 0;
+  let e = j.comenzar(t);
+  let fin: { ficha: number; en: number } | null = null;
+  let ultimaFicha = 0;
+  while (e.fase !== "terminado" && t < (o.hasta ?? 600)) {
+    t += DT;
+    if (e.vozPendiente && e.vozPendiente.ficha !== ultimaFicha) {
+      ultimaFicha = e.vozPendiente.ficha;
+      pedidas.push(e.vozPendiente.clave);
+      fin = { ficha: ultimaFicha, en: t + voz };
+    }
+    if (fin && t >= fin.en) {
+      j.vozTermino(fin.ficha, t);
+      fin = null;
+    }
+    e = j.actualizar(jugador(e, t), t, o.seguimiento ? o.seguimiento(t) : true);
+    o.cada?.(e, t);
+  }
+  if (e.vozPendiente && e.vozPendiente.ficha !== ultimaFicha) pedidas.push(e.vozPendiente.clave);
+  return { e, pedidas, t };
+}
+
+test("una partida obediente termina con todas las rondas acertadas", () => {
+  const j = crearJuego(base(), crearAzar(1));
+  const { e } = simular(j, obediente);
+  assert.equal(e.fase, "terminado");
+  const r = j.resultados();
+  assert.equal(r.length, 8);
+  assert.ok(r.every((x) => x.outcome === "ok" || x.outcome === "avoided"), JSON.stringify(r.map((x) => x.outcome)));
+});
+
+test("nada se evalúa mientras Clara habla; el reloj arranca 0,2 s después", () => {
+  const j = crearJuego(base({ trampas: false }), crearAzar(2));
+  let t = 0;
+  let e = j.comenzar(t);
+  // Avanza hasta la primera orden, con la voz siempre terminada al instante.
+  while (e.fase !== "orden") {
+    t += DT;
+    if (e.vozPendiente) j.vozTermino(e.vozPendiente.ficha, t);
+    e = j.actualizar(poseDe(), t, true);
+  }
+  const m = e.movimiento!;
+  const ficha = e.vozPendiente!.ficha;
+  // 3 s haciendo el movimiento mientras Clara sigue hablando: no cuenta.
+  for (let i = 0; i < 90; i++) {
+    t += DT;
+    e = j.actualizar(poseDe(CUMPLE[m]), t, true);
+  }
+  assert.equal(e.fase, "orden");
+  assert.equal(e.progresoSostener, 0);
+  j.vozTermino(ficha, t);
+  const fin = t;
+  t += 0.1;
+  e = j.actualizar(poseDe(CUMPLE[m]), t, true);
+  assert.equal(e.escuchando, false, "a los 0,1 s todavía no escucha");
+  t = fin + 0.25;
+  e = j.actualizar(poseDe(CUMPLE[m]), t, true);
+  assert.equal(e.escuchando, true);
+});
+
+test("las dos primeras rondas nunca son trampa; nunca dos trampas seguidas; nunca el mismo movimiento seguido", () => {
+  for (let semilla = 1; semilla <= 40; semilla++) {
+    const j = crearJuego(base({ nivel: 3, rondas: 20 }), crearAzar(semilla));
+    simular(j, obediente);
+    const r = j.resultados();
+    assert.ok(r[0].simon && r[1].simon, `semilla ${semilla}`);
+    for (let i = 1; i < r.length; i++) {
+      assert.ok(r[i].simon || r[i - 1].simon, `dos trampas seguidas (semilla ${semilla})`);
+      assert.notEqual(r[i].move, r[i - 1].move, `mismo movimiento seguido (semilla ${semilla})`);
+    }
+  }
+});
+
+test("reposo antes de la orden: con los brazos arriba, Clara pide bajarlos una vez", () => {
+  const j = crearJuego(base({ trampas: false }), crearAzar(3));
+  const brazosArriba: Jugador = (e) => (e.fase === "listo" ? poseDe(CUMPLE.bothArmsUp) : poseDe());
+  const { pedidas } = simular(j, brazosArriba, { hasta: 40 });
+  const rest = pedidas.filter((k) => k === "rest").length;
+  assert.ok(rest >= 1, "dijo «rest»");
+  // Una por ronda como máximo.
+  assert.ok(rest <= j.resultados().length + 1);
+});
+
+test("nivel 1: corrección de lado una vez, la segunda cuenta como error de lado", () => {
+  const j = crearJuego(base({ trampas: false, rondas: 6 }), crearAzar(4));
+  let primera: string | null = null;
+  const alReves: Jugador = (e) => {
+    if (e.fase === "orden" && e.escuchando && e.movimiento && espejo(e.movimiento)) {
+      primera ??= e.movimiento;
+      return poseDe(espejar(CUMPLE[e.movimiento]));
+    }
+    return e.fase === "orden" && e.escuchando && e.movimiento ? poseDe(CUMPLE[e.movimiento]) : poseDe();
+  };
+  const { pedidas } = simular(j, alReves);
+  const r = j.resultados();
+  assert.ok(pedidas.some((k) => k === "fix-right" || k === "fix-left"), "Clara corrige el lado");
+  const conLado = r.filter((x) => espejo(x.move));
+  assert.ok(conLado.length > 0);
+  assert.ok(conLado.every((x) => x.outcome === "side"), JSON.stringify(conLado));
+  assert.ok(primera);
+});
+
+test("ayuda silenciosa: tras dos fallos la ventana se alarga 2,5 s", () => {
+  const j = crearJuego(base({ trampas: false, rondas: 3 }), crearAzar(5));
+  const inicios: number[] = [];
+  const fines: number[] = [];
+  let antes = false;
+  simular(j, () => poseDe(), {
+    cada: (e, t) => {
+      if (e.escuchando && !antes) inicios.push(t);
+      if (!e.escuchando && antes) fines.push(t);
+      antes = e.escuchando;
+    },
+  });
+  const dur = fines.map((f, i) => f - inicios[i]);
+  // Nivel 1 consultorio: 9 s; la tercera, 9 + 2,5.
+  assert.ok(Math.abs(dur[0] - 9) < 0.1 && Math.abs(dur[1] - 9) < 0.1, String(dur));
+  assert.ok(Math.abs(dur[2] - 11.5) < 0.1, String(dur));
+  assert.deepEqual(j.resultados().map((r) => r.outcome), ["timeout", "timeout", "timeout"]);
+});
+
+test("una ficha vieja de voz se ignora", () => {
+  const j = crearJuego(base(), crearAzar(6));
+  const e = j.comenzar(0);
+  const vieja = e.vozPendiente!.ficha;
+  // Una frase nueva (la siguiente) reemplaza a la anterior.
+  let t = 0;
+  let s = e;
+  while (s.vozPendiente?.ficha === vieja && t < 30) {
+    t += DT;
+    s = j.actualizar(poseDe(), t, true);
+  }
+  j.vozTermino(vieja, t);
+  s = j.actualizar(poseDe(), t + DT, true);
+  assert.ok(s.vozPendiente && s.vozPendiente.ficha !== vieja, "la voz nueva sigue pendiente");
+});
+
+test("perder el seguimiento congela el reloj y nunca da timeout", () => {
+  const j = crearJuego(base({ trampas: false, rondas: 1 }), crearAzar(7));
+  let enPausa = 0;
+  // Sin verse bien desde el segundo 8 en adelante.
+  const { e } = simular(j, () => poseDe(), {
+    hasta: 120,
+    seguimiento: (t) => t < 8,
+    cada: (s) => {
+      if (s.fase === "pausaSeguimiento") enPausa++;
+    },
+  });
+  assert.equal(e.fase, "pausaSeguimiento");
+  assert.equal(j.resultados().length, 0, "sin resultado");
+  assert.ok(enPausa > 0);
+  assert.equal(e.pausaLarga, true, "más de 15 s ofrece volver a colocar");
+});
+
+test("pasar y terminar en cualquier fase", () => {
+  const j = crearJuego(base(), crearAzar(8));
+  let t = 0;
+  let e = j.comenzar(t);
+  j.pasar(t);
+  const vistas = new Set<string>();
+  while (e.fase !== "terminado" && t < 200) {
+    t += DT;
+    if (e.vozPendiente) j.vozTermino(e.vozPendiente.ficha, t);
+    e = j.actualizar(poseDe(), t, true);
+    if (!vistas.has(e.fase)) {
+      vistas.add(e.fase);
+      j.pasar(t);
+    }
+  }
+  assert.ok(j.resultados().some((r) => r.outcome === "skipped"));
+  const k = crearJuego(base(), crearAzar(9));
+  k.comenzar(0);
+  k.terminar(1);
+  assert.equal(k.estado().fase, "terminado");
+  k.terminar(2);
+  assert.equal(k.estado().fase, "terminado");
+});
+
+// ─── Solo casa ───
+
+test("casa: ninguna clave excluida, sin subir de nivel, sin marcador y sin resultados guardados", () => {
+  for (let semilla = 1; semilla <= 20; semilla++) {
+    const j = crearJuego(base({ modo: "casa", rondas: 12, subirSolo: true, mostrarPuntos: true }), crearAzar(semilla));
+    let marcador = false;
+    let nivelMax = 1;
+    // Mezcla de aciertos rápidos (rachas), fallos y tiempos agotados.
+    const jugador: Jugador = (e, t) => (e.fase === "orden" && e.escuchando && e.movimiento && Math.floor(t) % 3 !== 0 ? poseDe(CUMPLE[e.movimiento]) : poseDe());
+    const { pedidas } = simular(j, jugador, {
+      cada: (e) => {
+        if (e.marcador) marcador = true;
+        nivelMax = Math.max(nivelMax, e.nivel);
+        assert.equal(e.tiempoRestante, null);
+      },
+    });
+    const malas = pedidas.filter(EXCLUIDAS_CASA);
+    assert.deepEqual(malas, [], `semilla ${semilla}`);
+    assert.equal(marcador, false);
+    assert.equal(nivelMax, 1);
+    assert.deepEqual(j.resultados(), []);
+    assert.equal(pedidas[pedidas.length - 1], "end-great");
+  }
+});
+
+test("casa: sin sonido de error", () => {
+  const j = crearJuego(base({ modo: "casa", rondas: 4 }), crearAzar(10));
+  const sonidos = new Set<string>();
+  simular(j, () => poseDe(), { cada: (e) => e.sonido && sonidos.add(e.sonido.nombre) });
+  assert.equal(sonidos.has("oops"), false);
+});
+
+test("casa con depuración: devuelve los resultados (solo en el dispositivo)", () => {
+  const j = crearJuego(base({ modo: "casa", rondas: 2, depurar: true }), crearAzar(11));
+  simular(j, obediente);
+  assert.equal(j.resultados().length, 2);
+});
+
+test("casa sin cámara: espera «Listo», nunca evalúa y cierra con end-nocam", () => {
+  const j = crearJuego(base({ modo: "casa", rondas: 3, sinCamara: true }), crearAzar(12));
+  const { pedidas, e } = simular(j, () => null, {
+    hasta: 200,
+    cada: (s, t) => {
+      if (s.esperaListo) j.pasar(t);
+    },
+  });
+  assert.equal(e.fase, "terminado");
+  assert.equal(pedidas.filter((k) => k === "nocam-ready").length, 1);
+  assert.equal(pedidas[pedidas.length - 1], "end-nocam");
+});
+
+// ─── Solo consultorio ───
+
+test("puntos iguales a los del Swift", () => {
+  assert.equal(multiplicador(1), 1);
+  assert.equal(multiplicador(11), 2);
+  assert.equal(multiplicador(30), 2);
+  // Acierto inmediato, sin racha previa: 150.
+  assert.equal(ganancia({ tipo: "acierto", reaccion: 0, ventana: 9, corregido: false, racha: 1 }), 150);
+  // A mitad de la ventana, tercer acierto seguido: (100 + 25) × 1,2.
+  assert.equal(ganancia({ tipo: "acierto", reaccion: 4.5, ventana: 9, corregido: false, racha: 3 }), 150);
+  // Corregido: la mitad.
+  assert.equal(ganancia({ tipo: "acierto", reaccion: 0, ventana: 9, corregido: true, racha: 1 }), 75);
+  // Trampa evitada: 100 × multiplicador.
+  assert.equal(ganancia({ tipo: "trampa", racha: 5 }), 140);
+  assert.equal(record([{ puntos: 300 }, { puntos: null }, { puntos: 1200 }]), 1200);
+});
+
+test("consultorio: sube de nivel solo tras 4 aciertos seguidos", () => {
+  const j = crearJuego(base({ subirSolo: true, rondas: 10, trampas: false }), crearAzar(13));
+  const { pedidas } = simular(j, obediente);
+  assert.ok(pedidas.includes("levelup-2"));
+  const r = j.resultados();
+  assert.equal(r[3].level, 1);
+  assert.equal(r[4].level, 2);
+});
+
+test("consultorio: récord y marcador", () => {
+  const j = crearJuego(base({ rondas: 4, trampas: false, mejorAnterior: 100 }), crearAzar(14));
+  const { e, pedidas } = simular(j, obediente);
+  assert.ok(e.marcador && e.marcador.puntos > 100);
+  assert.equal(e.nuevoRecord, true);
+  assert.equal(pedidas[pedidas.length - 1], "end-record");
+});
+
+test("resumen: conteos, lado pedido y lectura orientativa", () => {
+  const r = resumenSimon([
+    { round: 1, level: 1, simon: true, move: "rightArmUp", outcome: "side", did: "leftArmUp", reaction: null },
+    { round: 2, level: 1, simon: true, move: "rightKneeUp", outcome: "fixed", did: "leftKneeUp", reaction: 2 },
+    { round: 3, level: 1, simon: false, move: "bothArmsUp", outcome: "caught", did: null, reaction: null },
+    { round: 4, level: 1, simon: false, move: "handsOnHead", outcome: "avoided", did: null, reaction: null },
+    { round: 5, level: 1, simon: true, move: "palmsTogether", outcome: "ok", did: null, reaction: 1.5 },
+  ]);
+  assert.equal(r.sideErrors, 1);
+  assert.equal(r.corrected, 1);
+  assert.deepEqual(r.ladoPedido, { right: 2, left: 0 });
+  assert.ok(r.lectura[0].includes("sobre todo cuando se pedía la derecha"));
+  assert.ok(r.lectura.some((l) => l.includes("trampas")));
+  assert.equal(describirError(r.errores[0]), "Pidió «Brazo derecho arriba» e hizo «Brazo izquierdo arriba»");
+});
