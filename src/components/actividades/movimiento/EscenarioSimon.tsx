@@ -1,0 +1,276 @@
+import { useEffect, useState, type ReactNode } from "react";
+import type { PoseFrame } from "../../../lib/movimiento/pose/tipos";
+import { textoFrase, type EstadoSimon, type Modo } from "../../../lib/movimiento/simon/juego";
+import { consignaMayuscula, ETIQUETA } from "../../../lib/movimiento/simon/movimientos";
+import { Confeti, MarcasCuerpo, Ruleta } from "./PiezasSimon";
+
+// Escenario de Simón dice. Regla: con el juego en marcha, nada en el centro
+// (ahí está la persona). Horizontal: columnas del 22 % a los costados
+// (ruleta y orden a la izquierda; ronda, marcador y botones a la derecha).
+// Vertical (solo casa): franja arriba y abajo. El cierre sí va al centro.
+
+const MIN_TOQUE = "min-h-14 min-w-14";
+
+// El video de la cámara, espejado y a pantalla completa (object-fit: cover).
+// Ningún fotograma sale del dispositivo.
+export function VideoEspejo({ videoRef }: { videoRef: React.RefObject<HTMLVideoElement | null> }) {
+  return <video ref={videoRef} playsInline muted autoPlay className="absolute inset-0 h-full w-full object-cover bg-tinta" style={{ transform: "scaleX(-1)" }} />;
+}
+
+function useTamano() {
+  const [t, setT] = useState(() => ({ w: typeof window === "undefined" ? 1280 : window.innerWidth, h: typeof window === "undefined" ? 720 : window.innerHeight }));
+  useEffect(() => {
+    const f = () => setT({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener("resize", f);
+    window.addEventListener("orientationchange", f);
+    return () => {
+      window.removeEventListener("resize", f);
+      window.removeEventListener("orientationchange", f);
+    };
+  }, []);
+  return t;
+}
+
+export function EscenarioSimon({
+  e,
+  modo,
+  videoRef,
+  poseRef,
+  onParar,
+  onPasar,
+  onRepetir,
+  cierre,
+  panel,
+  pausaLarga,
+  capaExtra,
+}: {
+  e: EstadoSimon;
+  modo: Modo;
+  // null: sin cámara. El <video> lo dibuja el contenedor (VideoEspejo).
+  videoRef: React.RefObject<HTMLVideoElement | null> | null;
+  poseRef: React.RefObject<PoseFrame | null> | null;
+  onParar: () => void;
+  onPasar: () => void;
+  onRepetir?: () => void;
+  // Lo que va al centro al terminar.
+  cierre?: ReactNode;
+  // Panel del terapeuta (consultorio).
+  panel?: ReactNode;
+  // Más de 15 s sin verse bien (casa): volver a colocar o seguir sin cámara.
+  pausaLarga?: ReactNode;
+  // Depuración, etc.
+  capaExtra?: ReactNode;
+}) {
+  const { w, h } = useTamano();
+  const horizontal = w > h * 1.15;
+  const consultorio = modo === "consultorio";
+  const sinCamara = !videoRef;
+  const terminado = e.fase === "terminado";
+  const col = Math.round(w * 0.22);
+  const diametro = horizontal ? Math.min(col * 0.86, h * 0.36) : Math.min(w * 0.3, h * 0.17);
+
+  return (
+    // El video lo pone el contenedor (uno solo, para no cortar la cámara entre
+    // la preparación y el juego). Acá va todo lo de encima.
+    <div className="absolute inset-0 overflow-hidden text-tinta" role="application" aria-label="Simón dice">
+      {!videoRef && <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,#f7f4e9,#ebe6ce)]" aria-hidden="true" />}
+      {videoRef && poseRef && <MarcasCuerpo e={e} poseRef={poseRef} videoRef={videoRef} />}
+      <Confeti desde={e.celebrar} />
+      {capaExtra}
+
+      {terminado ? (
+        <div className="absolute inset-0 flex items-center justify-center p-6 pb-[max(24px,env(safe-area-inset-bottom))]">{cierre}</div>
+      ) : horizontal || consultorio ? (
+        <div className="absolute inset-0 flex justify-between gap-4 p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]">
+          <div className="flex flex-col gap-3 min-w-0" style={{ width: col }}>
+            <Ruleta e={e} diametro={diametro} centro={consultorio ? String(e.nivel) : undefined} />
+            <TarjetaOrden e={e} modo={modo} sinCamara={sinCamara} onPasar={onPasar} />
+          </div>
+          <div className="flex flex-col items-end gap-3 min-w-0" style={{ width: col }}>
+            <BotonParar onParar={onParar} />
+            <Ronda e={e} />
+            {e.marcador && <Marcador m={e.marcador} />}
+            {!consultorio && <BotonesCasa e={e} sinCamara={sinCamara} onPasar={onPasar} onRepetir={onRepetir} />}
+          </div>
+        </div>
+      ) : (
+        <div className="absolute inset-0 flex flex-col justify-between gap-3 p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))]">
+          <div className="flex items-start justify-between gap-3">
+            <Ronda e={e} />
+            <BotonParar onParar={onParar} />
+          </div>
+          <div className="grid gap-3">
+            <div className="flex items-end gap-3">
+              <Ruleta e={e} diametro={diametro} />
+              <div className="min-w-0 flex-1">
+                <TarjetaOrden e={e} modo={modo} sinCamara={sinCamara} onPasar={onPasar} />
+              </div>
+            </div>
+            <BotonesCasa e={e} sinCamara={sinCamara} onPasar={onPasar} onRepetir={onRepetir} fila />
+          </div>
+        </div>
+      )}
+
+      {/* Perder el seguimiento nunca es un fallo: aviso arriba, solo en pantalla. */}
+      {e.fase === "pausaSeguimiento" && (
+        <div className="absolute inset-x-0 top-[max(16px,env(safe-area-inset-top))] flex flex-col items-center gap-3 px-4" role="status" aria-live="polite">
+          <p className="m-0 rounded-full bg-fondo-papel px-5 py-3 text-[20px] font-semibold text-tinta shadow-elevada">No te veo bien, esperame un momento.</p>
+          {e.pausaLarga && pausaLarga}
+        </div>
+      )}
+      {panel}
+    </div>
+  );
+}
+
+function BotonParar({ onParar }: { onParar: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onParar}
+      className={`${MIN_TOQUE} inline-flex items-center gap-2 rounded-full border-0 bg-fondo-papel px-6 text-[19px] font-bold text-tinta shadow-elevada cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital`}
+    >
+      <span className="inline-block h-4 w-4 rounded-[4px] bg-tinta" aria-hidden="true" />
+      Parar
+    </button>
+  );
+}
+
+function Ronda({ e }: { e: EstadoSimon }) {
+  return (
+    <p className="m-0 rounded-2xl bg-fondo-papel/95 px-4 py-2.5 text-[17px] font-semibold text-tinta shadow-elevada tabular-nums">
+      Ronda {Math.min(e.ronda + 1, e.rondas)} de {e.rondas}
+    </p>
+  );
+}
+
+function Marcador({ m }: { m: NonNullable<EstadoSimon["marcador"]> }) {
+  const t = m.gananciaDesde === null ? 99 : performance.now() / 1000 - m.gananciaDesde;
+  return (
+    <div className="relative rounded-2xl bg-fondo-papel/95 px-4 py-3 text-right shadow-elevada">
+      {m.ganancia !== null && m.ganancia > 0 && t < 1.3 && (
+        <span className="absolute -top-7 right-4 text-[26px] font-extrabold text-verde-profundo" style={{ transform: `translateY(${-t * 30}px)`, opacity: 1 - t / 1.3 }} aria-hidden="true">
+          +{m.ganancia}
+        </span>
+      )}
+      <div className="flex items-center justify-end gap-2">
+        {m.racha >= 2 && <span className="rounded-full bg-mostaza-vital px-2.5 py-0.5 text-[16px] font-extrabold text-tinta">Racha {m.racha}</span>}
+        <span className="text-[40px] leading-none font-extrabold text-verde-profundo tabular-nums">{m.puntos}</span>
+      </div>
+      <p className="m-0 mt-1 text-[14px] font-semibold text-tinta-suave">{m.mejor > 0 ? `Tu mejor: ${m.mejor}` : "puntos"}</p>
+    </div>
+  );
+}
+
+function BotonesCasa({ e, sinCamara, onPasar, onRepetir, fila = false }: { e: EstadoSimon; sinCamara: boolean; onPasar: () => void; onRepetir?: () => void; fila?: boolean }) {
+  if (e.fase !== "orden" || sinCamara) return null;
+  const clase = `${MIN_TOQUE} rounded-2xl border-0 bg-fondo-papel/95 px-4 text-[17px] font-semibold text-tinta shadow-elevada cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital`;
+  return (
+    <div className={fila ? "grid grid-cols-2 gap-2" : "grid gap-2 w-full"}>
+      {onRepetir && (
+        <button type="button" onClick={onRepetir} className={clase}>
+          Escuchar otra vez
+        </button>
+      )}
+      <button type="button" onClick={onPasar} className={clase}>
+        Pasar a la siguiente
+      </button>
+    </div>
+  );
+}
+
+const TEXTO_NIVEL: Record<number, string> = { 1: "Movimientos simples, sin apuro.", 2: "Cruzamos el cuerpo y vamos más rápido.", 3: "Movimientos combinados. ¡Atención total!" };
+
+function TarjetaOrden({ e, modo, sinCamara, onPasar }: { e: EstadoSimon; modo: Modo; sinCamara: boolean; onPasar: () => void }) {
+  const consultorio = modo === "consultorio";
+  const grande = consultorio ? "text-[clamp(28px,3.4vw,44px)]" : "text-[clamp(24px,3vw,36px)]";
+  const ceja = "m-0 text-[13px] font-semibold uppercase tracking-[0.16em] text-tinta-tenue";
+  const [trampaAyuda, setTrampaAyuda] = useState(false);
+  // Sin cámara, en las trampas: a los 3 s, una ayuda chica.
+  useEffect(() => {
+    setTrampaAyuda(false);
+    if (!sinCamara || !e.esperaListo || e.esSimon) return;
+    const t = window.setTimeout(() => setTrampaAyuda(true), 3000);
+    return () => window.clearTimeout(t);
+  }, [sinCamara, e.esperaListo, e.esSimon, e.ronda]);
+
+  let cuerpo: ReactNode = null;
+  switch (e.fase) {
+    case "intro":
+      cuerpo = (
+        <>
+          <p className={ceja}>Simón dice</p>
+          <p className="m-0 text-[20px] font-semibold leading-snug">Hacé lo que dice Simón. Si no lo dice, ¡quedate quieto!</p>
+        </>
+      );
+      break;
+    case "subeNivel":
+      cuerpo = (
+        <>
+          {consultorio && <p className={ceja}>Nivel {e.nivel}</p>}
+          <p className="m-0 text-[20px] font-semibold leading-snug">{TEXTO_NIVEL[e.nivel]}</p>
+        </>
+      );
+      break;
+    case "girando":
+      cuerpo = (
+        <>
+          <p className={ceja}>Ronda {e.ronda + 1} de {e.rondas}</p>
+          <p className="m-0 font-serif text-[26px] text-verde-profundo">Gira la ruleta…</p>
+        </>
+      );
+      break;
+    case "listo":
+      cuerpo = (
+        <>
+          <p className={ceja}>Ronda {e.ronda + 1} de {e.rondas}</p>
+          {e.movimiento && <p className="m-0 text-[22px] font-bold">{ETIQUETA[e.movimiento]}</p>}
+          <p className="m-0 text-[17px] font-medium text-tinta-suave">{sinCamara ? "Escuchá a Clara…" : "Manos abajo, con atención…"}</p>
+        </>
+      );
+      break;
+    case "orden":
+    case "pausaSeguimiento":
+    case "resultado":
+      if (e.movimiento)
+        cuerpo = (
+          <>
+            {e.esSimon && <p className="m-0 font-serif text-[clamp(22px,2.4vw,30px)] leading-tight text-verde-profundo">Simón dice:</p>}
+            <p className={`m-0 font-bold leading-tight ${grande}`}>{consignaMayuscula(e.movimiento)}</p>
+            <div aria-live="polite">
+              {e.pista && e.fase !== "resultado" && (
+                <p className={`m-0 mt-1 rounded-xl px-3 py-2 text-[18px] font-extrabold leading-snug ${e.pista.tipo === "falta" ? "text-verde-profundo bg-[#e7f0f0]" : "text-tinta bg-mostaza-vital"}`}>{e.pista.texto}</p>
+              )}
+              {e.fase === "resultado" && e.resultado && (
+                <p className={`m-0 mt-1 rounded-xl px-3 py-2 text-[18px] font-bold leading-snug ${e.resultado.positivo ? "text-verde-profundo bg-[#e7f0f0]" : "text-tinta bg-mostaza-vital/70"}`}>{textoFrase(e.resultado.clave)}</p>
+              )}
+            </div>
+            {(e.fase === "orden" || e.fase === "pausaSeguimiento") && !sinCamara && <BarraTiempo restante={e.tiempoRestante} sostener={e.progresoSostener} />}
+            {sinCamara && e.esperaListo && (
+              <>
+                <button type="button" onClick={onPasar} className={`${MIN_TOQUE} mt-2 rounded-2xl border-0 bg-verde-profundo px-5 text-[19px] font-bold text-white cursor-pointer hover:bg-tinta focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital`}>
+                  Listo, siguiente
+                </button>
+                {trampaAyuda && <p className="m-0 text-[14px] leading-snug text-tinta-suave">¿Simón lo dijo? Si no lo dijo, quedarse quieto era lo correcto.</p>}
+              </>
+            )}
+          </>
+        );
+      break;
+    default:
+      cuerpo = null;
+  }
+  if (!cuerpo) return null;
+  return <div className="grid gap-1.5 rounded-[22px] bg-fondo-papel/95 p-4 shadow-elevada">{cuerpo}</div>;
+}
+
+// Consultorio: barra de tiempo que se vacía con el sostener encima (como iOS).
+// Casa: solo el sostener (sin tiempo a la vista).
+function BarraTiempo({ restante, sostener }: { restante: number | null; sostener: number }) {
+  return (
+    <div className="relative mt-2 h-3 overflow-hidden rounded-full bg-tinta/10" aria-hidden="true">
+      {restante !== null && <div className={`absolute inset-y-0 left-0 rounded-full ${restante < 0.25 ? "bg-mostaza-vital" : "bg-verde-serenidad/55"}`} style={{ width: `${restante * 100}%` }} />}
+      <div className="absolute inset-y-0 left-0 rounded-full bg-verde-profundo" style={{ width: `${sostener * 100}%` }} />
+    </div>
+  );
+}

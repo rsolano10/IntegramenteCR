@@ -1,5 +1,6 @@
 import type { ExtrasClasificar } from "./clasificarNumeros";
 import type { ExtrasInteractiva } from "./actividades/contrato";
+import type { ExtrasMovimiento } from "./movimiento/simon/def";
 import { supabase } from "./supabase";
 
 import type { ResourceModulo } from "./modulos";
@@ -29,7 +30,9 @@ export type ResourceExtras =
   // Juego interactivo «Clasificar números por valor» (lib/clasificarNumeros.ts).
   | ExtrasClasificar
   // Actividades interactivas con el contrato común (lib/actividades/registro.ts).
-  | ExtrasInteractiva;
+  | ExtrasInteractiva
+  // Movimiento con cámara (Simón dice): su propio contenedor a pantalla completa.
+  | ExtrasMovimiento;
 
 export type AdaptacionPorEtapa = Partial<Record<NivelCognitivo, string>>;
 

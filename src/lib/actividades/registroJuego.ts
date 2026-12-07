@@ -13,6 +13,9 @@ export interface RegistroJuego {
   // Después de registrar (volver a Hoy, etc.).
   onListo?: () => void;
   textoListo?: string;
+  // Telemetría técnica de los juegos con cámara (plan_tasks.progreso.uso.movimiento).
+  // Nunca desempeño: solo cómo anduvo la cámara y la preparación.
+  guardarTelemetria?: (t: Record<string, unknown>) => Promise<void>;
 }
 
 export const RegistroJuegoContexto = createContext<RegistroJuego | null>(null);

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { avisoBreve } from "../../lib/avisoBreve";
+import { esMovimiento } from "../../lib/movimiento/simon/def";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useVolver } from "../../lib/useVolver";
 import { useMyPatient } from "../../lib/useMyPatient";
@@ -175,8 +176,11 @@ export function StepByStepActivity({
     : [];
   const hayAyuda = !!(task.ayuda || task.adaptacion || adaptaciones.length);
 
-  const esJuego = esInteractivo(task.extras);
-  const fases: Fase[] = [
+  // Simón dice con cámara: directo al juego (su contenedor trae seguridad,
+  // preparación, cierre y registro); los pasos de texto no hacen falta.
+  const conCamara = esMovimiento(task.extras);
+  const esJuego = esInteractivo(task.extras) || conCamara;
+  const fases: Fase[] = conCamara ? [{ tipo: "juego" }] : [
     ...(hayPreparacion ? [{ tipo: "preparacion" } as const] : []),
     ...(videoUrl ? [{ tipo: "video" } as const] : []),
     ...guia.pasos.map((_, i) => ({ tipo: "paso", i }) as const),
@@ -350,13 +354,20 @@ export function StepByStepActivity({
                       setSaved(v);
                       setScreen("registro");
                     },
+                    // Solo técnica (cámara, preparación, seguimiento): nunca desempeño.
+                    guardarTelemetria: async (t) => {
+                      if (tarea) return;
+                      const previo = (task.progreso ?? {}) as Record<string, unknown>;
+                      const uso = (previo.uso ?? {}) as Record<string, unknown>;
+                      await guardarProgreso(task.id, { ...previo, uso: { ...uso, ...t } } as unknown as Parameters<typeof guardarProgreso>[1]);
+                    },
                   }
                 : null
             }
           >
             <MaterialDeApoyo extras={task.extras} large={large} />
           </RegistroJuegoContexto.Provider>
-          {navegacion(fases[faseIdx + 1] ? "Siguiente" : registra ? "Registrar cómo les fue" : "Terminar")}
+          {!(conCamara && registra) && navegacion(fases[faseIdx + 1] ? "Siguiente" : registra ? "Registrar cómo les fue" : "Terminar")}
         </div>,
         progreso,
       );

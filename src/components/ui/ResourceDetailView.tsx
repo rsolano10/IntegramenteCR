@@ -6,6 +6,7 @@ import { antesDeEmpezar, comoIncorporarDobleTarea, cuandoParar } from "../../lib
 import { ClasificarNumeros } from "../actividades/ClasificarNumeros";
 // Las actividades interactivas se cargan solo cuando se abren.
 const ActividadInteractiva = lazy(() => import("../actividades/interactivas/Marco"));
+const ActividadMovimiento = lazy(() => import("../actividades/movimiento/ActividadMovimiento"));
 
 export interface ResourceContent {
   codigo?: string | null;
@@ -446,6 +447,17 @@ export function MaterialDeApoyo({ extras, large = false }: { extras: ResourceExt
         <p className={`m-0 tracking-[0.14em] uppercase text-tinta-tenue ${large ? "text-[15px]" : "text-[13px]"}`}>Tu actividad</p>
         <Suspense fallback={<div className="min-h-[240px] rounded-[26px] bg-white border border-borde" aria-busy="true" />}>
           <ActividadInteractiva extras={extras} size={large ? "large" : "compact"} />
+        </Suspense>
+      </section>
+    );
+  // Movimiento con cámara (Simón dice): su propio contenedor a pantalla
+  // completa. MediaPipe y los audios se descargan recién al tocar «Empezar».
+  if (extras.modo === "movimiento")
+    return (
+      <section className="grid gap-2.5">
+        <p className={`m-0 tracking-[0.14em] uppercase text-tinta-tenue ${large ? "text-[15px]" : "text-[13px]"}`}>Tu actividad</p>
+        <Suspense fallback={<div className="min-h-[240px] rounded-[26px] bg-white border border-borde" aria-busy="true" />}>
+          <ActividadMovimiento extras={extras} size={large ? "large" : "compact"} />
         </Suspense>
       </section>
     );

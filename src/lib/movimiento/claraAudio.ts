@@ -1,11 +1,14 @@
 import { detenerVoz, leerEnVoz } from "../voz";
 import { textoFrase } from "./simon/juego";
+import FRASES from "./simon/frases.json";
 
 // La voz de Clara en los juegos de movimiento: los audios pregrabados con
 // ElevenLabs (public/movimiento/clara/simon/), reproducidos con Web Audio.
 //   - El AudioContext se crea o se reanuda al tocar «Empezar» (desbloquea el
 //     audio en iOS y Android).
-//   - Los audios se decodifican antes de jugar («Preparando a Clara…»).
+//   - Los audios del nivel se descargan antes de jugar («Preparando a
+//     Clara…») y se decodifican al decirlos, con un caché chico (decodificados
+//     ocupan mucha memoria en un teléfono de gama media).
 //   - Una frase nueva corta la anterior. Al terminar avisa con su ficha; el
 //     juego ignora las fichas viejas.
 //   - Si falta un audio, la voz del dispositivo con el mismo texto: ningún
@@ -40,25 +43,40 @@ export async function desbloquearAudio() {
   }
 }
 
+// Claves que puede necesitar una partida en este nivel (para precargar).
+export function clavesDeNivel(ruletaNivel: string[], modo: "consultorio" | "casa", sinCamara = false): string[] {
+  const generales = ["intro", "intro-short", "level-1", "level-2", "level-3", "rest", "last", "fixed", "wrong", "almost", "fix-right", "fix-left", "end-great", "end-nocam", "nocam-ready"];
+  const ok = ["ok-1", "ok-2", "ok-3", "ok-4", "ok-5", "ok-6", "avoided-1", "avoided-2", "avoided-3", "caught-1", "caught-2", "caught-3"];
+  const consultorio = ["fast-1", "fast-2", "fast-3", "streak-3", "streak-4", "streak-5", "streak-6", "streak-7", "streak-8", "streak-9", "streak-10", "levelup-2", "levelup-3", "timeout-1", "timeout-2", "end-record", "end-ok"];
+  const casa = ["next-1", "next-2"];
+  const porMov = ruletaNivel.flatMap((m) => ["simon-" + m, "trap-" + m, "oops-" + m]);
+  const pistas = sinCamara ? [] : Object.keys(FRASES).filter((k) => k.startsWith("hint-"));
+  return [...generales, ...ok, ...(modo === "consultorio" ? consultorio : casa), ...porMov, ...pistas];
+}
+
+// Cuántos audios decodificados se guardan (los demás quedan comprimidos).
+const DECODIFICADOS_MAX = 24;
+
 export class ClaraAudio {
+  // Comprimidos (mp3): unos KB cada uno.
+  private crudos = new Map<string, ArrayBuffer>();
+  // Decodificados: pocos, los últimos usados (un audio decodificado ocupa mucho más).
   private buffers = new Map<string, AudioBuffer>();
   private actual: { fuente: AudioBufferSourceNode | null; ficha: number } | null = null;
   private faltantes = new Set<string>();
   silenciada = false;
 
-  // Decodifica los audios de estas claves (los que falten quedan para la voz del dispositivo).
+  // Descarga los audios de estas claves (sin decodificar). Los que falten
+  // quedan para la voz del dispositivo.
   async precargar(claves: string[], alAvanzar?: (hechas: number, total: number) => void) {
-    const ctx = audioContexto();
-    const lista = [...new Set(claves)].filter((k) => !this.buffers.has(k) && !this.faltantes.has(k));
+    const lista = [...new Set(claves)].filter((k) => !this.crudos.has(k) && !this.faltantes.has(k));
     let hechas = 0;
     await Promise.all(
       lista.map(async (k) => {
         try {
-          if (!ctx) throw new Error("sin audio");
           const r = await fetch(`${CARPETA}/clara-${k}.mp3`);
           if (!r.ok) throw new Error(String(r.status));
-          const datos = await r.arrayBuffer();
-          this.buffers.set(k, await ctx.decodeAudioData(datos));
+          this.crudos.set(k, await r.arrayBuffer());
         } catch {
           this.faltantes.add(k);
         }
@@ -68,39 +86,69 @@ export class ClaraAudio {
     );
   }
 
-  // Dice la frase; `alTerminar(ficha)` cuando termina (o si se corta).
+  private async decodificar(clave: string): Promise<AudioBuffer | null> {
+    const ya = this.buffers.get(clave);
+    if (ya) {
+      // Al final: el más reciente.
+      this.buffers.delete(clave);
+      this.buffers.set(clave, ya);
+      return ya;
+    }
+    const ctx = audioContexto();
+    let crudo = this.crudos.get(clave);
+    if (!crudo && !this.faltantes.has(clave)) {
+      await this.precargar([clave]);
+      crudo = this.crudos.get(clave);
+    }
+    if (!ctx || !crudo) return null;
+    try {
+      // decodeAudioData se queda con el buffer: se le pasa una copia.
+      const b = await ctx.decodeAudioData(crudo.slice(0));
+      this.buffers.set(clave, b);
+      while (this.buffers.size > DECODIFICADOS_MAX) this.buffers.delete(this.buffers.keys().next().value as string);
+      return b;
+    } catch {
+      this.faltantes.add(clave);
+      return null;
+    }
+  }
+
+  // Dice la frase; `alTerminar(ficha)` cuando termina. Una frase nueva corta la anterior.
   decir(clave: string, ficha: number, alTerminar: (ficha: number) => void) {
     this.detener();
     if (this.silenciada) {
       alTerminar(ficha);
       return;
     }
-    const ctx = audioContexto();
-    const buffer = this.buffers.get(clave);
-    if (ctx && buffer) {
-      const fuente = ctx.createBufferSource();
-      fuente.buffer = buffer;
-      fuente.connect(ctx.destination);
-      this.actual = { fuente, ficha };
-      fuente.onended = () => {
-        if (this.actual?.fuente === fuente) this.actual = null;
-        alTerminar(ficha);
-      };
-      try {
-        fuente.start(0);
-      } catch {
-        alTerminar(ficha);
-      }
-      return;
-    }
-    // Respaldo: la voz del dispositivo, sin enviar el texto afuera.
     this.actual = { fuente: null, ficha };
-    const texto = textoFrase(clave);
-    if (!texto) {
-      alTerminar(ficha);
-      return;
-    }
-    leerEnVoz(texto, () => alTerminar(ficha), { soloDispositivo: true });
+    void this.decodificar(clave).then((buffer) => {
+      // Si mientras tanto se pidió otra frase, esta ya no va.
+      if (this.actual?.ficha !== ficha) return;
+      const ctx = audioContexto();
+      if (ctx && buffer) {
+        const fuente = ctx.createBufferSource();
+        fuente.buffer = buffer;
+        fuente.connect(ctx.destination);
+        this.actual = { fuente, ficha };
+        fuente.onended = () => {
+          if (this.actual?.fuente === fuente) this.actual = null;
+          alTerminar(ficha);
+        };
+        try {
+          fuente.start(0);
+        } catch {
+          alTerminar(ficha);
+        }
+        return;
+      }
+      // Respaldo: la voz del dispositivo, sin enviar el texto afuera.
+      const texto = textoFrase(clave);
+      if (!texto) {
+        alTerminar(ficha);
+        return;
+      }
+      leerEnVoz(texto, () => alTerminar(ficha), { soloDispositivo: true });
+    });
   }
 
   detener() {

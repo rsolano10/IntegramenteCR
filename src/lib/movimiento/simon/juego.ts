@@ -96,6 +96,8 @@ export interface JuegoSimon {
   pasar(now: number): void;
   // Solo consultorio: pausa o la retoma.
   pausar(now: number): void;
+  // «Escuchar otra vez»: Clara repite la orden (el reloj se congela mientras habla).
+  repetirOrden(now: number): void;
   terminar(now: number): void;
   resultados(): SimonRoundInfo[];
   estado(): EstadoSimon;
@@ -319,9 +321,11 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       }
       return;
     }
-    // Si Clara vuelve a hablar (corrección o pista), el reloj se detiene.
+    // Si Clara vuelve a hablar (corrección, pista o «Escuchar otra vez»), el
+    // reloj se detiene. En las trampas no hay tiempo extra: se congela.
     if (!voiceDone) {
-      extraTime += dt;
+      if (esSimon) extraTime += dt;
+      else congelado += dt;
       return;
     }
     // Perder el seguimiento nunca es un fallo: el reloj se congela, el
@@ -704,6 +708,11 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       voiceDone = true;
       voiceDoneAt = now;
       nextRound(now);
+    },
+    repetirOrden(now) {
+      ahora = now;
+      if (fase !== "orden" || !move) return;
+      voz((esSimon ? "simon-" : "trap-") + move);
     },
     pausar(now) {
       if (casa) return;
