@@ -126,3 +126,11 @@ test("los seis grupos de rotación se excluyen entre sí", () => {
     }
   }
 });
+
+test("Simón dice con cámara: las plantillas y la IA no lo asignan; a mano, sí (con el diálogo de consultorio)", () => {
+  const simon: RecursoAsignable = { codigo: "GER-031", modulo: "gerontogimnasia", niveles_cognitivos: ["preventivo", "dcl", "leve"], niveles_motores: ["verde", "amarillo"], extras: { requiereConsultorio: true } };
+  const auto = evaluarAsignacion(simon, perfil());
+  assert.equal(auto.permitido, false);
+  assert.match(auto.permitido ? "" : auto.motivo, /consultorio/);
+  assert.equal(evaluarAsignacion(simon, perfil(), { asignacionManual: true }).permitido, true);
+});

@@ -80,6 +80,20 @@ export function EscenarioSimon({
 
       {terminado ? (
         <div className="absolute inset-0 flex items-center justify-center p-6 pb-[max(24px,env(safe-area-inset-bottom))]">{cierre}</div>
+      ) : sinCamara ? (
+        // Sin cámara no hay a quién tapar: la ruleta y la orden, grandes y al centro.
+        <div className="absolute inset-0 flex flex-col gap-4 p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))]">
+          <div className="flex items-start justify-between gap-3">
+            <Ronda e={e} />
+            <BotonParar onParar={onParar} />
+          </div>
+          <div className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center gap-4">
+            <Ruleta e={e} diametro={Math.min(w * 0.62, h * 0.32, 300)} />
+            <div className="w-full">
+              <TarjetaOrden e={e} modo={modo} sinCamara onPasar={onPasar} />
+            </div>
+          </div>
+        </div>
       ) : horizontal || consultorio ? (
         <div className="absolute inset-0 flex justify-between gap-4 p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]">
           <div className="flex flex-col gap-3 min-w-0" style={{ width: col }}>

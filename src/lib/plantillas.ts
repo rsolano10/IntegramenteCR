@@ -7,7 +7,7 @@ import { DIAS } from "./planWeek";
 import type { MediaResource, ResourceExtras } from "./mediaResources";
 import type { Nivel } from "./actividades/contrato";
 import type { DraftTask } from "../components/profesional/paciente/TaskEditorModal";
-import { evaluarAsignacion, gruposDeLaSemana, type PerfilRecursos } from "./reglasRecursos";
+import { requiereConsultorio, evaluarAsignacion, gruposDeLaSemana, type PerfilRecursos } from "./reglasRecursos";
 import type { TareaIA, CambioIA } from "../../supabase/functions/_shared/validarCambiosIA.ts";
 
 export interface TareaPlantilla {
@@ -132,7 +132,7 @@ export function tareasParaIA(plantilla: Plantilla, catalogo: MediaResource[], pe
     const ev = r && perfil ? evaluarAsignacion(r, perfil, ctx) : { permitido: true as const };
     const enUso = new Set(plantilla.tareas.map((x) => x.media_resource_id));
     const candidatos = catalogo
-      .filter((c) => c.modulo === t.modulo && !enUso.has(c.id) && c.estado_clinico !== "bloqueado" && (!perfil || evaluarAsignacion(c, perfil, ctx).permitido))
+      .filter((c) => c.modulo === t.modulo && !enUso.has(c.id) && c.estado_clinico !== "bloqueado" && !requiereConsultorio(c) && (!perfil || evaluarAsignacion(c, perfil, ctx).permitido))
       .slice(0, maxCandidatos)
       .map((c) => ({ id: c.id, titulo: c.titulo }));
     return {

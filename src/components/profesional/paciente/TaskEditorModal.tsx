@@ -5,7 +5,7 @@ import { moduloLabel, tipoLabel, type MediaResource, type ResourceModulo } from 
 import { Modal } from "../../ui/Modal";
 import { Button } from "../../ui/Button";
 import { PillToggle } from "../../ui/PillToggle";
-import { evaluarAsignacion, gruposDeLaSemana, type Resultado } from "../../../lib/reglasRecursos";
+import { evaluarAsignacion, gruposDeLaSemana, requiereConsultorio, type Resultado } from "../../../lib/reglasRecursos";
 import { usePerfilRecursos } from "../../../lib/usePerfilRecursos";
 import { esInteractivo } from "../../../lib/clasificarNumeros";
 import { nivelDe, type Nivel } from "../../../lib/actividades/contrato";
@@ -113,11 +113,23 @@ export function TaskEditorModal({
   const gruposSemana = gruposDeLaSemana((resources ?? []).filter((r) => recursosSemana.includes(r.id)));
   function evaluar(r: MediaResource): Resultado {
     if (!perfil) return { permitido: true };
-    return evaluarAsignacion(r, perfil, { gruposSemana, conIndicacionIndividual: !!indicacion.trim() });
+    return evaluarAsignacion(r, perfil, { gruposSemana, conIndicacionIndividual: !!indicacion.trim(), asignacionManual: true });
   }
   // ¿Se puede ofrecer el reto a esta persona? (doble tarea: reglas de gerontogimnasia)
   const dobleSeleccionado = selected?.permite_doble_tarea ? (perfil ? evaluarAsignacion(selected, perfil, { gruposSemana, conIndicacionIndividual: !!indicacion.trim(), dobleTarea: true }) : { permitido: true as const }) : null;
   const evaluacionSeleccionado = selected ? evaluar(selected) : null;
+  // Simón dice con cámara: primero una sesión en el consultorio «apta para casa».
+  const conConsultorio = !!selected && requiereConsultorio(selected);
+  const { data: ultimaSesion, isLoading: cargandoSesion } = useQuery({
+    queryKey: ["ultima-sesion-movimiento", patientId],
+    enabled: conConsultorio,
+    queryFn: async () => {
+      const { data } = await supabase.rpc("ultima_sesion_movimiento", { p_patient: patientId });
+      return (data ?? null) as { apta_para_casa: string | null; fecha: string; por: string | null } | null;
+    },
+  });
+  const [justificacion, setJustificacion] = useState("");
+  const apta = ultimaSesion?.apta_para_casa === "si";
   const q = search.trim().toLowerCase();
   const filtered = (resources ?? []).filter(
     (r) =>
@@ -136,6 +148,15 @@ export function TaskEditorModal({
       if (evaluacionSeleccionado && !evaluacionSeleccionado.permitido) {
         setError(`No se puede asignar: ${evaluacionSeleccionado.motivo}`);
         return;
+      }
+      if (conConsultorio && !apta) {
+        if (!justificacion.trim()) {
+          setError("Sin una sesión de consultorio «apta para casa», escribí por qué se asigna igual.");
+          return;
+        }
+        // Queda en el registro de auditoría de la persona.
+        const { data: u } = await supabase.auth.getUser();
+        await supabase.from("audit_log").insert({ patient_id: patientId, entidad: "movimiento", accion: `asignar Simón dice sin sesión apta: ${justificacion.trim()}`, autor_id: u.user?.id ?? null });
       }
       onSave({
         key: initial.key ?? newDraftKey(),
@@ -287,6 +308,28 @@ export function TaskEditorModal({
                   </span>
                 </span>
               </label>
+            )}
+            {conConsultorio && (
+              <div className="mt-3 grid gap-2 rounded-xl border border-borde bg-campo px-3.5 py-3 text-[13.5px] leading-relaxed text-tinta">
+                {cargandoSesion ? (
+                  <span className="text-tinta-tenue">Buscando la última sesión de consultorio…</span>
+                ) : apta ? (
+                  <span>
+                    <strong className="font-semibold">Apta para casa</strong> desde el {new Date(ultimaSesion!.fecha).toLocaleDateString("es-CR", { day: "numeric", month: "long" })}
+                    {ultimaSesion!.por ? `, según ${ultimaSesion!.por}` : ""}. Si hay calibración de rodillas, el modo casa la usa.
+                  </span>
+                ) : (
+                  <>
+                    <span>
+                      {ultimaSesion
+                        ? `La última sesión de consultorio (${new Date(ultimaSesion.fecha).toLocaleDateString("es-CR", { day: "numeric", month: "long" })}) no quedó marcada «apta para casa».`
+                        : "Todavía no hay una sesión de Simón dice en el consultorio con esta persona."}{" "}
+                      Para asignarlo igual, escribí por qué (queda registrado).
+                    </span>
+                    <textarea value={justificacion} onChange={(e) => setJustificacion(e.target.value)} rows={2} placeholder="Ej.: lo hizo con el equipo en la valoración y la familia ya lo conoce." className={inputCls} />
+                  </>
+                )}
+              </div>
             )}
             {(selected.modulo === "gerontogimnasia" || selected.modulo === "nutricion" || selected.requiere_plan_individual) && (
               <label className="grid gap-1.5 mt-3 text-[13px] font-semibold text-tinta-suave">

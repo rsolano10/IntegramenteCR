@@ -7,14 +7,14 @@ import { esInteractivo } from "../../lib/clasificarNumeros";
 import { FiltroInteractivos, MarcaInteractivo } from "./NivelInteractivo";
 
 // Elegir un recurso del catálogo (plantillas y recursos de bienvenida).
-export function SelectorRecurso({ titulo, onElegir, onClose }: { titulo: string; onElegir: (r: MediaResource) => void; onClose: () => void }) {
+export function SelectorRecurso({ titulo, onElegir, onClose, excluir }: { titulo: string; onElegir: (r: MediaResource) => void; onClose: () => void; excluir?: (r: MediaResource) => boolean }) {
   const { data: recursos } = useCatalogo();
   const [buscar, setBuscar] = useState("");
   const [modulo, setModulo] = useState<ResourceModulo | "todos">("todos");
   const [soloInteractivos, setSoloInteractivos] = useState(false);
   const q = buscar.trim().toLowerCase();
   const lista = (recursos ?? []).filter(
-    (r) => (modulo === "todos" || r.modulo === modulo) && (!soloInteractivos || esInteractivo(r.extras)) && (!q || r.titulo.toLowerCase().includes(q) || (r.codigo ?? "").toLowerCase().includes(q)),
+    (r) => !excluir?.(r) && (modulo === "todos" || r.modulo === modulo) && (!soloInteractivos || esInteractivo(r.extras)) && (!q || r.titulo.toLowerCase().includes(q) || (r.codigo ?? "").toLowerCase().includes(q)),
   );
   return (
     <Modal onClose={onClose} size="lg">

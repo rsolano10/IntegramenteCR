@@ -28,6 +28,7 @@ export function RegistroCasa({ registro, onCerrar }: { registro: RegistroJuego |
     return (
       <div className="grid gap-3">
         {listo && <p className="m-0 rounded-2xl bg-[#e7f0f0] px-4 py-3 text-[17px] font-semibold text-verde-profundo">Quedó registrada. ¡Gracias por contarnos!</p>}
+        {!registro && <p className="m-0 text-[17px] leading-relaxed text-tinta-suave">¡Gracias por jugar! Esta vez no se registra.</p>}
         <button type="button" onClick={listo && registro?.onListo ? registro.onListo : onCerrar} className="min-h-14 rounded-full border-0 bg-verde-profundo px-6 text-[18px] font-bold text-white cursor-pointer">
           {listo ? (registro?.textoListo ?? "Volver") : "Cerrar"}
         </button>

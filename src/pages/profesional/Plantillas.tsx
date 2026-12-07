@@ -6,6 +6,7 @@ import { moduloLabel, type MediaResource } from "../../lib/mediaResources";
 import { moduloTheme, type ResourceModulo } from "../../lib/modulos";
 import { Button } from "../../components/ui/Button";
 import { SelectorRecurso } from "../../components/profesional/SelectorRecurso";
+import { requiereConsultorio } from "../../lib/reglasRecursos";
 import { IconoInteractivo, NivelInteractivo } from "../../components/profesional/NivelInteractivo";
 import { esInteractivo } from "../../lib/clasificarNumeros";
 import { nivelLabel } from "../../lib/actividades/contrato";
@@ -250,6 +251,8 @@ function EditorPlantilla({ inicial, onCerrar }: { inicial: Plantilla | null; onC
           titulo={`Agregar el ${DIAS[agregarEn.dia].toLowerCase()}${agregarEn.hora ? ` a las ${formatHora(agregarEn.hora)}` : ""}`}
           onElegir={(r) => agregar(agregarEn.dia, agregarEn.hora, r)}
           onClose={() => setAgregarEn(null)}
+          // Simón dice con cámara no va en plantillas: exige una sesión de consultorio por persona.
+          excluir={requiereConsultorio}
         />
       )}
       {editandoTarea && (

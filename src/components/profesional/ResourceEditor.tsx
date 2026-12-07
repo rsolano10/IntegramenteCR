@@ -32,6 +32,8 @@ import type { ExtrasClasificar } from "../../lib/clasificarNumeros";
 import type { ExtrasInteractiva } from "../../lib/actividades/contrato";
 import { erroresDeActividad } from "../../lib/actividades/registro";
 import { EditorActividadInteractiva } from "./EditorActividadInteractiva";
+import { EditorMovimiento } from "./EditorMovimiento";
+import { SIMON_DEF, type ExtrasMovimiento } from "../../lib/movimiento/simon/def";
 
 const modulos = Object.keys(moduloLabel) as ResourceModulo[];
 const tipos = Object.keys(tipoLabel) as ResourceTipo[];
@@ -262,11 +264,13 @@ export function ResourceEditor({
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((prev) => ({ ...prev, [k]: v }));
   // Juego interactivo (extras.modo = "clasificar"). Otros materiales del
   // manual (tablas, tarjetas, temporizador) no se editan acá y se conservan.
-  const otroMaterial = resource?.extras && resource.extras.modo !== "clasificar" && resource.extras.modo !== "interactiva" ? resource.extras : null;
+  const otroMaterial = resource?.extras && resource.extras.modo !== "clasificar" && resource.extras.modo !== "interactiva" && resource.extras.modo !== "movimiento" ? resource.extras : null;
   const [juego, setJuego] = useState<ExtrasClasificar | null>(resource?.extras?.modo === "clasificar" ? resource.extras : null);
   // Actividad interactiva con el contrato común (extras.modo = "interactiva").
   const [interactiva, setInteractiva] = useState<ExtrasInteractiva | null>(resource?.extras?.modo === "interactiva" ? resource.extras : null);
-  const extrasFinal = otroMaterial ?? juego ?? interactiva;
+  // Movimiento con cámara (Simón dice).
+  const [movimiento, setMovimiento] = useState<ExtrasMovimiento | null>(resource?.extras?.modo === "movimiento" ? resource.extras : null);
+  const extrasFinal = otroMaterial ?? juego ?? interactiva ?? movimiento;
 
   const [source, setSource] = useState<"upload" | "link" | "none">(
     resource?.external_url ? "link" : resource?.storage_path ? "upload" : resource ? "none" : "upload",
@@ -408,6 +412,14 @@ export function ResourceEditor({
       const errores = erroresDeActividad(interactiva);
       if (errores.length) {
         setError(`Revisá la configuración de la actividad: ${errores[0]}`);
+        setMobileView("editar");
+        return;
+      }
+    }
+    if (movimiento) {
+      const errores = SIMON_DEF.validar(movimiento);
+      if (errores.length) {
+        setError(`Revisá los ajustes de Simón dice: ${errores[0]}`);
         setMobileView("editar");
         return;
       }
@@ -752,6 +764,7 @@ export function ResourceEditor({
                 {juego && <EditorJuegoClasificar valor={juego} onChange={setJuego} />}
                 {/* Igual para las actividades interactivas: solo en su propio recurso. */}
                 {interactiva && <EditorActividadInteractiva valor={interactiva} onChange={setInteractiva} />}
+                {movimiento && <EditorMovimiento valor={movimiento} onChange={setMovimiento} />}
 
                 <Bloque titulo="Si necesita ayuda extra" ayuda="cómo adaptarla" vacio={!f.adaptacion} className="bg-campo border border-borde rounded-2xl p-4">
                   <p className="m-0 mb-1.5 font-bold text-tinta text-[15px]">Si necesita ayuda extra</p>

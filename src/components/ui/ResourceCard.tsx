@@ -1,3 +1,5 @@
+import { esMovimiento } from "../../lib/movimiento/simon/def";
+import { PortadaSimon } from "../actividades/movimiento/PortadaSimon";
 import type { ReactNode } from "react";
 import { ClockIcon, MediaKindIcon, RepeatIcon } from "./Icons";
 import { ModuloIcon } from "./ModuloIcon";
@@ -36,6 +38,7 @@ export function ResourceCard({
   const imagen = r.media_kind === "imagen" && url ? url : poster;
   const hasImage = !!imagen;
   const theme = moduloTheme[r.modulo];
+  const conCamara = esMovimiento(r.extras);
 
   return (
     <div
@@ -61,7 +64,11 @@ export function ResourceCard({
         className="relative h-32 shrink-0 overflow-hidden"
         style={hasImage ? undefined : { backgroundImage: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}
       >
-        {hasImage ? (
+        {conCamara ? (
+          <div className="absolute inset-0 [&>div]:h-full [&>div]:rounded-none [&_svg]:h-full [&_svg]:w-full [&_svg]:object-cover">
+            <PortadaSimon conEtiqueta={false} />
+          </div>
+        ) : hasImage ? (
           <img
             src={imagen!}
             alt={r.titulo}
@@ -82,6 +89,16 @@ export function ResourceCard({
           {moduloLabel[r.modulo]}
         </span>
 
+        {/* Movimiento con cámara (Simón dice). */}
+        {conCamara && (
+          <span className="absolute top-[38px] left-2.5 inline-flex items-center gap-1 pl-1.5 pr-2.5 py-1 rounded-full bg-white/90 text-tinta text-[10.5px] font-semibold uppercase tracking-[0.04em] backdrop-blur-sm">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <circle cx="12" cy="12.5" r="3.5" />
+            </svg>
+            Con cámara
+          </span>
+        )}
         {/* Actividad con juego en pantalla: mismo estilo que el módulo, más sutil. */}
         {esInteractivo(r.extras) && (
           <span className="absolute top-[38px] left-2.5 inline-flex items-center gap-1 pl-1.5 pr-2.5 py-1 rounded-full bg-white/85 text-tinta text-[10.5px] font-semibold uppercase tracking-[0.04em] backdrop-blur-sm">

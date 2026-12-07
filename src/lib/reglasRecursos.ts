@@ -47,6 +47,8 @@ export interface RecursoAsignable {
   exclusiones?: string[] | null;
   grupo_rotacion?: string | null;
   estado_clinico?: EstadoClinico | null;
+  // Movimiento con cámara (Simón dice): primero una sesión en el consultorio.
+  extras?: { requiereConsultorio?: boolean } | object | null;
 }
 
 export interface ContextoAsignacion {
@@ -56,9 +58,15 @@ export interface ContextoAsignacion {
   conIndicacionIndividual?: boolean;
   // Se pide combinar con una tarea cognitiva simultánea.
   dobleTarea?: boolean;
+  // Asignación a mano por la clínica (planificador): el requisito de
+  // consultorio lo resuelve el diálogo (sesión «apta para casa» o
+  // justificación escrita). Las plantillas y la IA nunca lo traen.
+  asignacionManual?: boolean;
 }
 
 export type Resultado = { permitido: true } | { permitido: false; motivo: string };
+
+export const requiereConsultorio = (r: { extras?: unknown }) => !!(r.extras && typeof r.extras === "object" && (r.extras as { requiereConsultorio?: boolean }).requiereConsultorio);
 
 const OK: Resultado = { permitido: true };
 const no = (motivo: string): Resultado => ({ permitido: false, motivo });
@@ -71,6 +79,7 @@ const soloAvanzada = (etapas: Etapa[]) => etapas.length > 0 && etapas.every((e) 
 
 export function evaluarAsignacion(r: RecursoAsignable, perfil: PerfilRecursos, ctx: ContextoAsignacion = {}): Resultado {
   if (r.estado_clinico === "bloqueado") return no("Recurso bloqueado por el equipo clínico.");
+  if (requiereConsultorio(r) && !ctx.asignacionManual) return no("Requiere una sesión en el consultorio marcada «apta para casa».");
 
   if (r.niveles_cognitivos?.length && perfil.etapas.length && !r.niveles_cognitivos.some((n) => perfil.etapas.includes(n as Etapa))) {
     return no("No está indicado para su etapa.");
