@@ -47,6 +47,11 @@
     <!-- Clara por voz (micrófono en la conversación). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Juegos de movimiento con cámara (Simón dice): la imagen se procesa en
+         el teléfono y no se graba. La cámara es opcional: hay modo sin cámara. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
     <!-- Avisos de las actividades (Android 13+ pide permiso). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
