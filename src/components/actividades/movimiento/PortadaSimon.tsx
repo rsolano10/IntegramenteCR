@@ -45,7 +45,6 @@ export function PortadaSimon({ className = "", conEtiqueta = true }: { className
           Con cámara
         </span>
       )}
-      {conEtiqueta && <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[13px] font-medium text-tinta-suave shadow-sm">La imagen no sale de tu dispositivo</span>}
     </div>
   );
 }

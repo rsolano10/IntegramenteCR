@@ -12,83 +12,72 @@ export function ResumenSimon({ rondas, seguimiento, puntos }: { rondas: SimonRou
   const aciertos = rondas.filter((x) => ["ok", "fixed", "avoided"].includes(x.outcome)).length;
   return (
     <div className="grid gap-5 text-tinta">
-      <div className="grid gap-1 rounded-2xl bg-fondo-papel px-5 py-4">
-        <p className="m-0 text-[32px] font-bold leading-none tabular-nums text-verde-profundo">
-          {aciertos} <span className="text-[20px] font-semibold text-tinta">de {r.total - r.skipped} rondas bien</span>
+      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+        <p className="m-0 text-[15px]">
+          <strong className="text-[22px] tabular-nums">{aciertos}</strong> de {r.total - r.skipped} rondas bien
+          {r.skipped > 0 && <span className="text-tinta-tenue"> · {r.skipped} omitidas</span>}
         </p>
-        <p className="m-0 text-[16px] leading-snug text-tinta-suave">{r.lectura[0]}</p>
-        <p className="m-0 flex flex-wrap gap-x-4 text-[15px] text-tinta-suave">
-          {r.skipped > 0 && <span>{r.skipped} omitidas</span>}
-          {typeof puntos === "number" && (
-            <span>
-              <strong className="tabular-nums text-tinta">{puntos}</strong> puntos
-            </span>
-          )}
-        </p>
+        {typeof puntos === "number" && (
+          <p className="m-0 text-[15px]">
+            <strong className="text-[22px] tabular-nums">{puntos}</strong> puntos
+          </p>
+        )}
       </div>
 
-      <details className="group grid gap-4">
-        <summary className="min-h-11 cursor-pointer list-none text-[15px] font-semibold text-verde-profundo underline-offset-4 hover:underline">Ver el detalle clínico</summary>
-        <div className="mt-3 grid gap-5">
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-            <Ficha titulo="Lado confundido" valor={r.sideErrors} nota={r.corrected ? `+${r.corrected} corregidos a tiempo` : null} />
-            <Ficha titulo="Cayó en trampas" valor={r.caught} nota={r.traps ? `de ${r.traps} trampas` : null} />
-            <Ficha titulo="Sin tiempo" valor={r.timeouts} nota={r.almost ? `+${r.almost} sin sostener` : null} />
-            <Ficha titulo="Parte equivocada" valor={r.partErrors} nota={r.partCorrected ? `+${r.partCorrected} corregidas a tiempo` : null} />
-            <Ficha titulo="Otro movimiento" valor={r.wrongMove} nota={null} />
-          </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+        <Ficha titulo="Lado confundido" valor={r.sideErrors} nota={r.corrected ? `+${r.corrected} corregidos a tiempo` : null} />
+        <Ficha titulo="Cayó en trampas" valor={r.caught} nota={r.traps ? `de ${r.traps} trampas` : null} />
+        <Ficha titulo="Sin tiempo" valor={r.timeouts} nota={r.almost ? `+${r.almost} sin sostener` : null} />
+        <Ficha titulo="Parte equivocada" valor={r.partErrors} nota={r.partCorrected ? `+${r.partCorrected} corregidas a tiempo` : null} />
+        <Ficha titulo="Otro movimiento" valor={r.wrongMove} nota={null} />
+      </div>
 
-          {r.sideErrors + r.corrected > 0 && (
-            <p className="m-0 text-[15px] text-tinta-suave">
-              Confusiones de lado: al pedir la derecha {r.ladoPedido.right} · al pedir la izquierda {r.ladoPedido.left}
-            </p>
-          )}
+      {r.sideErrors + r.corrected > 0 && (
+        <p className="m-0 text-[15px] text-tinta-suave">
+          Confusiones de lado: al pedir la derecha {r.ladoPedido.right} · al pedir la izquierda {r.ladoPedido.left}
+        </p>
+      )}
 
-          {r.porFamilia.length > 0 && <Grupos titulo="Aciertos por tipo de movimiento" grupos={r.porFamilia} />}
-          {r.porNivel.length > 1 && <Grupos titulo="Por nivel" grupos={r.porNivel} />}
+      {r.porFamilia.length > 0 && <Grupos titulo="Aciertos por tipo de movimiento" grupos={r.porFamilia} />}
+      {r.porNivel.length > 1 && <Grupos titulo="Por nivel" grupos={r.porNivel} />}
 
-          {r.errores.length > 0 && (
-            <section className="grid gap-1.5">
-              <h4 className="m-0 text-[13px] font-semibold uppercase tracking-[0.14em] text-tinta-tenue">Cada error</h4>
-              <ul className="m-0 grid list-none gap-1.5 p-0">
-                {r.errores.map((x) => (
-                  <li key={x.round} className="flex items-baseline gap-3 text-[15px]">
-                    <span className="w-9 shrink-0 text-[13px] text-tinta-tenue tabular-nums">R{x.round}</span>
-                    <span className="flex-1">{describirError(x)}</span>
-                    <span className="text-[13px] text-tinta-tenue">N{x.level}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+      {r.errores.length > 0 && (
+        <section className="grid gap-1.5">
+          <h4 className="m-0 text-[13px] font-semibold uppercase tracking-[0.14em] text-tinta-tenue">Cada error</h4>
+          <ul className="m-0 grid list-none gap-1.5 p-0">
+            {r.errores.map((x) => (
+              <li key={x.round} className="flex items-baseline gap-3 text-[15px]">
+                <span className="w-9 shrink-0 text-[13px] text-tinta-tenue tabular-nums">R{x.round}</span>
+                <span className="flex-1">{describirError(x)}</span>
+                <span className="text-[13px] text-tinta-tenue">N{x.level}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-          <section className="grid gap-1.5">
-            <h4 className="m-0 text-[13px] font-semibold uppercase tracking-[0.14em] text-tinta-tenue">Lectura clínica</h4>
-            <ul className="m-0 grid gap-1.5 pl-5 text-[15px] leading-relaxed">
-              {r.lectura.map((l) => (
-                <li key={l}>{l}</li>
-              ))}
-            </ul>
-            {seguimiento && (
-              <p className="m-0 text-[14px] text-tinta-suave">
-                Seguimiento válido: {seguimiento.valido === null ? "sin dato" : `${Math.round(seguimiento.valido * 100)} %`} · pausas por seguimiento: {seguimiento.pausas}
-              </p>
-            )}
-            <p className="m-0 text-[13px] text-tinta-tenue">{LEYENDA}</p>
-          </section>
-        </div>
-      </details>
+      <section className="grid gap-1.5">
+        <h4 className="m-0 text-[13px] font-semibold uppercase tracking-[0.14em] text-tinta-tenue">Lectura clínica</h4>
+        <ul className="m-0 grid gap-1.5 pl-5 text-[15px] leading-relaxed">
+          {r.lectura.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+        {seguimiento && (
+          <p className="m-0 text-[14px] text-tinta-suave">
+            Seguimiento válido: {seguimiento.valido === null ? "sin dato" : `${Math.round(seguimiento.valido * 100)} %`} · pausas por seguimiento: {seguimiento.pausas}
+          </p>
+        )}
+        <p className="m-0 text-[13px] text-tinta-tenue">{LEYENDA}</p>
+      </section>
     </div>
   );
 }
 
 function Ficha({ titulo, valor, nota }: { titulo: string; valor: number; nota: string | null }) {
   return (
-    <div className={`rounded-xl px-3 py-2.5 ${valor > 0 ? "bg-mostaza-vital/40" : "bg-fondo-papel"}`}>
-      <p className={`m-0 text-[26px] font-bold leading-none tabular-nums ${valor > 0 ? "text-tinta" : "text-verde-profundo"}`}>
-        <span aria-hidden="true" className="mr-1 text-[18px]">{valor > 0 ? "▲" : "✓"}</span>
-        {valor}
-      </p>
+    <div className="rounded-xl bg-fondo-papel px-3 py-2.5">
+      <p className={`m-0 text-[26px] font-bold leading-none tabular-nums ${valor > 0 ? "text-tinta" : "text-verde-profundo"}`}>{valor}</p>
       <p className="m-0 mt-1 text-[13px] font-semibold">{titulo}</p>
       {nota && <p className="m-0 text-[12px] text-tinta-tenue">{nota}</p>}
     </div>
