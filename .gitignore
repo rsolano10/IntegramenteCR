@@ -35,3 +35,6 @@ docs/
 
 # Motor de MediaPipe: lo copia scripts/movimiento/copiar-mediapipe.mjs
 public/movimiento/mediapipe/
+
+# Perfiles de Chrome de las pruebas con navegador (nunca al repositorio)
+undefined/
