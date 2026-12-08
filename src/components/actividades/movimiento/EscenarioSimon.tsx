@@ -67,8 +67,11 @@ export function EscenarioSimon({
   const consultorio = modo === "consultorio";
   const sinCamara = !videoRef;
   const terminado = e.fase === "terminado";
+  // La orden es lo más importante: columna izquierda del 30 %; la derecha, del 22 %.
   const col = Math.round(w * 0.22);
+  const colOrden = Math.round(w * 0.3);
   const diametro = horizontal ? Math.min(col * 0.86, h * 0.36) : Math.min(w * 0.3, h * 0.17);
+  const { ocultarTiempo, alternarTiempo } = useOcultarTiempo();
   // Modo concentración (solo con cámara): casi nada encima del video.
   const { concentracion: concentracionGuardada, alternarConcentracion } = useConcentracion(consultorio ? "consultorio" : "casa");
   const concentracion = concentracionGuardada && !sinCamara;
@@ -104,7 +107,7 @@ export function EscenarioSimon({
           <div className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center gap-4">
             <Ruleta e={e} diametro={Math.min(w * 0.62, h * 0.32, 300)} />
             <div className="w-full">
-              <TarjetaOrden e={e} modo={modo} sinCamara onPasar={onPasar} />
+              <TarjetaOrden e={e} modo={modo} sinCamara onPasar={onPasar} ocultarTiempo={ocultarTiempo} />
             </div>
           </div>
         </div>
@@ -121,9 +124,9 @@ export function EscenarioSimon({
         </>
       ) : horizontal || consultorio ? (
         <div className="absolute inset-0 flex justify-between gap-4 p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]">
-          <div className="flex flex-col gap-3 min-w-0" style={{ width: col }}>
+          <div className="flex flex-col gap-3 min-w-0" style={{ width: colOrden }}>
             <Ruleta e={e} diametro={diametro} centro={consultorio ? String(e.nivel) : undefined} />
-            <TarjetaOrden e={e} modo={modo} sinCamara={sinCamara} onPasar={onPasar} />
+            <TarjetaOrden e={e} modo={modo} sinCamara={sinCamara} onPasar={onPasar} ocultarTiempo={ocultarTiempo} />
           </div>
           <div className="flex flex-col items-end gap-3 min-w-0" style={{ width: col }}>
             <div className="flex flex-wrap items-center justify-end gap-2">
@@ -131,7 +134,17 @@ export function EscenarioSimon({
               <BotonParar onParar={onParar} />
             </div>
             <Ronda e={e} />
-            {e.marcador && <Marcador m={e.marcador} />}
+            {e.marcador && <Marcador m={e.marcador} animar={e.fase === "resultado"} />}
+            {consultorio && (
+              <button
+                type="button"
+                onClick={alternarTiempo}
+                aria-pressed={ocultarTiempo}
+                className="min-h-11 rounded-full border-0 bg-fondo-papel/95 px-4 text-[15px] font-semibold text-tinta-suave shadow-elevada cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital"
+              >
+                {ocultarTiempo ? "Mostrar barra de tiempo" : "Ocultar barra de tiempo"}
+              </button>
+            )}
             {!consultorio && <BotonesCasa e={e} sinCamara={sinCamara} onPasar={onPasar} onRepetir={onRepetir} />}
           </div>
         </div>
@@ -148,7 +161,7 @@ export function EscenarioSimon({
             <div className="flex items-end gap-3">
               <Ruleta e={e} diametro={diametro} />
               <div className="min-w-0 flex-1">
-                <TarjetaOrden e={e} modo={modo} sinCamara={sinCamara} onPasar={onPasar} />
+                <TarjetaOrden e={e} modo={modo} sinCamara={sinCamara} onPasar={onPasar} ocultarTiempo={ocultarTiempo} />
               </div>
             </div>
             <BotonesCasa e={e} sinCamara={sinCamara} onPasar={onPasar} onRepetir={onRepetir} fila />
@@ -185,36 +198,80 @@ function BotonConcentracion({ activo, onAlternar }: { activo: boolean; onAlterna
           <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
         )}
       </svg>
-      {activo ? "Ver todo" : "Concentración"}
+      {activo ? "Ver todo" : "Ver solo la orden"}
     </button>
   );
+}
+
+// Preferencia (consultorio): ocultar la barra de tiempo para quien se ponga nervioso.
+function useOcultarTiempo() {
+  const [ocultarTiempo, setOcultar] = useState(() => {
+    try {
+      return typeof window !== "undefined" && window.localStorage.getItem("simon.ocultarTiempo") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const alternarTiempo = () =>
+    setOcultar((v) => {
+      try {
+        window.localStorage.setItem("simon.ocultarTiempo", v ? "0" : "1");
+      } catch {
+        /* sin almacenamiento: solo en memoria */
+      }
+      return !v;
+    });
+  return { ocultarTiempo, alternarTiempo };
+}
+
+// Chip no punitivo: cuando la ronda era una trampa, se dice con claridad en pantalla.
+function AvisoTrampa() {
+  return <span className="inline-block w-fit rounded-full bg-tinta px-3 py-1 text-[15px] font-bold text-white">Esta vez Simón no lo dijo: quieto</span>;
 }
 
 // La orden en una línea, para el modo concentración.
 function OrdenCompacta({ e }: { e: EstadoSimon }) {
   const conOrden = !!e.movimiento && (e.fase === "orden" || e.fase === "pausaSeguimiento" || e.fase === "resultado");
   if (!conOrden) {
-    return <p className="m-0 rounded-full bg-fondo-papel/85 px-4 py-2 text-[15px] font-semibold text-tinta tabular-nums">Ronda {Math.min(e.ronda + 1, e.rondas)} de {e.rondas}</p>;
+    return <p className="m-0 rounded-full bg-fondo-papel/95 px-4 py-2 text-[16px] font-semibold text-tinta tabular-nums backdrop-blur-sm">Ronda {Math.min(e.ronda + 1, e.rondas)} de {e.rondas}</p>;
   }
   return (
-    <div className="grid gap-1 rounded-2xl bg-fondo-papel/85 px-4 py-2.5" aria-live="polite">
+    <div className="grid gap-1 rounded-2xl bg-fondo-papel/95 px-4 py-2.5 backdrop-blur-sm" aria-live="polite">
       <p className="m-0 text-[22px] font-bold leading-tight text-tinta">
         {e.esSimon && <span className="font-serif font-normal text-verde-profundo">Simón dice: </span>}
         {consignaMayuscula(e.movimiento!)}
       </p>
       {e.pista && e.fase === "orden" && <p className="m-0 text-[16px] font-bold leading-snug text-tinta">{e.pista.texto}</p>}
+      {e.fase === "resultado" && !e.esSimon && <AvisoTrampa />}
       {e.fase === "resultado" && e.resultado && <p className="m-0 text-[16px] font-semibold leading-snug text-verde-profundo">{textoFrase(e.resultado.clave)}</p>}
     </div>
   );
 }
 
+// «Parar» pide confirmación: un toque accidental no termina la sesión.
 function BotonParar({ onParar }: { onParar: () => void }) {
+  const [confirmando, setConfirmando] = useState(false);
+  useEffect(() => {
+    if (!confirmando) return;
+    const t = window.setTimeout(() => setConfirmando(false), 6000);
+    return () => window.clearTimeout(t);
+  }, [confirmando]);
+  const base = `${MIN_TOQUE} inline-flex items-center justify-center gap-2 rounded-full border-0 px-6 text-[19px] font-bold shadow-elevada cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital`;
+  if (confirmando) {
+    return (
+      <div className="flex items-center gap-2 rounded-full bg-fondo-papel p-1.5 shadow-elevada" role="alertdialog" aria-label="¿Terminar el juego?">
+        <span className="pl-3 text-[17px] font-bold text-tinta">¿Terminar?</span>
+        <button type="button" onClick={onParar} className={`${base} bg-tinta text-white`}>
+          Sí, terminar
+        </button>
+        <button type="button" onClick={() => setConfirmando(false)} className={`${base} bg-verde-profundo text-white`} autoFocus>
+          Seguir jugando
+        </button>
+      </div>
+    );
+  }
   return (
-    <button
-      type="button"
-      onClick={onParar}
-      className={`${MIN_TOQUE} inline-flex items-center gap-2 rounded-full border-0 bg-fondo-papel px-6 text-[19px] font-bold text-tinta shadow-elevada cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital`}
-    >
+    <button type="button" onClick={() => setConfirmando(true)} className={`${base} bg-fondo-papel text-tinta`}>
       <span className="inline-block h-4 w-4 rounded-[4px] bg-tinta" aria-hidden="true" />
       Parar
     </button>
@@ -229,11 +286,11 @@ function Ronda({ e }: { e: EstadoSimon }) {
   );
 }
 
-function Marcador({ m }: { m: NonNullable<EstadoSimon["marcador"]> }) {
+function Marcador({ m, animar }: { m: NonNullable<EstadoSimon["marcador"]>; animar: boolean }) {
   const t = m.gananciaDesde === null ? 99 : performance.now() / 1000 - m.gananciaDesde;
   return (
     <div className="relative rounded-2xl bg-fondo-papel/95 px-4 py-3 text-right shadow-elevada">
-      {m.ganancia !== null && m.ganancia > 0 && t < 1.3 && (
+      {animar && m.ganancia !== null && m.ganancia > 0 && t < 1.3 && (
         <span className="absolute -top-7 right-4 text-[26px] font-extrabold text-verde-profundo" style={{ transform: `translateY(${-t * 30}px)`, opacity: 1 - t / 1.3 }} aria-hidden="true">
           +{m.ganancia}
         </span>
@@ -249,15 +306,18 @@ function Marcador({ m }: { m: NonNullable<EstadoSimon["marcador"]> }) {
 
 function BotonesCasa({ e, sinCamara, onPasar, onRepetir, fila = false }: { e: EstadoSimon; sinCamara: boolean; onPasar: () => void; onRepetir?: () => void; fila?: boolean }) {
   if (e.fase !== "orden" || sinCamara) return null;
-  const clase = `${MIN_TOQUE} rounded-2xl border-0 bg-fondo-papel/95 px-4 text-[17px] font-semibold text-tinta shadow-elevada cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital`;
+  const base = `${MIN_TOQUE} rounded-2xl border-0 px-4 shadow-elevada cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital`;
+  // «Escuchar otra vez» es lo habitual; «Pasar» es discreto para no saltar rondas sin querer.
+  const primario = `${base} bg-verde-profundo text-[18px] font-bold text-white hover:bg-tinta`;
+  const secundario = `${base} bg-fondo-papel/90 text-[15px] font-medium text-tinta-suave`;
   return (
-    <div className={fila ? "grid grid-cols-2 gap-2" : "grid gap-2 w-full"}>
+    <div className={fila ? "grid grid-cols-[2fr_1fr] gap-2" : "grid gap-2 w-full"}>
       {onRepetir && (
-        <button type="button" onClick={onRepetir} className={clase}>
+        <button type="button" onClick={onRepetir} className={primario}>
           Escuchar otra vez
         </button>
       )}
-      <button type="button" onClick={onPasar} className={clase}>
+      <button type="button" onClick={onPasar} className={secundario}>
         Pasar a la siguiente
       </button>
     </div>
@@ -266,10 +326,10 @@ function BotonesCasa({ e, sinCamara, onPasar, onRepetir, fila = false }: { e: Es
 
 const TEXTO_NIVEL: Record<number, string> = { 1: "Movimientos simples, sin apuro.", 2: "Cruzamos el cuerpo y vamos más rápido.", 3: "Movimientos combinados. ¡Atención total!" };
 
-function TarjetaOrden({ e, modo, sinCamara, onPasar }: { e: EstadoSimon; modo: Modo; sinCamara: boolean; onPasar: () => void }) {
+function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false }: { e: EstadoSimon; modo: Modo; sinCamara: boolean; onPasar: () => void; ocultarTiempo?: boolean }) {
   const consultorio = modo === "consultorio";
-  const grande = consultorio ? "text-[clamp(28px,3.4vw,44px)]" : "text-[clamp(24px,3vw,36px)]";
-  const ceja = "m-0 text-[13px] font-semibold uppercase tracking-[0.16em] text-tinta-tenue";
+  const grande = consultorio ? "text-[clamp(28px,3.4vw,44px)]" : "text-[clamp(26px,3.2vw,38px)]";
+  const ceja = "m-0 text-[15px] font-semibold uppercase tracking-[0.14em] text-tinta-suave";
   const [trampaAyuda, setTrampaAyuda] = useState(false);
   // Sin cámara, en las trampas: a los 3 s, una ayuda chica.
   useEffect(() => {
@@ -286,6 +346,14 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar }: { e: EstadoSimon; modo: M
         <>
           <p className={ceja}>Simón dice</p>
           <p className="m-0 text-[20px] font-semibold leading-snug">Hacé lo que dice Simón. Si no lo dice, ¡quedate quieto!</p>
+          <ul className="m-0 mt-1 grid list-none gap-1.5 p-0 text-[16px] leading-snug">
+            <li className="rounded-xl bg-[#e7f0f0] px-3 py-2">
+              <span className="font-serif text-verde-profundo">Simón dice:</span> <strong>levantá el brazo</strong> → ✔ lo hacés
+            </li>
+            <li className="rounded-xl bg-mostaza-vital/60 px-3 py-2">
+              <strong>Levantá el brazo</strong> (sin «Simón dice») → ✋ quieto
+            </li>
+          </ul>
         </>
       );
       break;
@@ -301,7 +369,7 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar }: { e: EstadoSimon; modo: M
       cuerpo = (
         <>
           <p className={ceja}>Ronda {e.ronda + 1} de {e.rondas}</p>
-          <p className="m-0 font-serif text-[26px] text-verde-profundo">Gira la ruleta…</p>
+          <p className="m-0 font-serif text-[26px] text-verde-profundo">Girá la ruleta…</p>
         </>
       );
       break;
@@ -324,13 +392,14 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar }: { e: EstadoSimon; modo: M
             <p className={`m-0 font-bold leading-tight ${grande}`}>{consignaMayuscula(e.movimiento)}</p>
             <div aria-live="polite">
               {e.pista && e.fase !== "resultado" && (
-                <p className={`m-0 mt-1 rounded-xl px-3 py-2 text-[18px] font-extrabold leading-snug ${e.pista.tipo === "falta" ? "text-verde-profundo bg-[#e7f0f0]" : "text-tinta bg-mostaza-vital"}`}>{e.pista.texto}</p>
+                <p className={`m-0 mt-1 rounded-xl px-3 py-2 text-[16px] font-bold leading-snug ${e.pista.tipo === "falta" ? "text-verde-profundo bg-[#e7f0f0]" : "text-tinta bg-mostaza-vital"}`}>{e.pista.texto}</p>
               )}
+              {e.fase === "resultado" && !e.esSimon && <div className="mt-1"><AvisoTrampa /></div>}
               {e.fase === "resultado" && e.resultado && (
                 <p className={`m-0 mt-1 rounded-xl px-3 py-2 text-[18px] font-bold leading-snug ${e.resultado.positivo ? "text-verde-profundo bg-[#e7f0f0]" : "text-tinta bg-mostaza-vital/70"}`}>{textoFrase(e.resultado.clave)}</p>
               )}
             </div>
-            {(e.fase === "orden" || e.fase === "pausaSeguimiento") && !sinCamara && <BarraTiempo restante={e.tiempoRestante} sostener={e.progresoSostener} />}
+            {(e.fase === "orden" || e.fase === "pausaSeguimiento") && !sinCamara && <BarraTiempo restante={ocultarTiempo ? null : e.tiempoRestante} sostener={e.progresoSostener} />}
             {sinCamara && e.esperaListo && (
               <>
                 <button type="button" onClick={onPasar} className={`${MIN_TOQUE} mt-2 rounded-2xl border-0 bg-verde-profundo px-5 text-[19px] font-bold text-white cursor-pointer hover:bg-tinta focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital`}>
