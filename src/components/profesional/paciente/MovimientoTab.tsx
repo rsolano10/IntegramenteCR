@@ -77,7 +77,7 @@ export function MovimientoTab({ patientId, patientNombre, tareaId }: { patientId
                   {abiertaFila && (
                     <div className="border-t border-borde-suave px-4 py-4">
                       {s.nota && <p className="m-0 mb-4 rounded-xl bg-campo px-3 py-2 text-[15px]">{s.nota}</p>}
-                      <ResumenSimon rondas={s.rondas} seguimiento={{ valido: s.seguimiento_valido === null ? null : Number(s.seguimiento_valido), pausas: Number((s.telemetria as { pausasSeguimiento?: number })?.pausasSeguimiento ?? 0) }} puntos={s.puntos} />
+                      <ResumenSimon rondas={s.rondas} seguimiento={{ valido: s.seguimiento_valido === null ? null : Number(s.seguimiento_valido), pausas: Number((s.telemetria as { pausasSeguimiento?: number })?.pausasSeguimiento ?? 0) }} puntos={s.puntos} detalleAbierto />
                     </div>
                   )}
                 </li>

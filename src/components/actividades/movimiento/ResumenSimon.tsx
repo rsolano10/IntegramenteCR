@@ -6,7 +6,8 @@ import { describirError, LEYENDA, resumenSimon, type Grupo } from "../../../lib/
 // por tipo de movimiento y por nivel, cada error en palabras, una lectura
 // clínica orientativa y cuánto confiar en los números (seguimiento).
 
-export function ResumenSimon({ rondas, seguimiento, puntos }: { rondas: SimonRoundInfo[]; seguimiento?: { valido: number | null; pausas: number }; puntos?: number | null }) {
+// `detalleAbierto`: en el historial de la ficha ya se abrió la sesión, así que el detalle va abierto.
+export function ResumenSimon({ rondas, seguimiento, puntos, detalleAbierto = false }: { rondas: SimonRoundInfo[]; seguimiento?: { valido: number | null; pausas: number }; puntos?: number | null; detalleAbierto?: boolean }) {
   const r = resumenSimon(rondas, seguimiento);
   if (!rondas.length) return <p className="m-0 text-[15px] text-tinta-tenue">La sesión terminó antes de la primera ronda.</p>;
   const aciertos = rondas.filter((x) => ["ok", "fixed", "avoided"].includes(x.outcome)).length;
@@ -27,7 +28,7 @@ export function ResumenSimon({ rondas, seguimiento, puntos }: { rondas: SimonRou
         </p>
       </div>
 
-      <details className="group grid gap-4">
+      <details className="group grid gap-4" open={detalleAbierto}>
         <summary className="min-h-11 cursor-pointer list-none text-[15px] font-semibold text-verde-profundo underline-offset-4 hover:underline">Ver el detalle clínico</summary>
         <div className="mt-3 grid gap-5">
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">

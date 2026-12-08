@@ -67,9 +67,7 @@ export function EscenarioSimon({
   const consultorio = modo === "consultorio";
   const sinCamara = !videoRef;
   const terminado = e.fase === "terminado";
-  // La orden es lo más importante: columna izquierda del 30 %; la derecha, del 22 %.
   const col = Math.round(w * 0.22);
-  const colOrden = Math.round(w * 0.3);
   const diametro = horizontal ? Math.min(col * 0.86, h * 0.36) : Math.min(w * 0.3, h * 0.17);
   const { ocultarTiempo, alternarTiempo } = useOcultarTiempo();
   // Modo concentración (solo con cámara): casi nada encima del video.
@@ -124,7 +122,7 @@ export function EscenarioSimon({
         </>
       ) : horizontal || consultorio ? (
         <div className="absolute inset-0 flex justify-between gap-4 p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]">
-          <div className="flex flex-col gap-3 min-w-0" style={{ width: colOrden }}>
+          <div className="flex flex-col gap-3 min-w-0" style={{ width: col }}>
             <Ruleta e={e} diametro={diametro} centro={consultorio ? String(e.nivel) : undefined} />
             <TarjetaOrden e={e} modo={modo} sinCamara={sinCamara} onPasar={onPasar} ocultarTiempo={ocultarTiempo} />
           </div>
@@ -369,7 +367,7 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false }: { 
       cuerpo = (
         <>
           <p className={ceja}>Ronda {e.ronda + 1} de {e.rondas}</p>
-          <p className="m-0 font-serif text-[26px] text-verde-profundo">Girá la ruleta…</p>
+          <p className="m-0 font-serif text-[26px] text-verde-profundo">Gira la ruleta…</p>
         </>
       );
       break;
