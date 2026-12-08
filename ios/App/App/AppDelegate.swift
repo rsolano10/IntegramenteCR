@@ -1,6 +1,7 @@
 import UIKit
 import Capacitor
 import UserNotifications
+import AVFoundation
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -8,7 +9,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // La voz de Clara y la lectura en voz alta son el contenido de la app:
+        // categoría «reproducción», para que suenen por AirPlay al duplicar la
+        // pantalla en la TV (y aunque el teléfono esté en silencio).
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
         return true
     }
 

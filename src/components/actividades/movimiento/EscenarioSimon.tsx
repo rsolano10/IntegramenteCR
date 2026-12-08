@@ -3,6 +3,7 @@ import type { PoseFrame } from "../../../lib/movimiento/pose/tipos";
 import { textoFrase, type EstadoSimon, type Modo } from "../../../lib/movimiento/simon/juego";
 import { consignaMayuscula, ETIQUETA } from "../../../lib/movimiento/simon/movimientos";
 import { Confeti, MarcasCuerpo, Ruleta } from "./PiezasSimon";
+import { useConcentracion } from "./useConcentracion";
 
 // Escenario de Simón dice. Regla: con el juego en marcha, nada en el centro
 // (ahí está la persona). Horizontal: columnas del 22 % a los costados
@@ -68,6 +69,19 @@ export function EscenarioSimon({
   const terminado = e.fase === "terminado";
   const col = Math.round(w * 0.22);
   const diametro = horizontal ? Math.min(col * 0.86, h * 0.36) : Math.min(w * 0.3, h * 0.17);
+  // Modo concentración (solo con cámara): casi nada encima del video.
+  const { concentracion: concentracionGuardada, alternarConcentracion } = useConcentracion(consultorio ? "consultorio" : "casa");
+  const concentracion = concentracionGuardada && !sinCamara;
+  useEffect(() => {
+    if (sinCamara) return;
+    const tecla = (ev: KeyboardEvent) => {
+      const t = ev.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (ev.key === "c" || ev.key === "C") alternarConcentracion();
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [sinCamara, alternarConcentracion]);
 
   return (
     // El video lo pone el contenedor (uno solo, para no cortar la cámara entre
@@ -94,6 +108,17 @@ export function EscenarioSimon({
             </div>
           </div>
         </div>
+      ) : concentracion ? (
+        // Concentración: la orden, chica y abajo; arriba solo «Parar» y salir del modo.
+        <>
+          <div className="absolute right-[max(16px,env(safe-area-inset-right))] top-[max(16px,env(safe-area-inset-top))] flex items-center gap-2">
+            <BotonConcentracion activo onAlternar={alternarConcentracion} />
+            <BotonParar onParar={onParar} />
+          </div>
+          <div className="absolute bottom-[max(16px,env(safe-area-inset-bottom))] left-[max(16px,env(safe-area-inset-left))] max-w-[min(30rem,70vw)]">
+            <OrdenCompacta e={e} />
+          </div>
+        </>
       ) : horizontal || consultorio ? (
         <div className="absolute inset-0 flex justify-between gap-4 p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]">
           <div className="flex flex-col gap-3 min-w-0" style={{ width: col }}>
@@ -101,7 +126,10 @@ export function EscenarioSimon({
             <TarjetaOrden e={e} modo={modo} sinCamara={sinCamara} onPasar={onPasar} />
           </div>
           <div className="flex flex-col items-end gap-3 min-w-0" style={{ width: col }}>
-            <BotonParar onParar={onParar} />
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <BotonConcentracion activo={false} onAlternar={alternarConcentracion} />
+              <BotonParar onParar={onParar} />
+            </div>
             <Ronda e={e} />
             {e.marcador && <Marcador m={e.marcador} />}
             {!consultorio && <BotonesCasa e={e} sinCamara={sinCamara} onPasar={onPasar} onRepetir={onRepetir} />}
@@ -111,7 +139,10 @@ export function EscenarioSimon({
         <div className="absolute inset-0 flex flex-col justify-between gap-3 p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))]">
           <div className="flex items-start justify-between gap-3">
             <Ronda e={e} />
-            <BotonParar onParar={onParar} />
+            <div className="flex items-center gap-2">
+              <BotonConcentracion activo={false} onAlternar={alternarConcentracion} />
+              <BotonParar onParar={onParar} />
+            </div>
           </div>
           <div className="grid gap-3">
             <div className="flex items-end gap-3">
@@ -132,7 +163,47 @@ export function EscenarioSimon({
           {e.pausaLarga && pausaLarga}
         </div>
       )}
-      {panel}
+      {/* En concentración el panel se esconde pero sigue montado: los atajos de teclado andan igual. */}
+      <div hidden={concentracion}>{panel}</div>
+    </div>
+  );
+}
+
+function BotonConcentracion({ activo, onAlternar }: { activo: boolean; onAlternar: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onAlternar}
+      aria-pressed={activo}
+      title="Modo concentración (tecla C)"
+      className={`${MIN_TOQUE} inline-flex items-center gap-2 rounded-full border-0 bg-fondo-papel/95 px-4 text-[16px] font-semibold text-tinta shadow-elevada cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital`}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {activo ? (
+          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+        ) : (
+          <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+        )}
+      </svg>
+      {activo ? "Ver todo" : "Concentración"}
+    </button>
+  );
+}
+
+// La orden en una línea, para el modo concentración.
+function OrdenCompacta({ e }: { e: EstadoSimon }) {
+  const conOrden = !!e.movimiento && (e.fase === "orden" || e.fase === "pausaSeguimiento" || e.fase === "resultado");
+  if (!conOrden) {
+    return <p className="m-0 rounded-full bg-fondo-papel/85 px-4 py-2 text-[15px] font-semibold text-tinta tabular-nums">Ronda {Math.min(e.ronda + 1, e.rondas)} de {e.rondas}</p>;
+  }
+  return (
+    <div className="grid gap-1 rounded-2xl bg-fondo-papel/85 px-4 py-2.5" aria-live="polite">
+      <p className="m-0 text-[22px] font-bold leading-tight text-tinta">
+        {e.esSimon && <span className="font-serif font-normal text-verde-profundo">Simón dice: </span>}
+        {consignaMayuscula(e.movimiento!)}
+      </p>
+      {e.pista && e.fase === "orden" && <p className="m-0 text-[16px] font-bold leading-snug text-tinta">{e.pista.texto}</p>}
+      {e.fase === "resultado" && e.resultado && <p className="m-0 text-[16px] font-semibold leading-snug text-verde-profundo">{textoFrase(e.resultado.clave)}</p>}
     </div>
   );
 }

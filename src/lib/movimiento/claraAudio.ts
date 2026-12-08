@@ -28,6 +28,15 @@ export function audioContexto(): AudioContext | null {
 
 // Llamar desde el toque en «Empezar».
 export async function desbloquearAudio() {
+  // Sesión de audio de «reproducción» (Safari y WKWebView en iOS 17+): así la
+  // voz sigue a AirPlay cuando se duplica la pantalla en la TV y no la calla
+  // el interruptor de silencio. Por defecto Web Audio es «ambiente».
+  try {
+    const sesion = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (sesion) sesion.type = "playback";
+  } catch {
+    // Navegador sin la API: sigue igual.
+  }
   const ctx = audioContexto();
   if (!ctx) return;
   try {
