@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { AuthCard } from "../components/auth/AuthCard";
 import { origenPublico } from "../lib/plataforma";
+import { Atras } from "../components/ui/Atras";
 
 export function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -65,8 +66,8 @@ export function ForgotPassword() {
           </p>
         </div>
       )}
-      <Link to="/app/login" className="mt-6 inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-verde-profundo no-underline hover:underline">
-        <span aria-hidden="true">‹</span> Volver a iniciar sesión
+      <Link to="/app/login" aria-label="Atrás, a iniciar sesión" className="mt-6 inline-flex items-center gap-1 min-h-11 text-base font-semibold text-verde-profundo no-underline hover:underline">
+        <Atras />
       </Link>
     </AuthCard>
   );

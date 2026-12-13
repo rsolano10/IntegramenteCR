@@ -15,6 +15,7 @@ import { Button } from "../../components/ui/Button";
 import { IconoCategoria } from "../../components/onboarding/IconoCategoria";
 import { agregandoFamiliar, elegirPacienteActivo, terminarNuevoFamiliar } from "../../lib/pacienteActivo";
 import { categoriaDe, mensajeDeAnimo } from "../../lib/categoriasCuestionario";
+import { Atras } from "../../components/ui/Atras";
 
 function hasAnswer(value: string | string[] | undefined): boolean {
   if (Array.isArray(value)) return value.length > 0;
@@ -700,7 +701,7 @@ export function OnboardingStep() {
 
       <div className="flex items-center justify-between gap-4 mt-10 pt-6 border-t border-borde">
         <Button variant="secondary" onClick={goBack} disabled={submitting}>
-          Atrás
+          <Atras />
         </Button>
         <Button variant="ink" onClick={goNext} disabled={!canContinue || submitting}>
           {submitting

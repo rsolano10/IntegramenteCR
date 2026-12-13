@@ -9,6 +9,7 @@ import { BigActionButton } from "../../components/ui/BigActionButton";
 import { Cargando } from "../../components/ui/Cargando";
 import { PhoneIcon } from "../../components/ui/Icons";
 import { normalizeCrPhone } from "../../lib/phone";
+import { Atras } from "../../components/ui/Atras";
 
 const botonGrande = "flex items-center justify-center gap-3 min-h-17 rounded-2xl font-sans font-bold text-xl no-underline";
 
@@ -131,8 +132,8 @@ export function Ayuda() {
           Lo va a ver cuando abra la app. Si necesitás ayuda ya, llamá.
         </p>
         {llamar}
-        <BigActionButton variant="secondary" size="md" onClick={() => navigate("/app/participante/hoy")}>
-          Volver
+        <BigActionButton variant="secondary" size="md" onClick={() => navigate("/app/participante/hoy")} aria-label="Atrás, a Hoy">
+          <span className="inline-flex items-center gap-1.5"><Atras /></span>
         </BigActionButton>
       </div>
     );
@@ -154,8 +155,8 @@ export function Ayuda() {
       >
         <WhatsAppIcon size={28} /> Abrir WhatsApp
       </a>
-      <BigActionButton variant="secondary" size="md" onClick={() => navigate("/app/participante/hoy")}>
-        Volver
+      <BigActionButton variant="secondary" size="md" onClick={() => navigate("/app/participante/hoy")} aria-label="Atrás, a Hoy">
+        <span className="inline-flex items-center gap-1.5"><Atras /></span>
       </BigActionButton>
       <Urgencia />
     </div>

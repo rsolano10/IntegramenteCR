@@ -3,6 +3,7 @@ import { useSession } from "../lib/useSession";
 import { useEmailLinkVerification } from "../lib/useEmailLinkVerification";
 import { AuthCard } from "../components/auth/AuthCard";
 import { SetPasswordForm } from "../components/auth/SetPasswordForm";
+import { Atras } from "../components/ui/Atras";
 
 // Landing page for the link inside a clinic invite email. Clicking it
 // already confirmed the account and signed them in — the only thing left
@@ -23,8 +24,8 @@ export function CompletarCuenta() {
           Puede que ya lo hayas usado antes, o que haya pasado demasiado tiempo desde que te lo enviaron. Contactá a tu clínica para
           que te reenvíe la invitación.
         </p>
-        <Link to="/app/login" className="inline-block text-base text-verde-profundo">
-          ‹ Volver a iniciar sesión
+        <Link to="/app/login" aria-label="Atrás, a iniciar sesión" className="inline-flex items-center gap-1 min-h-11 text-base font-semibold text-verde-profundo">
+          <Atras />
         </Link>
       </AuthCard>
     );

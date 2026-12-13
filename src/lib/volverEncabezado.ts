@@ -28,9 +28,9 @@ export const useVolverEncabezado = create<VolverEncabezado>()((set) => ({
 let siguiente = 1;
 export const nuevoIdVolver = () => siguiente++;
 
-// «Volver a Hoy» → «Hoy»; «Volver» → «Atrás».
-export function etiquetaCorta(texto: string) {
+// El botón dice siempre «Atrás»; a dónde lleva va en la etiqueta accesible:
+// «Volver a Hoy» → «Atrás, a Hoy»; «Volver» → «Atrás».
+export function etiquetaAtras(texto: string) {
   const t = texto.replace(/^volver( a)?\s*/i, "").trim();
-  if (!t) return "Atrás";
-  return t.charAt(0).toUpperCase() + t.slice(1);
+  return t ? `Atrás, a ${t}` : "Atrás";
 }

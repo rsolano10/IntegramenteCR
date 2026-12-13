@@ -1,5 +1,6 @@
 import { iniciales } from "../../lib/iniciales";
-import { etiquetaCorta, useVolverEncabezado } from "../../lib/volverEncabezado";
+import { etiquetaAtras, useVolverEncabezado } from "../../lib/volverEncabezado";
+import { Atras } from "../ui/Atras";
 import { olvidarPush } from "../../lib/push";
 import { esNativa } from "../../lib/plataforma";
 import { borrarAvisos } from "../../lib/avisosLocales";
@@ -310,7 +311,7 @@ export function AppHeader() {
 
 // El encabezado de la app de la familia (Hoy, Mi semana, Ayuda y sus
 // pantallas): logo, pestañas en escritorio y la cuenta. En el celular, en
-// una pantalla secundaria, el «‹ Volver» reemplaza al logo.
+// una pantalla secundaria, el «‹ Atrás» reemplaza al logo.
 function EncabezadoFamilia({ myPatient, menuCuenta, ventanas }: { myPatient: ReturnType<typeof useMyPatient>["data"]; menuCuenta: ReactNode; ventanas: ReactNode }) {
   const volverEnc = useVolverEncabezado((s) => s.volver);
   const montarEncabezado = useVolverEncabezado((s) => s.montarEncabezado);
@@ -321,18 +322,16 @@ function EncabezadoFamilia({ myPatient, menuCuenta, ventanas }: { myPatient: Ret
       {/* A todo el ancho: logo a la izquierda y avatar a la derecha, con
           aire; las pestañas centradas sobre la columna del contenido. */}
       <div className="relative h-14 sm:h-16 lg:h-[76px] px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4">
-        {/* En el celular, en una pantalla secundaria: «‹ Hoy» en lugar del
+        {/* En el celular, en una pantalla secundaria: «‹ Atrás» en lugar del
             logo, como en una app de iPhone. */}
         {volverEnc && (
           <button
             type="button"
             onClick={volverEnc.accion}
+            aria-label={etiquetaAtras(volverEnc.texto)}
             className="lg:hidden min-w-0 inline-flex items-center gap-1 min-h-11 -ml-2 pl-1 pr-2 border-none bg-transparent font-sans text-[16px] font-semibold text-verde-profundo cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-verde-profundo"
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
-            <span className="truncate max-w-[52vw]">{etiquetaCorta(volverEnc.texto)}</span>
+            <Atras />
           </button>
         )}
         <span className={`shrink-0 ${volverEnc ? "hidden lg:inline" : ""}`}>

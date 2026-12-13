@@ -1,4 +1,5 @@
 import { Button } from "./Button";
+import { Atras } from "./Atras";
 
 // Cuando el servidor no respondió (sin conexión, por ejemplo): se dice
 // tal cual, sin culpa, y se ofrece «Reintentar» además de volver. Nunca un
@@ -21,7 +22,7 @@ export function ErrorDeCarga({
         </Button>
         {onVolver && (
           <Button variant="secondary" onClick={onVolver}>
-            Atrás
+            <Atras />
           </Button>
         )}
       </div>

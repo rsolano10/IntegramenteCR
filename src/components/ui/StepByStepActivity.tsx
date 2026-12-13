@@ -24,6 +24,7 @@ import { IconoActividad } from "../actividad/IconoActividad";
 import { RegistroJuegoContexto } from "../../lib/actividades/registroJuego";
 import type { PlanTask } from "../../lib/mockData";
 import { PistaSubtitulos, conSubtitulos } from "./PistaSubtitulos";
+import { Atras } from "./Atras";
 
 // Modo paso a paso: una cosa por pantalla, a pantalla completa (se llega
 // desde "Empezar" en Hoy, desde la actividad o desde el recordatorio de
@@ -120,7 +121,7 @@ export function StepByStepActivity({
             Reintentar
           </Button>
           <Button variant="secondary" onClick={volver}>
-            Atrás
+            <Atras />
           </Button>
         </div>
       </div>,

@@ -1,6 +1,7 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import { legalContent } from "../lib/legalContent";
 import { Logo } from "../components/ui/Logo";
+import { Atras } from "../components/ui/Atras";
 
 export function LegalPage() {
   const { doc } = useParams();
@@ -17,8 +18,8 @@ export function LegalPage() {
       </header>
 
       <main id="contenido" tabIndex={-1} className="max-w-[760px] mx-auto px-5 pb-20 sm:px-8">
-        <Link to="/" className="inline-block mb-6 text-[15px] text-verde-profundo">
-          ‹ Volver al inicio
+        <Link to="/" aria-label="Atrás, al inicio" className="inline-flex items-center gap-1 min-h-11 mb-6 text-base font-semibold text-verde-profundo">
+          <Atras />
         </Link>
         <p className="m-0 mb-2.5 text-xs sm:text-sm tracking-[0.16em] uppercase text-tinta-tenue">{content.updated}</p>
         <h1 className="font-serif font-normal text-[32px] sm:text-[40px] leading-tight m-0 mb-5">{content.title}</h1>
