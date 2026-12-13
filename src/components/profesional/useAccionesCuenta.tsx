@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
+import { callAdminAccounts } from "../../lib/adminAccounts";
 import type { FilaCuenta } from "../../lib/cuentas";
 import type { EstadoCuenta } from "../../lib/useMyPatient";
 import { waLink } from "../../lib/whatsapp";
@@ -28,7 +29,16 @@ export function useAccionesCuenta(onChanged: (message: string, isError?: boolean
 
   const aprobar = (f: FilaCuenta) => {
     if (!window.confirm(`¿Aprobar la cuenta de ${f.paciente_nombre ?? f.nombre}? Empieza su semana gratis y recibe los recursos de bienvenida.`)) return;
-    correr(f, () => supabase.rpc("aprobar_cuenta", { p_patient_id: f.patient_id }), "Cuenta aprobada: empezó la semana gratis.");
+    correr(
+      f,
+      async () => {
+        const r = await supabase.rpc("aprobar_cuenta", { p_patient_id: f.patient_id });
+        // Avisarle a la familia (correo, WhatsApp o la app); si falla, la aprobación ya quedó.
+        if (!r.error) void callAdminAccounts("notify_cuenta_aprobada", { patientId: f.patient_id }).catch(() => {});
+        return r;
+      },
+      "Cuenta aprobada: empezó la semana gratis y le avisamos a la familia.",
+    );
   };
   const pagar = (f: FilaCuenta, pagada: boolean) => {
     const nota = pagada ? window.prompt("Nota del pago (opcional): plan, monto, comprobante…") : "";

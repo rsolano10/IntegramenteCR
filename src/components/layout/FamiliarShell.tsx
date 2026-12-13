@@ -35,7 +35,7 @@ const pasosRevision = [
   },
   {
     titulo: "Programa personalizado",
-    detalle: "Normalmente tarda un día hábil. Cuando esté listo, lo vas a ver acá al abrir la app: se habilitan las actividades y el plan semanal.",
+    detalle: "Normalmente tarda un día hábil. Cuando esté listo te avisamos por WhatsApp o por correo, y se habilitan las actividades y el plan semanal.",
     estado: "pendiente",
   },
 ] as const;

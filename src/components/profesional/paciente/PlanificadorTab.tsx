@@ -221,6 +221,9 @@ export function PlanificadorTab({
       setError(e.message);
       return;
     }
+    // Avisarle a la familia (correo, WhatsApp o la app). Si falla, la
+    // aprobación ya quedó: lo verá al entrar.
+    void callAdminAccounts("notify_cuenta_aprobada", { patientId }).catch(() => {});
     onAprobada();
   }
 

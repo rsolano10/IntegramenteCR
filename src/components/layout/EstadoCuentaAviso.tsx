@@ -43,7 +43,7 @@ export function AvisoEstadoCuenta({ patient, nombreCuenta }: { patient: MyPatien
           <div className="flex-1">
             <p className="m-0 text-base font-semibold text-tinta">Estamos revisando tu cuenta</p>
             <p className="m-0 mt-0.5 text-base leading-relaxed text-tinta-suave">
-              Normalmente tarda un día hábil. Cuando la aprobemos, lo vas a ver acá mismo y empieza tu semana gratis. Mientras tanto, conocé la app con estas actividades de bienvenida.
+              Normalmente tarda un día hábil. Cuando la aprobemos te avisamos por WhatsApp o por correo, y empieza tu semana gratis. Mientras tanto, conocé la app con estas actividades de bienvenida.
             </p>
           </div>
         </div>

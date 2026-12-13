@@ -79,6 +79,9 @@ const WHATSAPP_TEMPLATE_LANG = Deno.env.get("WHATSAPP_TEMPLATE_LANG") ?? "es";
 // libre, im_programa_listo, Meta la clasificó como Marketing).
 const TEMPLATE_PROGRAMA_LISTO = Deno.env.get("WHATSAPP_TEMPLATE_PROGRAMA_LISTO") ?? "im_semana_publicada";
 const TEMPLATE_SOLICITUD_REVISADA = Deno.env.get("WHATSAPP_TEMPLATE_SOLICITUD_REVISADA") ?? "im_solicitud_revisada";
+// im_cuenta_aprobada (Utilidad): «Hola {{1}}, ya aprobamos tu cuenta de
+// IntegraMente en Casa. Desde hoy empieza tu semana gratis…» + botón a la app.
+const TEMPLATE_CUENTA_APROBADA = Deno.env.get("WHATSAPP_TEMPLATE_CUENTA_APROBADA") ?? "im_cuenta_aprobada";
 
 async function sendWhatsappTemplate(to: string, templateName: string, bodyParams: string[]): Promise<{ ok: boolean; messageId?: string; error?: string }> {
   const ctl = await controlServicios();
@@ -307,6 +310,7 @@ Deno.serve(async (req) => {
     if (payload.action === "permanently_delete_user") return await handlePermanentlyDeleteUser(admin, user.id, payload);
     if (payload.action === "reject_patient") return await handleRejectPatient(admin, payload);
     if (payload.action === "notify_plan_assigned") return await handleNotifyPlanAssigned(admin, payload);
+    if (payload.action === "notify_cuenta_aprobada") return await handleNotifyCuentaAprobada(admin, payload);
     if (payload.action === "avisar_tarea_equipo") return await handleAvisarTareaEquipo(admin, payload);
     return json({ error: "Acción desconocida." }, 400);
   } catch (err) {
@@ -800,6 +804,74 @@ async function handleNotifyPlanAssigned(admin: ReturnType<typeof createClient>, 
 
   if (failures.length > 0 && !canales.has("correo")) {
     return json({ ok: true, canales: [...canales], warning: `El plan se asignó, pero no pudimos enviar el correo de aviso: ${failures[0]}` });
+  }
+  return json({ ok: true, canales: [...canales] });
+}
+
+// Al aprobar la cuenta (aprobar_cuenta es SQL, sin acceso a la red): un
+// solo aviso por persona. Quien tiene la app con avisos activos recibe el
+// push; si no, WhatsApp (con el permiso «whatsapp»); el correo va siempre.
+async function handleNotifyCuentaAprobada(admin: ReturnType<typeof createClient>, payload: Record<string, unknown>) {
+  const patientId = String(payload.patientId ?? "");
+  if (!patientId) return json({ error: "Falta el paciente." }, 400);
+  const { data: links } = await admin
+    .from("patient_links")
+    .select("profile_id, relation")
+    .eq("patient_id", patientId)
+    .in("relation", ["familiar_admin", "participante"]);
+  const profileIds = [...new Set((links ?? []).map((l) => l.profile_id as string))];
+  if (profileIds.length === 0) return json({ ok: true, canales: [] });
+  const participantes = new Set((links ?? []).filter((l) => l.relation === "participante").map((l) => l.profile_id as string));
+
+  const ctl = await controlServicios();
+  const appActiva = await cuentasConAppActiva(admin, profileIds, ctl.push_activo);
+  const canales = new Set<string>();
+  for (const profileId of profileIds) {
+    const [{ data: found }, { data: prof }] = await Promise.all([
+      admin.auth.admin.getUserById(profileId),
+      admin.from("profiles").select("nombre, whatsapp_phone, whatsapp_notifications_enabled").eq("id", profileId).maybeSingle(),
+    ]);
+    const nombre = (prof?.nombre ?? "").split(" ")[0];
+    const email = found?.user?.email;
+    if (email) {
+      const html = brandedEmail(
+        "Ya aprobamos tu cuenta",
+        `<p style="margin:0 0 14px 0;">Hola${nombre ? `, ${escapeHtml(nombre)}` : ""}.</p>
+         <p style="margin:0;">Ya aprobamos tu cuenta de IntegraMente en Casa. Desde hoy empieza tu semana gratis y las actividades ya están disponibles en la app.</p>
+         <p style="margin:18px 0 0 0;">¿Tenés alguna duda? Escribinos por WhatsApp al +506 8346 4703.</p>`,
+        { label: "Abrir la app", url: `${SITE_URL}/app/login` },
+      );
+      if (!(await sendMail(email, "Ya aprobamos tu cuenta · IntegraMente en Casa", html))) canales.add("correo");
+    }
+    if (appActiva.has(profileId)) {
+      const { data: tokens } = await admin.from("push_tokens").select("token, plataforma").eq("profile_id", profileId);
+      for (const t of tokens ?? []) {
+        const r = await enviarPush(t.plataforma as string, t.token as string, {
+          titulo: "Ya aprobamos tu cuenta",
+          cuerpo: "Empieza tu semana gratis. Tocá para ver las actividades.",
+          ruta: participantes.has(profileId) ? "/app/participante/hoy" : "/app/hoy",
+          tipo: "semana",
+          reprogramar: true,
+        });
+        if (r.ok) canales.add("la app del teléfono");
+        else if (r.tokenInvalido) await admin.from("push_tokens").delete().eq("token", t.token);
+      }
+      continue;
+    }
+    const phone = prof?.whatsapp_notifications_enabled && (await conWhatsapp(admin, profileId)) ? prof?.whatsapp_phone : null;
+    if (!phone) continue;
+    const wa = await sendWhatsappTemplate(phone, TEMPLATE_CUENTA_APROBADA, [waParam(nombre || "familia")]);
+    if (wa.ok) canales.add("WhatsApp");
+    if (wa.error !== "apagado") await admin.from("notifications_log").insert({
+      patient_id: patientId,
+      profile_id: profileId,
+      tipo: "cuenta_aprobada",
+      scheduled_for: new Date().toISOString(),
+      sent_at: wa.ok ? new Date().toISOString() : null,
+      whatsapp_message_id: wa.messageId ?? null,
+      status: wa.ok ? "sent" : wa.error === "not_configured" ? "skipped_not_configured" : "failed",
+      error: wa.error ?? null,
+    });
   }
   return json({ ok: true, canales: [...canales] });
 }
