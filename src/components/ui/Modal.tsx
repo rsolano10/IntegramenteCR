@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useBodyScrollLock } from "../../lib/useBodyScrollLock";
 import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
+import { BotonCerrar } from "./BotonCerrar";
 
 const EXIT_MS = 150;
 
@@ -73,16 +74,7 @@ export function Modal({
       >
         {(() => {
           const BOTON = (
-          <button
-            type="button"
-            onClick={requestClose}
-            aria-label="Cerrar"
-            className={`${bare ? "absolute top-3 right-3 sm:top-4 sm:right-4 bg-white/90 backdrop-blur shadow-sm" : "float-right -mt-1 -mr-1 bg-campo"} w-11 h-11 inline-flex items-center justify-center rounded-full text-tinta-tenue hover:bg-borde-suave hover:text-tinta transition-colors cursor-pointer`}
-          >
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <path d="M3.5 3.5l11 11M14.5 3.5l-11 11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-          </button>
+          <BotonCerrar onClick={requestClose} className={bare ? "absolute top-3 right-3 sm:top-4 sm:right-4 shadow-sm" : "float-right -mt-1 -mr-1 ml-3"} />
           );
           return bare ? (
             // Ventana sin márgenes: el ✕ queda fijo arriba aunque se baje.

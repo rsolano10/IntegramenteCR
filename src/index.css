@@ -551,22 +551,25 @@
   }
 }
 
-/* App instalable en iPhone (html.app-ios, lo pone src/main.tsx solo dentro
-   de la app; la web no lo usa): la página ocupa toda la pantalla y acá se
-   deja el lugar de la muesca y de la barra de inicio. */
-html.app-ios body {
+/* App instalable, iPhone y Android (html.app-nativa, lo pone src/main.tsx
+   solo dentro de la app; la web no lo usa): la página ocupa toda la pantalla
+   (viewport-fit=cover; en Android 15+ siempre de borde a borde) y acá se
+   deja el lugar de la muesca, la barra de estado y la de navegación o de
+   inicio. Si el sistema ya dejó ese lugar (WebView viejo en Android), las
+   zonas valen 0 y esto no agrega nada. */
+html.app-nativa body {
   padding-bottom: env(safe-area-inset-bottom);
 }
 /* El encabezado de la página sube detrás de la hora y la batería con su
    propio color (el borde transparente muestra el fondo del encabezado). */
-html.app-ios header.sticky.top-0 {
+html.app-nativa header.sticky.top-0 {
   border-top: env(safe-area-inset-top) solid transparent;
 }
 /* Pantallas sin encabezado: el lugar de la barra de estado con una franja. */
-html.app-ios body:not(:has(header.sticky.top-0)) {
+html.app-nativa body:not(:has(header.sticky.top-0)) {
   padding-top: env(safe-area-inset-top);
 }
-html.app-ios body:not(:has(header.sticky.top-0))::before {
+html.app-nativa body:not(:has(header.sticky.top-0))::before {
   content: "";
   position: fixed;
   inset: 0 0 auto;
@@ -574,21 +577,21 @@ html.app-ios body:not(:has(header.sticky.top-0))::before {
   background: var(--color-fondo-papel);
   z-index: 60;
 }
-html.app-ios .fixed.bottom-0 {
+html.app-nativa .fixed.bottom-0 {
   padding-bottom: env(safe-area-inset-bottom);
 }
 /* Las ventanas que suben desde abajo dejan lugar a la barra de inicio. */
-html.app-ios [role="dialog"]::after {
+html.app-nativa [role="dialog"]::after {
   content: "";
   display: block;
   height: env(safe-area-inset-bottom);
 }
 /* «Pantalla completa» descontando esas zonas: sin scroll de más. */
-html.app-ios .min-h-screen,
-html.app-ios .min-h-dvh {
+html.app-nativa .min-h-screen,
+html.app-nativa .min-h-dvh {
   min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
-html.app-ios .h-screen {
+html.app-nativa .h-screen {
   height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
 
@@ -620,12 +623,12 @@ html.app-ios .h-screen {
   .hoja-sube { animation: none; }
 }
 /* Pantallas que dibujan su propio fondo de punta a punta (acceso): sin la
-   franja ni los márgenes de la barra de estado en la app de iPhone. */
-html.app-ios body:has([data-pantalla-completa]) {
+   franja ni los márgenes de la barra de estado en la app. */
+html.app-nativa body:has([data-pantalla-completa]) {
   padding-top: 0 !important;
   padding-bottom: 0;
 }
-html.app-ios body:has([data-pantalla-completa])::before {
+html.app-nativa body:has([data-pantalla-completa])::before {
   display: none;
 }
 

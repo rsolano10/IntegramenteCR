@@ -22,7 +22,9 @@ export async function iniciarNativo() {
   try {
     await StatusBar.setStyle({ style: Style.Light });
     if (plataforma === "android") {
-      // Android: debajo de la barra de estado, que toma el blanco del encabezado.
+      // Android: debajo de la barra de estado. En Android 15+ la app va
+      // siempre de borde a borde y esto no alcanza: las zonas de las barras
+      // las deja el CSS (html.app-nativa, src/index.css).
       await StatusBar.setOverlaysWebView({ overlay: false });
       await StatusBar.setBackgroundColor({ color: "#ffffff" });
     }

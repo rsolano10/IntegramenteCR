@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode, useRef 
 import { detenerVoz, lecturaDisponible, leerEnVoz } from "../../lib/voz";
 import { EnGrupo, useSesion, useTam } from "./contexto";
 import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
+import { BotonCerrar } from "../ui/BotonCerrar";
 
 // La ceja es texto chico sobre el título; en las pantallas que no tienen
 // otro título (el cierre) funciona como su encabezado: como="h1".
@@ -162,16 +163,7 @@ export function Hoja({ titulo, onClose, children, tono = "normal" }: { titulo: s
         <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-borde sm:hidden" aria-hidden="true" />
         <div className="flex items-start justify-between gap-4 mb-3">
           <h2 className="m-0 font-serif font-normal text-[26px] leading-tight text-tinta">{titulo}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="shrink-0 w-10 h-10 inline-flex items-center justify-center rounded-full border-0 bg-campo text-tinta-suave cursor-pointer hover:bg-borde-suave"
-          >
-            <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </button>
+          <BotonCerrar onClick={onClose} />
         </div>
         {children}
       </div>
