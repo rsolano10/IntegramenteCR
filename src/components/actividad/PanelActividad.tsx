@@ -216,13 +216,19 @@ export function PanelActividad({
                     {/* Al participante, solo el título del paso: la descripción
                         está escrita para quien acompaña («Preguntale», «Dale tiempo»). */}
                     {p.detalle && !large && <p className={`m-0 mt-1 leading-relaxed text-tinta-suave ${large ? "text-[17px]" : "text-[14.5px]"}`}>{p.detalle}</p>}
-                    {p.lista && !large && (
-                      <ol className={`m-0 mt-1.5 pl-5 list-decimal grid gap-1 leading-relaxed text-tinta-suave ${large ? "text-[17px]" : "text-[14.5px]"}`}>
+                    {p.lista && !large && (p.ordenada ? (
+                      <ol className="m-0 mt-1.5 pl-5 list-decimal grid gap-1 leading-relaxed text-tinta-suave text-base">
                         {p.lista.map((x) => (
                           <li key={x}>{x}</li>
                         ))}
                       </ol>
-                    )}
+                    ) : (
+                      <ul className="m-0 mt-1.5 pl-5 list-disc grid gap-1 leading-relaxed text-tinta-suave text-base">
+                        {p.lista.map((x) => (
+                          <li key={x}>{x}</li>
+                        ))}
+                      </ul>
+                    ))}
                   </div>
                 </li>
               );

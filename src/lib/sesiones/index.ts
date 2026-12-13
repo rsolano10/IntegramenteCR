@@ -240,6 +240,9 @@ export interface PasoResumen {
   // Cómo se hace ese paso, en una frase, o sus consignas de a una.
   detalle?: string;
   lista?: string[];
+  // La lista es una secuencia (consignas, pasos): va numerada. Si son
+  // afirmaciones («Lo importante»), sin números.
+  ordenada?: boolean;
 }
 
 const conY = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} o ${xs[xs.length - 1]}`);
@@ -266,13 +269,13 @@ export function resumenPasos(g: Guion, conVideo: boolean): PasoResumen[] {
       case "consigna": {
         const grupo = [e];
         while (g.escenas[k + grupo.length]?.tipo === "consigna" && !g.escenas[k + grupo.length].si) grupo.push(g.escenas[k + grupo.length] as typeof e);
-        if (grupo.length > 1) out.push({ icono: e.icono ?? "estrella", texto: "Las consignas, de a una", lista: grupo.map((c) => (c.tipo === "consigna" ? tx(c.texto) : "")) });
+        if (grupo.length > 1) out.push({ icono: e.icono ?? "estrella", texto: "Las consignas, de a una", lista: grupo.map((c) => (c.tipo === "consigna" ? tx(c.texto) : "")), ordenada: true });
         else out.push({ icono: e.icono ?? "estrella", texto: e.titulo, detalle: tx(e.texto) });
         k += grupo.length - 1;
         break;
       }
       case "pasos":
-        out.push({ icono: e.pasos[0]?.icono ?? "estrella", texto: e.titulo, lista: e.pasos.filter((p) => !p.si).map((p) => tx(p.texto)) });
+        out.push({ icono: e.pasos[0]?.icono ?? "estrella", texto: e.titulo, lista: e.pasos.filter((p) => !p.si).map((p) => tx(p.texto)), ordenada: true });
         break;
       case "decir":
         out.push({ icono: e.icono ?? "conversar", texto: e.titulo, detalle: `«${tx(e.frase)}»${e.nota ? ` ${e.nota}` : ""}` });

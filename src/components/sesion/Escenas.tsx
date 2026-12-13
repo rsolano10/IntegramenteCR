@@ -1,4 +1,4 @@
-import { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Suspense, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ExtrasInteractiva } from "../../lib/actividades/contrato";
 import { cuandoParar } from "../../lib/bloquesGerontogimnasia";
 import { moduloLabelFamilia } from "../../lib/modulos";
@@ -9,10 +9,11 @@ import { lecturaDisponible } from "../../lib/voz";
 import { MaterialDeApoyo } from "../ui/ResourceDetailView";
 import { Ceja, Marca, NivelTitulo, Nota, Pie, Titulo } from "./comun";
 import { IconoActividad } from "../actividad/IconoActividad";
-import { EnGrupo, LEER_CADA_PANTALLA, useSesion, useTam } from "./contexto";
+import { BloqueoGrupo, EnGrupo, LEER_CADA_PANTALLA, useSesion, useTam } from "./contexto";
 import { Colores, DescansoEntre, Objetos, Orientacion, Reaccion, Reto } from "./EscenasGer";
 import { PistaSubtitulos, conSubtitulos } from "../ui/PistaSubtitulos";
 import { CalificacionFacil } from "../ui/CalificacionFacil";
+import { esOpcional } from "../../lib/sesiones/preparar";
 import { claraDeDificultad, dificultadDeClara } from "../../lib/actividades/nivelSugerido";
 
 type De<T extends Escena["tipo"]> = Extract<Escena, { tipo: T }>;
@@ -189,12 +190,22 @@ function YaLaHicieron() {
 
 export function Preparar({ e }: { e: De<"preparar"> }) {
   const { tema, participante } = useSesion();
-  const seguir = participante ? "igual podés seguir" : "igual pueden seguir";
   const enGrupo = useContext(EnGrupo);
   const t = useTam();
   const [listos, setListos] = useState<boolean[]>(() => e.items.map(() => false));
+  const opcional = e.items.map(esOpcional);
   const todos = listos.every(Boolean);
-  const faltan = listos.filter((x) => !x).length;
+  // Lo necesario tiene que estar listo para seguir; lo opcional, no.
+  const faltan = listos.filter((x, i) => !x && !opcional[i]).length;
+  const hayOpcional = opcional.some(Boolean);
+  const bloquear = useContext(BloqueoGrupo);
+  useEffect(() => {
+    bloquear?.(e.titulo, faltan > 0);
+    return () => bloquear?.(e.titulo, false);
+  }, [bloquear, e.titulo, faltan]);
+  const regla = hayOpcional
+    ? `Lo necesario, antes de empezar. Lo opcional, solo si ${participante ? "lo tenés" : "lo tienen"} a mano.`
+    : "Todo es necesario antes de empezar.";
   return (
     <>
       {!enGrupo && <YaLaHicieron />}
@@ -221,15 +232,20 @@ export function Preparar({ e }: { e: De<"preparar"> }) {
                 )}
               </span>
               <Icono nombre={it.icono} className="w-10 h-10 shrink-0 text-tinta" relleno={tema.relleno} />
-              <span className={`flex-1 font-semibold leading-snug ${listos[i] ? "text-tinta-suave line-through decoration-tinta-tenue/60" : "text-tinta"} ${t.cuerpo}`}>{it.texto}</span>
+              <span className="flex-1 min-w-0">
+                <span className={`block font-semibold leading-snug ${listos[i] ? "text-tinta-suave line-through decoration-tinta-tenue/60" : "text-tinta"} ${t.cuerpo}`}>{it.texto}</span>
+                <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 font-semibold ${t.chico} ${opcional[i] ? "bg-campo text-tinta-suave" : "bg-fila-calida text-tinta"}`}>
+                  {opcional[i] ? "Opcional" : "Necesario"}
+                </span>
+              </span>
             </button>
           </li>
         ))}
       </ul>
-      {e.items.length > 1 && <p className={`m-0 mt-3 text-tinta-tenue ${t.chico}`} aria-live="polite">
-        {todos ? "¡Todo listo!" : faltan === e.items.length ? `Si algo no hace falta, ${seguir}.` : `Faltan ${faltan}. Si algo no hace falta, ${seguir}.`}
-      </p>}
-      <Pie etiqueta="Siguiente" tono={todos ? "principal" : "suave"} />
+      <p className={`m-0 mt-3 text-tinta-suave ${t.chico}`} aria-live="polite">
+        {todos ? "¡Todo listo!" : faltan === 0 ? `Lo necesario está listo. ${regla}` : `${faltan === 1 ? "Falta 1 cosa necesaria" : `Faltan ${faltan} cosas necesarias`}. ${regla}`}
+      </p>
+      <Pie etiqueta="Siguiente" habilitado={faltan === 0} tono={faltan === 0 ? "principal" : "suave"} />
     </>
   );
 }
@@ -1597,8 +1613,13 @@ function Grupo({ e }: { e: De<"grupo"> }) {
   const conPreparar = e.partes.some((p) => p.tipo === "preparar");
   const ultima = e.partes[e.partes.length - 1];
   const etiqueta = ultima.tipo === "consigna" ? (ultima.paso ? "Hecho" : "Siguiente") : conVideo ? (participante ? "Ya lo vi" : "Ya lo vimos") : "Siguiente";
+  const [bloqueadas, setBloqueadas] = useState<string[]>([]);
+  const bloquear = useCallback(
+    (parte: string, bloquea: boolean) => setBloqueadas((xs) => (bloquea ? (xs.includes(parte) ? xs : [...xs, parte]) : xs.filter((x) => x !== parte))),
+    [],
+  );
   return (
-    <>
+    <BloqueoGrupo.Provider value={bloquear}>
       {conPreparar && <YaLaHicieron />}
       <EnGrupo.Provider value={true}>
         {e.partes.map((p, i) => (
@@ -1609,8 +1630,8 @@ function Grupo({ e }: { e: De<"grupo"> }) {
           </div>
         ))}
       </EnGrupo.Provider>
-      <Pie etiqueta={etiqueta} />
-    </>
+      <Pie etiqueta={etiqueta} habilitado={bloqueadas.length === 0} />
+    </BloqueoGrupo.Provider>
   );
 }
 

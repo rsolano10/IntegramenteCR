@@ -21,6 +21,9 @@ export interface Opcion {
 export interface Item {
   icono: NombreIcono;
   texto: string;
+  // En «preparar»: si se puede empezar sin esto. Sin indicar, lo decide el
+  // texto (ver esOpcional en preparar.ts).
+  opcional?: boolean;
 }
 
 // Condición para mostrar una escena según lo que se eligió antes.
