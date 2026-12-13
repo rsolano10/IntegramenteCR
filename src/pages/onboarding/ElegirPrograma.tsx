@@ -99,7 +99,7 @@ export function ElegirPrograma() {
                 <div>
                   {esSugerido && (
                     <span className="inline-block mb-2.5 text-[14px] tracking-[0.12em] uppercase bg-mostaza-vital text-semaforo-amarillo-texto px-2.5 py-1 rounded-full font-bold">
-                      Sugerido para {esPropia ? "vos" : "ustedes"}
+                      Sugerido para {esPropia ? "vos" : nombre}
                     </span>
                   )}
                   <h2 className="font-serif font-normal text-[28px] leading-tight m-0">{p.nombre}</h2>

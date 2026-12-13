@@ -160,7 +160,11 @@ Reglas estrictas, no negociables:
 - Nunca prometas resultados, mejoras o curas.
 - Nunca digas que la app sustituye o reemplaza la atención profesional.
 - No inventes ni agregues ningún dato fuera de la lista de arriba.
-- Tono cálido y cercano, dirigido en ${esPropia ? "segunda persona (voseo costarricense: vos, tenés, disfrutás)" : "tercera persona"}.
+- Tono cálido y cercano.
+${esPropia
+  ? "- Quien lee es la propia persona: hablale de vos (voseo costarricense: vos, tenés, disfrutás) en TODO el párrafo. Convertí cada dato a segunda persona («mantenés», «te sirven», «contás con»). Nunca la nombres ni uses tercera persona («muestra», «necesita», «se le», «su»)."
+  : "- Quien lee es un familiar o cuidador: a esa persona tratala de vos, en singular (nunca «ustedes»). De la persona del plan hablá en tercera persona, por su nombre."}
+- Nunca uses «tú» ni «usted», ni asumas el género de nadie («él o ella», «bienvenido/a»).
 - Devolvé únicamente el párrafo final.`;
 
   try {

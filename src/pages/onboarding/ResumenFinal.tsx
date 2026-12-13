@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAppStore } from "../../lib/store";
-import { buildFinalSummary, validateFinalSummary } from "../../lib/finalSummary";
+import { buildFinalSummary, validateFinalSummary, respetaVoz } from "../../lib/finalSummary";
 import { nombreConTratamiento, participanteEsRespondente } from "../../lib/respondentVoice";
 import { computeActiveAlerts } from "../../lib/alertsEngine";
 import { questions, type Option } from "../../lib/onboardingSchema";
@@ -85,7 +85,9 @@ export function ResumenFinal() {
     supabase.functions
       .invoke<{ summary: string | null; source: "llm" | "fallback" }>("generate-summary", { body: { answers } })
       .then(({ data }) => {
-        if (!cancelled && data?.source === "llm" && data.summary && validateFinalSummary(data.summary)) {
+        const propia = participanteEsRespondente(answers);
+        const nombreP = typeof answers.nombre_participante === "string" ? answers.nombre_participante : undefined;
+        if (!cancelled && data?.source === "llm" && data.summary && validateFinalSummary(data.summary) && respetaVoz(data.summary, propia, nombreP)) {
           llmSummary.current = data.summary;
         }
       })
