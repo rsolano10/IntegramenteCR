@@ -1,6 +1,7 @@
 import { Suspense, lazy, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { RegistroJuegoContexto, type RegistroJuego, type ValorRegistro } from "../../../lib/actividades/registroJuego";
-import { DIFICULTADES, dificultadLabel, type Dificultad } from "../../../lib/actividades/nivelSugerido";
+import { type Dificultad } from "../../../lib/actividades/nivelSugerido";
+import { CalificacionFacil } from "../../ui/CalificacionFacil";
 import { nuevaSemilla } from "../../../lib/actividades/azar";
 import type { ExtrasInteractiva } from "../../../lib/actividades/contrato";
 import { prepararSesion } from "../../../lib/actividades/registro";
@@ -86,6 +87,10 @@ export interface EnSesion {
   onTerminado: () => void;
   onReiniciar: () => void;
   onDificultad: (d: Dificultad | null) => void;
+  // Si la sesión registra (actividad de hoy): solo entonces se califica.
+  // Las extras no guardan nada y no preguntan (D3).
+  calificar: boolean;
+  deVos: boolean;
 }
 
 export default function ActividadInteractiva({ extras, size = "compact", enSesion }: { extras: ExtrasInteractiva; size?: "compact" | "large"; enSesion?: EnSesion }) {
@@ -289,33 +294,20 @@ export default function ActividadInteractiva({ extras, size = "compact", enSesio
                 {hechos >= total ? "¡Listo!" : "Listo por hoy."}
               </Letrero>
 
-              {/* En la sesión: cómo le resultó (opcional; sirve para sugerir el nivel). */}
-              {enSesion && (
-                <fieldset className="m-0 p-0 border-0 w-full grid justify-items-center mt-1">
-                  <legend className={`w-full p-0 text-center mb-2.5 font-semibold text-tinta ${large ? "text-[20px]" : "text-[17px]"}`}>
-                    ¿Cómo le resultó? <span className="font-normal text-tinta-suave">(opcional)</span>
-                  </legend>
-                  <div className="flex flex-wrap justify-center gap-2" role="radiogroup">
-                    {DIFICULTADES.map((d) => (
-                      <button
-                        key={d}
-                        type="button"
-                        role="radio"
-                        aria-checked={dificultad === d}
-                        onClick={() => {
-                          const v = dificultad === d ? null : d;
-                          setDificultad(v);
-                          enSesion.onDificultad(v);
-                        }}
-                        className={`${large ? "min-w-[112px] min-h-14 text-[19px]" : "min-w-[96px] min-h-12 text-[17px]"} px-5 rounded-full border-2 font-sans font-semibold whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-verde-profundo ${
-                          dificultad === d ? "border-verde-profundo bg-verde-profundo text-white" : "border-borde bg-white text-tinta hover:border-verde-serenidad"
-                        }`}
-                      >
-                        {dificultadLabel[d]}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
+              {/* En la sesión: cómo le resultó (opcional; sirve para sugerir el
+                  nivel). Es la única calificación de esta actividad. */}
+              {enSesion?.calificar && (
+                <div className="w-full max-w-md mt-1 text-center">
+                  <CalificacionFacil
+                    valor={dificultad}
+                    deVos={enSesion.deVos}
+                    large={large}
+                    onElegir={(v) => {
+                      setDificultad(v);
+                      enSesion.onDificultad(v);
+                    }}
+                  />
+                </div>
               )}
 
               {!enSesion && registro && <CierreConRegistro registro={registro} large={large} />}
@@ -417,25 +409,7 @@ function CierreConRegistro({ registro, large }: { registro: RegistroJuego; large
 
   return (
     <div className="w-full max-w-md grid gap-5 mt-3 rounded-[24px] bg-white/80 border border-borde px-4 py-5 sm:px-6">
-      <fieldset className="m-0 p-0 border-0 grid gap-2.5">
-        <legend className={`${titulo} w-full p-0 text-center mb-2.5`}>¿Cómo le resultó?</legend>
-        <div className="grid grid-cols-3 gap-2" role="radiogroup">
-          {DIFICULTADES.map((d) => (
-            <button
-              key={d}
-              type="button"
-              role="radio"
-              aria-checked={dificultad === d}
-              onClick={() => setDificultad(dificultad === d ? null : d)}
-              className={`min-h-14 rounded-2xl border-2 font-sans font-semibold cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-verde-profundo ${texto} ${
-                dificultad === d ? "border-tinta bg-tinta text-white" : "border-borde-campo bg-white text-tinta hover:border-verde-serenidad"
-              }`}
-            >
-              {dificultadLabel[d]}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <CalificacionFacil valor={dificultad} onElegir={setDificultad} deVos={large} large={large} />
       <div className="grid gap-2.5">
         <p className={titulo}>¿Lo pudieron hacer?</p>
         <div className="grid gap-2">

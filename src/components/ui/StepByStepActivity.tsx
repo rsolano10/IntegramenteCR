@@ -165,7 +165,7 @@ export function StepByStepActivity({
           // con un aviso breve, sin otra pantalla. Solo el participante que
           // no pudo hacerla ve el final con «Necesito ayuda».
           if (!(large && reg?.v === "no")) {
-            avisoBreve(!reg ? "Listo. Esta vez no se registra." : reg.v === "no" ? "Quedó registrado. Gracias por contarlo." : "Quedó registrada. ¡Bien hecho!");
+            avisoBreve(!reg ? "Listo. ¡Gracias por hacerla!" : reg.v === "no" ? "Quedó registrado. Gracias por contarlo." : "Quedó registrada. ¡Bien hecho!");
             navigate(backTo, { replace: true });
             return;
           }
@@ -484,15 +484,7 @@ export function StepByStepActivity({
           <p className={`relative m-0 mt-2 mx-auto max-w-sm font-semibold leading-snug text-verde-profundo [text-wrap:balance] ${large ? "text-[21px]" : "text-[18px]"}`}>«{task.titulo}»</p>
           <p className={`relative m-0 mt-3 mx-auto max-w-sm leading-relaxed text-tinta [text-wrap:balance] ${large ? "text-[21px]" : "text-[18px]"}`}>{fin.texto}</p>
 
-          {saved === "practica" && (
-            <p className={`relative m-0 mt-5 mx-auto w-fit max-w-full inline-flex items-center gap-2 rounded-full bg-fondo-papel border border-borde px-4 py-2 text-tinta-suave ${large ? "text-[17px]" : "text-base"}`}>
-              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shrink-0">
-                <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.6" />
-                <path d="M10 9v5M10 6.2v.1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-              Esta vez no se registra en el plan.
-            </p>
-          )}
+          {/* Que no se registra se dijo al empezar, no se repite al final. */}
         </section>
 
         <div className="grid gap-3">

@@ -7,7 +7,12 @@ import { NIVELES, nivelLabel, type Nivel } from "./contrato";
 export type NivelCognitivo = "preventivo" | "dcl" | "leve" | "moderada" | "avanzada";
 export type Dificultad = "facil" | "justo" | "dificil";
 export const DIFICULTADES: Dificultad[] = ["facil", "justo", "dificil"];
-export const dificultadLabel: Record<Dificultad, string> = { facil: "Fácil", justo: "Justo", dificil: "Difícil" };
+export const dificultadLabel: Record<Dificultad, string> = { facil: "Fácil", justo: "Más o menos", dificil: "Difícil" };
+
+// La escala de esfuerzo de la sesión (_clara) guarda si / masomenos / no:
+// la misma escala, con sus valores de siempre.
+export const claraDeDificultad: Record<Dificultad, "si" | "masomenos" | "no"> = { facil: "si", justo: "masomenos", dificil: "no" };
+export const dificultadDeClara: Record<"si" | "masomenos" | "no", Dificultad> = { si: "facil", masomenos: "justo", no: "dificil" };
 
 // La etapa más comprometida manda: demencia (cualquier grado) → suave,
 // deterioro cognitivo leve → medio, preventivo → retador.

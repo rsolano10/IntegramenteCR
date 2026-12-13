@@ -84,7 +84,7 @@ export function PanelActividad({
   const accion = demo
     ? { texto: "Empezar", nota: demo.nota, onClick: demo.onEmpezar }
     : practica
-    ? { texto: "Empezar", nota: `Es una actividad extra, fuera del plan: ${deVos ? "la hacés" : "la hacen"} para practicar y no se registra.`, onClick: () => ir("sin-registro") }
+    ? { texto: "Empezar", nota: `Es una actividad extra, fuera del plan: ${deVos ? "la hacés" : "la hacen"} para practicar y no cuenta para la semana.`, onClick: () => ir("sin-registro") }
     : hoyPendiente
     ? { texto: "Empezar", nota: null, onClick: () => ir("normal") }
     : hecha

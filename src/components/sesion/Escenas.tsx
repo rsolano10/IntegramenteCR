@@ -12,6 +12,8 @@ import { IconoActividad } from "../actividad/IconoActividad";
 import { EnGrupo, LEER_CADA_PANTALLA, useSesion, useTam } from "./contexto";
 import { Colores, DescansoEntre, Objetos, Orientacion, Reaccion, Reto } from "./EscenasGer";
 import { PistaSubtitulos, conSubtitulos } from "../ui/PistaSubtitulos";
+import { CalificacionFacil } from "../ui/CalificacionFacil";
+import { claraDeDificultad, dificultadDeClara } from "../../lib/actividades/nivelSugerido";
 
 type De<T extends Escena["tipo"]> = Extract<Escena, { tipo: T }>;
 
@@ -1353,7 +1355,8 @@ const AYUDAS_PROPIA = ["Me recordaron los pasos", "Ayuda para empezar", "Me acom
 // antes, cómo se siente (seguridad). «¿Qué tan fácil fue?» solo a veces
 // (preguntarFacil), opcional.
 export function Cierre({ e }: { e: De<"cierre"> }) {
-  const { datos, terminar, registro, participante, paradaAntes, respuestas, responder, guion, preguntarFacil } = useSesion();
+  const { datos, terminar, registro, participante, large, paradaAntes, respuestas, responder, guion, preguntarFacil } = useSesion();
+  const tieneJuego = guion.escenas.some((x) => x.tipo === "juego");
   const sentir = valorUno(respuestas, "sentir") as "bien" | "cansado" | "molestia" | null;
   const t = useTam();
   const [v, setV] = useState<"partial" | "no" | null>(null);
@@ -1420,17 +1423,14 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
             )}
           </>
         )}
-        {preguntarFacil && (
-          <Pregunta
-            titulo={participante ? "¿Qué tan fácil te resultó?" : "¿Qué tan fácil les resultó?"}
-            ayuda="Opcional. Nos ayuda a mejorar la actividad."
-            opciones={[
-              { id: "si", texto: "Fácil" },
-              { id: "masomenos", texto: "Más o menos" },
-              { id: "no", texto: "Difícil" },
-            ]}
-            valor={clara}
-            onElegir={(x) => responder("_clara", x)}
+        {/* Una sola calificación por actividad: en los juegos ya se
+            preguntó en su cierre; en las extras (sin registro) no se pregunta. */}
+        {preguntarFacil && registro && !tieneJuego && (
+          <CalificacionFacil
+            valor={clara ? dificultadDeClara[clara] : null}
+            deVos={participante}
+            large={large}
+            onElegir={(d) => responder("_clara", d ? claraDeDificultad[d] : "")}
           />
         )}
 
@@ -1484,9 +1484,7 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
               </div>
             )}
           </fieldset>
-        ) : (
-          <p className={`m-0 leading-relaxed text-tinta-suave ${t.chico}`}>Esta vez la actividad no se registra.</p>
-        )}
+        ) : null /* Que no se registra se dice al empezar (tablero), no al final. */}
         {error && <p className="m-0 text-base text-alerta-texto">No pudimos guardar. Revisá la conexión y probá de nuevo.</p>}
         {/* El dato, al final y opcional: primero se cuenta cómo salió. */}
         {!paradaAntes && e.dato && datos.sabiasQue && <Dato texto={datos.sabiasQue} />}
@@ -1683,7 +1681,7 @@ export function VistaEscena({ e }: { e: Escena }) {
 const JuegoInteractivo = lazy(() => import("../actividades/interactivas/Marco"));
 
 function EscenaJuego() {
-  const { datos, large, responder } = useSesion();
+  const { datos, large, responder, registro, participante } = useSesion();
   const [terminado, setTerminado] = useState(false);
   const extras = datos.extras?.modo === "interactiva" ? (datos.extras as unknown as ExtrasInteractiva) : null;
   return (
@@ -1698,6 +1696,8 @@ function EscenaJuego() {
                 onTerminado: () => setTerminado(true),
                 onReiniciar: () => setTerminado(false),
                 onDificultad: (d) => responder("_dificultad", d ?? ""),
+                calificar: registro,
+                deVos: participante,
               }}
             />
           </Suspense>
