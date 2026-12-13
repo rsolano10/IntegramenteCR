@@ -227,7 +227,7 @@ function Chat({ contexto, inicial, quien, large = false, mostrar, adjuntos, plac
       agregar({
         key: clave(),
         rol: "clara",
-        texto: participante ? "Si te sentís mal o pasó algo, pará ahora y pedí ayuda. Si es urgente, llamá al 9-1-1." : riesgo.text,
+        texto: participante ? "Si te sentís mal o pasó algo, pará ahora y pedí ayuda. Si es urgente, llamá al 9‑1‑1." : riesgo.text,
         enlace: participante ? { label: "Necesito ayuda", to: "/app/participante/ayuda" } : riesgo.escalate,
       });
     }
@@ -291,7 +291,7 @@ function Chat({ contexto, inicial, quien, large = false, mostrar, adjuntos, plac
     agregar({
       key: clave(),
       rol: "clara",
-      texto: "Si es una urgencia, llamá al 9-1-1.",
+      texto: "Si es una urgencia, llamá al 9‑1‑1.",
       enlace: participante ? { label: "Necesito ayuda", to: "/app/participante/ayuda" } : { label: "Ver qué hacer ahora", to: "/app/emergencia" },
     });
     return "Listo: la persona ve el acceso a la ayuda de urgencia.";

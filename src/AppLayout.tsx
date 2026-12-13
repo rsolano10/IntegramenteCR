@@ -309,6 +309,7 @@ export default function AppLayout() {
           <Route path="hoy" element={<ParticipanteHoy />} />
           <Route path="actividad/:taskId" element={<ParticipanteActividad />} />
           <Route path="ayuda" element={<Ayuda />} />
+          <Route path="emergencia" element={<Emergencia participante />} />
           <Route path="revision" element={<Revision />} />
           <Route path="resumen" element={<Resumen />} />
         </Route>

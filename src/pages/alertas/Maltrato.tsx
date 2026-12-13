@@ -10,7 +10,7 @@ export function Maltrato() {
     <div className="min-h-[84vh] bg-alerta flex items-center justify-center px-4 py-10 sm:px-8 sm:py-12">
       <div className="max-w-[680px] bg-white border-2 border-semaforo-rojo rounded-3xl p-6 sm:p-10">
         <BotonVolver respaldo="/app/hoy" className="mb-2" />
-        <p className="m-0 mb-2.5 text-[13px] tracking-[0.16em] uppercase text-alerta-texto">Situación de protección</p>
+        <p className="m-0 mb-2.5 text-[14px] tracking-[0.16em] uppercase text-alerta-texto">Situación de protección</p>
         <h1 className="font-serif font-normal text-[28px] sm:text-[38px] leading-[1.16] lg:leading-[1.12] m-0 mb-6.5">
           Si sospechás maltrato o abandono
         </h1>
@@ -20,9 +20,9 @@ export function Maltrato() {
         </p>
         <div className="grid gap-3 mb-6.5">
           <a href={`tel:${emergencia.tel}`} className="block bg-alerta rounded-2xl p-5.5 no-underline text-tinta">
-            <p className="m-0 mb-1 text-[15px] text-alerta-texto font-bold">Riesgo inmediato</p>
+            <p className="m-0 mb-1 text-base text-alerta-texto font-bold">Riesgo inmediato</p>
             <p className="m-0 font-serif text-[30px]">{emergencia.value}</p>
-            <p className="m-0 mt-1 text-[15px] font-semibold text-alerta-texto">Tocá para llamar</p>
+            <p className="m-0 mt-1 text-base font-semibold text-alerta-texto">Tocá para llamar</p>
           </a>
           <div className="bg-campo border border-borde-suave rounded-2xl p-5.5 text-[17px] leading-relaxed text-tinta-suave">
             Guardá lo que observaste con fechas. No confrontés a solas a la persona que te preocupa.
@@ -31,7 +31,7 @@ export function Maltrato() {
         <div className="border-t border-borde-suave pt-5.5 grid gap-3.5">
           <p className="m-0 text-[16px] leading-relaxed text-tinta-suave">Podés hablarlo con nuestro equipo de forma reservada, por WhatsApp o por teléfono.</p>
           <NotifyBar tipo="maltrato" />
-          <Link to="/app/hoy" className="justify-self-start border-none bg-transparent font-sans text-[15px] text-verde-profundo">
+          <Link to="/app/hoy" className="justify-self-start border-none bg-transparent font-sans text-base text-verde-profundo">
             Volver a la aplicación
           </Link>
         </div>

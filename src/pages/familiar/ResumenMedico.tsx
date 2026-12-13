@@ -13,14 +13,14 @@ export function ResumenMedico() {
     <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 py-6 grid gap-5">
       <div className="print:hidden">
         <h1 className="m-0 font-serif font-normal text-[30px] text-tinta">Resumen para el médico</h1>
-        <p className="m-0 mt-1 text-[15.5px] leading-relaxed text-tinta-suave">
+        <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">
           Lo que hicieron en casa estas semanas, en una página. Así el médico entiende rápido cómo va{myPatient?.nombre ? ` ${myPatient.nombre.split(" ")[0]}` : ""}.
         </p>
       </div>
       {isLoading ? (
         <Cargando />
       ) : error || !data ? (
-        <p className="m-0 text-[15px] text-tinta-suave">No pudimos armar el resumen. Probá de nuevo en un momento.</p>
+        <p className="m-0 text-base text-tinta-suave">No pudimos armar el resumen. Probá de nuevo en un momento.</p>
       ) : (
         <>
           <CompartirResumen patientId={myPatient?.id} nombre={myPatient?.nombre?.split(" ")[0]} />

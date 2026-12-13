@@ -174,8 +174,8 @@ export function CuentasTab({
       {permanentDeleteFor && (
         <DeleteConfirmModal
           title={`¿Eliminar por completo la cuenta de ${permanentDeleteFor.nombre}?`}
-          message="Esto borra la cuenta de la base de datos — no se puede deshacer ni reactivar después. Sus mensajes y notas de auditoría quedan sin autor, pero no se borran."
-          warningNote='Solo hacé esto si estás limpiando el sistema de cuentas que ya no van a volver — para un descanso temporal, usá "Desactivar" en vez de esto.'
+          message="Esto borra la cuenta de la base de datos. No se puede deshacer ni reactivar después. Sus mensajes y notas de auditoría quedan sin autor, pero no se borran."
+          warningNote='Solo hacé esto si estás limpiando el sistema de cuentas que ya no van a volver. Para un descanso temporal, usá "Desactivar" en vez de esto.'
           confirmLabel="Sí, eliminar por completo"
           confirmLoadingLabel="Eliminando…"
           onCancel={() => setPermanentDeleteFor(null)}
@@ -269,7 +269,7 @@ function CreateAccountModal({
     }
     const normalizedPhone = whatsappPhone.trim() ? normalizeCrPhone(whatsappPhone) : null;
     if (whatsappPhone.trim() && !normalizedPhone) {
-      setLocalError("El número de WhatsApp no parece válido — usá los 8 dígitos costarricenses.");
+      setLocalError("El número de WhatsApp no parece válido. Usá los 8 dígitos costarricenses.");
       return;
     }
     setLoading(true);
@@ -307,7 +307,7 @@ function CreateAccountModal({
       <h2 className="font-serif font-normal text-2xl m-0 mb-1.5">Crear cuenta</h2>
       <p className="m-0 mb-5 text-sm text-tinta-tenue">
         {metodo === "generic"
-          ? "Se crea con una contraseña provisional generada al momento — te la mostramos acá al confirmar, para que se la compartas en persona."
+          ? "Se crea con una contraseña provisional generada al momento. Te la mostramos acá al confirmar, para que se la compartas en persona."
           : "Le enviamos un correo de invitación. Va a poder entrar en cuanto confirme y elija una contraseña."}
       </p>
 

@@ -7,7 +7,7 @@ export function Rechazo() {
     <div className="max-w-[720px] mx-auto px-5 pt-6 pb-10 pb-16 sm:px-8 lg:py-12 lg:pb-20">
       <BotonVolver respaldo="/app/hoy" className="mb-2" />
       <div className="bg-white border-[1.5px] border-riesgo-borde rounded-3xl p-5 sm:p-8.5">
-        <span className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-riesgo text-[15px] font-bold text-riesgo-texto">
+        <span className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-riesgo text-base font-bold text-riesgo-texto">
           <span className="w-2.5 h-2.5 rounded-full bg-semaforo-amarillo" />
           Ajuste sugerido
         </span>
@@ -44,7 +44,7 @@ export function Rechazo() {
             <span className="text-[16px] text-tinta-suave">Sus mejores registros son de mañana.</span>
           </button>
         </div>
-        <p className="m-0 text-[15px] leading-relaxed text-tinta-tenue">
+        <p className="m-0 text-base leading-relaxed text-tinta-tenue">
           El equipo verá este ajuste en su próxima revisión. Nada de esto se registra como incumplimiento.
         </p>
       </div>

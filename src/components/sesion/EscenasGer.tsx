@@ -78,7 +78,7 @@ function Disco({ color, tam = 64, oculto = false, hecho = false, numero, onClick
           <span className="font-serif text-[24px] text-white drop-shadow">{numero}</span>
         ) : null}
       </span>
-      <span className="mt-1.5 text-[13.5px] font-semibold text-tinta">{oculto ? "?" : c.nombre}</span>
+      <span className="mt-1.5 text-base font-semibold text-tinta">{oculto ? "?" : c.nombre}</span>
     </>
   );
   return onClick ? (
@@ -115,7 +115,7 @@ export function DescansoEntre({ segundos, siguiente, onSeguir }: { segundos: num
       </span>
       <span className="min-w-0 flex-1">
         <span className={`block font-semibold text-tinta ${t.chico}`}>{quedan > 0 ? "Descanso entre series" : "Listos para seguir"}</span>
-        <span className="block text-[13.5px] text-tinta-suave">Sentados o con el apoyo, respirando tranquilos.</span>
+        <span className="block text-base text-tinta-suave">Sentados o con el apoyo, respirando tranquilos.</span>
       </span>
       <Boton tono={quedan > 0 ? "suave" : "principal"} onClick={onSeguir} className="w-full">
         {siguiente}
@@ -610,15 +610,15 @@ export function Objetos({ e }: { e: De<"objetos"> }) {
         id === null ? (
           <span key={`hueco-${i}`} className="flex flex-col items-center w-[84px]">
             <span className="w-[72px] h-[72px] rounded-2xl border-2 border-dashed border-borde" />
-            <span className="mt-1 text-[13px] font-semibold text-tinta-tenue">Vacío</span>
+            <span className="mt-1 text-base font-semibold text-tinta-tenue">Vacío</span>
           </span>
         ) : (
         <span key={`${id}-${i}`} className="flex flex-col items-center w-[84px]">
           <span className="relative w-[72px] h-[72px] rounded-2xl bg-white border border-borde flex items-center justify-center">
             <Icono nombre={de(id).icono} className="w-12 h-12 text-tinta" relleno={tema.relleno} />
-            {numerar && <span className="absolute -top-2 -left-2 w-7 h-7 rounded-full bg-verde-profundo text-white text-[14px] font-semibold flex items-center justify-center">{i + 1}</span>}
+            {numerar && <span className="absolute -top-2 -left-2 w-7 h-7 rounded-full bg-verde-profundo text-white text-base font-semibold flex items-center justify-center">{i + 1}</span>}
           </span>
-          <span className="mt-1 text-center text-[13px] leading-tight font-semibold text-tinta">{de(id).texto}</span>
+          <span className="mt-1 text-center text-base leading-tight font-semibold text-tinta">{de(id).texto}</span>
         </span>
         ),
       )}
@@ -644,8 +644,8 @@ export function Objetos({ e }: { e: De<"objetos"> }) {
                   className={`relative w-[92px] flex flex-col items-center gap-1 rounded-2xl border-[1.5px] px-2 py-3 cursor-pointer ${i >= 0 ? "border-verde-profundo bg-verde-tenue" : "border-borde bg-white"}`}
                 >
                   <Icono nombre={o.icono} className="w-11 h-11 text-tinta" relleno={tema.relleno} />
-                  <span className="text-[13px] leading-tight font-semibold text-tinta">{o.texto}</span>
-                  {i >= 0 && <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-verde-profundo text-white text-[14px] font-semibold flex items-center justify-center">{i + 1}</span>}
+                  <span className="text-base leading-tight font-semibold text-tinta">{o.texto}</span>
+                  {i >= 0 && <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-verde-profundo text-white text-base font-semibold flex items-center justify-center">{i + 1}</span>}
                 </button>
               );
             })}
@@ -696,7 +696,7 @@ export function Objetos({ e }: { e: De<"objetos"> }) {
             >
               <span className="w-[140px] h-[140px] rounded-full bg-white flex flex-col items-center justify-center">
                 <span key={reps} className="ses-marca font-serif text-[56px] leading-none text-tinta">{reps}</span>
-                <span className="text-[14px] font-semibold text-tinta-tenue">de {e.repeticiones}</span>
+                <span className="text-base font-semibold text-tinta-tenue">de {e.repeticiones}</span>
               </span>
             </button>
             <p className={`m-0 mt-3 font-semibold text-tinta ${t.chico}`}>{reps >= e.repeticiones ? "¡Listo! Ya puede volver a la mesa." : "Tocá el círculo en cada extensión."}</p>
@@ -741,7 +741,7 @@ export function Objetos({ e }: { e: De<"objetos"> }) {
                   className={`w-[92px] flex flex-col items-center gap-1 rounded-2xl border-[1.5px] px-2 py-3 cursor-pointer ${m ? "border-verde-profundo bg-verde-tenue" : "border-borde bg-white"}`}
                 >
                   <Icono nombre={de(id).icono} className="w-11 h-11 text-tinta" relleno={tema.relleno} />
-                  <span className="text-[13px] leading-tight font-semibold text-tinta">{de(id).texto}</span>
+                  <span className="text-base leading-tight font-semibold text-tinta">{de(id).texto}</span>
                 </button>
               );
             })}

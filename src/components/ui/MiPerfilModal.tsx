@@ -249,7 +249,7 @@ function MiPerfilContent({
                 error={phoneError ?? undefined}
               >
                 <div className="flex items-stretch">
-                  <span className="inline-flex items-center px-3.5 rounded-l-xl border-[1.5px] border-r-0 border-borde-campo bg-pastilla-fondo text-[15px] text-tinta-suave">
+                  <span className="inline-flex items-center px-3.5 rounded-l-xl border-[1.5px] border-r-0 border-borde-campo bg-pastilla-fondo text-base text-tinta-suave">
                     +506
                   </span>
                   <input
@@ -306,8 +306,8 @@ function MiPerfilContent({
             {/* Las actividades en el calendario del teléfono (antes, «Avisos en tu teléfono» en el menú). */}
             {myPatient && myPatient.plan_status !== "pendiente" && (
               <section className="grid gap-2 border-t border-borde-suave pt-5">
-                <p className="m-0 text-[15px] font-semibold text-tinta">Las actividades en tu calendario</p>
-                <p className="m-0 text-[14px] leading-relaxed text-tinta-tenue">Agregalo una sola vez: cada semana nueva aparece sola, con un aviso en tu teléfono a la hora de cada actividad.</p>
+                <p className="m-0 text-base font-semibold text-tinta">Las actividades en tu calendario</p>
+                <p className="m-0 text-base leading-relaxed text-tinta-tenue">Agregalo una sola vez: cada semana nueva aparece sola, con un aviso en tu teléfono a la hora de cada actividad.</p>
                 <CalendarSyncActions patientId={myPatient.id} onAdded={() => marcarCalendarioSuscrito(user.id)} />
               </section>
             )}
@@ -323,7 +323,7 @@ function MiPerfilContent({
 
         {tab !== "seguridad" && tab !== "avisos" && (
           <div className="mt-6 pt-5 border-t border-borde-suave flex items-center justify-between gap-3 flex-wrap">
-            <p className="m-0 text-[14px] min-h-5" aria-live="polite">
+            <p className="m-0 text-base min-h-5" aria-live="polite">
               {error ? (
                 <span className="text-alerta-texto">{error}</span>
               ) : saved && !dirty ? (
@@ -349,23 +349,23 @@ function ProgramaCard({ patient, onChoose }: { patient: MyPatient; onChoose: () 
     <div className="rounded-2xl border border-borde bg-fila-calida p-4.5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="m-0 text-[12px] tracking-[0.12em] uppercase text-tinta-tenue font-semibold">Programa</p>
+          <p className="m-0 text-[14px] tracking-[0.12em] uppercase text-tinta-suave font-semibold">Programa</p>
           <p className="m-0 mt-1 font-serif text-[22px] text-tinta">{patient.programa_elegido && tier ? tier.nombre : "Sin elegir"}</p>
           {patient.programa_elegido && tier && (
-            <p className="m-0 text-[14px] text-tinta-suave">
+            <p className="m-0 text-base text-tinta-suave">
               {tier.precio} {tier.periodo}
             </p>
           )}
         </div>
         <span
-          className={`text-[12px] font-semibold rounded-full px-2.5 py-1 ${
+          className={`text-base font-semibold rounded-full px-2.5 py-1 ${
             pendiente ? "bg-aviso text-aviso-texto" : "bg-verde-tenue text-semaforo-verde-texto border border-borde-suave"
           }`}
         >
           {pendiente ? "En preparación" : "Activo"}
         </span>
       </div>
-      <p className="m-0 mt-3 text-[13.5px] leading-relaxed text-tinta-suave">
+      <p className="m-0 mt-3 text-base leading-relaxed text-tinta-suave">
         {pendiente
           ? "El equipo clínico está armando el plan. Mientras tanto podés cambiar de programa."
           : "Para cambiar de programa, escribinos por WhatsApp."}
@@ -428,8 +428,8 @@ function SeguridadTab({
       <div className="rounded-2xl border border-borde p-4.5">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <p className="m-0 text-[15px] font-semibold text-tinta">Contraseña</p>
-            <p className="m-0 text-[13.5px] text-tinta-tenue">{done ? "✓ Actualizada hace un momento" : "Te recomendamos cambiarla cada cierto tiempo."}</p>
+            <p className="m-0 text-base font-semibold text-tinta">Contraseña</p>
+            <p className="m-0 text-base text-tinta-tenue">{done ? "✓ Actualizada hace un momento" : "Te recomendamos cambiarla cada cierto tiempo."}</p>
           </div>
           {!open && (
             <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
@@ -449,7 +449,7 @@ function SeguridadTab({
             <Field label="Confirmar nueva contraseña" error={mismatch ? "Las contraseñas no coinciden." : undefined}>
               <PasswordInput value={confirmPw} onChange={setConfirmPw} onEnter={submit} autoComplete="new-password" invalid={mismatch} placeholder="••••••••" />
             </Field>
-            {error && <p className="m-0 text-[13.5px] text-alerta-texto">{error}</p>}
+            {error && <p className="m-0 text-base text-alerta-texto">{error}</p>}
             <div className="flex gap-2.5 justify-end">
               <Button
                 variant="secondary"
@@ -474,15 +474,15 @@ function SeguridadTab({
       </div>
       {onLogoutAll && (
         <div className="rounded-2xl border border-borde p-4.5">
-          <p className="m-0 text-[15px] font-semibold text-tinta">Cerrar sesión en todos los dispositivos</p>
-          <p className="m-0 mb-3 text-[13.5px] text-tinta-tenue">Útil si entraste desde un teléfono o computadora que ya no usás.</p>
+          <p className="m-0 text-base font-semibold text-tinta">Cerrar sesión en todos los dispositivos</p>
+          <p className="m-0 mb-3 text-base text-tinta-tenue">Útil si entraste desde un teléfono o computadora que ya no usás.</p>
           {!confirmAll ? (
             <Button variant="secondary" size="sm" onClick={() => setConfirmAll(true)} className="text-alerta-texto">
               Cerrar todas las sesiones
             </Button>
           ) : (
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-[13.5px] text-alerta-texto">¿Seguro? Vas a tener que volver a entrar en todos lados.</span>
+              <span className="text-base text-alerta-texto">¿Seguro? Vas a tener que volver a entrar en todos lados.</span>
               <Button variant="urgency" size="sm" onClick={onLogoutAll}>
                 Sí, cerrar todas
               </Button>
@@ -505,8 +505,8 @@ function AvisosTelefono() {
   return (
     <div className="flex items-start justify-between gap-4 rounded-2xl border border-borde p-4.5">
       <span>
-        <span className="block text-[15px] font-semibold text-tinta">Avisos en este teléfono</span>
-        <span className="block mt-0.5 text-[13.5px] leading-relaxed text-tinta-tenue">
+        <span className="block text-base font-semibold text-tinta">Avisos en este teléfono</span>
+        <span className="block mt-0.5 text-base leading-relaxed text-tinta-tenue">
           {estado === "activos"
             ? "Activos: a la hora de cada actividad, y lo que hay que preparar."
             : estado === "bloqueados"
@@ -515,7 +515,7 @@ function AvisosTelefono() {
         </span>
       </span>
       {estado === "activos" ? (
-        <span className="shrink-0 mt-0.5 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-semaforo-verde-texto">
+        <span className="shrink-0 mt-0.5 inline-flex items-center gap-1.5 text-base font-semibold text-semaforo-verde-texto">
           <span className="w-2 h-2 rounded-full bg-semaforo-verde-claro" />
           Activos
         </span>
@@ -603,7 +603,7 @@ function AvisosTab({
         }}
       />
       {/* El texto exacto del permiso: activar el interruptor es dar el consentimiento. */}
-      {hasPhone && <p className="m-0 -mt-2 text-[12.5px] leading-relaxed text-tinta-tenue">Al activarlos: {textoWa}</p>}
+      {hasPhone && <p className="m-0 -mt-2 text-base leading-relaxed text-tinta-tenue">Al activarlos: {textoWa}</p>}
       <SwitchRow
         title="Avisar automáticamente ante una caída, un cambio repentino o un extravío"
         detail="Al abrir esa guía en la app, el equipo recibe el aviso sin que tengas que tocar nada más. Siempre podés avisar a mano con el botón."
@@ -611,7 +611,7 @@ function AvisosTab({
         disabled={saving}
         onChange={(v) => save("avisar_riesgo_auto", v)}
       />
-      {error && <p className="m-0 text-[13.5px] text-alerta-texto">{error}</p>}
+      {error && <p className="m-0 text-base text-alerta-texto">{error}</p>}
     </div>
   );
 }
@@ -632,8 +632,8 @@ function SwitchRow({
   return (
     <label className={`flex items-start justify-between gap-4 rounded-2xl border border-borde p-4.5 ${disabled ? "opacity-60" : "cursor-pointer"}`}>
       <span>
-        <span className="block text-[15px] font-semibold text-tinta">{title}</span>
-        <span className="block mt-0.5 text-[13.5px] leading-relaxed text-tinta-tenue">{detail}</span>
+        <span className="block text-base font-semibold text-tinta">{title}</span>
+        <span className="block mt-0.5 text-base leading-relaxed text-tinta-tenue">{detail}</span>
       </span>
       <span className="relative shrink-0 mt-0.5">
         <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
@@ -649,13 +649,13 @@ const inputClass =
 
 function Field({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: string; children: ReactNode }) {
   return (
-    <label className="grid grid-cols-1 gap-2 text-[14.5px] font-semibold text-tinta-suave">
+    <label className="grid grid-cols-1 gap-2 text-base font-semibold text-tinta-suave">
       {label}
       {children}
       {error ? (
-        <span className="text-[13px] font-normal text-alerta-texto">{error}</span>
+        <span className="text-base font-normal text-alerta-texto">{error}</span>
       ) : hint ? (
-        <span className="text-[13px] font-normal text-tinta-tenue">{hint}</span>
+        <span className="text-base font-normal text-tinta-tenue">{hint}</span>
       ) : null}
     </label>
   );
@@ -664,9 +664,9 @@ function Field({ label, hint, error, children }: { label: string; hint?: ReactNo
 function ReadOnlyRow({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="rounded-xl bg-campo border border-borde-suave px-4 py-3">
-      <p className="m-0 text-[12px] tracking-[0.08em] uppercase text-tinta-tenue font-semibold">{label}</p>
-      <p className="m-0 mt-0.5 text-[15px] text-tinta break-all">{value}</p>
-      {note && <p className="m-0 mt-1 text-[12.5px] text-tinta-tenue">{note}</p>}
+      <p className="m-0 text-[14px] tracking-[0.08em] uppercase text-tinta-suave font-semibold">{label}</p>
+      <p className="m-0 mt-0.5 text-base text-tinta break-all">{value}</p>
+      {note && <p className="m-0 mt-1 text-base text-tinta-tenue">{note}</p>}
     </div>
   );
 }

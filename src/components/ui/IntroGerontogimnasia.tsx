@@ -53,11 +53,11 @@ export function IntroGerontogimnasia({ large = false }: { large?: boolean }) {
       onToggle={(e) => setAbierta((e.target as HTMLDetailsElement).open)}
       className="rounded-2xl border-[1.5px] border-mostaza-vital bg-white px-4 py-3"
     >
-      <summary className={`cursor-pointer font-semibold text-tinta ${large ? "text-[18px]" : "text-[15.5px]"}`}>
+      <summary className={`cursor-pointer font-semibold text-tinta ${large ? "text-[18px]" : "text-base"}`}>
         {visto ? "Volver a ver la introducción a la gerontogimnasia" : "Antes del primer ejercicio: Introducción"}
       </summary>
       <div className="grid gap-3 mt-3">
-        {intro.sabias_que && <p className={`m-0 leading-relaxed text-tinta-suave ${large ? "text-[17px]" : "text-[15px]"}`}>{intro.sabias_que}</p>}
+        {intro.sabias_que && <p className={`m-0 leading-relaxed text-tinta-suave ${large ? "text-[17px]" : "text-base"}`}>{intro.sabias_que}</p>}
         {url && (
           <video controls playsInline preload="metadata" poster={poster} src={url} onEnded={marcarVisto} onPlay={marcarVisto} className="w-full rounded-2xl bg-tinta object-contain" style={{ maxHeight: large ? 560 : 480 }} />
         )}

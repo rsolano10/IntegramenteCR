@@ -12,7 +12,7 @@ import { SesionGuiada } from "../sesion/SesionGuiada";
 import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
 import { guiaDeTarea } from "../../lib/pasoAPaso";
 import { nivelCognitivoLabel, resourceUrl, type NivelCognitivo } from "../../lib/mediaResources";
-import { moduloLabel } from "../../lib/modulos";
+import { moduloLabelFamilia } from "../../lib/modulos";
 import { esInteractivo } from "../../lib/clasificarNumeros";
 import { antesDeEmpezar, cuandoParar } from "../../lib/bloquesGerontogimnasia";
 import { Button } from "./Button";
@@ -210,8 +210,8 @@ export function StepByStepActivity({
 
   const titleClass = large ? "font-serif font-normal text-[30px] leading-tight m-0 mb-5" : "font-serif font-normal text-2xl sm:text-[28px] leading-tight m-0 mb-4";
   const bodyClass = large ? "text-[22px] leading-relaxed text-tinta" : "text-[19px] leading-relaxed text-tinta";
-  const smallClass = large ? "text-[18px] leading-relaxed" : "text-[15.5px] leading-relaxed";
-  const eyebrow = `m-0 mb-2 tracking-[0.14em] uppercase text-tinta-tenue ${large ? "text-sm" : "text-[13px]"}`;
+  const smallClass = large ? "text-[18px] leading-relaxed" : "text-base leading-relaxed";
+  const eyebrow = `m-0 mb-2 tracking-[0.14em] uppercase text-tinta-suave ${large ? "text-[16px]" : "text-[14px]"}`;
   const bigSize = large ? "lg" : "md";
 
   const siguiente = () => {
@@ -242,7 +242,7 @@ export function StepByStepActivity({
       return shell(
         <div>
           <p className={eyebrow}>
-            Antes de empezar{task.modulo ? ` · ${moduloLabel[task.modulo]}` : ""}
+            Antes de empezar{task.modulo ? ` · ${moduloLabelFamilia[task.modulo]}` : ""}
             {task.duracion ? ` · ${task.duracion}` : ""}
           </p>
           <h1 className={titleClass}>{task.titulo}</h1>
@@ -398,7 +398,7 @@ export function StepByStepActivity({
               type="button"
               aria-pressed={ayudas.includes(r)}
               onClick={() => setAyudas((xs) => (xs.includes(r) ? xs.filter((x) => x !== r) : [...xs, r]))}
-              className={`min-h-11 px-4 rounded-full border-[1.5px] font-semibold cursor-pointer ${large ? "text-[17px]" : "text-[15px]"} ${ayudas.includes(r) ? "border-verde-profundo bg-verde-tenue text-verde-profundo" : "border-borde bg-white text-tinta-suave"}`}
+              className={`min-h-11 px-4 rounded-full border-[1.5px] font-semibold cursor-pointer ${large ? "text-[17px]" : "text-base"} ${ayudas.includes(r) ? "border-verde-profundo bg-verde-tenue text-verde-profundo" : "border-borde bg-white text-tinta-suave"}`}
             >
               {r}
             </button>
@@ -411,7 +411,7 @@ export function StepByStepActivity({
           placeholder="Si querés, contá algo más."
           className={`w-full rounded-xl border-[1.5px] border-borde-campo bg-campo px-4 py-3 font-sans leading-relaxed text-tinta resize-y mb-5 ${large ? "text-[19px]" : "text-[16px]"}`}
         />
-        {error && <p className="m-0 mb-4 text-[14px] text-alerta-texto">{error}</p>}
+        {error && <p className="m-0 mb-4 text-base text-alerta-texto">{error}</p>}
         <div className="flex gap-3">
           <Button variant="secondary" onClick={() => setScreen("registro")} disabled={saving}>
             Cancelar
@@ -460,13 +460,13 @@ export function StepByStepActivity({
             </span>
           </div>
 
-          <p className={`relative m-0 mt-7 tracking-[0.14em] uppercase font-semibold text-tinta-suave ${large ? "text-[15px]" : "text-[13px]"}`}>{fin.ceja}</p>
+          <p className={`relative m-0 mt-7 tracking-[0.14em] uppercase font-semibold text-tinta-suave ${large ? "text-[16px]" : "text-[14px]"}`}>{fin.ceja}</p>
           <h1 className={`relative m-0 mt-1.5 font-serif font-normal leading-tight text-tinta ${large ? "text-[40px]" : "text-[34px] sm:text-[38px]"}`}>{fin.titulo}</h1>
           <p className={`relative m-0 mt-2 mx-auto max-w-sm font-semibold leading-snug text-verde-profundo [text-wrap:balance] ${large ? "text-[21px]" : "text-[18px]"}`}>«{task.titulo}»</p>
           <p className={`relative m-0 mt-3 mx-auto max-w-sm leading-relaxed text-tinta [text-wrap:balance] ${large ? "text-[21px]" : "text-[18px]"}`}>{fin.texto}</p>
 
           {saved === "practica" && (
-            <p className={`relative m-0 mt-5 mx-auto w-fit max-w-full inline-flex items-center gap-2 rounded-full bg-fondo-papel border border-borde px-4 py-2 text-tinta-suave ${large ? "text-[17px]" : "text-[15px]"}`}>
+            <p className={`relative m-0 mt-5 mx-auto w-fit max-w-full inline-flex items-center gap-2 rounded-full bg-fondo-papel border border-borde px-4 py-2 text-tinta-suave ${large ? "text-[17px]" : "text-base"}`}>
               <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shrink-0">
                 <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.6" />
                 <path d="M10 9v5M10 6.2v.1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -494,7 +494,7 @@ export function StepByStepActivity({
   return shell(
     <div>
       <h1 className={titleClass}>¿Cómo le fue con "{task.titulo}"?</h1>
-      {error && <p className="m-0 mb-4 text-[14px] text-alerta-texto">{error}</p>}
+      {error && <p className="m-0 mb-4 text-base text-alerta-texto">{error}</p>}
       <div className="grid gap-3">
         <BigActionButton variant="primary" size={bigSize} disabled={saving} onClick={() => save("done")}>
           Sí
@@ -513,7 +513,7 @@ export function StepByStepActivity({
             setScreen("guia");
             setFaseIdx(fases.length - 1);
           }}
-          className="mt-5 border-none bg-transparent p-0 font-sans text-[15px] text-verde-profundo underline decoration-dotted cursor-pointer"
+          className="mt-5 border-none bg-transparent p-0 font-sans text-base text-verde-profundo underline decoration-dotted cursor-pointer"
         >
           Volver a los pasos
         </button>

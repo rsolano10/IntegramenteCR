@@ -103,7 +103,7 @@ export function Paciente() {
   if (!patient) {
     return (
       <div className="max-w-[700px] mx-auto px-5 py-16 text-center">
-        <p className="m-0 mb-4 text-[16px] text-tinta-suave">No encontramos este paciente — puede que la solicitud ya se haya resuelto.</p>
+        <p className="m-0 mb-4 text-[16px] text-tinta-suave">No encontramos este paciente. Puede que la solicitud ya se haya resuelto.</p>
         <Link to="/app/profesional/panel" className="text-verde-profundo">
           ‹ Volver al panel
         </Link>
@@ -155,7 +155,7 @@ export function Paciente() {
         <div className="border-[1.5px] border-riesgo-borde bg-riesgo rounded-2xl px-5 py-3.5">
           <p className="m-0 text-[14px] text-riesgo-texto">
             <strong>Posible duplicado:</strong> la familia indicó que podría ser la misma persona que{" "}
-            <strong>{patient.posible_duplicado_nombre ?? "otro registro"}</strong>. No se combinó nada automáticamente — revisá ambos registros.
+            <strong>{patient.posible_duplicado_nombre ?? "otro registro"}</strong>. No se combinó nada automáticamente. Revisá ambos registros.
           </p>
         </div>
       )}
@@ -257,7 +257,7 @@ export function Paciente() {
       {tab === "planificar" &&
         (pendiente && !(answers && Object.keys(answers).length > 0) && !loadingAnswers ? (
           <div className="bg-white border border-borde rounded-3xl p-7 max-w-[640px]">
-            <p className="m-0 text-[15px] text-tinta-suave">Primero hace falta el cuestionario de {patient.nombre.split(" ")[0]} — completalo desde Evaluación inicial.</p>
+            <p className="m-0 text-[15px] text-tinta-suave">Primero hace falta el cuestionario de {patient.nombre.split(" ")[0]}. Completalo desde Evaluación inicial.</p>
           </div>
         ) : (
           !pendiente && loadingPlans ? (

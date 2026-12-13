@@ -36,7 +36,9 @@ export function ParticipanteHoy() {
       ) : (
         <>
           <ResumenDelDia tasks={tasks} quien={null} size="large" />
-          <LineaDelDia tasks={tasks} size="large" rutaActividad={rutaActividad} />
+          <div data-tour="actividades">
+            <LineaDelDia tasks={tasks} size="large" rutaActividad={rutaActividad} />
+          </div>
           {!weekComplete && <CierreDelDia size="large" pendientes={tasks.filter((t) => !estaRegistrada(t)).length} siguiente={siguienteDia(days ?? [])} />}
         </>
       )}

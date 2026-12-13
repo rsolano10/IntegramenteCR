@@ -40,7 +40,7 @@ export function InformeDatosPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full border-0 bg-verde-profundo text-white text-[15px] font-semibold cursor-pointer hover:bg-tinta font-sans"
+              className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full border-0 bg-verde-profundo text-white text-base font-semibold cursor-pointer hover:bg-tinta font-sans"
             >
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z" />
@@ -51,7 +51,7 @@ export function InformeDatosPage() {
             <button
               type="button"
               onClick={() => descargarJson(data)}
-              className="inline-flex items-center min-h-11 px-5 rounded-full border-[1.5px] border-borde bg-white text-tinta text-[15px] font-semibold cursor-pointer hover:border-verde-serenidad font-sans"
+              className="inline-flex items-center min-h-11 px-5 rounded-full border-[1.5px] border-borde bg-white text-tinta text-base font-semibold cursor-pointer hover:border-verde-serenidad font-sans"
             >
               Copia técnica (para otro servicio)
             </button>
@@ -59,9 +59,9 @@ export function InformeDatosPage() {
         )}
       </div>
       {isLoading ? (
-        <p className="m-0 text-[15px] text-tinta-tenue">Preparando tu informe…</p>
+        <p className="m-0 text-base text-tinta-tenue">Preparando tu informe…</p>
       ) : error || !data ? (
-        <p className="m-0 text-[15px] text-tinta-suave">No pudimos preparar el informe. Probá de nuevo en un momento.</p>
+        <p className="m-0 text-base text-tinta-suave">No pudimos preparar el informe. Probá de nuevo en un momento.</p>
       ) : (
         <Informe d={data} />
       )}
@@ -84,15 +84,15 @@ function Filas({ filas }: { filas: [string, ReactNode][] }) {
     <dl className="m-0 rounded-[20px] border border-borde divide-y divide-borde-suave overflow-hidden">
       {filas.map(([k, v]) => (
         <div key={k} className="grid sm:grid-cols-[200px_minmax(0,1fr)] gap-x-4 gap-y-0.5 px-4 py-3">
-          <dt className="text-[13.5px] text-tinta-tenue">{k}</dt>
-          <dd className="m-0 text-[15px] text-tinta break-words">{v}</dd>
+          <dt className="text-base text-tinta-tenue">{k}</dt>
+          <dd className="m-0 text-base text-tinta break-words">{v}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-const Vacio = ({ children }: { children: ReactNode }) => <p className="m-0 text-[15px] text-tinta-tenue">{children}</p>;
+const Vacio = ({ children }: { children: ReactNode }) => <p className="m-0 text-base text-tinta-tenue">{children}</p>;
 
 function Informe({ d }: { d: InformeDatos }) {
   // Estado actual de cada permiso: el último registro de cada tipo.
@@ -106,12 +106,12 @@ function Informe({ d }: { d: InformeDatos }) {
         <div aria-hidden="true" className="absolute -right-16 -top-24 w-60 h-60 rounded-full bg-verde-serenidad/45" />
         <div aria-hidden="true" className="absolute right-24 -bottom-36 w-52 h-52 rounded-full bg-mostaza-vital/20" />
         <div className="relative">
-          <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#cfe2e2]">Tus datos en IntegraMente</p>
+          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-[#cfe2e2]">Tus datos en IntegraMente</p>
           <h1 className="m-0 mt-1.5 font-serif font-normal text-[30px] sm:text-[36px] leading-tight">{d.cuenta?.nombre ?? "Tu cuenta"}</h1>
-          <p className="m-0 mt-2 max-w-[560px] text-[14.5px] leading-relaxed text-[#e1ecec]">
+          <p className="m-0 mt-2 max-w-[560px] text-base leading-relaxed text-[#e1ecec]">
             Todo lo que guardamos sobre vos y {d.personas_participantes.length === 1 ? "la persona que acompañás" : "las personas que acompañás"}, al {fecha(d.generado_el)}.
           </p>
-          <div className="mt-4 flex flex-wrap gap-2 text-[13px] font-semibold">
+          <div className="mt-4 flex flex-wrap gap-2 text-base font-semibold">
             {d.personas_participantes.map((p) => (
               <span key={p.nombre} className="rounded-full bg-white/15 px-3 py-1.5">
                 {p.nombre}
@@ -164,8 +164,8 @@ function Informe({ d }: { d: InformeDatos }) {
             {d.asistente.mensajes.length > 0 && (
               <ul className="m-0 p-0 list-none grid gap-2">
                 {d.asistente.mensajes.map((m, i) => (
-                  <li key={i} className={`rounded-2xl px-4 py-3 text-[14.5px] leading-relaxed ${m.rol === "usuario" ? "bg-fondo-papel" : "bg-verde-tenue"}`}>
-                    <span className="block text-[12.5px] font-semibold text-tinta-tenue">
+                  <li key={i} className={`rounded-2xl px-4 py-3 text-base leading-relaxed ${m.rol === "usuario" ? "bg-fondo-papel" : "bg-verde-tenue"}`}>
+                    <span className="block text-base font-semibold text-tinta-tenue">
                       {m.rol === "usuario" ? "Vos" : "Asistente"} · {fechaHora(m.fecha)}
                     </span>
                     <span className="whitespace-pre-wrap">{m.texto}</span>
@@ -195,7 +195,7 @@ function Informe({ d }: { d: InformeDatos }) {
 
       <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-borde-suave bg-fondo-papel px-5 sm:px-9 py-5">
         <Logo />
-        <p className="m-0 max-w-[470px] text-[12.5px] leading-relaxed text-tinta-tenue">
+        <p className="m-0 max-w-[470px] text-base leading-relaxed text-tinta-tenue">
           Responsable: IntegraMente en Casa, Costa Rica. Informe generado el {fecha(d.generado_el)} a pedido de la persona titular de la cuenta (Ley 8968).
         </p>
       </footer>
@@ -226,12 +226,12 @@ function Persona({ p }: { p: InformeDatos["personas_participantes"][number] }) {
           <div className="grid gap-3">
             {grupos.map((g) => (
               <div key={g.module} className="rounded-[20px] border border-borde px-4 py-3 break-inside-avoid">
-                <p className="m-0 mb-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-verde-profundo">{g.module}</p>
+                <p className="m-0 mb-1 text-[14px] font-semibold uppercase tracking-[0.12em] text-verde-profundo">{g.module}</p>
                 <dl className="m-0 grid">
                   {g.questions.map((q) => (
                     <div key={q.id} className="grid sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-x-4 gap-y-0.5 py-2 border-t border-borde-suave first:border-t-0">
-                      <dt className="text-[13.5px] leading-snug text-tinta-tenue">{resolveText(q.title, p.cuestionario!)}</dt>
-                      <dd className="m-0 text-[14.5px] leading-snug text-tinta">{describeAnswer(q, p.cuestionario!)}</dd>
+                      <dt className="text-base leading-snug text-tinta-tenue">{resolveText(q.title, p.cuestionario!)}</dt>
+                      <dd className="m-0 text-base leading-snug text-tinta">{describeAnswer(q, p.cuestionario!)}</dd>
                     </div>
                   ))}
                 </dl>
@@ -249,14 +249,14 @@ function Persona({ p }: { p: InformeDatos["personas_participantes"][number] }) {
             {[...p.planes].reverse().map((pl) => (
               <div key={pl.publicado} className="rounded-[20px] border border-borde px-4 py-3.5 break-inside-avoid">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="m-0 text-[15px] font-semibold">Semana del {fecha(pl.publicado)}</p>
+                  <p className="m-0 text-base font-semibold">Semana del {fecha(pl.publicado)}</p>
                   {pl.animo_semana && moodMeta[pl.animo_semana] && (
-                    <span className="rounded-full bg-fondo-papel border border-borde-suave px-2.5 py-0.5 text-[12.5px] text-tinta-suave">{moodMeta[pl.animo_semana].label}</span>
+                    <span className="rounded-full bg-fondo-papel border border-borde-suave px-2.5 py-0.5 text-base text-tinta-suave">{moodMeta[pl.animo_semana].label}</span>
                   )}
                 </div>
                 <ul className="m-0 mt-2 p-0 list-none grid gap-1">
                   {pl.actividades.map((a, i) => (
-                    <li key={i} className="flex flex-wrap justify-between gap-x-3 text-[14px]">
+                    <li key={i} className="flex flex-wrap justify-between gap-x-3 text-base">
                       <span className="min-w-0">
                         <span className="text-tinta-tenue capitalize">{a.dia}</span> · {a.titulo}
                         {a.comentario && <span className="text-tinta-suave"> · «{a.comentario}»</span>}
@@ -266,7 +266,7 @@ function Persona({ p }: { p: InformeDatos["personas_participantes"][number] }) {
                   ))}
                 </ul>
                 {(pl.favorita || pl.preocupacion || pl.comentario) && (
-                  <div className="mt-2.5 pt-2.5 border-t border-borde-suave grid gap-0.5 text-[14px] text-tinta-suave">
+                  <div className="mt-2.5 pt-2.5 border-t border-borde-suave grid gap-0.5 text-base text-tinta-suave">
                     {pl.favorita && <p className="m-0">Lo que más le gustó: «{pl.favorita}»</p>}
                     {pl.preocupacion && <p className="m-0">Les preocupó: «{pl.preocupacion}»</p>}
                     {pl.comentario && <p className="m-0">Comentario: «{pl.comentario}»</p>}
@@ -284,8 +284,8 @@ function Persona({ p }: { p: InformeDatos["personas_participantes"][number] }) {
         ) : (
           <ul className="m-0 p-0 list-none grid gap-2.5">
             {p.notas_del_equipo.map((n, i) => (
-              <li key={i} className="rounded-2xl bg-fondo-papel border border-borde-suave px-4 py-3 text-[14.5px] leading-relaxed break-inside-avoid">
-                <span className="block text-[12.5px] font-semibold text-tinta-tenue">
+              <li key={i} className="rounded-2xl bg-fondo-papel border border-borde-suave px-4 py-3 text-base leading-relaxed break-inside-avoid">
+                <span className="block text-base font-semibold text-tinta-tenue">
                   {fecha(n.fecha)}
                   {n.autor ? ` · ${n.autor}` : ""}
                 </span>
@@ -300,17 +300,17 @@ function Persona({ p }: { p: InformeDatos["personas_participantes"][number] }) {
         <Seccion ceja="Contacto con el equipo" titulo="Mensajes, pedidos de ayuda y avisos">
           <div className="grid gap-2">
             {p.alertas.map((a, i) => (
-              <p key={`a${i}`} className="m-0 rounded-2xl border border-borde px-4 py-2.5 text-[14.5px]">
+              <p key={`a${i}`} className="m-0 rounded-2xl border border-borde px-4 py-2.5 text-base">
                 <span className="text-tinta-tenue">{fechaHora(a.fecha)} · </span>Aviso de {(ALERTA[a.tipo] ?? a.tipo).toLowerCase()}
               </p>
             ))}
             {p.pedidos_de_ayuda.map((h, i) => (
-              <p key={`h${i}`} className="m-0 rounded-2xl border border-borde px-4 py-2.5 text-[14.5px]">
+              <p key={`h${i}`} className="m-0 rounded-2xl border border-borde px-4 py-2.5 text-base">
                 <span className="text-tinta-tenue">{fechaHora(h.fecha)} · </span>Pedido de ayuda{h.nota ? `: «${h.nota}»` : ""}
               </p>
             ))}
             {p.mensajes.map((m, i) => (
-              <p key={`m${i}`} className="m-0 rounded-2xl border border-borde px-4 py-2.5 text-[14.5px] whitespace-pre-wrap">
+              <p key={`m${i}`} className="m-0 rounded-2xl border border-borde px-4 py-2.5 text-base whitespace-pre-wrap">
                 <span className="text-tinta-tenue">
                   {fechaHora(m.fecha)} · {m.propio ? "Vos" : "Equipo"}:{" "}
                 </span>

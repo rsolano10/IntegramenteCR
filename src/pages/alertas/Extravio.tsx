@@ -8,7 +8,7 @@ export function Extravio() {
       <BotonVolver respaldo="/app/hoy" className="mb-2" />
       <div className="bg-white border-[1.5px] border-riesgo-borde rounded-3xl overflow-hidden">
         <div className="bg-riesgo p-5 sm:p-7.5">
-          <span className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white text-[15px] font-bold text-riesgo-texto">
+          <span className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white text-base font-bold text-riesgo-texto">
             <span className="w-2.5 h-2.5 rounded-full bg-semaforo-amarillo" />
             Prevención activada
           </span>
@@ -21,17 +21,17 @@ export function Extravio() {
         </div>
         <div className="p-5 sm:p-7.5 grid gap-5">
           <div>
-            <p className="m-0 mb-2.5 text-[13px] tracking-[0.14em] uppercase text-tinta-tenue">Si no está en la casa ahora</p>
+            <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase text-tinta-suave">Si no está en la casa ahora</p>
             <div className="grid gap-2 text-[17px] leading-relaxed text-tinta-suave">
               <span>
-                Llamá al <strong>9-1-1</strong> sin esperar 24 horas: en personas mayores con deterioro cognitivo la búsqueda es urgente.
+                Llamá al <strong>9‑1‑1</strong> sin esperar 24 horas: en personas mayores con deterioro cognitivo la búsqueda es urgente.
               </span>
               <span>Revisá primero los lugares de su historia: la casa anterior, la iglesia, la parada del bus.</span>
               <span>Tené a mano una foto reciente y la ropa que llevaba.</span>
             </div>
           </div>
           <div>
-            <p className="m-0 mb-2.5 text-[13px] tracking-[0.14em] uppercase text-tinta-tenue">Para prevenir</p>
+            <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase text-tinta-suave">Para prevenir</p>
             <div className="grid gap-2 text-[17px] leading-relaxed text-tinta-suave">
               <span>Identificación con nombre y teléfono en la ropa, el bolso y la billetera.</span>
               <span>Avisá a un vecino de confianza y al pulpero del barrio.</span>

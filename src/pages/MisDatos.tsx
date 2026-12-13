@@ -86,9 +86,9 @@ export function MisDatos() {
         <div aria-hidden="true" className="absolute -right-16 -top-24 w-60 h-60 rounded-full bg-verde-serenidad/45" />
         <div aria-hidden="true" className="absolute right-20 -bottom-36 w-52 h-52 rounded-full bg-mostaza-vital/20" />
         <div className="relative">
-          <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#cfe2e2]">Tu privacidad</p>
+          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-[#cfe2e2]">Tu privacidad</p>
           <h1 className="m-0 mt-1.5 font-serif font-normal text-[30px] sm:text-[36px] leading-tight">Mis datos y permisos</h1>
-          <p className="m-0 mt-2 max-w-[520px] text-[15px] leading-relaxed text-[#e1ecec]">
+          <p className="m-0 mt-2 max-w-[520px] text-base leading-relaxed text-[#e1ecec]">
             Todo se hace acá, al instante: ver tus datos, corregirlos, decidir qué usos permitís o eliminarlos. Más detalle en la{" "}
             <Link to="/legal/privacidad" className="text-mostaza-vital font-semibold">
               Política de privacidad
@@ -99,7 +99,7 @@ export function MisDatos() {
       </header>
 
       {aviso && (
-        <p role="status" className="m-0 -my-3 rounded-2xl bg-verde-tenue border border-verde-serenidad px-4 py-3 text-[15px] text-tinta">
+        <p role="status" className="m-0 -my-3 rounded-2xl bg-verde-tenue border border-verde-serenidad px-4 py-3 text-base text-tinta">
           {aviso}
         </p>
       )}
@@ -113,17 +113,17 @@ export function MisDatos() {
         >
           <Link
             to="/app/mis-datos/informe"
-            className="inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-verde-profundo text-white text-[15px] font-semibold no-underline hover:bg-tinta"
+            className="inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-verde-profundo text-white text-base font-semibold no-underline hover:bg-tinta"
           >
             Ver mis datos
           </Link>
         </Tarjeta>
-        <Tarjeta icono={<IconoLapiz />} titulo="Corregir un dato" texto="Cambialo vos mismo: se guarda al momento.">
+        <Tarjeta icono={<IconoLapiz />} titulo="Corregir un dato" texto="Lo cambiás desde acá y se guarda al momento.">
           <div className="flex flex-wrap gap-2">
             <BotonSuave onClick={() => abrirVentanaCuenta("mi-perfil")}>Mis datos</BotonSuave>
             {rol === "familiar" && persona && <BotonSuave onClick={() => abrirVentanaCuenta("perfil-persona")}>Datos de {primer}</BotonSuave>}
           </div>
-          <a href={waEquipo("Quiero corregir un dato que no puedo cambiar en la app.")} target="_blank" rel="noreferrer" className="text-[13.5px] font-semibold text-verde-profundo">
+          <a href={waEquipo("Quiero corregir un dato que no puedo cambiar en la app.")} target="_blank" rel="noreferrer" className="text-base font-semibold text-verde-profundo">
             ¿Algo que no podés cambiar? Escribinos
           </a>
         </Tarjeta>
@@ -132,9 +132,9 @@ export function MisDatos() {
       {/* Permisos: oponerse a un uso */}
       {opcionales.length > 0 && (
         <section>
-          <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">Permisos</p>
+          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">Permisos</p>
           <h2 className="m-0 mt-0.5 mb-1 font-serif font-normal text-[24px] leading-tight">Qué usos permitís</h2>
-          <p className="m-0 mb-4 text-[15px] text-tinta-suave">Se aplican al tocar. El programa sigue funcionando aunque los desactives.</p>
+          <p className="m-0 mb-4 text-base text-tinta-suave">Se aplican al tocar. El programa sigue funcionando aunque los desactives.</p>
           <div className="grid gap-3">
             {opcionales.map((d) => {
               const activo = !!guardados?.find((g) => g.tipo === d.tipo)?.otorgado;
@@ -148,12 +148,12 @@ export function MisDatos() {
                   }
                 >
                   <strong className="block mb-1 text-tinta">{d.titulo}</strong>
-                  <span className="text-[15px] text-tinta-suave">{d.texto(rol)}</span>
+                  <span className="text-base text-tinta-suave">{d.texto(rol)}</span>
                 </CheckRow>
               );
             })}
           </div>
-          {registrar.isError && <p className="m-0 mt-2 text-[14.5px] text-alerta-texto">No se pudo guardar el cambio. Probá de nuevo.</p>}
+          {registrar.isError && <p className="m-0 mt-2 text-base text-alerta-texto">No se pudo guardar el cambio. Probá de nuevo.</p>}
         </section>
       )}
 
@@ -162,17 +162,17 @@ export function MisDatos() {
       {/* Historial */}
       <section className="grid gap-3">
         <div>
-          <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">Constancias</p>
+          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">Constancias</p>
           <h2 className="m-0 mt-0.5 font-serif font-normal text-[24px] leading-tight">Historial</h2>
         </div>
         <details className="rounded-[20px] border border-borde bg-white px-4 py-3 group">
-          <summary className="cursor-pointer text-[15px] font-semibold text-tinta">Autorizaciones ({historial?.length ?? 0})</summary>
+          <summary className="cursor-pointer text-base font-semibold text-tinta">Autorizaciones ({historial?.length ?? 0})</summary>
           {(historial ?? []).length === 0 ? (
-            <p className="m-0 mt-2 text-[14.5px] text-tinta-suave">Todavía no hay registros.</p>
+            <p className="m-0 mt-2 text-base text-tinta-suave">Todavía no hay registros.</p>
           ) : (
             <ul className="m-0 mt-2 p-0 list-none grid">
               {historial!.map((h) => (
-                <li key={h.id} className="flex flex-wrap justify-between gap-x-4 text-[14px] text-tinta-suave border-t border-borde-suave py-2">
+                <li key={h.id} className="flex flex-wrap justify-between gap-x-4 text-base text-tinta-suave border-t border-borde-suave py-2">
                   <span>
                     <strong className="text-tinta font-semibold">{tituloDe(h.tipo)}</strong>: {h.otorgado ? "autorizado" : "no autorizado"}
                   </span>
@@ -184,10 +184,10 @@ export function MisDatos() {
         </details>
         {(solicitudes ?? []).length > 0 && (
           <details className="rounded-[20px] border border-borde bg-white px-4 py-3">
-            <summary className="cursor-pointer text-[15px] font-semibold text-tinta">Lo que pediste ({solicitudes!.length})</summary>
+            <summary className="cursor-pointer text-base font-semibold text-tinta">Lo que pediste ({solicitudes!.length})</summary>
             <ul className="m-0 mt-2 p-0 list-none grid">
               {solicitudes!.map((s) => (
-                <li key={s.id} className="border-t border-borde-suave py-2 text-[14px] text-tinta-suave">
+                <li key={s.id} className="border-t border-borde-suave py-2 text-base text-tinta-suave">
                   <span className="flex flex-wrap justify-between gap-x-4">
                     <strong className="text-tinta font-semibold">
                       {SOLICITUD[s.tipo] ?? s.tipo} · {ESTADO[s.estado] ?? s.estado}
@@ -214,20 +214,20 @@ function Eliminar({ uid }: { uid: string | null }) {
   if (programada) {
     return (
       <section className="rounded-[24px] bg-mostaza-vital/35 border border-mostaza-vital px-5 sm:px-6 py-5 grid gap-3">
-        <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#6e521c]">Eliminación programada</p>
+        <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-[#6e521c]">Eliminación programada</p>
         <p className="m-0 font-serif text-[22px] leading-snug text-tinta">Tus datos se eliminan el {fechaLarga(programada)}</p>
-        <p className="m-0 text-[15px] leading-relaxed text-tinta-suave">Hasta ese día todo sigue igual. Si cambiaste de idea, cancelalo y no se borra nada.</p>
+        <p className="m-0 text-base leading-relaxed text-tinta-suave">Hasta ese día todo sigue igual. Si cambiaste de idea, cancelalo y no se borra nada.</p>
         <div>
           <button
             type="button"
             onClick={() => accion.mutate("cancelar")}
             disabled={accion.isPending}
-            className="inline-flex items-center min-h-11 px-5 rounded-full border-0 bg-verde-profundo text-white text-[15px] font-semibold cursor-pointer hover:bg-tinta disabled:opacity-60 font-sans"
+            className="inline-flex items-center min-h-11 px-5 rounded-full border-0 bg-verde-profundo text-white text-base font-semibold cursor-pointer hover:bg-tinta disabled:opacity-60 font-sans"
           >
             {accion.isPending ? "Cancelando…" : "Cancelar la eliminación"}
           </button>
         </div>
-        {accion.isError && <p className="m-0 text-[14.5px] text-alerta-texto">{(accion.error as Error).message}</p>}
+        {accion.isError && <p className="m-0 text-base text-alerta-texto">{(accion.error as Error).message}</p>}
       </section>
     );
   }
@@ -242,7 +242,7 @@ function Eliminar({ uid }: { uid: string | null }) {
         </span>
         <div className="min-w-0">
           <p className="m-0 font-serif text-[21px] leading-tight text-tinta">Eliminar mis datos y cerrar la cuenta</p>
-          <p className="m-0 mt-1 text-[14.5px] leading-relaxed text-tinta-suave">Se hace 7 días después de pedirlo, así tenés tiempo de arrepentirte.</p>
+          <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">Se hace 7 días después de pedirlo, así tenés tiempo de arrepentirte.</p>
         </div>
       </div>
       {!abierto ? (
@@ -250,7 +250,7 @@ function Eliminar({ uid }: { uid: string | null }) {
           <button
             type="button"
             onClick={() => setAbierto(true)}
-            className="inline-flex items-center min-h-11 px-5 rounded-full border-[1.5px] border-alerta-borde bg-white text-alerta-texto text-[15px] font-semibold cursor-pointer hover:bg-alerta font-sans"
+            className="inline-flex items-center min-h-11 px-5 rounded-full border-[1.5px] border-alerta-borde bg-white text-alerta-texto text-base font-semibold cursor-pointer hover:bg-alerta font-sans"
           >
             Quiero eliminar mis datos
           </button>
@@ -258,23 +258,23 @@ function Eliminar({ uid }: { uid: string | null }) {
       ) : (
         <div className="grid gap-3">
           <div className="grid gap-2.5 sm:grid-cols-2">
-            <div className="rounded-2xl bg-alerta/60 px-4 py-3 text-[14px] leading-relaxed text-tinta">
+            <div className="rounded-2xl bg-alerta/60 px-4 py-3 text-base leading-relaxed text-tinta">
               <p className="m-0 mb-1 font-semibold">Se borra</p>
               Tus conversaciones y lo que recuerdan Clara y el asistente, tu WhatsApp y los avisos. Se retiran los permisos opcionales y se cierra tu cuenta.
             </div>
-            <div className="rounded-2xl bg-fondo-papel px-4 py-3 text-[14px] leading-relaxed text-tinta">
+            <div className="rounded-2xl bg-fondo-papel px-4 py-3 text-base leading-relaxed text-tinta">
               <p className="m-0 mb-1 font-semibold">Se conserva</p>
               El expediente de salud (cuestionario, planes, registros y notas del equipo), bloqueado el plazo que exige la ley; después se elimina.
             </div>
           </div>
-          <p className="m-0 text-[14px] text-tinta-suave">
+          <p className="m-0 text-base text-tinta-suave">
             Antes, podés{" "}
             <Link to="/app/mis-datos/informe" className="font-semibold text-verde-profundo">
               guardar una copia de tus datos
             </Link>
             .
           </p>
-          <label className="flex items-start gap-2.5 text-[14.5px] text-tinta">
+          <label className="flex items-start gap-2.5 text-base text-tinta">
             <input type="checkbox" checked={entiendo} onChange={(e) => setEntiendo(e.target.checked)} className="mt-1 w-4 h-4 accent-[#8c3f2a]" />
             Entiendo que, pasados los 7 días, no se puede deshacer.
           </label>
@@ -283,7 +283,7 @@ function Eliminar({ uid }: { uid: string | null }) {
               type="button"
               onClick={() => accion.mutate("programar")}
               disabled={!entiendo || accion.isPending}
-              className="inline-flex items-center min-h-11 px-5 rounded-full border-0 bg-alerta-texto text-white text-[15px] font-semibold cursor-pointer disabled:opacity-50 font-sans"
+              className="inline-flex items-center min-h-11 px-5 rounded-full border-0 bg-alerta-texto text-white text-base font-semibold cursor-pointer disabled:opacity-50 font-sans"
             >
               {accion.isPending ? "Programando…" : "Programar la eliminación"}
             </button>
@@ -296,7 +296,7 @@ function Eliminar({ uid }: { uid: string | null }) {
               Mejor no
             </BotonSuave>
           </div>
-          {accion.isError && <p className="m-0 text-[14.5px] text-alerta-texto">{(accion.error as Error).message}</p>}
+          {accion.isError && <p className="m-0 text-base text-alerta-texto">{(accion.error as Error).message}</p>}
         </div>
       )}
     </section>
@@ -312,7 +312,7 @@ function Tarjeta({ icono, titulo, texto, children }: { icono: ReactNode; titulo:
       </span>
       <div className="relative">
         <p className="m-0 font-serif text-[21px] leading-tight text-tinta">{titulo}</p>
-        <p className="m-0 mt-1 text-[14.5px] leading-relaxed text-tinta-suave">{texto}</p>
+        <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">{texto}</p>
       </div>
       <div className="relative grid gap-2.5 justify-items-start">{children}</div>
     </section>
@@ -324,7 +324,7 @@ function BotonSuave({ onClick, children }: { onClick: () => void; children: Reac
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center min-h-11 px-4.5 rounded-full border-[1.5px] border-borde bg-white text-tinta text-[14.5px] font-semibold cursor-pointer hover:border-verde-serenidad font-sans"
+      className="inline-flex items-center min-h-11 px-4.5 rounded-full border-[1.5px] border-borde bg-white text-tinta text-base font-semibold cursor-pointer hover:border-verde-serenidad font-sans"
     >
       {children}
     </button>

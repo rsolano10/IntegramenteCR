@@ -16,7 +16,7 @@ export function AppTabs({ tabs }: { tabs: TabDef[] }) {
           <Link
             key={tab.to}
             to={tab.to}
-            className={`min-h-13 border-none font-sans text-[14px] font-semibold text-center flex items-center justify-center border-b-[3px] ${
+            className={`min-h-13 border-none font-sans text-base font-semibold text-center flex items-center justify-center border-b-[3px] ${
               active ? "bg-white text-tinta border-verde-serenidad" : "bg-[#fbf9f0] text-tinta-tenue border-transparent"
             }`}
           >

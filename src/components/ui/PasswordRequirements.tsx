@@ -13,7 +13,7 @@ export function PasswordRequirements({ password }: { password: string }) {
         {passwordRules.map((rule) => {
           const ok = rule.test(password);
           return (
-            <li key={rule.id} className={`flex items-center gap-2 text-[13px] ${ok ? "text-semaforo-verde-texto" : "text-tinta-tenue"}`}>
+            <li key={rule.id} className={`flex items-center gap-2 text-base ${ok ? "text-semaforo-verde-texto" : "text-tinta-tenue"}`}>
               <span
                 aria-hidden="true"
                 className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] leading-none shrink-0 ${
@@ -29,7 +29,7 @@ export function PasswordRequirements({ password }: { password: string }) {
         })}
       </ul>
       {password && allMet && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-tinta-tenue">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-base text-tinta-tenue">
           <span className="flex gap-1" aria-hidden="true">
             {(["aceptable", "fuerte"] as const).map((lvl, i) => (
               <span

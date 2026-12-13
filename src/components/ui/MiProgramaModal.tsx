@@ -81,9 +81,9 @@ export function ContenidoPrograma({ patient, nombreCuenta, onClose, sinEncabezad
         <div aria-hidden="true" className="absolute -right-16 -top-20 w-56 h-56 rounded-full bg-verde-serenidad/40" />
         <div aria-hidden="true" className="absolute right-16 -bottom-28 w-44 h-44 rounded-full bg-mostaza-vital/25" />
         <div className="relative pr-10">
-          <p className="m-0 text-[12px] tracking-[0.14em] uppercase font-semibold text-[#c4dbdb]">El programa de {nombre}</p>
+          <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#c4dbdb]">El programa de {nombre}</p>
           <h2 className="m-0 mt-1.5 font-serif font-normal text-[30px] sm:text-[34px] leading-tight text-white">{clinico ? tierClinico.nombre : actual?.nombre}</h2>
-          <span className="inline-flex items-center gap-2 mt-4 text-[13px] font-semibold bg-white/15 rounded-full px-3 py-1.5">
+          <span className="inline-flex items-center gap-2 mt-4 text-base font-semibold bg-white/15 rounded-full px-3 py-1.5">
             <span className={`w-2 h-2 rounded-full ${estado.activar ? "bg-mostaza-vital" : "bg-[#9fd3b8]"}`} />
             {estado.texto}
           </span>
@@ -96,7 +96,7 @@ export function ContenidoPrograma({ patient, nombreCuenta, onClose, sinEncabezad
         <section className="grid gap-4 min-w-0">
           <div>
             <p className="m-0 font-serif text-[24px] leading-tight text-tinta">¿Cuál es el programa ideal?</p>
-            <p className="m-0 mt-1 text-[15.5px] leading-relaxed text-tinta-suave">Compará los dos y fijate cuál se ajusta mejor a lo que necesita {nombre}.</p>
+            <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">Compará los dos y fijate cuál se ajusta mejor a lo que necesita {nombre}.</p>
           </div>
           <CarruselProgramas nombres={programas.map((p) => (p.id === "orientado" ? "Con sesiones" : p.nombre))} inicial={Math.max(0, programas.findIndex((p) => !clinico && p.id === actual?.id))}>
             {programas.map((p) => (
@@ -116,10 +116,10 @@ export function ContenidoPrograma({ patient, nombreCuenta, onClose, sinEncabezad
                       >
                         Activar mi programa
                       </button>
-                      <p className="m-0 text-center text-[13.5px] text-tinta-suave">Así el plan de {nombre} sigue cada semana sin cortes.</p>
+                      <p className="m-0 text-center text-base text-tinta-suave">Así el plan de {nombre} sigue cada semana sin cortes.</p>
                     </div>
                   ) : (
-                    <p className="m-0 flex items-center justify-center gap-2 rounded-full bg-verde-tenue py-3 text-[15px] font-semibold text-verde-profundo">
+                    <p className="m-0 flex items-center justify-center gap-2 rounded-full bg-verde-tenue py-3 text-base font-semibold text-verde-profundo">
                       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                         <path d="M5 10.5l3.2 3.2L15 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
@@ -137,7 +137,7 @@ export function ContenidoPrograma({ patient, nombreCuenta, onClose, sinEncabezad
         {pendientePlan && !estado.activar && (
           <section className="rounded-3xl bg-mostaza-vital/25 border border-mostaza-vital px-5 py-5 grid gap-3">
             <p className="m-0 font-serif text-[22px] leading-tight text-tinta">Estamos preparando el plan</p>
-            <p className="m-0 text-[15px] leading-relaxed text-tinta-suave">Mientras tanto, todavía podés cambiar de programa.</p>
+            <p className="m-0 text-base leading-relaxed text-tinta-suave">Mientras tanto, todavía podés cambiar de programa.</p>
             <button
               type="button"
               onClick={() => {
@@ -246,9 +246,9 @@ function Cuadro({ programa, esActual, patient, pie }: { programa: Programa; esAc
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <p className="m-0 font-serif text-[24px] leading-tight text-tinta">{programa.nombre}</p>
-              {esActual && <span className="shrink-0 rounded-full bg-verde-profundo text-white text-[12px] font-semibold px-2.5 py-1">Tu programa</span>}
+              {esActual && <span className="shrink-0 rounded-full bg-verde-profundo text-white text-base font-semibold px-2.5 py-1">Tu programa</span>}
             </div>
-            <p className="m-0 mt-1 text-[15px] leading-snug text-tinta-suave">{programa.lema}</p>
+            <p className="m-0 mt-1 text-base leading-snug text-tinta-suave">{programa.lema}</p>
           </div>
           <p className="m-0 font-semibold text-[16px] text-tinta">
             {programa.precio} {programa.periodo}
@@ -257,11 +257,11 @@ function Cuadro({ programa, esActual, patient, pie }: { programa: Programa; esAc
       </div>
       <div className="px-5 sm:px-6 pt-4 pb-5 grid gap-4 sm:grid-cols-2 sm:gap-6 flex-1 content-start">
         <div className="grid gap-2 content-start">
-          <p className="m-0 text-[12.5px] tracking-[0.12em] uppercase font-semibold text-tinta-suave">Ideal si…</p>
+          <p className="m-0 text-[14px] tracking-[0.12em] uppercase font-semibold text-tinta-suave">Ideal si…</p>
           <Lista items={programa.idealSi} />
         </div>
         <div className="grid gap-2 content-start">
-          <p className="m-0 text-[12.5px] tracking-[0.12em] uppercase font-semibold text-tinta-suave">Incluye</p>
+          <p className="m-0 text-[14px] tracking-[0.12em] uppercase font-semibold text-tinta-suave">Incluye</p>
           <Lista items={programa.incluye} />
         </div>
       </div>
@@ -296,7 +296,7 @@ function ComoObtenerlo() {
           <img src="/marca/isotipo.png" alt="" className="h-full w-auto" />
         </span>
         <div>
-          <p className="m-0 text-[12px] tracking-[0.14em] uppercase font-semibold text-[#c4dbdb]">Con el equipo de IntegraMente</p>
+          <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#c4dbdb]">Con el equipo de IntegraMente</p>
           <p className="m-0 font-serif text-[22px] sm:text-[24px] leading-tight text-white">¿Cómo paso al programa con sesiones?</p>
         </div>
       </div>
@@ -305,7 +305,7 @@ function ComoObtenerlo() {
           <li key={p.titulo} className="rounded-2xl bg-white/10 border border-white/15 px-4 py-4">
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-mostaza-vital text-verde-profundo font-serif text-[18px]">{i + 1}</span>
             <p className="m-0 mt-2.5 font-semibold text-[16px] text-white">{p.titulo}</p>
-            <p className="m-0 mt-1 text-[14.5px] leading-relaxed text-[#dcebea]">{p.texto}</p>
+            <p className="m-0 mt-1 text-base leading-relaxed text-[#dcebea]">{p.texto}</p>
           </li>
         ))}
       </ol>
@@ -326,11 +326,11 @@ function ClaraProgramas({ nombre, actual }: { nombre: string; actual: string | n
         <ClaraAvatar tam={40} />
         <div>
           <p className="m-0 font-semibold text-[16px] text-tinta">¿Dudas sobre los programas?</p>
-          <p className="m-0 text-[14.5px] text-tinta-suave">Preguntale a Clara: te ayuda a ver cuál le conviene a {nombre}.</p>
+          <p className="m-0 text-base text-tinta-suave">Preguntale a Clara: te ayuda a ver cuál le conviene a {nombre}.</p>
         </div>
       </div>
       {primera ? (
-        <Suspense fallback={<p className="m-0 text-[15px] text-tinta-suave">Abriendo el chat…</p>}>
+        <Suspense fallback={<p className="m-0 text-base text-tinta-suave">Abriendo el chat…</p>}>
           <ChatClara contexto={contexto} inicial={primera} quien="familia" placeholder="Escribí otra duda…" />
         </Suspense>
       ) : (
@@ -363,7 +363,7 @@ function ClaraProgramas({ nombre, actual }: { nombre: string; actual: string | n
           </button>
         </form>
       )}
-      <p className="m-0 text-[12.5px] leading-snug text-tinta-suave">Clara es una IA y puede equivocarse. Para cambiar de programa, el equipo te atiende por WhatsApp.</p>
+      <p className="m-0 text-base leading-snug text-tinta-suave">Clara es una IA y puede equivocarse. Para cambiar de programa, el equipo te atiende por WhatsApp.</p>
     </section>
   );
 }
@@ -372,7 +372,7 @@ function Lista({ items }: { items: string[] }) {
   return (
     <ul className="m-0 p-0 list-none grid gap-2">
       {items.map((x) => (
-        <li key={x} className="flex gap-2.5 items-start text-[15px] leading-snug text-tinta">
+        <li key={x} className="flex gap-2.5 items-start text-base leading-snug text-tinta">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shrink-0 mt-px">
             <circle cx="10" cy="10" r="9" fill="#e4efee" />
             <path d="M6 10.4l2.6 2.6L14 7.6" stroke="#3f6a70" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

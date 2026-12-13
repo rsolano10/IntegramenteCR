@@ -104,13 +104,13 @@ export function AccountMenu({
             aria-label={`${subtitle}. ${cambio!.opciones.length > 0 ? "Cambiar de persona" : "Inscribir a otra persona"}`}
             className={`w-full block ${enHoja ? "px-5" : "px-4"} py-3.5 border-0 bg-transparent text-left cursor-pointer hover:bg-borde-suave/50 font-sans`}
           >
-            <span className="flex items-center justify-between gap-2 text-[14px] font-semibold text-tinta">
+            <span className="flex items-center justify-between gap-2 text-base font-semibold text-tinta">
               <span className="min-w-0 truncate">{name}</span>
               <svg width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true" className={`shrink-0 text-verde-profundo transition-transform ${cambiando ? "rotate-180" : ""}`}>
                 <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
-            <span className="block text-[12px] text-tinta-tenue">{subtitle}</span>
+            <span className="block text-base text-tinta-tenue">{subtitle}</span>
           </button>
           {cambiando && (
             <div className="grid pb-2">
@@ -124,9 +124,9 @@ export function AccountMenu({
                     setCambiando(false);
                     cambio!.onElegir(o.id);
                   }}
-                  className="flex items-center gap-2.5 px-4 py-2 border-0 bg-transparent text-left text-[14px] text-tinta cursor-pointer hover:bg-white font-sans"
+                  className="flex items-center gap-2.5 px-4 py-2 border-0 bg-transparent text-left text-base text-tinta cursor-pointer hover:bg-white font-sans"
                 >
-                  <span className="w-7 h-7 shrink-0 rounded-full bg-beige-serenidad text-[12px] font-bold inline-flex items-center justify-center">{o.texto.charAt(0).toUpperCase()}</span>
+                  <span className="w-7 h-7 shrink-0 rounded-full bg-beige-serenidad text-base font-bold inline-flex items-center justify-center">{o.texto.charAt(0).toUpperCase()}</span>
                   <span className="min-w-0 truncate">Familiar de {o.texto}</span>
                 </button>
               ))}
@@ -139,9 +139,9 @@ export function AccountMenu({
                     setCambiando(false);
                     cambio!.onNuevo!();
                   }}
-                  className="flex items-center gap-2.5 px-4 py-2 border-0 bg-transparent text-left text-[14px] font-semibold text-verde-profundo cursor-pointer hover:bg-white font-sans"
+                  className="flex items-center gap-2.5 px-4 py-2 border-0 bg-transparent text-left text-base font-semibold text-verde-profundo cursor-pointer hover:bg-white font-sans"
                 >
-                  <span className="w-7 h-7 shrink-0 rounded-full border-[1.5px] border-dashed border-verde-serenidad inline-flex items-center justify-center text-[15px]">+</span>
+                  <span className="w-7 h-7 shrink-0 rounded-full border-[1.5px] border-dashed border-verde-serenidad inline-flex items-center justify-center text-base">+</span>
                   Inscribir a otra persona
                 </button>
               )}
@@ -150,8 +150,8 @@ export function AccountMenu({
         </div>
       ) : (
         <div className={`${enHoja ? "px-5" : "px-4"} py-3.5 border-b border-borde-suave bg-campo`}>
-          <p className="m-0 text-[14px] font-semibold text-tinta">{name}</p>
-          <p className="m-0 text-[12px] text-tinta-tenue">{subtitle}</p>
+          <p className="m-0 text-base font-semibold text-tinta">{name}</p>
+          <p className="m-0 text-base text-tinta-tenue">{subtitle}</p>
           {badge && (
             <p className="m-0 mt-2">
               <BadgeRol texto={badge} />
@@ -195,20 +195,21 @@ export function AccountMenu({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="true"
+        data-tour="cuenta"
         className="flex items-center gap-2.5 pl-1 pr-2.5 sm:pr-3.5 py-1 rounded-full border-[1.5px] border-borde bg-white cursor-pointer hover:border-verde-serenidad"
       >
         <span
-          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full text-white flex items-center justify-center font-serif font-bold text-[13px] sm:text-sm shrink-0 ${badge ? "bg-tinta" : "bg-verde-serenidad"}`}
+          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full text-white flex items-center justify-center font-serif font-bold text-base sm:text-base shrink-0 ${badge ? "bg-tinta" : "bg-verde-serenidad"}`}
           style={badge ? { boxShadow: "0 0 0 2px #fff, 0 0 0 4px var(--color-mostaza-vital)" } : undefined}
           title={badge}
         >
           {initials}
         </span>
         {etiqueta ? (
-          <span className="hidden md:block text-[15px] font-semibold text-tinta">{etiqueta}</span>
+          <span className="hidden md:block text-base font-semibold text-tinta">{etiqueta}</span>
         ) : (
           <span className="hidden sm:block text-left leading-tight">
-            <span className="block text-[13px] font-semibold text-tinta">{name}</span>
+            <span className="block text-base font-semibold text-tinta">{name}</span>
             {badge ? <BadgeRol texto={badge} /> : <span className="block text-[11px] text-tinta-tenue">{subtitle}</span>}
           </span>
         )}

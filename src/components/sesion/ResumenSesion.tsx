@@ -35,11 +35,11 @@ export function MisionSemana({
   }
   return (
     <section className="rounded-[24px] border-[1.5px] px-4 py-4 mb-5" style={{ borderColor: `${tema.to}66`, background: `${tema.from}33` }}>
-      <p className={`m-0 mb-1 tracking-[0.14em] uppercase font-semibold ${large ? "text-[14px]" : "text-[13px]"}`} style={{ color: tema.ink }}>
+      <p className={`m-0 mb-1 tracking-[0.14em] uppercase font-semibold ${large ? "text-[16px]" : "text-[14px]"}`} style={{ color: tema.ink }}>
         Misión de la semana
       </p>
       <p className={`m-0 font-serif leading-snug text-tinta ${large ? "text-[24px]" : "text-[20px]"}`}>{m.texto}</p>
-      {m.detalle && <p className={`m-0 mt-0.5 text-tinta-suave ${large ? "text-[17px]" : "text-[14.5px]"}`}>{m.detalle}</p>}
+      {m.detalle && <p className={`m-0 mt-0.5 text-tinta-suave ${large ? "text-[17px]" : "text-base"}`}>{m.detalle}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {marcas.map((v, i) => (
           <button
@@ -53,14 +53,14 @@ export function MisionSemana({
               v ? "bg-white border-verde-profundo" : "bg-white/70 border-dashed border-borde-campo"
             }`}
           >
-            {v ? <Icono nombre={m.icono ?? "estrella"} className="ses-marca w-8 h-8 text-tinta" relleno={tema.from} /> : <span className="text-[14px] font-semibold text-tinta-tenue">{i + 1}</span>}
+            {v ? <Icono nombre={m.icono ?? "estrella"} className="ses-marca w-8 h-8 text-tinta" relleno={tema.from} /> : <span className="text-base font-semibold text-tinta-tenue">{i + 1}</span>}
           </button>
         ))}
-        <span className={`ml-1 font-semibold text-tinta ${large ? "text-[18px]" : "text-[15px]"}`} aria-live="polite">
+        <span className={`ml-1 font-semibold text-tinta ${large ? "text-[18px]" : "text-base"}`} aria-live="polite">
           {hechas === m.veces ? "¡Cumplida!" : `${hechas} de ${m.veces}`}
         </span>
       </div>
-      {error && <p className="m-0 mt-2 text-[14px] text-alerta-texto">No pudimos guardar. Probá de nuevo.</p>}
+      {error && <p className="m-0 mt-2 text-base text-alerta-texto">No pudimos guardar. Probá de nuevo.</p>}
     </section>
   );
 }

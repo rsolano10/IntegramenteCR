@@ -31,6 +31,13 @@ export const moduloLabel: Record<ResourceModulo, string> = {
   bienvenida: "Bienvenida",
 };
 
+// Lo que ve la familia y la persona participante: nombres de todos los
+// días («Ejercicio físico», no el término clínico «Gerontogimnasia»).
+export const moduloLabelFamilia: Record<ResourceModulo, string> = {
+  ...moduloLabel,
+  gerontogimnasia: "Ejercicio físico",
+};
+
 // Módulos con formato de ficha (business/integramente-recursos-spec.md):
 // ¿Para quién?, ¿Sabías que…?, Tu actividad, Tené en cuenta, Para cerrar.
 export const modulosFicha: ResourceModulo[] = ["gerontogimnasia", "nutricion"];

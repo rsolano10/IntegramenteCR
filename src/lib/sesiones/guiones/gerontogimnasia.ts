@@ -307,7 +307,7 @@ export const ger009 = ejercicio({
 export const ger010: Guion = {
   codigo: "GER-010",
   revisado: true,
-  frase: "Conozcan qué es la gerontogimnasia antes de empezar los ejercicios.",
+  frase: "Conozcan de qué se trata el ejercicio físico antes de empezar.",
   icono: "corazon",
   etiquetas: ["Un video", "Sin ejercicios", "Para ver juntos"],
   ayuda: ["Pausá el video y explicá una idea a la vez.", "Podés verlo vos primero y contarle lo principal, sin pedirle que lo recuerde."],

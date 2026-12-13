@@ -6,7 +6,7 @@ import { VentanaMarca, EncabezadoMarca, ChipMarca, PestanasMarca, TituloPestana 
 
 // WhatsApp es el único canal con el equipo (cuenta, programa, pagos y
 // dudas del cuidado). Correo y teléfono quedan como alternativa. Ante una
-// urgencia, el 9-1-1. En la misma ventana de la marca que «Mi cuenta».
+// urgencia, el 9‑1‑1. En la misma ventana de la marca que «Mi cuenta».
 type Tab = "escribinos" | "urgencias";
 
 const CORREO = "programas.integramente@gmail.com";
@@ -54,7 +54,7 @@ export function ContactanosModal({ onClose }: { onClose: () => void }) {
                 </span>
                 <span className="min-w-0">
                   <span className="block font-serif text-[21px] leading-tight text-tinta">{WHATSAPP}</span>
-                  <span className="block text-[13.5px] text-tinta-suave">Es el canal principal con el equipo.</span>
+                  <span className="block text-base text-tinta-suave">Para mensajes por WhatsApp. Es el canal principal con el equipo.</span>
                 </span>
               </div>
               <BotonWhatsApp href={waEquipo()} fullWidth />
@@ -62,14 +62,14 @@ export function ContactanosModal({ onClose }: { onClose: () => void }) {
           </section>
 
           <section>
-            <p className="m-0 mb-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">También podés</p>
+            <p className="m-0 mb-2.5 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">También podés</p>
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-              <Canal titulo="Correo" valor={CORREO} href={`mailto:${CORREO}`} icono={<IconoCorreo />} />
-              <Canal titulo="Teléfono" valor={TELEFONO} href={`tel:${TELEFONO.replace(/\s/g, "")}`} icono={<IconoTelefono />} />
+              <Canal titulo="Correo" detalle="Para enviar documentos" valor={CORREO} href={`mailto:${CORREO}`} icono={<IconoCorreo />} />
+              <Canal titulo="Teléfono" detalle="Para llamadas, no WhatsApp" valor={TELEFONO} href={`tel:${TELEFONO.replace(/\s/g, "")}`} icono={<IconoTelefono />} />
             </div>
           </section>
 
-          <p className="m-0 rounded-2xl bg-verde-tenue border border-borde-suave px-4 py-3.5 text-[14px] leading-relaxed text-tinta-suave">
+          <p className="m-0 rounded-2xl bg-verde-tenue border border-borde-suave px-4 py-3.5 text-base leading-relaxed text-tinta-suave">
             ¿Una duda rápida sobre la app? Preguntale a <strong className="text-tinta">Clara</strong> en Ayuda: responde al instante.
           </p>
         </div>
@@ -78,7 +78,7 @@ export function ContactanosModal({ onClose }: { onClose: () => void }) {
       {tab === "urgencias" && (
         <div className="px-5 sm:px-8 py-7 grid grid-cols-[minmax(0,1fr)] gap-6">
           <TituloPestana ceja="Urgencias" detalle="El equipo no atiende emergencias por WhatsApp.">
-            Ante una urgencia, llamá al 9-1-1
+            Ante una urgencia, llamá al 9‑1‑1
           </TituloPestana>
           <a
             href="tel:911"
@@ -88,13 +88,13 @@ export function ContactanosModal({ onClose }: { onClose: () => void }) {
               <IconoTelefono />
             </span>
             <span className="min-w-0">
-              <span className="block font-serif text-[30px] leading-none text-alerta-texto">9-1-1</span>
-              <span className="block mt-1 text-[14px] text-tinta-suave">Tocá para llamar</span>
+              <span className="block font-serif text-[30px] leading-none text-alerta-texto">9‑1‑1</span>
+              <span className="block mt-1 text-base text-tinta-suave">Tocá para llamar</span>
             </span>
           </a>
           <section className="rounded-2xl border border-borde px-4.5 py-4">
-            <p className="m-0 text-[15px] font-semibold text-tinta">Después, avisanos</p>
-            <p className="m-0 mt-1 text-[14px] leading-relaxed text-tinta-suave">
+            <p className="m-0 text-base font-semibold text-tinta">Después, avisanos</p>
+            <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">
               Cuando pase la urgencia, contanos por WhatsApp qué ocurrió. Así el equipo ajusta el plan de la semana.
             </p>
             <BotonWhatsApp variant="outline" href={waEquipo("Quiero contarles algo que pasó.")} className="mt-3" />
@@ -105,15 +105,16 @@ export function ContactanosModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Canal({ titulo, valor, href, icono }: { titulo: string; valor: string; href: string; icono: ReactNode }) {
+function Canal({ titulo, detalle, valor, href, icono }: { titulo: string; detalle: string; valor: string; href: string; icono: ReactNode }) {
   return (
     <a href={href} className="flex items-center gap-3 min-w-0 rounded-[18px] bg-white border border-borde px-4 py-3.5 no-underline text-tinta hover:border-verde-serenidad transition-colors">
       <span aria-hidden="true" className="w-10 h-10 shrink-0 rounded-full bg-verde-tenue text-verde-profundo inline-flex items-center justify-center">
         {icono}
       </span>
       <span className="min-w-0">
-        <span className="block text-[12px] font-semibold uppercase tracking-[0.1em] text-tinta-tenue">{titulo}</span>
-        <span className="block text-[15px] font-semibold break-all select-all">{valor}</span>
+        <span className="block text-[14px] font-semibold uppercase tracking-[0.1em] text-tinta-suave">{titulo}</span>
+        <span className="block text-base font-semibold break-all select-all">{valor}</span>
+        <span className="block text-base text-tinta-suave">{detalle}</span>
       </span>
     </a>
   );

@@ -49,7 +49,7 @@ function ClaraEligeConPermiso({ recursos }: { recursos: MediaResource[] }) {
               <IconoActividad modulo={r.modulo} lado={44} />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold leading-snug text-[16px] text-tinta">{r.titulo}</span>
-                <span className="block text-[14px] text-tinta-suave">{[moduloLabel[r.modulo], duracionCorta(r.duracion)].filter(Boolean).join(" · ")}</span>
+                <span className="block text-base text-tinta-suave">{[moduloLabel[r.modulo], duracionCorta(r.duracion)].filter(Boolean).join(" · ")}</span>
               </span>
               <span aria-hidden="true" className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-verde-profundo group-hover:bg-verde-tenue">
                 <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
@@ -67,7 +67,7 @@ function ClaraEligeConPermiso({ recursos }: { recursos: MediaResource[] }) {
 
   return (
     <section aria-label="Clara te ayuda a elegir" className="grid gap-3">
-      <p className="m-0 text-[13px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">O contale a Clara qué buscan</p>
+      <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">O contale a Clara qué buscan</p>
       <div className="rounded-[22px] border border-borde bg-white px-4 py-4 grid gap-3">
         <p className="m-0 flex items-center gap-2.5 text-[16px] leading-snug text-tinta">
           <ClaraAvatar tam={24} />
@@ -109,7 +109,7 @@ function ClaraEligeConPermiso({ recursos }: { recursos: MediaResource[] }) {
             </button>
           </form>
         )}
-        <p className="m-0 text-[12.5px] leading-snug text-tinta-suave">Clara es una IA y puede equivocarse.</p>
+        <p className="m-0 text-base leading-snug text-tinta-suave">Clara es una IA y puede equivocarse.</p>
       </div>
     </section>
   );

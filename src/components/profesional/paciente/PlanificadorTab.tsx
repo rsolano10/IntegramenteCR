@@ -607,7 +607,7 @@ export function PlanificadorTab({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="m-0 mb-1 text-[12px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">
-              {isFirstAssignment ? "Primera semana" : target.kind === "plan" ? "Semana publicada — agregá o quitá actividades" : "Semana nueva"}
+              {isFirstAssignment ? "Primera semana" : target.kind === "plan" ? "Semana publicada: agregá o quitá actividades" : "Semana nueva"}
             </p>
             <h3 className="font-serif font-normal text-[24px] m-0">{formatWeekRange(days)}</h3>
             <p className="m-0 mt-1 text-[13.5px] text-tinta-tenue">

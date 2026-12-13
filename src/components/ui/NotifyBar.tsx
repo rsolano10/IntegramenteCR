@@ -41,7 +41,7 @@ function Estado({ alerta, reciente, error, prefAuto, omitido }: ReturnType<typeo
   let texto: string;
   let tone = "text-tinta-tenue";
   if (error) {
-    texto = "No pudimos enviar el aviso. Revisá tu conexión y probá de nuevo — si es urgente, llamá al 9-1-1.";
+    texto = "No pudimos enviar el aviso. Revisá tu conexión y probá de nuevo. Si es urgente, llamá al 9‑1‑1.";
     tone = "text-alerta-texto";
   } else if (alerta && reciente) {
     tone = "text-semaforo-verde-texto";
@@ -53,9 +53,9 @@ function Estado({ alerta, reciente, error, prefAuto, omitido }: ReturnType<typeo
   } else if (omitido) {
     texto = "No se envió ningún aviso. Podés hacerlo cuando quieras con el botón.";
   } else {
-    texto = prefAuto ? "Tu preferencia es avisar automáticamente." : "Tu preferencia es no avisar automáticamente — usá el botón si querés avisar.";
+    texto = prefAuto ? "Tu preferencia es avisar automáticamente." : "Tu preferencia es no avisar automáticamente. Usá el botón si querés avisar.";
   }
-  return <p className={`m-0 text-[15px] leading-relaxed ${tone}`} aria-live="polite">{texto}</p>;
+  return <p className={`m-0 text-base leading-relaxed ${tone}`} aria-live="polite">{texto}</p>;
 }
 
 function Boton({ aviso }: { aviso: ReturnType<typeof useAviso> }) {

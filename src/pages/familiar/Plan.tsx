@@ -39,11 +39,11 @@ export function Plan() {
       {/* Primero siempre la semana actual (o el mensaje de que se está
           preparando); el aviso de evaluar la anterior va después. */}
       {sinSemanaActual ? (
-        <p className="m-0 rounded-[22px] border border-borde bg-white px-5 py-4 text-[15.5px] leading-relaxed text-tinta">
+        <p className="m-0 rounded-[22px] border border-borde bg-white px-5 py-4 text-base leading-relaxed text-tinta">
           <strong className="font-semibold">Estamos preparando la próxima semana.</strong> El equipo está armando las actividades{nombre ? ` de ${nombre}` : ""}. Te avisamos cuando estén listas.
         </p>
       ) : !plan || plan.length === 0 ? (
-        <p className="m-0 text-[15px] text-tinta-tenue">Todavía no hay un plan asignado.</p>
+        <p className="m-0 text-base text-tinta-tenue">Todavía no hay un plan asignado.</p>
       ) : (
         // Toda actividad se abre en su pantalla (la misma que desde Hoy);
         // «Volver» regresa a Mi semana.
@@ -103,7 +103,7 @@ function EstaSemana({ plan, publishAt }: { plan: PlanDay[]; publishAt: string | 
                   day.isToday ? "bg-verde-profundo border-verde-profundo text-white" : "bg-white border-borde text-tinta"
                 }`}
               >
-                <span className={`block text-[12px] font-semibold uppercase tracking-wide ${day.isToday ? "text-[#c4dbdb]" : "text-tinta-suave"}`}>{day.dia.slice(0, 3)}</span>
+                <span className={`block text-[14px] font-semibold uppercase tracking-wide ${day.isToday ? "text-[#c4dbdb]" : "text-tinta-suave"}`}>{day.dia.slice(0, 3)}</span>
                 <span className="block font-serif text-[21px] leading-tight">{fecha ? fecha.getDate() : "·"}</span>
                 <span aria-hidden="true" className={`mx-auto mt-1 block w-1.5 h-1.5 rounded-full ${listo ? (day.isToday ? "bg-mostaza-vital" : "bg-semaforo-verde-claro") : "bg-transparent"}`} />
               </button>
@@ -119,12 +119,12 @@ function EstaSemana({ plan, publishAt }: { plan: PlanDay[]; publishAt: string | 
           return (
             <li key={day.dia} id={`dia-${day.dia}`} className={`scroll-mt-24 grid gap-2.5 sm:grid-cols-[64px_1fr] sm:gap-4 ${pasado ? "opacity-75" : ""}`}>
               {/* Celular: el día como encabezado, así las tarjetas usan todo el ancho. */}
-              <p className={`sm:hidden m-0 flex items-center gap-2 text-[15px] font-semibold ${day.isToday ? "text-verde-profundo" : "text-tinta-suave"}`}>
+              <p className={`sm:hidden m-0 flex items-center gap-2 text-base font-semibold ${day.isToday ? "text-verde-profundo" : "text-tinta-suave"}`}>
                 <span className="first-letter:uppercase">
                   {day.dia}
                   {fecha ? ` ${fecha.getDate()}` : ""}
                 </span>
-                {day.isToday && <span className="rounded-full bg-verde-profundo px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-wider text-white">Hoy</span>}
+                {day.isToday && <span className="rounded-full bg-verde-profundo px-2.5 py-0.5 text-[14px] font-bold uppercase tracking-wider text-white">Hoy</span>}
               </p>
               <div className="hidden sm:flex flex-col items-center">
                 <div
@@ -132,12 +132,12 @@ function EstaSemana({ plan, publishAt }: { plan: PlanDay[]; publishAt: string | 
                     day.isToday ? "bg-verde-profundo text-white shadow-elevada" : "bg-white border border-borde text-tinta"
                   }`}
                 >
-                  <span className={`block text-[13px] font-semibold uppercase tracking-wide ${day.isToday ? "text-[#c4dbdb]" : "text-tinta-suave"}`}>
+                  <span className={`block text-[14px] font-semibold uppercase tracking-wide ${day.isToday ? "text-[#c4dbdb]" : "text-tinta-suave"}`}>
                     {day.dia.slice(0, 3)}
                   </span>
                   <span className="block font-serif text-[22px] leading-tight">{fecha ? fecha.getDate() : "·"}</span>
                 </div>
-                {day.isToday && <span className="mt-1.5 text-[13px] font-bold uppercase tracking-wider text-verde-profundo">Hoy</span>}
+                {day.isToday && <span className="mt-1.5 text-[14px] font-bold uppercase tracking-wider text-verde-profundo">Hoy</span>}
                 {i < dias.length - 1 && <span aria-hidden="true" className="flex-1 w-px bg-borde mt-2" />}
               </div>
               <div className="grid gap-2.5 min-w-0">
@@ -168,7 +168,7 @@ function SemanasAnteriores({ patientId }: { patientId: string }) {
       <button
         type="button"
         onClick={() => navigate("/app/historial")}
-        className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full border-[1.5px] border-borde bg-white text-[14.5px] font-semibold text-verde-profundo cursor-pointer hover:border-verde-serenidad focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+        className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full border-[1.5px] border-borde bg-white text-base font-semibold text-verde-profundo cursor-pointer hover:border-verde-serenidad focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
       >
         Ver semanas anteriores <span aria-hidden="true">→</span>
       </button>

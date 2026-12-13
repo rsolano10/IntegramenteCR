@@ -23,7 +23,7 @@ function hasAnswer(value: string | string[] | undefined): boolean {
 // (time, autosave, pausing) instead of a running item counter.
 function AntesDeEmpezar() {
   const puntos = [
-    { icono: "◷", titulo: "Unos 10 minutos", detalle: "Respondés a tu ritmo — la mayoría son de tocar una opción." },
+    { icono: "◷", titulo: "De 15 a 20 minutos", detalle: "Respondés a tu ritmo. Casi todas se contestan tocando una opción." },
     { icono: "✓", titulo: "Se guarda solo", detalle: "Podés pausar y seguir después desde donde te quedaste." },
     { icono: "♡", titulo: "Sin respuestas incorrectas", detalle: "Lo que importa es cómo es su día a día, no cómo debería ser." },
   ];
@@ -34,8 +34,8 @@ function AntesDeEmpezar() {
           <span aria-hidden="true" className="inline-flex w-8 h-8 rounded-full bg-verde-tenue border border-borde-suave items-center justify-center text-verde-profundo mb-2.5">
             {p.icono}
           </span>
-          <p className="m-0 mb-1 text-[15px] font-semibold text-tinta">{p.titulo}</p>
-          <p className="m-0 text-[14px] leading-relaxed text-tinta-suave">{p.detalle}</p>
+          <p className="m-0 mb-1 text-base font-semibold text-tinta">{p.titulo}</p>
+          <p className="m-0 text-base leading-relaxed text-tinta-suave">{p.detalle}</p>
         </div>
       ))}
     </div>
@@ -119,13 +119,13 @@ function ProgresoCuestionario({ modulo, modulos, idxModulo, fraccionModulo }: { 
             <IconoCategoria icono={cat.icono} className="w-5 h-5" />
           </span>
           <span className="min-w-0">
-            <span className="block text-[14.5px] font-semibold text-tinta truncate">{modulo}</span>
-            <span className="block text-[12.5px] text-tinta-tenue">
+            <span className="block text-base font-semibold text-tinta truncate">{modulo}</span>
+            <span className="block text-base text-tinta-tenue">
               Parte {idxModulo + 1} de {total}
             </span>
           </span>
         </span>
-        <span className="shrink-0 text-[12.5px] text-semaforo-verde-texto inline-flex items-center gap-1.5">
+        <span className="shrink-0 text-base text-semaforo-verde-texto inline-flex items-center gap-1.5">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -153,16 +153,16 @@ function IntroCategoria({ modulo, idxModulo, total, onSeguir }: { modulo: string
   const animo = mensajeDeAnimo(idxModulo, total);
   return (
     <div className="im-paso max-w-[560px] mx-auto px-5 py-14 pb-20 sm:px-8 text-center">
-      {animo && <p className="m-0 mb-8 inline-flex items-center gap-2 rounded-full bg-fila-calida border border-mostaza-vital px-4 py-2 text-[14.5px] font-semibold text-tinta">{animo}</p>}
+      {animo && <p className="m-0 mb-8 inline-flex items-center gap-2 rounded-full bg-fila-calida border border-mostaza-vital px-4 py-2 text-base font-semibold text-tinta">{animo}</p>}
       <span className="mx-auto mb-6 w-24 h-24 rounded-[28px] flex items-center justify-center shadow-[0_20px_40px_-20px_rgba(31,51,56,.6)]" style={{ background: cat.color, color: cat.tinta }}>
         <IconoCategoria icono={cat.icono} className="w-12 h-12" />
       </span>
-      <p className="m-0 mb-2 text-[12.5px] tracking-[0.16em] uppercase font-semibold text-tinta-tenue">
+      <p className="m-0 mb-2 text-[14px] tracking-[0.16em] uppercase font-semibold text-tinta-suave">
         Parte {idxModulo + 1} de {total}
       </p>
-      <h1 className="m-0 mb-3 font-serif font-normal text-[30px] sm:text-[38px] leading-tight">{modulo}</h1>
+      <h1 className="m-0 mb-3 font-serif font-normal text-[30px] sm:text-[38px] leading-tight">{cat.titulo ?? modulo}</h1>
       {cat.linea && <p className="m-0 mb-10 text-[17px] leading-relaxed text-tinta-suave">{cat.linea}</p>}
-      <Button onClick={onSeguir}>Empezar</Button>
+      <Button onClick={onSeguir}>Continuar</Button>
     </div>
   );
 }
@@ -174,11 +174,11 @@ function ConsentimientoInicial({ onListo }: { onListo: (ok: boolean) => void }) 
   useEffect(() => onListo(true), [onListo]);
   return (
     <div className="bg-white border border-borde rounded-3xl p-5 sm:p-6 grid gap-2 text-left mb-8">
-      <p className="m-0 text-[15px] leading-relaxed text-tinta-suave">
+      <p className="m-0 text-base leading-relaxed text-tinta-suave">
         Es un programa de estimulación con acompañamiento profesional. No es un diagnóstico ni reemplaza la atención médica. Ante una
-        urgencia, llamá al <strong className="text-tinta">9-1-1</strong>.
+        urgencia, llamá al <strong className="text-tinta">9‑1‑1</strong>.
       </p>
-      <p className="m-0 text-[14.5px] leading-relaxed text-tinta-tenue">
+      <p className="m-0 text-base leading-relaxed text-tinta-tenue">
         Lo que contestes se usa según las autorizaciones que diste. Podés cambiarlas en <strong className="text-tinta-suave">Mis datos y permisos</strong>.
       </p>
     </div>
@@ -399,7 +399,7 @@ export function OnboardingStep() {
     // demo default here — an empty name blocks submission instead.
     const nombre = typeof answers.nombre_participante === "string" ? answers.nombre_participante.trim() : "";
     if (!nombre) {
-      setSubmitError(assistedPatientId ? "Falta el nombre — volvé y completalo antes de continuar." : "Falta el nombre de tu familiar — volvé y completalo antes de continuar.");
+      setSubmitError(assistedPatientId ? "Falta el nombre. Volvé y completalo antes de continuar." : "Falta el nombre de tu familiar. Volvé y completalo antes de continuar.");
       return;
     }
     if (session.status !== "authed") return;
@@ -503,8 +503,8 @@ export function OnboardingStep() {
             No, es alguien diferente
           </Button>
         </div>
-        <p className="m-0 mt-6 text-sm text-tinta-tenue">
-          De cualquier forma vas a poder continuar — si es la misma persona, se lo señalamos al equipo clínico para que lo revise, sin combinar
+        <p className="m-0 mt-6 text-base text-tinta-tenue">
+          De cualquier forma vas a poder continuar. Si es la misma persona, se lo señalamos al equipo clínico para que lo revise, sin combinar
           la información automáticamente.
         </p>
       </div>
@@ -542,7 +542,7 @@ export function OnboardingStep() {
     const animo = cat ? mensajeDeAnimo(idxModulo, modulos.length) : null;
     return (
       <div key={stepId} className="im-paso max-w-[620px] mx-auto px-5 py-14 pb-20 sm:px-8 text-center">
-        {animo && <p className="m-0 mb-7 inline-flex rounded-full bg-fila-calida border border-mostaza-vital px-4 py-2 text-[14.5px] font-semibold text-tinta">{animo}</p>}
+        {animo && <p className="m-0 mb-7 inline-flex rounded-full bg-fila-calida border border-mostaza-vital px-4 py-2 text-base font-semibold text-tinta">{animo}</p>}
         {cat ? (
           <span className="mx-auto mb-6 w-20 h-20 rounded-[24px] flex items-center justify-center shadow-[0_18px_36px_-20px_rgba(31,51,56,.6)]" style={{ background: cat.color, color: cat.tinta }}>
             <IconoCategoria icono={cat.icono} className="w-10 h-10" />
@@ -551,12 +551,20 @@ export function OnboardingStep() {
           <img src="/marca/isotipo.png" alt="" className="mx-auto mb-6 h-16 w-auto" />
         )}
         {cat && (
-          <p className="m-0 mb-2 text-[12.5px] tracking-[0.16em] uppercase font-semibold text-tinta-tenue">
+          <p className="m-0 mb-2 text-[14px] tracking-[0.16em] uppercase font-semibold text-tinta-suave">
             Parte {idxModulo + 1} de {modulos.length} · {modulo}
           </p>
         )}
         <h1 className="font-serif font-normal text-[28px] sm:text-[38px] leading-[1.16] lg:leading-[1.12] m-0 mb-4">{resolveText(question.title, answers)}</h1>
-        <p className="m-0 mb-8 text-base sm:text-lg leading-relaxed text-tinta-suave">{resolveText(question.body, answers)}</p>
+        <div className="mb-8 grid gap-3">
+          {(resolveText(question.body, answers) ?? "")
+            .split("\n\n")
+            .map((parrafo, i) => (
+              <p key={i} className={`m-0 text-lg leading-relaxed ${i === 0 ? "text-tinta" : "text-tinta-suave"}`}>
+                {parrafo}
+              </p>
+            ))}
+        </div>
         {idx === 0 && !assistedPatientId && <AntesDeEmpezar />}
         {idx === 0 && !assistedPatientId && !myPatient && <ConsentimientoInicial onListo={setConsentimiento} />}
         <Button onClick={goNext} disabled={idx === 0 && !assistedPatientId && !myPatient && !consentimiento}>
@@ -569,12 +577,12 @@ export function OnboardingStep() {
   return (
     <div key={stepId} className="im-paso max-w-[680px] mx-auto px-5 pt-8 pb-16 sm:px-8 lg:pt-10 lg:pb-20">
       {perfilEditQuestionId ? (
-        <div className="flex items-center gap-2 mb-6 text-sm text-verde-profundo font-semibold">
+        <div className="flex items-center gap-2 mb-6 text-base text-verde-profundo font-semibold">
           <span className="w-2 h-2 rounded-full bg-verde-serenidad" />
           Editando esta pregunta
         </div>
       ) : editQuestions ? (
-        <div className="flex items-center gap-2 mb-6 text-sm text-verde-profundo font-semibold">
+        <div className="flex items-center gap-2 mb-6 text-base text-verde-profundo font-semibold">
           <span className="w-2 h-2 rounded-full bg-verde-serenidad" />
           Editando "{perfilEditModule}" · pregunta {editIdx + 1} de {editQuestions.length}
         </div>
@@ -591,7 +599,7 @@ export function OnboardingStep() {
 
       <h1 className="font-serif font-normal text-[24px] sm:text-[32px] leading-[1.2] lg:leading-[1.14] m-0 mb-2">{resolveText(question.title, answers)}</h1>
       {question.subtitle && <p className="m-0 mb-2 text-[16px] leading-relaxed text-tinta-suave">{resolveText(question.subtitle, answers)}</p>}
-      {question.example && <p className="m-0 mb-6 text-[15px] text-tinta-tenue">{question.example}</p>}
+      {question.example && <p className="m-0 mb-6 text-base text-tinta-suave">{resolveText(question.example, answers)}</p>}
       {!question.example && <div className="mb-6" />}
 
       {question.type === "single" && (
@@ -652,22 +660,22 @@ export function OnboardingStep() {
         <div className="mt-2 grid gap-1.5">
           <CheckRow checked={quiereWa} onToggle={() => setQuiereWa(!quiereWa)}>
             <strong className="block mb-1 text-tinta">Quiero recibir recordatorios por WhatsApp</strong>
-            <span className="text-[14.5px] text-tinta-suave">{CONSENTIMIENTOS.find((c) => c.tipo === "whatsapp")!.texto(rolCuenta)}</span>
+            <span className="text-base text-tinta-suave">{CONSENTIMIENTOS.find((c) => c.tipo === "whatsapp")!.texto(rolCuenta)}</span>
           </CheckRow>
-          {text.trim() && !quiereWa && <p className="m-0 text-[14px] text-tinta-tenue">Sin marcarlo, no te enviamos recordatorios. Lo podés activar después en Mi cuenta.</p>}
+          {text.trim() && !quiereWa && <p className="m-0 text-base text-tinta-tenue">Sin marcarlo, no te enviamos recordatorios. Lo podés activar después en Mi cuenta.</p>}
         </div>
       )}
 
       {warningActive && (
         <div className="border-[1.5px] border-riesgo-borde bg-riesgo rounded-2xl p-4.5 mt-4 mb-2">
-          <p className="m-0 mb-3 text-[15px] leading-relaxed text-riesgo-texto">{warningActive.message}</p>
+          <p className="m-0 mb-3 text-base leading-relaxed text-riesgo-texto">{warningActive.message}</p>
           <Button variant="caution" dense to={warningActive.to}>
             {warningActive.ctaLabel}
           </Button>
         </div>
       )}
 
-      {submitError && <p className="m-0 mt-4 text-[14px] text-alerta-texto">{submitError}</p>}
+      {submitError && <p className="m-0 mt-4 text-base text-alerta-texto">{submitError}</p>}
 
       <div className="flex items-center justify-between gap-4 mt-10 pt-6 border-t border-borde">
         <Button variant="secondary" onClick={goBack} disabled={submitting}>

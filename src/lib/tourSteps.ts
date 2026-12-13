@@ -7,18 +7,22 @@ export const familiarTourSteps: TourStep[] = [
   },
   {
     title: "Hoy",
+    destino: "/app/hoy",
     body: "Las actividades del día. Tocá una para ver de qué se trata y empezarla. Al terminar, la app les pregunta cómo les fue.",
   },
   {
     title: "Mi semana",
+    destino: "/app/plan",
     body: "El plan completo de la semana, la evaluación cuando termina (tres preguntas rápidas) y más actividades elegidas según el perfil para los días con ganas de más.",
   },
   {
     title: "Ayuda",
+    destino: "/app/ayuda",
     body: "Clara, la asistente de IntegraMente: le podés escribir o hablar para resolver dudas de la app. Si algo necesita a un profesional, nuestro equipo te atiende por WhatsApp.",
   },
   {
     title: "Tu cuenta",
+    destino: "cuenta",
     body: "Arriba a la derecha, en el menú con tu nombre, están tu cuenta, el perfil de tu familiar y los avisos en tu teléfono.",
   },
 ];
@@ -30,10 +34,12 @@ export const participanteTourSteps: TourStep[] = [
   },
   {
     title: "Hoy",
+    destino: "actividades",
     body: "Tocá una actividad para ver de qué se trata y empezarla. Al terminar, la app te pregunta cómo te fue: así tu equipo lo sabe.",
   },
   {
     title: "Tu foto y tu cuenta",
+    destino: "cuenta",
     body: "Arriba a la derecha está tu círculo de perfil. Tocalo si querés cambiar tu foto o cerrar sesión.",
   },
   {
@@ -45,7 +51,7 @@ export const participanteTourSteps: TourStep[] = [
 export const profesionalTourSteps: TourStep[] = [
   {
     title: "Bienvenida al panel clínico",
-    body: "Este es el panel de IntegraMente en Casa. Te mostramos rápido cómo está organizado — son solo unos segundos.",
+    body: "Este es el panel de IntegraMente en Casa. Te mostramos rápido cómo está organizado. Son solo unos segundos.",
   },
   {
     title: "Lo que necesita atención hoy",
@@ -53,7 +59,7 @@ export const profesionalTourSteps: TourStep[] = [
   },
   {
     title: "El programa en conjunto",
-    body: "Acá ves un resumen general: cuántos pacientes están activos, la distribución de los 4 ejes clínicos (cognitivo, físico, funcional y nutricional — siempre por separado, nunca combinados) y la adherencia al plan.",
+    body: "Acá ves un resumen general: cuántos pacientes están activos, la distribución de los 4 ejes clínicos (cognitivo, físico, funcional y nutricional, siempre por separado y nunca combinados) y la adherencia al plan.",
   },
   {
     title: "Usuarios y Biblioteca",

@@ -13,7 +13,7 @@ export interface RowMenuItem {
 // language for "a row you click in a menu" instead of two copies of the same
 // class string drifting apart.
 export function menuItemClass(danger?: boolean): string {
-  return `w-full text-left min-h-11 px-4 font-sans text-[14px] cursor-pointer hover:bg-campo ${danger ? "text-alerta-texto font-semibold" : "text-tinta"}`;
+  return `w-full text-left min-h-11 px-4 font-sans text-base cursor-pointer hover:bg-campo ${danger ? "text-alerta-texto font-semibold" : "text-tinta"}`;
 }
 
 const MENU_WIDTH = 208; // w-52

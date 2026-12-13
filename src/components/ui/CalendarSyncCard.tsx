@@ -49,7 +49,7 @@ export function CalendarSyncActions({ patientId, onAdded }: { patientId: string;
         <a
           href={urls.webcalUrl}
           onClick={onAdded}
-          className="inline-flex items-center justify-center rounded-full font-sans font-semibold transition-colors cursor-pointer min-h-[48px] px-5 text-[15px] bg-verde-profundo text-white hover:bg-tinta no-underline"
+          className="inline-flex items-center justify-center rounded-full font-sans font-semibold transition-colors cursor-pointer min-h-[48px] px-5 text-base bg-verde-profundo text-white hover:bg-tinta no-underline"
         >
           Agregar a mi calendario
         </a>
@@ -57,7 +57,7 @@ export function CalendarSyncActions({ patientId, onAdded }: { patientId: string;
           {copied ? "¡Copiado!" : "Copiar enlace"}
         </Button>
       </div>
-      <p className="m-0 text-[12.5px] leading-relaxed text-tinta-tenue">
+      <p className="m-0 text-base leading-relaxed text-tinta-tenue">
         Se agregan las actividades que tienen hora, con un aviso a esa hora.
         {!esNativa && " En Google Calendar desde la computadora, pegá el enlace en «Otros calendarios → Desde URL»."}
       </p>
@@ -71,7 +71,7 @@ export function CalendarModal({ patientId, userId, onClose }: { patientId: strin
     <Modal onClose={onClose}>
       <CalendarIllustration />
       <h2 className="font-serif font-normal text-2xl m-0 mb-1.5">Las actividades en tu calendario</h2>
-      <p className="m-0 mb-5 text-[15px] leading-relaxed text-tinta-suave">
+      <p className="m-0 mb-5 text-base leading-relaxed text-tinta-suave">
         Agregalo una sola vez: cada semana nueva aparece sola, con un aviso en tu teléfono a la hora de cada actividad.
       </p>
       <CalendarSyncActions patientId={patientId} onAdded={() => marcarCalendarioSuscrito(userId)} />
@@ -96,8 +96,8 @@ export function CalendarIllustration() {
 export function CalendarSyncCard({ patientId }: { patientId: string }) {
   return (
     <div className="border-[1.5px] border-verde-serenidad bg-verde-tenue rounded-2xl p-4.5">
-      <p className="m-0 mb-1 text-[13px] tracking-[0.1em] uppercase text-verde-profundo">Avisos en tu teléfono</p>
-      <p className="m-0 mb-3 text-[14px] leading-relaxed text-tinta">
+      <p className="m-0 mb-1 text-[14px] tracking-[0.1em] uppercase text-verde-profundo">Avisos en tu teléfono</p>
+      <p className="m-0 mb-3 text-base leading-relaxed text-tinta">
         Agregá el plan a tu calendario para recibir un aviso a la hora exacta de cada actividad.
       </p>
       <CalendarSyncActions patientId={patientId} />

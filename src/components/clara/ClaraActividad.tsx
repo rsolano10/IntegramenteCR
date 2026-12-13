@@ -68,7 +68,7 @@ function ClaraActividadConPermiso({
           </button>
         </form>
       )}
-      <p className="m-0 text-[12.5px] leading-snug text-tinta-suave">Clara es una IA y puede equivocarse. Ante una urgencia, llamá al 9-1-1.</p>
+      <p className="m-0 text-base leading-snug text-tinta-suave">Clara es una IA y puede equivocarse. Ante una urgencia, llamá al 9‑1‑1.</p>
     </section>
   );
 }

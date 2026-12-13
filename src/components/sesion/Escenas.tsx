@@ -1,7 +1,7 @@
 import { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ExtrasInteractiva } from "../../lib/actividades/contrato";
 import { cuandoParar } from "../../lib/bloquesGerontogimnasia";
-import { moduloLabel } from "../../lib/modulos";
+import { moduloLabelFamilia } from "../../lib/modulos";
 import { LIBRE, cuidadosQueAplican, esDesafio, opcionDe, opcionesSegun, plantilla, puedeSeguir, valorLista, valorUno, type Escena, type Opcion, type PasoGuia } from "../../lib/sesiones";
 import type { NombreIcono } from "../../lib/sesiones/iconos";
 import { Icono } from "./Icono";
@@ -76,7 +76,7 @@ export function Portada() {
         </div>
         {datos.modulo && (
           <p className={`m-0 mt-6 mb-2 tracking-[0.16em] uppercase font-semibold ${t.ceja}`} style={{ color: tema.tinta }}>
-            {moduloLabel[datos.modulo]}
+            {moduloLabelFamilia[datos.modulo]}
           </p>
         )}
         <Titulo>{datos.titulo}</Titulo>
@@ -185,7 +185,8 @@ function YaLaHicieron() {
 }
 
 export function Preparar({ e }: { e: De<"preparar"> }) {
-  const { tema } = useSesion();
+  const { tema, participante } = useSesion();
+  const seguir = participante ? "igual podés seguir" : "igual pueden seguir";
   const enGrupo = useContext(EnGrupo);
   const t = useTam();
   const [listos, setListos] = useState<boolean[]>(() => e.items.map(() => false));
@@ -223,7 +224,7 @@ export function Preparar({ e }: { e: De<"preparar"> }) {
         ))}
       </ul>
       {e.items.length > 1 && <p className={`m-0 mt-3 text-tinta-tenue ${t.chico}`} aria-live="polite">
-        {todos ? "¡Todo listo!" : faltan === e.items.length ? "Si algo no hace falta, igual pueden seguir." : `Faltan ${faltan}. Si algo no hace falta, igual pueden seguir.`}
+        {todos ? "¡Todo listo!" : faltan === e.items.length ? `Si algo no hace falta, ${seguir}.` : `Faltan ${faltan}. Si algo no hace falta, ${seguir}.`}
       </p>}
       <Pie etiqueta="Siguiente" tono={todos ? "principal" : "suave"} />
     </>
@@ -232,7 +233,7 @@ export function Preparar({ e }: { e: De<"preparar"> }) {
 
 // ─── Video ───
 export function Video({ e }: { e: De<"video"> }) {
-  const { datos } = useSesion();
+  const { datos, participante } = useSesion();
   return (
     <>
       <Titulo>{e.titulo}</Titulo>
@@ -248,9 +249,9 @@ export function Video({ e }: { e: De<"video"> }) {
           style={{ maxHeight: "58vh" }}
         />
       ) : (
-        <Nota className="mt-5">El video no está disponible ahora. Pueden seguir con las consignas.</Nota>
+        <Nota className="mt-5">El video no está disponible ahora. {participante ? "Podés" : "Pueden"} seguir con las consignas.</Nota>
       )}
-      <Pie etiqueta="Ya lo vimos" />
+      <Pie etiqueta={participante ? "Ya lo vi" : "Ya lo vimos"} />
     </>
   );
 }
@@ -364,7 +365,7 @@ function TarjetaOpcion({ o, elegida, onClick, numero, chica = false }: { o: Opci
       <Icono nombre={o.icono} className={`${chica ? "w-11 h-11" : "w-14 h-14"} text-tinta`} relleno={tema.relleno} />
       <span className={`font-semibold leading-tight text-tinta ${t.chico}`}>{o.texto}</span>
       {numero !== undefined ? (
-        <span className="ses-marca absolute top-2 left-2 w-8 h-8 inline-flex items-center justify-center rounded-full bg-tinta text-white font-bold text-[15px]">{numero}</span>
+        <span className="ses-marca absolute top-2 left-2 w-8 h-8 inline-flex items-center justify-center rounded-full bg-tinta text-white font-bold text-base">{numero}</span>
       ) : (
         elegida && <Marca className="absolute top-2 right-2" />
       )}
@@ -521,7 +522,7 @@ export function Ordenar({ e }: { e: De<"ordenar"> }) {
             const o = opcionDe(guion, e.clave, id, respuestas);
             return (
               <li key={id} className={`ses-sube flex items-center gap-3 ${t.cuerpo}`}>
-                <span className="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-full bg-tinta text-white font-bold text-[15px]">{i + 1}</span>
+                <span className="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-full bg-tinta text-white font-bold text-base">{i + 1}</span>
                 <span className="text-tinta-tenue">{ORDINAL[Math.min(i, ORDINAL.length - 1)]},</span>
                 <span className="font-semibold text-tinta">{o?.texto.toLowerCase()}</span>
               </li>
@@ -771,7 +772,7 @@ function Anillo({ hechas, min, max, onTocar }: { hechas: number; min: number; ma
         <span key={hechas} className={`ses-marca font-serif leading-none text-tinta ${large ? "text-[84px]" : "text-[72px]"}`}>
           {hechas}
         </span>
-        <span className="mt-1 text-[14px] font-semibold text-tinta-tenue">{hechas === 0 ? "tocá acá" : hechas === 1 ? "vez" : "veces"}</span>
+        <span className="mt-1 text-base font-semibold text-tinta-tenue">{hechas === 0 ? "tocá acá" : hechas === 1 ? "vez" : "veces"}</span>
       </span>
     </button>
   );
@@ -984,7 +985,7 @@ export function Tiempo({ e }: { e: De<"tiempo"> }) {
             {centro !== null ? (
               <>
                 <span className={`font-serif leading-none text-tinta ${large ? "text-[76px]" : "text-[66px]"}`}>{centro}</span>
-                <span className="mt-1 text-[14px] font-semibold text-tinta-tenue">{sostener ? "segundos" : "tocá al llegar"}</span>
+                <span className="mt-1 text-base font-semibold text-tinta-tenue">{sostener ? "segundos" : "tocá al llegar"}</span>
               </>
             ) : ladoListo ? (
               <Marca className="w-16 h-16 [&_svg]:w-8 [&_svg]:h-8" />
@@ -1140,7 +1141,7 @@ export function Repaso({ e }: { e: De<"repaso"> }) {
                 <ol className="m-0 p-0 list-none grid gap-2">
                   {lista.map((o, i) => (
                     <li key={o.id} className={`flex items-center gap-3 text-tinta ${t.cuerpo}`}>
-                      <span className="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-full bg-tinta text-white font-bold text-[15px]">{i + 1}</span>
+                      <span className="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-full bg-tinta text-white font-bold text-base">{i + 1}</span>
                       <Icono nombre={o.icono} className="w-8 h-8 shrink-0" relleno={tema.relleno} />
                       {o.texto}
                     </li>
@@ -1481,7 +1482,7 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
         ) : (
           <p className={`m-0 leading-relaxed text-tinta-suave ${t.chico}`}>Esta vez la actividad no se registra.</p>
         )}
-        {error && <p className="m-0 text-[15px] text-alerta-texto">No pudimos guardar. Revisá la conexión y probá de nuevo.</p>}
+        {error && <p className="m-0 text-base text-alerta-texto">No pudimos guardar. Revisá la conexión y probá de nuevo.</p>}
         {/* El dato, al final y opcional: primero se cuenta cómo salió. */}
         {!paradaAntes && e.dato && datos.sabiasQue && <Dato texto={datos.sabiasQue} />}
       </section>
@@ -1504,7 +1505,7 @@ export function Pasos({ e }: { e: De<"pasos"> }) {
           <li key={p.titulo} className="ses-sube flex items-center gap-4 rounded-[24px] bg-white border border-borde px-4 py-3.5" style={{ animationDelay: `${i * 90}ms` }}>
             <span className="relative shrink-0 w-[76px] h-[76px] rounded-full flex items-center justify-center" style={{ background: `radial-gradient(circle at 35% 30%, #fff, ${tema.claro})` }}>
               <Icono nombre={p.icono} className="w-12 h-12 text-tinta" relleno={tema.relleno} />
-              <span className="absolute -top-1 -left-1 w-7 h-7 rounded-full bg-verde-profundo text-white text-[14px] font-semibold flex items-center justify-center">{i + 1}</span>
+              <span className="absolute -top-1 -left-1 w-7 h-7 rounded-full bg-verde-profundo text-white text-base font-semibold flex items-center justify-center">{i + 1}</span>
             </span>
             <span className="min-w-0">
               <span className={`block font-semibold text-tinta ${t.cuerpo}`}>{p.titulo}</span>
@@ -1535,7 +1536,7 @@ export function GuiaMovimiento({ guia }: { guia?: PasoGuia[] }) {
                 <Icono nombre={p.icono} className="w-9 h-9 text-tinta" relleno={tema.relleno} />
                 <span className="absolute -top-1 -left-1 w-5 h-5 rounded-full bg-verde-profundo text-white text-[11px] font-semibold flex items-center justify-center">{i + 1}</span>
               </span>
-              <span className="text-[12.5px] leading-tight font-semibold text-tinta-suave">{p.titulo}</span>
+              <span className="text-base leading-tight font-semibold text-tinta-suave">{p.titulo}</span>
             </li>
           ))}
         </ol>
@@ -1588,10 +1589,11 @@ function OfertaDesafio() {
 // Varias pantallas cortas juntas (ver agruparEscenas): cada parte como
 // siempre, una debajo de la otra, y un solo botón al final.
 function Grupo({ e }: { e: De<"grupo"> }) {
+  const { participante } = useSesion();
   const conVideo = e.partes.some((p) => p.tipo === "video");
   const conPreparar = e.partes.some((p) => p.tipo === "preparar");
   const ultima = e.partes[e.partes.length - 1];
-  const etiqueta = ultima.tipo === "consigna" ? (ultima.paso ? "Hecho" : "Siguiente") : conVideo ? "Ya lo vimos" : "Siguiente";
+  const etiqueta = ultima.tipo === "consigna" ? (ultima.paso ? "Hecho" : "Siguiente") : conVideo ? (participante ? "Ya lo vi" : "Ya lo vimos") : "Siguiente";
   return (
     <>
       {conPreparar && <YaLaHicieron />}

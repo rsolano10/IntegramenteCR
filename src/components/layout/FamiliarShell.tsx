@@ -35,7 +35,7 @@ const pasosRevision = [
   },
   {
     titulo: "Programa personalizado",
-    detalle: "Te avisamos por correo en cuanto esté listo. Ese día se habilitan las actividades y el plan semanal.",
+    detalle: "Normalmente tarda un día hábil. Cuando esté listo, lo vas a ver acá al abrir la app: se habilitan las actividades y el plan semanal.",
     estado: "pendiente",
   },
 ] as const;
@@ -47,7 +47,7 @@ function PendienteRevision({ nombre, desdeAyuda, programaElegido }: { nombre: st
         <div className="bg-white border-[1.5px] border-verde-serenidad rounded-3xl p-5 sm:p-6 mb-8 flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex-1">
             <p className="m-0 mb-1 text-[16px] font-semibold text-tinta">Falta un paso: elegir el programa</p>
-            <p className="m-0 text-[14px] leading-relaxed text-tinta-suave">
+            <p className="m-0 text-base leading-relaxed text-tinta-suave">
               Autoguiado o con sesiones profesionales: te mostramos qué incluye cada uno para que decidas con calma.
             </p>
           </div>
@@ -60,7 +60,7 @@ function PendienteRevision({ nombre, desdeAyuda, programaElegido }: { nombre: st
         <div className="bg-white border border-borde rounded-2xl p-5 mb-8 flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex-1">
             <p className="m-0 mb-1 text-[16px] font-semibold text-tinta">¿Tenés una duda mientras tanto?</p>
-            <p className="m-0 text-[14px] leading-relaxed text-tinta-suave">Nuestro equipo de salud te atiende por WhatsApp.</p>
+            <p className="m-0 text-base leading-relaxed text-tinta-suave">Nuestro equipo de salud te atiende por WhatsApp.</p>
           </div>
           <BotonWhatsApp href={waEquipo(undefined, nombre)} className="shrink-0" />
         </div>
@@ -82,7 +82,7 @@ function PendienteRevision({ nombre, desdeAyuda, programaElegido }: { nombre: st
           <li key={paso.titulo} className="grid grid-cols-[28px_1fr] gap-3.5">
             <div className="flex flex-col items-center">
               <span
-                className={`w-7 h-7 rounded-full flex items-center justify-center text-[14px] font-semibold shrink-0 ${
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-base font-semibold shrink-0 ${
                   paso.estado === "hecho"
                     ? "bg-verde-profundo text-white"
                     : paso.estado === "actual"
@@ -97,9 +97,9 @@ function PendienteRevision({ nombre, desdeAyuda, programaElegido }: { nombre: st
             <div className={i < pasosRevision.length - 1 ? "pb-5" : ""}>
               <p className={`m-0 text-[16px] font-semibold ${paso.estado === "pendiente" ? "text-tinta-tenue" : "text-tinta"}`}>
                 {paso.titulo}
-                {paso.estado === "actual" && <span className="ml-2 text-[14px] font-normal text-aviso-texto">en curso</span>}
+                {paso.estado === "actual" && <span className="ml-2 text-base font-normal text-aviso-texto">en curso</span>}
               </p>
-              <p className="m-0 mt-0.5 text-[14px] leading-relaxed text-tinta-suave">{paso.detalle}</p>
+              <p className="m-0 mt-0.5 text-base leading-relaxed text-tinta-suave">{paso.detalle}</p>
             </div>
           </li>
         ))}
@@ -128,16 +128,16 @@ function SaludoDelDia({ nombre, paciente }: { nombre: string; paciente: string |
         aria-label={fecha}
         title={fecha.charAt(0).toUpperCase() + fecha.slice(1)}
       >
-        <span className="block text-[12px] font-bold uppercase tracking-[0.12em] text-[#c4dbdb]">{parte({ weekday: "short" }).slice(0, 3)}</span>
+        <span className="block text-[14px] font-bold uppercase tracking-[0.12em] text-[#c4dbdb]">{parte({ weekday: "short" }).slice(0, 3)}</span>
         <span className="block font-serif text-[26px] leading-none my-0.5">{ahora.toLocaleDateString("es-CR", { timeZone: tz, day: "numeric" })}</span>
-        <span className="block text-[12px] font-bold uppercase tracking-[0.12em] text-mostaza-vital">{parte({ month: "short" }).slice(0, 3)}</span>
+        <span className="block text-[14px] font-bold uppercase tracking-[0.12em] text-mostaza-vital">{parte({ month: "short" }).slice(0, 3)}</span>
       </div>
       <div className="min-w-0">
         <p className="m-0 font-serif text-[26px] leading-tight text-tinta">
           {saludo}, {nombre}
         </p>
         {paciente && (
-          <p className="m-0 mt-1.5 inline-flex items-center gap-2 rounded-full bg-white border border-borde pl-2 pr-3.5 py-1 text-[15px] text-tinta-suave">
+          <p className="m-0 mt-1.5 inline-flex items-center gap-2 rounded-full bg-white border border-borde pl-2 pr-3.5 py-1 text-base text-tinta-suave">
             <img src="/marca/isotipo.png" alt="" aria-hidden="true" className="w-[18px] h-auto" />
             Hoy acompañás a <strong className="font-semibold text-tinta">{paciente}</strong>
           </p>
@@ -209,7 +209,7 @@ export function FamiliarShell() {
       {pendiente && (
       <div className="shrink-0 bg-verde-profundo text-white px-5 pt-6 pb-6 sm:px-8 lg:px-12">
         <div className="max-w-3xl mx-auto">
-          <p className="m-0 mb-1 text-sm text-[#c4dbdb] first-letter:uppercase">
+          <p className="m-0 mb-1 text-[14px] text-[#c4dbdb] first-letter:uppercase">
             {new Date().toLocaleDateString("es-CR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Costa_Rica" })}
           </p>
           <h1 className="font-serif font-normal text-2xl sm:text-[28px] m-0 text-white">Hola, {nombreFamiliar}</h1>
@@ -262,6 +262,12 @@ export function FamiliarShell() {
           planMeta &&
           planDias &&
           planDias.some((d) => d.tasks.length > 0) &&
+          // Nunca encima de «Estamos revisando tu cuenta» (solo bienvenida),
+          // solo en Hoy y después de la primera actividad: primero se
+          // conoce la app, después se ofrece el calendario.
+          myPatient.plan_status !== "pendiente" &&
+          pathname === "/app/hoy" &&
+          planDias.some((d) => d.tasks.some((t) => t.estado === "realizado" || t.estado === "parcial")) &&
           // Una semana que ya terminó no se anuncia como «nueva».
           !semanaTerminada(planMeta.publish_at) &&
           semanaCerrada !== planMeta.id &&

@@ -8,7 +8,7 @@ export function Caida() {
       <BotonVolver respaldo="/app/hoy" className="mb-2" />
       <div className="bg-white border-[1.5px] border-alerta-borde rounded-3xl overflow-hidden">
         <div className="bg-alerta p-5 sm:p-7.5">
-          <span className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white text-[15px] font-bold text-alerta-texto">
+          <span className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white text-base font-bold text-alerta-texto">
             <span className="w-2.5 h-2.5 rounded-full bg-semaforo-rojo" />
             Actividades físicas suspendidas
           </span>
@@ -21,7 +21,7 @@ export function Caida() {
         </div>
         <div className="p-5 sm:p-7.5 grid gap-5">
           <div>
-            <p className="m-0 mb-2.5 text-[13px] tracking-[0.14em] uppercase text-tinta-tenue">Llamá al 9-1-1 si aparece</p>
+            <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase text-tinta-suave">Llamá al 9‑1‑1 si aparece</p>
             <div className="grid gap-2 text-[17px] leading-relaxed text-tinta-suave">
               <span>Golpe en la cabeza, pérdida de conciencia o vómitos.</span>
               <span>Dolor intenso, deformidad o imposibilidad de apoyar el pie.</span>
@@ -32,7 +32,7 @@ export function Caida() {
             Si toma anticoagulantes, consultá aunque el golpe parezca leve.
           </div>
           <div>
-            <p className="m-0 mb-2.5 text-[13px] tracking-[0.14em] uppercase text-tinta-tenue">Mientras tanto</p>
+            <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase text-tinta-suave">Mientras tanto</p>
             <p className="m-0 text-[17px] leading-relaxed text-tinta-suave">
               Retirá alfombras sueltas, mejorá la luz del pasillo y dejá el bastón siempre del mismo lado de la cama. El plan sigue con
               actividades sentadas.

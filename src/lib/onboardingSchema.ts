@@ -3,6 +3,7 @@
 // condition isn't met, `options`/`title`/`body` can depend on prior answers.
 
 import { voiceGroup, nombreConTratamiento, participanteEsRespondente, referenciaPosesiva } from "./respondentVoice";
+import { vozPropia } from "./vozPropia";
 
 export type Answers = Record<string, string | string[]>;
 
@@ -28,7 +29,7 @@ export interface Question {
   module?: string;
   title: string | ((a: Answers) => string);
   subtitle?: string | ((a: Answers) => string);
-  example?: string;
+  example?: string | ((a: Answers) => string);
   type: "single" | "multi" | "text" | "info";
   // Mobile keyboard hint for `text` questions — e.g. "tel" for a phone
   // number so the numeric keypad shows up instead of a full keyboard.
@@ -53,7 +54,7 @@ export function resolveText(value: string | ((a: Answers) => string) | undefined
 // §8.4: escala común fija para todas las preguntas AVDI (visualmente
 // consistente, reutilizada tal cual en cada pregunta del subbloque).
 const avdiScale: Option[] = [
-  { value: "independiente", label: "Lo realiza por sí mismo" },
+  { value: "independiente", label: "Lo hace sin ayuda" },
   { value: "recordatorios_supervision", label: "Lo realiza con recordatorios o supervisión" },
   { value: "ayuda_directa", label: "Necesita ayuda directa" },
   { value: "otra_persona", label: "Otra persona debe hacerlo por completo" },
@@ -63,7 +64,7 @@ const avdiScale: Option[] = [
 
 // §8.5: escala común fija para AVDB.
 const avdbScale: Option[] = [
-  { value: "independiente", label: "Lo realiza por sí mismo" },
+  { value: "independiente", label: "Lo hace sin ayuda" },
   { value: "recordatorios_supervision", label: "Necesita recordatorios o supervisión" },
   { value: "ayuda_parcial", label: "Necesita ayuda parcial" },
   { value: "otra_persona", label: "Otra persona debe hacerlo" },
@@ -120,12 +121,104 @@ function zonasLimitacionAplicable(a: Answers): boolean {
   return dolorCronico || dolorMovimiento || caidaConLesion || cirugiaReciente;
 }
 
+// Una sola pantalla de transición por bloque: el agradecimiento por lo que
+// se contó en el bloque anterior (si hay algo específico que decir) va como
+// primer párrafo de la presentación del bloque que sigue.
+function conAcuse(acuse: string | null, intro: (a: Answers) => string, a: Answers): string {
+  return acuse ? `${acuse}\n\n${intro(a)}` : intro(a);
+}
+
+function acuseSaludGeneral(a: Answers): string | null {
+  if (a.estado_diagnostico_cognitivo === "no_se") return null;
+  const propia = participanteEsRespondente(a);
+  if (a.diagnostico_cognitivo_informado === "demencia") {
+    return propia
+      ? "Gracias. Ya comprendemos mejor tu situación actual y algunos de los apoyos que pueden servirte."
+      : `Gracias. Ya comprendemos mejor la condición actual de ${nombreConTratamiento(a)} y algunos de los apoyos que puede necesitar.`;
+  }
+  if (a.estado_diagnostico_cognitivo === "no" && ["leves", "evidentes", "interfieren"].includes(a.cambio_cognitivo_sin_diagnostico as string)) {
+    return "Gracias. Los cambios que nos compartiste nos ayudarán a adaptar las actividades. IntegraMente en Casa no realiza diagnósticos, pero sí puede ofrecer recomendaciones acordes con lo que nos contaste.";
+  }
+  if (a.motivo_sin_diagnostico === "prevenir") {
+    return propia
+      ? "Gracias. Tomaremos en cuenta que tu objetivo es mantener una vida activa y cuidar tu salud cerebral."
+      : `Gracias. Tomaremos en cuenta que el objetivo de ${nombreConTratamiento(a)} es mantener una vida activa y cuidar su salud cerebral.`;
+  }
+  return "Gracias por lo que nos contaste sobre la salud general.";
+}
+
+function acuseCognicion(_a: Answers): string {
+  return "Gracias. Ya sabemos mejor qué tipo de instrucciones resultan más útiles y en qué actividades cotidianas hace falta apoyo.";
+}
+
+function acuseMovimiento(a: Answers): string {
+  const propia = participanteEsRespondente(a);
+  const alertaGrave =
+    (Array.isArray(a.consecuencias_caida) &&
+      a.consecuencias_caida.some((v) => ["fractura", "golpe_cabeza", "dolor_continua", "mayor_dificultad_caminar"].includes(v))) ||
+    ["esfuerzo_pequeno", "presentes_ahora"].includes(a.intensidad_sintomas_movimiento as string) ||
+    (Array.isArray(a.sintomas_durante_movimiento) && a.sintomas_durante_movimiento.includes("dolor_pecho"));
+  if (alertaGrave) {
+    return "Antes de incluir algunos ejercicios, vamos a tomar en cuenta la situación de salud que nos indicaste. Mientras se consulta con un profesional, el plan evitará actividades que puedan representar un riesgo.";
+  }
+  const tieneRestricciones =
+    a.restriccion_profesional_ejercicio === "si" ||
+    (Array.isArray(a.zonas_limitacion_fisica) && a.zonas_limitacion_fisica.length > 0) ||
+    (Array.isArray(a.movimientos_restringidos) && a.movimientos_restringidos.length > 0);
+  if (tieneRestricciones) {
+    return "Gracias. Tomaremos en cuenta las molestias y restricciones que nos indicaste. Solo vamos a elegir actividades compatibles con esa información y vamos a señalar cuándo conviene contar con compañía.";
+  }
+  return propia
+    ? "Gracias. Con lo que nos contaste vamos a adaptar la posición, la duración y la dificultad de tus ejercicios."
+    : "Gracias. Con lo que nos contaste vamos a adaptar la posición, la duración y la dificultad de sus ejercicios.";
+}
+
+function acuseAlimentacion(a: Answers): string {
+  const propia = participanteEsRespondente(a);
+  const alertaGrave =
+    a.cambio_apetito === "disminuido_importante" ||
+    ["si_evidente"].includes(a.perdida_peso_no_intencional as string) ||
+    (Array.isArray(a.dificultades_alimentacion) &&
+      a.dificultades_alimentacion.some((v) => ["tose", "atraganta", "alimento_no_pasa", "voz_cambia"].includes(v)) &&
+      a.valoracion_deglucion !== "si_indicaciones");
+  if (alertaGrave) {
+    return "Antes de definir algunas recomendaciones, vamos a tomar en cuenta lo que nos indicaste sobre la alimentación. Mientras se consulta con un profesional, el plan evitará sugerencias que puedan representar un riesgo.";
+  }
+  const tieneRestricciones =
+    Array.isArray(a.indicaciones_alimentarias) && a.indicaciones_alimentarias.some((v) => v !== "no_sigue" && v !== "no_se");
+  if (tieneRestricciones) {
+    return propia
+      ? "Gracias. Las recomendaciones van a respetar siempre lo que indicaron tus profesionales de salud."
+      : "Gracias. Las recomendaciones van a respetar siempre lo que indicaron sus profesionales de salud.";
+  }
+  const necesitaApoyo =
+    ["recordatorios", "ayuda_fisica_parcial", "otra_alimenta"].includes(a.apoyo_durante_alimentacion as string) ||
+    ["salta_comidas", "come_poco_rechaza", "necesita_recordatorio"].includes(a.regularidad_alimentacion as string);
+  if (necesitaApoyo) {
+    return "Gracias. Vamos a compartir recomendaciones también con quien acompaña durante las comidas.";
+  }
+  return "Gracias por lo que nos contaste sobre la alimentación.";
+}
+
+function acuseRutina(a: Answers): string | null {
+  const bajaConexion =
+    a.percepcion_compania === "solo_aislado" || ["casi_nunca", "acompanado_poco_contacto"].includes(a.frecuencia_contacto_social as string);
+  if (bajaConexion) {
+    return "Gracias por compartirnos esto. Vamos a buscar formas realistas de sumar un poco más de compañía y contacto, sin forzar cambios grandes de una vez.";
+  }
+  const pocoEstructurada = ["poco_estructurada", "cambia_mucho", "sin_actividades_definidas", "depende_otro"].includes(a.estructura_rutina_diaria as string);
+  if (pocoEstructurada) {
+    return "Gracias. Vamos a proponer 1 o 2 momentos fijos para las actividades, sin saturar la rutina.";
+  }
+  return null;
+}
+
 export const questions: Question[] = [
   // §6 Etapa 1 — Bienvenida y definición de quién responde.
   {
     id: "bienvenida",
     type: "info",
-    title: "Bienvenido a IntegraMente en Casa",
+    title: "Te damos la bienvenida a IntegraMente en Casa",
     body: "Nos alegra acompañarte. Antes de comenzar, queremos conocer un poco más sobre la persona que realizará las actividades. Esto nos permitirá preparar recomendaciones que realmente se ajusten a sus necesidades, capacidades e intereses.",
     cta: "Comenzar",
   },
@@ -175,10 +268,10 @@ export const questions: Question[] = [
     id: "tratamiento_preferido",
     module: "Conozcamos a la persona",
     type: "single",
-    title: "¿Cómo preferís que nos refiramos a él o ella?",
+    title: (a) => (participanteEsRespondente(a) ? "¿Cómo preferís que te llamemos?" : `¿Cómo preferís que nos refiramos a ${nombreConTratamiento(a)}?`),
     options: [
-      { value: "nombre_simple", label: "Nombre simple (ej. Juan)" },
-      { value: "don_dona", label: "Don-Doña + Nombre (ej. Don Juan)" },
+      { value: "nombre_simple", label: "Solo el nombre (ej. Juan)" },
+      { value: "don_dona", label: "Don o doña y el nombre (ej. don Juan)" },
       { value: "sin_tratamiento", label: "Sin tratamiento específico" },
     ],
   },
@@ -241,10 +334,10 @@ export const questions: Question[] = [
     id: "situacion_ocupacional_actual",
     module: "Conozcamos a la persona",
     type: "single",
-    title: (a) => `¿Actualmente ${nombreConTratamiento(a)} trabaja, está pensionado o realiza principalmente actividades en casa?`,
+    title: (a) => `¿Actualmente ${nombreConTratamiento(a)} trabaja, recibe una pensión o realiza principalmente actividades en casa?`,
     options: [
       { value: "trabaja", label: "Trabaja actualmente" },
-      { value: "pensionado", label: "Está pensionado o jubilado" },
+      { value: "pensionado", label: "Recibe una pensión o se jubiló" },
       { value: "hogar", label: "Se dedica principalmente al hogar" },
       { value: "voluntariado", label: "Realiza trabajo voluntario" },
       { value: "no_trabaja", label: "No trabaja actualmente" },
@@ -268,7 +361,7 @@ export const questions: Question[] = [
     type: "multi",
     title: (a) => `¿Con quién vive actualmente ${nombreConTratamiento(a)}?`,
     options: [
-      { value: "solo", label: "Vive solo" },
+      { value: "solo", label: "Vive sin compañía" },
       { value: "pareja", label: "Con su pareja" },
       { value: "familiares", label: "Con hijos u otros familiares" },
       { value: "cuidador", label: "Con una persona cuidadora" },
@@ -280,7 +373,7 @@ export const questions: Question[] = [
     id: "frecuencia_apoyo",
     module: "Conozcamos a la persona",
     type: "single",
-    title: "¿Cuenta con alguien que lo visite o le ayude con regularidad?",
+    title: "¿Cuenta con alguien que le visite o le ayude con regularidad?",
     options: [
       { value: "todos_los_dias", label: "Sí, todos los días" },
       { value: "varias_semana", label: "Sí, varias veces por semana" },
@@ -306,20 +399,12 @@ export const questions: Question[] = [
   },
 
   // §6 Etapa 3 — Transición hacia los bloques clínicos.
-  {
-    id: "transicion_bloques_clinicos",
-    type: "info",
-    title: "Antes de seguir",
-    body: (a) =>
-      `Gracias. Ya conocemos un poco mejor a ${nombreConTratamiento(a)}. Ahora te haremos algunas preguntas sobre su salud, su vida cotidiana y las actividades que disfruta. No hay respuestas correctas o incorrectas: queremos comprender qué le resulta fácil, en qué necesita apoyo y qué cosas son importantes para él o ella.`,
-    cta: "Continuar",
-  },
 
   // §7 Bloque 1 — Salud general, antecedentes médicos y cambios cognitivos.
   {
     id: "transicion_salud_general",
     type: "info",
-    title: "Su salud general",
+    title: (a) => (participanteEsRespondente(a) ? "Tu salud general" : "Su salud general"),
     body: (a) => {
       const group = voiceGroup(a);
       if (group === "propia_persona") {
@@ -422,7 +507,7 @@ export const questions: Question[] = [
     type: "single",
     title: (a) => `¿Toma ${nombreConTratamiento(a)} medicamentos de manera regular?`,
     options: [
-      { value: "solo_organiza", label: "Sí, los organiza y toma por sí mismo" },
+      { value: "solo_organiza", label: "Sí, los organiza y los toma sin ayuda" },
       { value: "recordatorios", label: "Sí, pero necesita recordatorios" },
       { value: "prepara_supervisa", label: "Sí, otra persona los prepara o supervisa" },
       { value: "administra", label: "Sí, otra persona debe administrárselos" },
@@ -452,7 +537,7 @@ export const questions: Question[] = [
     options: [
       { value: "no", label: "No" },
       { value: "si", label: "Sí" },
-      { value: "no_seguro", label: "No estoy seguro" },
+      { value: "no_seguro", label: "No tengo certeza" },
     ],
   },
   {
@@ -479,12 +564,12 @@ export const questions: Question[] = [
     module: "Salud general",
     type: "single",
     title: (a) =>
-      `Para orientarte mejor: ¿has notado que ${nombreConTratamiento(a)} está mucho más confundido, somnoliento, agitado o diferente de lo habitual desde hace pocos días?`,
+      `Para orientarte mejor: ¿has notado que ${nombreConTratamiento(a)} tiene mucha más confusión, somnolencia o agitación, o está diferente de lo habitual desde hace pocos días?`,
     applicable: (a) => a.cambio_agudo_reportado === "no_seguro",
     options: [
       { value: "si", label: "Sí" },
       { value: "no", label: "No" },
-      { value: "no_seguro", label: "Todavía no estoy seguro" },
+      { value: "no_seguro", label: "Todavía no lo sé con certeza" },
     ],
     warning: {
       when: (v) => v === "si",
@@ -513,7 +598,7 @@ export const questions: Question[] = [
     id: "diagnostico_cognitivo_informado",
     module: "Diagnóstico",
     type: "single",
-    title: "¿Cuál diagnóstico le indicó el profesional? Selecciona la opción más cercana a lo que les explicaron.",
+    title: "¿Cuál diagnóstico le indicó el profesional? Elegí la opción más cercana a lo que les explicaron.",
     applicable: (a) => a.estado_diagnostico_cognitivo === "si",
     options: [
       { value: "dcl", label: "Deterioro cognitivo leve" },
@@ -573,7 +658,7 @@ export const questions: Question[] = [
     id: "autonomia_reportada_dcl",
     module: "Diagnóstico",
     type: "single",
-    title: (a) => `Actualmente, ¿${nombreConTratamiento(a)} continúa realizando la mayoría de sus actividades cotidianas por sí mismo?`,
+    title: (a) => `Actualmente, ¿${nombreConTratamiento(a)} continúa realizando la mayoría de sus actividades cotidianas sin ayuda?`,
     applicable: (a) => a.diagnostico_cognitivo_informado === "dcl",
     options: [
       { value: "independiente", label: "Sí, mantiene independencia" },
@@ -649,7 +734,7 @@ export const questions: Question[] = [
     module: "Diagnóstico",
     type: "single",
     title: (a) =>
-      `Está bien si no conocés el diagnóstico. ¿Alguna vez ${nombreConTratamiento(a)} ha sido valorado por cambios en su memoria o pensamiento?`,
+      `Está bien si no conocés el diagnóstico. ¿Alguna vez ${nombreConTratamiento(a)} ha tenido una valoración por cambios en su memoria o pensamiento?`,
     applicable: (a) => a.estado_diagnostico_cognitivo === "no_se" || a.diagnostico_cognitivo_informado === "no_recuerdo",
     options: [
       { value: "si", label: "Sí" },
@@ -699,7 +784,7 @@ export const questions: Question[] = [
     title: (a) => `Aunque ${nombreConTratamiento(a)} no tiene un diagnóstico, ¿qué los motivó a buscar actividades para su salud cerebral?`,
     applicable: (a) => a.estado_diagnostico_cognitivo === "no",
     options: [
-      { value: "prevenir", label: "Desea prevenir y mantenerse activo" },
+      { value: "prevenir", label: "Prevenir y mantener una vida activa" },
       { value: "olvidos", label: "Ha notado algunos olvidos" },
       { value: "familia_cambios", label: "La familia ha observado cambios" },
       { value: "dificultad_atencion", label: "Dificultades de atención o concentración" },
@@ -729,9 +814,9 @@ export const questions: Question[] = [
       { value: "organizacion", label: "Organización y planificación" },
       { value: "lenguaje", label: "Lenguaje" },
       { value: "bienestar_emocional", label: "Bienestar emocional" },
-      { value: "activo_general", label: "Mantenerse activo en general" },
+      { value: "activo_general", label: "Mantener una vida activa en general" },
       { value: "habitos_neuroprotectores", label: "Hábitos neuroprotectores (ejercicio físico y cognitivo, alimentación)" },
-      { value: "no_seguro", label: "No está seguro" },
+      { value: "no_seguro", label: "Todavía no está claro" },
     ],
   },
   {
@@ -777,7 +862,7 @@ export const questions: Question[] = [
       { value: "normal", label: "Sí, resultados normales" },
       { value: "seguimiento", label: "Sí, continúa en seguimiento" },
       { value: "cita_pendiente", label: "Tiene cita pendiente" },
-      { value: "no_valorado", label: "No ha sido valorado" },
+      { value: "no_valorado", label: "No ha tenido una valoración" },
       { value: "no_se", label: "No lo sé" },
     ],
   },
@@ -832,9 +917,9 @@ export const questions: Question[] = [
       { value: "conducta", label: "Conducta" },
       { value: "movilidad", label: "Movilidad" },
       { value: "alimentacion", label: "Alimentación" },
-      { value: "prevenir", label: "Desea prevenir y mantenerse activo" },
+      { value: "prevenir", label: "Prevenir y mantener una vida activa" },
       { value: "otra", label: "Otra preocupación" },
-      { value: "no_seguro", label: "No está seguro" },
+      { value: "no_seguro", label: "Todavía no está claro" },
     ],
   },
   {
@@ -845,41 +930,16 @@ export const questions: Question[] = [
     applicable: (a) => a.preocupacion_principal === "otra",
   },
 
-  {
-    id: "transicion_cierre_bloque1",
-    type: "info",
-    title: "Gracias",
-    body: (a) => {
-      const nombre = nombreConTratamiento(a);
-      if (a.diagnostico_cognitivo_informado === "demencia") {
-        return `Gracias. Ya comprendemos mejor la condición actual de ${nombre} y algunos de los apoyos que puede necesitar. A continuación conoceremos cómo se comunica, comprende y participa en las actividades cotidianas.`;
-      }
-      if (
-        a.estado_diagnostico_cognitivo === "no" &&
-        ["leves", "evidentes", "interfieren"].includes(a.cambio_cognitivo_sin_diagnostico as string)
-      ) {
-        return "Gracias. Los cambios que nos compartiste nos ayudarán a adaptar las actividades. IntegraMente en Casa no realiza diagnósticos, pero sí puede ofrecer recomendaciones acordes con la información que nos brindaste.";
-      }
-      if (a.motivo_sin_diagnostico === "prevenir") {
-        return `Gracias. Tomaremos en cuenta que el objetivo de ${nombre} es mantenerse activo y cuidar su salud cerebral de forma preventiva.`;
-      }
-      return `Gracias. Ya conocemos mejor la salud general de ${nombre} y el motivo por el que utilizará IntegraMente en Casa. Ahora queremos comprender cómo se desenvuelve en aspectos como la memoria, la atención y la comunicación.`;
-    },
-    cta: "Continuar",
-    // La ruta SG-06 = "No lo sé" salta directamente al bloque cognitivo común
-    // (§7.9), sin pasar por este cierre — el propio COG-00 sirve de transición.
-    applicable: (a) => a.estado_diagnostico_cognitivo !== "no_se",
-  },
 
   // §8.1 Cognición y comunicación.
   {
     id: "transicion_cognicion",
     type: "info",
     title: "Memoria, atención y comunicación",
-    body: (a) =>
+    body: (a) => conAcuse(acuseSaludGeneral(a), ((a) =>
       participanteEsRespondente(a)
         ? "Ahora queremos conocer cómo te desenvolvés en actividades que requieren recordar, concentrarte, comunicarte u organizarte. No hay respuestas correctas o incorrectas. Lo importante es comprender qué te resulta fácil y en qué momentos podrías beneficiarte de apoyo."
-        : `Ahora queremos conocer cómo se desenvuelve ${nombreConTratamiento(a)} en actividades que requieren recordar, concentrarse, comunicarse u organizarse. No hay respuestas correctas o incorrectas. Queremos comprender sus fortalezas y los apoyos que pueden resultarle útiles.`,
+        : `Ahora queremos conocer cómo se desenvuelve ${nombreConTratamiento(a)} en actividades que requieren recordar, concentrarse, comunicarse u organizarse. No hay respuestas correctas o incorrectas. Queremos comprender sus fortalezas y los apoyos que pueden resultarle útiles.`), a),
     cta: "Continuar",
   },
   {
@@ -912,12 +972,12 @@ export const questions: Question[] = [
     id: "atencion_funcional",
     module: "Cognición y comunicación",
     type: "single",
-    title: "¿Cuánto tiempo puede mantenerse atento en una conversación o actividad?",
+    title: "¿Cuánto tiempo puede mantener la atención en una conversación o actividad?",
     options: [
-      { value: "sin_dificultad", label: "Se mantiene atento sin dificultad" },
+      { value: "sin_dificultad", label: "Mantiene la atención sin dificultad" },
       { value: "distrae_continua", label: "Se distrae algunas veces pero puede continuar" },
       { value: "necesita_retomar", label: "Necesita recordatorios para retomar" },
-      { value: "periodos_muy_cortos", label: "Solo se mantiene atento durante periodos muy cortos" },
+      { value: "periodos_muy_cortos", label: "Mantiene la atención solo por periodos muy cortos" },
       { value: "no_se", label: "No lo sé" },
     ],
   },
@@ -940,10 +1000,10 @@ export const questions: Question[] = [
     type: "single",
     title: "Cuando debe organizar una actividad o resolver una situación cotidiana, ¿qué apoyo necesita?",
     options: [
-      { value: "por_si_mismo", label: "Puede hacerlo por sí mismo" },
+      { value: "por_si_mismo", label: "Puede hacerlo sin ayuda" },
       { value: "con_tiempo_lista", label: "Lo logra si tiene tiempo, recordatorios o una lista" },
       { value: "necesita_opciones", label: "Necesita que le expliquen las opciones" },
-      { value: "otra_decide", label: "Otra persona debe organizar o decidir por él o ella" },
+      { value: "otra_decide", label: "Otra persona organiza o decide en su lugar" },
       { value: "no_se", label: "No lo sé" },
     ],
   },
@@ -994,9 +1054,9 @@ export const questions: Question[] = [
     example: "Elegí hasta 2 opciones.",
     maxSelect: 2,
     options: [
-      { value: "tranquilo", label: "Tranquilo y estable" },
-      { value: "preocupado", label: "Preocupado o ansioso" },
-      { value: "triste", label: "Triste o desanimado" },
+      { value: "tranquilo", label: "Con calma y estabilidad" },
+      { value: "preocupado", label: "Con preocupación o ansiedad" },
+      { value: "triste", label: "Con tristeza o desánimo" },
       { value: "irritable", label: "Irritable" },
       { value: "cambiante", label: "Emocionalmente cambiante" },
       { value: "no_se", label: "No lo sé" },
@@ -1009,7 +1069,7 @@ export const questions: Question[] = [
     title: "¿Mantiene interés por conversar, participar o realizar actividades?",
     options: [
       { value: "conserva_inicia", label: "Sí, conserva sus intereses y suele iniciar actividades" },
-      { value: "participa_si_invitan", label: "Participa cuando alguien lo invita" },
+      { value: "participa_si_invitan", label: "Participa cuando alguien le invita" },
       { value: "perdido_interes_varias", label: "Ha perdido interés en varias actividades" },
       { value: "casi_sin_iniciativa", label: "Casi no muestra iniciativa ni interés" },
       { value: "no_se", label: "No lo sé" },
@@ -1041,9 +1101,9 @@ export const questions: Question[] = [
     applicable: (a) =>
       Array.isArray(a.patron_sueno) && a.patron_sueno.some((v) => v !== "duerme_bien" && v !== "no_se"),
     options: [
-      { value: "no_afecta", label: "No parecen afectarlo" },
-      { value: "algunas_veces", label: "Lo afectan algunas veces" },
-      { value: "con_frecuencia", label: "Lo afectan con frecuencia" },
+      { value: "no_afecta", label: "No parecen afectarle" },
+      { value: "algunas_veces", label: "Le afectan algunas veces" },
+      { value: "con_frecuencia", label: "Le afectan con frecuencia" },
       { value: "no_se", label: "No lo sé" },
     ],
   },
@@ -1065,7 +1125,7 @@ export const questions: Question[] = [
     applicable: condConductualAplicable,
     exclusive: ["ninguno", "prefiero_no_responder", "no_se"],
     options: [
-      { value: "agitacion", label: "Se muestra más agitado o inquieto" },
+      { value: "agitacion", label: "Muestra más agitación o inquietud" },
       { value: "irritabilidad", label: "Se irrita o enoja con facilidad" },
       { value: "resistencia_cuidados", label: "Se resiste a algunas actividades o cuidados" },
       { value: "deambulacion", label: "Camina sin rumbo o intenta salir de casa" },
@@ -1251,24 +1311,16 @@ export const questions: Question[] = [
     ],
   },
 
-  {
-    id: "transicion_cierre_bloque2",
-    type: "info",
-    title: "Gracias",
-    body: (a) =>
-      `Gracias. Ya comprendemos mejor cómo se comunica ${nombreConTratamiento(a)}, qué tipo de instrucciones le resultan más útiles y en cuáles actividades cotidianas puede necesitar apoyo. Ahora queremos conocer cómo se mueve y qué actividades físicas puede realizar con seguridad.`,
-    cta: "Continuar",
-  },
 
   // §9 Bloque 3 — Movimiento, ejercicio y seguridad física.
   {
     id: "transicion_movimiento",
     type: "info",
     title: "Movimiento y seguridad",
-    body: (a) =>
+    body: (a) => conAcuse(acuseCognicion(a), ((a) =>
       participanteEsRespondente(a)
         ? "Ahora queremos conocer cómo te movés y qué actividades físicas realizás. Esto nos ayudará a seleccionar ejercicios cómodos, útiles y seguros para vos."
-        : `Ahora queremos conocer cómo se mueve ${nombreConTratamiento(a)} y qué actividades físicas realiza. Esto nos ayudará a seleccionar ejercicios adecuados a sus capacidades y condiciones de seguridad.`,
+        : `Ahora queremos conocer cómo se mueve ${nombreConTratamiento(a)} y qué actividades físicas realiza. Esto nos ayudará a seleccionar ejercicios adecuados a sus capacidades y condiciones de seguridad.`), a),
     cta: "Continuar",
   },
   {
@@ -1280,7 +1332,7 @@ export const questions: Question[] = [
       { value: "sin_ayuda", label: "Camina sin ayuda" },
       { value: "baston", label: "Camina con bastón" },
       { value: "andadera", label: "Camina con andadera" },
-      { value: "acompanado", label: "Camina si otra persona lo acompaña o sostiene" },
+      { value: "acompanado", label: "Camina si otra persona le acompaña o le sostiene" },
       { value: "silla_ruedas", label: "Se moviliza principalmente en silla de ruedas" },
       { value: "cama", label: "Permanece la mayor parte en cama" },
       { value: "no_se", label: "No lo sé" },
@@ -1295,7 +1347,7 @@ export const questions: Question[] = [
     options: [
       { value: "sale_camina_sin_ayuda", label: "Sale y camina sin ayuda" },
       { value: "sale_baston_andadera", label: "Sale con bastón o andadera" },
-      { value: "necesita_acompanado", label: "Necesita ir acompañado" },
+      { value: "necesita_acompanado", label: "Necesita compañía para salir" },
       { value: "distancias_cortas", label: "Solo camina distancias cortas" },
       { value: "no_sale", label: "Generalmente no sale" },
       { value: "no_se", label: "No lo sé" },
@@ -1310,7 +1362,7 @@ export const questions: Question[] = [
       { value: "sin_manos", label: "Sí, sin usar las manos" },
       { value: "apoyandose", label: "Sí, apoyándose en brazos de la silla o mueble" },
       { value: "supervision", label: "Necesita supervisión o ayuda mínima" },
-      { value: "ayuda_fisica", label: "Necesita que otra persona lo levante" },
+      { value: "ayuda_fisica", label: "Necesita que otra persona le ayude a levantarse" },
       { value: "no_logra", label: "No logra hacerlo" },
       { value: "no_se", label: "No lo sé" },
     ],
@@ -1320,14 +1372,17 @@ export const questions: Question[] = [
     module: "Movimiento y seguridad",
     type: "single",
     title: (a) => `Cuando está de pie, ¿cómo es el equilibrio de ${nombreConTratamiento(a)}?`,
+    // De lo más firme a lo menos: se elige lo más difícil que logra, así
+    // las opciones no se superponen (los valores no cambian).
+    subtitle: "Elegí lo más difícil que logra hacer con seguridad.",
     applicable: (a) => a.movilidad_dentro_casa !== "silla_ruedas" && a.movilidad_dentro_casa !== "cama",
     options: [
-      { value: "estable_sin_apoyo", label: "Estable sin apoyo" },
-      { value: "estable_apoyo_cerca", label: "Estable con apoyo cerca" },
-      { value: "pie_delante_otro", label: "Estable y puede colocar un pie delante del otro" },
-      { value: "pies_juntos_ojos_cerrados", label: "Estable con pies juntos y ojos cerrados por 10s" },
+      { value: "pies_juntos_ojos_cerrados", label: "Mantiene el equilibrio con los pies juntos y los ojos cerrados unos 10 segundos" },
+      { value: "pie_delante_otro", label: "Mantiene el equilibrio con un pie delante del otro" },
+      { value: "estable_sin_apoyo", label: "Mantiene el equilibrio de pie, sin apoyarse" },
+      { value: "estable_apoyo_cerca", label: "Mantiene el equilibrio si tiene un apoyo cerca" },
       { value: "pierde_a_veces", label: "Pierde el equilibrio algunas veces" },
-      { value: "necesita_sostenido", label: "Necesita que otra persona lo sostenga" },
+      { value: "necesita_sostenido", label: "Necesita que otra persona le sostenga" },
       { value: "no_puede_pie", label: "No puede mantenerse de pie" },
       { value: "no_se", label: "No lo sé" },
     ],
@@ -1336,13 +1391,13 @@ export const questions: Question[] = [
     id: "control_postural_sentado",
     module: "Movimiento y seguridad",
     type: "single",
-    title: (a) => `Cuando está sentado, ¿${nombreConTratamiento(a)} puede mantener el cuerpo estable?`,
+    title: (a) => `Al estar en una silla, ¿${nombreConTratamiento(a)} puede mantener el cuerpo estable?`,
     applicable: (a) => a.movilidad_dentro_casa === "silla_ruedas" || a.movilidad_dentro_casa === "cama",
     options: [
       { value: "sin_apoyo", label: "Sí, sin apoyo" },
       { value: "respaldo_apoyabrazos", label: "Necesita respaldo o apoyabrazos" },
       { value: "tiende_inclinarse", label: "Tiende a inclinarse o perder la postura" },
-      { value: "necesita_acomodo", label: "Necesita que otra persona lo acomode" },
+      { value: "necesita_acomodo", label: "Necesita que otra persona le acomode" },
       { value: "no_se", label: "No lo sé" },
     ],
   },
@@ -1350,7 +1405,7 @@ export const questions: Question[] = [
     id: "movilidad_extremidades",
     module: "Movimiento y seguridad",
     type: "single",
-    title: "Mientras está sentado o acostado, ¿puede mover los brazos y las piernas?",
+    title: "En una silla o en la cama, ¿puede mover los brazos y las piernas?",
     applicable: (a) => a.movilidad_dentro_casa === "silla_ruedas" || a.movilidad_dentro_casa === "cama",
     options: [
       { value: "facilidad", label: "Sí, con facilidad" },
@@ -1524,12 +1579,12 @@ export const questions: Question[] = [
     id: "duracion_actividad_fisica",
     module: "Movimiento y seguridad",
     type: "single",
-    title: "Cuando realiza actividad física, ¿cuánto tiempo suele mantenerse activo?",
+    title: "Cuando realiza actividad física, ¿cuánto tiempo suele mantener la actividad?",
     applicable: (a) => typeof a.frecuencia_actividad_fisica === "string" && a.frecuencia_actividad_fisica !== "ningun_dia",
     options: [
       { value: "menos_10", label: "Menos de 10 min" },
-      { value: "10_20", label: "10-20 min" },
-      { value: "20_30", label: "20-30 min" },
+      { value: "10_20", label: "De 10 a 20 min" },
+      { value: "20_30", label: "De 20 a 30 min" },
       { value: "mas_30", label: "Más de 30 min" },
       { value: "depende_dia", label: "Depende mucho del día" },
       { value: "no_se", label: "No lo sé" },
@@ -1543,7 +1598,7 @@ export const questions: Question[] = [
     options: [
       { value: "caminar", label: "Caminar" },
       { value: "bailar", label: "Bailar" },
-      { value: "ejercicios_sentado", label: "Ejercicios sentado" },
+      { value: "ejercicios_sentado", label: "Ejercicios en silla" },
       { value: "estiramientos", label: "Estiramientos" },
       { value: "fuerza", label: "Ejercicios de fuerza" },
       { value: "yoga_respiracion", label: "Yoga o respiración y movimiento" },
@@ -1564,36 +1619,11 @@ export const questions: Question[] = [
     title: (a) => `¿Cómo se siente ${nombreConTratamiento(a)} ante la idea de realizar actividades de movimiento?`,
     options: [
       { value: "le_gusta_participa", label: "Le gusta y suele participar" },
-      { value: "participa_si_invitan", label: "Participa si alguien lo invita" },
+      { value: "participa_si_invitan", label: "Participa si alguien le invita" },
       { value: "poca_motivacion", label: "Tiene poca motivación" },
       { value: "temor_caerse", label: "Siente temor de caerse o lastimarse" },
       { value: "rechaza", label: "Suele rechazar este tipo de actividades" },
     ],
-  },
-  {
-    id: "transicion_cierre_bloque3",
-    type: "info",
-    title: "Gracias",
-    body: (a) => {
-      const nombre = nombreConTratamiento(a);
-      const alertaGrave =
-        (Array.isArray(a.consecuencias_caida) &&
-          a.consecuencias_caida.some((v) => ["fractura", "golpe_cabeza", "dolor_continua", "mayor_dificultad_caminar"].includes(v))) ||
-        ["esfuerzo_pequeno", "presentes_ahora"].includes(a.intensidad_sintomas_movimiento as string) ||
-        (Array.isArray(a.sintomas_durante_movimiento) && a.sintomas_durante_movimiento.includes("dolor_pecho"));
-      if (alertaGrave) {
-        return "Antes de incluir algunos ejercicios, necesitaremos tomar en cuenta la situación de salud que nos indicaste. Mientras se consulta con un profesional, el plan evitará actividades que puedan representar un riesgo.";
-      }
-      const tieneRestricciones =
-        a.restriccion_profesional_ejercicio === "si" ||
-        (Array.isArray(a.zonas_limitacion_fisica) && a.zonas_limitacion_fisica.length > 0) ||
-        (Array.isArray(a.movimientos_restringidos) && a.movimientos_restringidos.length > 0);
-      if (tieneRestricciones) {
-        return "Gracias. Tomaremos en cuenta las molestias y restricciones que nos indicaste. Seleccionaremos únicamente actividades compatibles con esta información y señalaremos cuándo es recomendable contar con acompañamiento.";
-      }
-      return `Gracias. Ya conocemos mejor cómo se mueve ${nombre}, qué actividades disfruta y qué apoyos necesita para realizarlas con seguridad. Utilizaremos esta información para adaptar la posición, la duración y la dificultad de sus ejercicios.`;
-    },
-    cta: "Continuar",
   },
 
   // §10 Bloque 4 — Alimentación, hidratación y condiciones nutricionales.
@@ -1601,12 +1631,12 @@ export const questions: Question[] = [
     id: "transicion_nutricion",
     type: "info",
     title: "Alimentación e hidratación",
-    body: (a) => {
+    body: (a) => conAcuse(acuseMovimiento(a), ((a) => {
       const intro = participanteEsRespondente(a)
         ? "Ahora queremos conocer un poco sobre tu alimentación e hidratación. Esta información nos ayudará a ofrecerte recomendaciones generales que se ajusten mejor a tus hábitos y condiciones de salud."
         : `Ahora queremos conocer un poco sobre la alimentación e hidratación de ${nombreConTratamiento(a)}. Esta información nos ayudará a ofrecer recomendaciones generales que se ajusten mejor a sus hábitos, necesidades y condiciones de salud.`;
       return `${intro} IntegraMente en Casa no sustituye una valoración nutricional ni modifica dietas indicadas por profesionales.`;
-    },
+    }), a),
     cta: "Continuar",
   },
   {
@@ -1775,11 +1805,11 @@ export const questions: Question[] = [
     type: "single",
     title: (a) => `¿Qué apoyo necesita ${nombreConTratamiento(a)} para alimentarse?`,
     options: [
-      { value: "independiente", label: "Elige, sirve y come por sí mismo" },
-      { value: "otra_prepara", label: "Come por sí mismo pero otra persona prepara o sirve" },
+      { value: "independiente", label: "Elige, sirve y come sin ayuda" },
+      { value: "otra_prepara", label: "Come sin ayuda, pero otra persona prepara o sirve" },
       { value: "recordatorios", label: "Necesita recordatorios o supervisión" },
       { value: "ayuda_fisica_parcial", label: "Necesita ayuda física durante parte de la comida" },
-      { value: "otra_alimenta", label: "Otra persona debe alimentarlo" },
+      { value: "otra_alimenta", label: "Otra persona debe darle de comer" },
       { value: "no_se", label: "No lo sé" },
     ],
   },
@@ -1844,46 +1874,16 @@ export const questions: Question[] = [
     title: "Contanos cuál otra preparación disfruta.",
     applicable: (a) => Array.isArray(a.preferencias_alimentarias) && a.preferencias_alimentarias.includes("otra"),
   },
-  {
-    id: "transicion_cierre_bloque4",
-    type: "info",
-    title: "Gracias",
-    body: (a) => {
-      const nombre = nombreConTratamiento(a);
-      const alertaGrave =
-        a.cambio_apetito === "disminuido_importante" ||
-        ["si_evidente"].includes(a.perdida_peso_no_intencional as string) ||
-        (Array.isArray(a.dificultades_alimentacion) &&
-          a.dificultades_alimentacion.some((v) => ["tose", "atraganta", "alimento_no_pasa", "voz_cambia"].includes(v)) &&
-          a.valoracion_deglucion !== "si_indicaciones");
-      if (alertaGrave) {
-        return "Antes de definir algunas recomendaciones, necesitaremos tomar en cuenta la situación que nos indicaste sobre su alimentación. Mientras se consulta con un profesional, el plan evitará sugerencias que puedan representar un riesgo.";
-      }
-      const tieneRestricciones =
-        Array.isArray(a.indicaciones_alimentarias) && a.indicaciones_alimentarias.some((v) => v !== "no_sigue" && v !== "no_se");
-      if (tieneRestricciones) {
-        return "Gracias. Tomaremos en cuenta las indicaciones alimentarias que nos compartiste. Las recomendaciones respetarán siempre lo indicado por sus profesionales de salud.";
-      }
-      const necesitaApoyo =
-        ["recordatorios", "ayuda_fisica_parcial", "otra_alimenta"].includes(a.apoyo_durante_alimentacion as string) ||
-        ["salta_comidas", "come_poco_rechaza", "necesita_recordatorio"].includes(a.regularidad_alimentacion as string);
-      if (necesitaApoyo) {
-        return `Gracias. Ya conocemos mejor los hábitos de alimentación de ${nombre} y el apoyo que puede necesitar. Compartiremos recomendaciones también con quien le acompaña durante las comidas.`;
-      }
-      return `Gracias. Ya conocemos mejor los hábitos de alimentación e hidratación de ${nombre}. Ahora queremos conocer un poco sobre su vida social, sus rutinas y las actividades que disfruta.`;
-    },
-    cta: "Continuar",
-  },
 
   // §11 Bloque 5 — Vida social, estimulación y rutina.
   {
     id: "transicion_rutina",
     type: "info",
     title: "Rutina y vida social",
-    body: (a) =>
+    body: (a) => conAcuse(acuseAlimentacion(a), ((a) =>
       participanteEsRespondente(a)
         ? "Ahora queremos conocer cómo es tu rutina, con qué frecuencia compartís con otras personas y qué actividades realizás durante la semana. Una vida activa y significativa puede incluir muchas cosas: conversar, ayudar en casa, aprender, salir, escuchar música o participar en la comunidad."
-        : `Ahora queremos conocer cómo es la rutina de ${nombreConTratamiento(a)}, con qué frecuencia comparte con otras personas y qué actividades realiza durante la semana. Esto nos ayudará a preparar un plan que se ajuste a su realidad y no únicamente a sus dificultades.`,
+        : `Ahora queremos conocer cómo es la rutina de ${nombreConTratamiento(a)}, con qué frecuencia comparte con otras personas y qué actividades realiza durante la semana. Esto nos ayudará a preparar un plan que se ajuste a su realidad y no únicamente a sus dificultades.`), a),
     cta: "Continuar",
   },
   {
@@ -1896,7 +1896,7 @@ export const questions: Question[] = [
       { value: "varias_semana", label: "Varias veces por semana" },
       { value: "algunas_mes", label: "Algunas veces al mes" },
       { value: "casi_nunca", label: "Casi nunca" },
-      { value: "acompanado_poco_contacto", label: "Vive acompañado pero conversa o comparte poco" },
+      { value: "acompanado_poco_contacto", label: "Vive con otras personas, pero conversa o comparte poco" },
       { value: "no_se", label: "No lo sé" },
     ],
   },
@@ -1907,12 +1907,12 @@ export const questions: Question[] = [
     title: (a) =>
       participanteEsRespondente(a)
         ? "¿Sentís que tenés suficiente compañía y contacto con otras personas?"
-        : `¿${nombreConTratamiento(a)} parece sentirse acompañado y satisfecho con el contacto que tiene con otras personas?`,
+        : `¿${nombreConTratamiento(a)} parece sentirse bien con la compañía y el contacto que tiene con otras personas?`,
     options: [
-      { value: "satisfecho", label: "Sí, parece satisfecho" },
+      { value: "satisfecho", label: "Sí, parece sentirse bien así" },
       { value: "quisiera_mas", label: "Algunas veces quisiera compartir más" },
-      { value: "solo_aislado", label: "Con frecuencia se siente solo o aislado" },
-      { value: "prefiere_solo", label: "Prefiere estar solo y parece sentirse bien así" },
+      { value: "solo_aislado", label: "Con frecuencia siente soledad o aislamiento" },
+      { value: "prefiere_solo", label: "Prefiere estar a solas y parece sentirse bien así" },
       { value: "no_logra_expresar", label: "No logra expresar cómo se siente" },
       { value: "no_se", label: "No lo sé" },
     ],
@@ -1937,7 +1937,7 @@ export const questions: Question[] = [
     type: "single",
     title: "Cuando realiza este tipo de actividades, ¿cómo suele participar?",
     options: [
-      { value: "inicia_por_si_mismo", label: "Las inicia y realiza por sí mismo" },
+      { value: "inicia_por_si_mismo", label: "Las inicia y realiza sin ayuda" },
       { value: "si_se_propone", label: "Participa si alguien se las propone" },
       { value: "necesita_acompanamiento", label: "Necesita acompañamiento para mantener la actividad" },
       { value: "se_cansa_pierde_interes", label: "Se cansa o pierde el interés rápidamente" },
@@ -2023,7 +2023,7 @@ export const questions: Question[] = [
       { value: "miedo_caerse", label: "Miedo de caerse" },
       { value: "problemas_salud", label: "Problemas de salud" },
       { value: "desorientacion_acompanamiento", label: "Se desorienta o necesita acompañamiento" },
-      { value: "sin_quien_acompane", label: "No tiene quién lo acompañe" },
+      { value: "sin_quien_acompane", label: "No tiene quién le acompañe" },
       { value: "falta_transporte", label: "Falta de transporte" },
       { value: "ansiedad_inseguridad", label: "Ansiedad o inseguridad" },
       { value: "perdio_interes", label: "Ha perdido el interés" },
@@ -2066,27 +2066,6 @@ export const questions: Question[] = [
       { value: "no_se", label: "No lo sé" },
     ],
   },
-  {
-    id: "transicion_cierre_bloque5",
-    type: "info",
-    title: "Gracias",
-    body: (a) => {
-      const nombre = nombreConTratamiento(a);
-      const bajaConexion =
-        a.percepcion_compania === "solo_aislado" ||
-        ["casi_nunca", "acompanado_poco_contacto"].includes(a.frecuencia_contacto_social as string);
-      if (bajaConexion) {
-        return `Gracias por compartirnos esto. Buscaremos formas realistas de acercar a ${nombre} a un poco más de compañía y contacto, sin forzar cambios grandes de una vez.`;
-      }
-      const pocoEstructurada =
-        ["poco_estructurada", "cambia_mucho", "sin_actividades_definidas", "depende_otro"].includes(a.estructura_rutina_diaria as string);
-      if (pocoEstructurada) {
-        return `Gracias. Ya conocemos mejor cómo es el día a día de ${nombre}. Propondremos 1 o 2 momentos fijos para incorporar actividades, sin saturar su rutina.`;
-      }
-      return `Gracias. Ya conocemos mejor la rutina y la vida social de ${nombre}. Para terminar, queremos conocer un poco sobre sus gustos e intereses.`;
-    },
-    cta: "Continuar",
-  },
 
   // §12 Bloque final — Intereses, pasatiempos e historia significativa.
   // RES-00/RES-01/cierre (§13) viven en una página dedicada
@@ -2097,10 +2076,10 @@ export const questions: Question[] = [
     id: "transicion_intereses",
     type: "info",
     title: "Gustos e intereses",
-    body: (a) =>
+    body: (a) => conAcuse(acuseRutina(a), ((a) =>
       participanteEsRespondente(a)
         ? "Para terminar, queremos conocer un poco sobre las cosas que disfrutás y que han sido importantes en tu vida. Esto nos ayudará a preparar actividades que realmente tengan sentido para vos."
-        : `Ya casi terminamos. Queremos conocer un poco sobre las cosas que disfruta ${nombreConTratamiento(a)} y que han sido importantes en su vida. Esto nos ayudará a preparar actividades cercanas a sus gustos y experiencias.`,
+        : `Ya casi terminamos. Queremos conocer un poco sobre las cosas que disfruta ${nombreConTratamiento(a)} y que han sido importantes en su vida. Esto nos ayudará a preparar actividades cercanas a sus gustos y experiencias.`), a),
     cta: "Continuar",
   },
   {
@@ -2201,6 +2180,34 @@ export const questions: Question[] = [
     ],
   },
 ];
+
+// Voz propia (vozPropia.ts): si la persona responde por sí misma, cada
+// texto le habla de vos y las opciones van en primera persona. Los valores
+// no cambian.
+function aplicarVozPropia(lista: Question[]) {
+  type Texto = string | ((a: Answers) => string) | undefined;
+  const elegir = (propio: string | undefined, original: Texto): Texto => {
+    if (propio === undefined) return original;
+    return (a: Answers) => (participanteEsRespondente(a) ? propio : (resolveText(original, a) ?? ""));
+  };
+  for (const q of lista) {
+    const v = vozPropia[q.id];
+    if (!v) continue;
+    q.title = elegir(v.title, q.title) as Question["title"];
+    q.subtitle = elegir(v.subtitle, q.subtitle);
+    q.example = elegir(v.example, q.example);
+    q.body = elegir(v.body, q.body);
+    if (v.options && q.options) {
+      const original = q.options;
+      const propias = v.options;
+      q.options = (a: Answers) => {
+        const base = typeof original === "function" ? original(a) : original;
+        return participanteEsRespondente(a) ? base.map((o) => ({ ...o, label: propias[o.value] ?? o.label })) : base;
+      };
+    }
+  }
+}
+aplicarVozPropia(questions);
 
 export function applicableQuestions(a: Answers): Question[] {
   return questions.filter((q) => !q.applicable || q.applicable(a));

@@ -84,7 +84,7 @@ export function PreferenciasAvisos() {
   return (
     <section className="grid gap-3">
       <div className="grid gap-2">
-        <p className="m-0 text-[15px] font-semibold text-tinta">Dónde recibís los recordatorios</p>
+        <p className="m-0 text-base font-semibold text-tinta">Dónde recibís los recordatorios</p>
         <PillToggle
           value={prefs.canal}
           onChange={(v) => guardar({ ...prefs, canal: v })}
@@ -93,7 +93,7 @@ export function PreferenciasAvisos() {
             { value: "whatsapp", label: "Por WhatsApp" },
           ]}
         />
-        <p className="m-0 text-[13px] leading-relaxed text-tinta-tenue">
+        <p className="m-0 text-base leading-relaxed text-tinta-tenue">
           {enApp
             ? "Te llegan a este teléfono. Si en unos días no abrís la app, vuelven por WhatsApp."
             : "Te llegan solo por WhatsApp; la app no avisa."}
@@ -128,7 +128,7 @@ export function PreferenciasAvisos() {
           onChange={(v) => guardarParticipante(p.patient_id, v)}
         />
       ))}
-      {error && <p className="m-0 text-[13.5px] text-alerta-texto">{error}</p>}
+      {error && <p className="m-0 text-base text-alerta-texto">{error}</p>}
     </section>
   );
 }
@@ -138,8 +138,8 @@ function Fila({ titulo, detalle, checked, onChange, children }: { titulo: string
     <div className="rounded-2xl border border-borde p-4.5">
       <label className="flex items-start justify-between gap-4 cursor-pointer">
         <span>
-          <span className="block text-[15px] font-semibold text-tinta">{titulo}</span>
-          <span className="block mt-0.5 text-[13.5px] leading-relaxed text-tinta-tenue">{detalle}</span>
+          <span className="block text-base font-semibold text-tinta">{titulo}</span>
+          <span className="block mt-0.5 text-base leading-relaxed text-tinta-tenue">{detalle}</span>
         </span>
         <span className="relative shrink-0 mt-0.5">
           <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />

@@ -49,7 +49,7 @@ export const legalContent: Record<"condiciones" | "privacidad" | "emergencias", 
         heading: "1. Qué es el servicio",
         body: [
           "IntegraMente en Casa es un programa de estimulación cognitiva, física y funcional en el hogar para personas mayores, con contenido educativo, actividades guiadas, un plan semanal y, según el programa contratado, acompañamiento de un equipo profesional.",
-          "No es un servicio de diagnóstico ni de emergencias. No sustituye la consulta médica, la valoración neuropsicológica presencial ni ningún tratamiento. No indica, cambia ni suspende medicamentos. Ante una urgencia, llamá al 9-1-1.",
+          "No es un servicio de diagnóstico ni de emergencias. No sustituye la consulta médica, la valoración neuropsicológica presencial ni ningún tratamiento. No indica, cambia ni suspende medicamentos. Ante una urgencia, llamá al 9‑1‑1.",
           "Las clasificaciones y sugerencias que muestra la plataforma (por ejemplo, el nivel de las actividades) son herramientas de apoyo para el equipo profesional, que es quien decide. No son un diagnóstico.",
         ],
       },
@@ -215,18 +215,18 @@ export const legalContent: Record<"condiciones" | "privacidad" | "emergencias", 
     sections: [
       {
         heading: "Riesgo inmediato",
-        body: ["Llamá al 9-1-1 ante cualquier emergencia médica, caída con signos de alarma, o riesgo inmediato para la persona."],
+        body: ["Llamá al 9‑1‑1 ante cualquier emergencia médica, caída con signos de alarma, o riesgo inmediato para la persona."],
       },
       {
         heading: "Crisis emocional",
         body: [
-          "1322 · Aquí Estoy — línea de apoyo emocional en crisis, gratuita y disponible las 24 horas en Costa Rica.",
+          "1322 · Aquí Estoy: línea de apoyo emocional en crisis, gratuita y disponible las 24 horas en Costa Rica.",
         ],
       },
       {
         heading: "Maltrato o abandono",
         body: [
-          "CONAPAM (Consejo Nacional de la Persona Adulta Mayor) — línea de denuncia y orientación para personas adultas mayores en Costa Rica.",
+          "CONAPAM (Consejo Nacional de la Persona Adulta Mayor): línea de denuncia y orientación para personas adultas mayores en Costa Rica.",
         ],
       },
       {

@@ -19,7 +19,7 @@ function Contador({ n, activo }: { n: number; activo: boolean }) {
   return (
     <span
       aria-label={`${n} pendientes`}
-      className={`ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full inline-flex items-center justify-center text-[12px] font-bold ${activo ? "bg-tinta text-white" : "bg-mostaza-vital text-tinta"}`}
+      className={`ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full inline-flex items-center justify-center text-base font-bold ${activo ? "bg-tinta text-white" : "bg-mostaza-vital text-tinta"}`}
     >
       {n}
     </span>
@@ -134,7 +134,7 @@ export function ProfesionalNav() {
             <Link
               key={item.to}
               to={item.to}
-              className={`flex items-center gap-3 px-3.5 py-3 rounded-xl font-sans text-[15px] font-semibold ${
+              className={`flex items-center gap-3 px-3.5 py-3 rounded-xl font-sans text-base font-semibold ${
                 active ? "bg-campo text-tinta" : "text-tinta-tenue hover:bg-campo/60 hover:text-tinta"
               }`}
             >
@@ -154,7 +154,7 @@ export function ProfesionalNav() {
             <Link
               key={item.to}
               to={item.to}
-              className={`inline-flex items-center gap-2 shrink-0 px-4 py-2 rounded-full font-sans text-[14px] font-semibold whitespace-nowrap ${
+              className={`inline-flex items-center gap-2 shrink-0 px-4 py-2 rounded-full font-sans text-base font-semibold whitespace-nowrap ${
                 active ? "bg-tinta text-white" : "bg-campo text-tinta-tenue"
               }`}
             >

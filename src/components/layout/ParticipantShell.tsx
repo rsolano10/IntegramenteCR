@@ -138,6 +138,7 @@ function AvatarMenu() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Tu cuenta"
+        data-tour="cuenta"
         className="w-12 h-12 rounded-full overflow-hidden border-2 border-white shrink-0 cursor-pointer"
       >
         {foto_url ? (
@@ -163,7 +164,7 @@ function AvatarMenu() {
             <BigActionButton variant="caution" size="md" disabled={uploading} onClick={() => fileRef.current?.click()}>
               {uploading ? "Subiendo…" : "Cambiar foto"}
             </BigActionButton>
-            {error && <p className="m-0 text-[15px] text-alerta-texto">{error}</p>}
+            {error && <p className="m-0 text-lg text-alerta-texto">{error}</p>}
             <BigActionButton
               variant="secondary"
               size="md"
@@ -196,7 +197,7 @@ function AvatarMenu() {
           </button>
           <p className="m-0 mb-4 text-[20px] leading-relaxed text-tinta">¿Cómo querés que te llamemos?</p>
           <input type="text" value={nombreValue} onChange={(e) => setNombreValue(e.target.value)} className={`${bigInputClass} mb-4`} />
-          {error && <p className="m-0 mb-4 text-[15px] text-alerta-texto">{error}</p>}
+          {error && <p className="m-0 mb-4 text-lg text-alerta-texto">{error}</p>}
           <BigActionButton variant="principal" disabled={savingNombre || !nombreValue.trim()} onClick={saveNombre}>
             {savingNombre ? "Guardando…" : "Guardar"}
           </BigActionButton>
@@ -215,7 +216,7 @@ function AvatarMenu() {
             <PasswordRequirements password={newPw} />
             <input type="password" placeholder="Confirmar nueva contraseña" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} className={bigInputClass} />
           </div>
-          {pwError && <p className="m-0 mb-4 text-[15px] text-alerta-texto">{pwError}</p>}
+          {pwError && <p className="m-0 mb-4 text-lg text-alerta-texto">{pwError}</p>}
           <BigActionButton variant="principal" disabled={pwLoading || !currentPw || !newPw || !confirmPw} onClick={submitPassword}>
             {pwLoading ? "Guardando…" : "Guardar contraseña"}
           </BigActionButton>
@@ -246,7 +247,9 @@ export function ParticipantShell() {
   const { data: myPatient } = useMyPatient();
   const rechazada = myPatient?.estado_cuenta === "rechazada";
   const pendiente = rechazada || (myPatient?.plan_status === "pendiente" && !myPatient?.tiene_plan_visible);
-  const nombre = session.status === "authed" ? session.profile.nombre.split(" ")[0] : "";
+  // El nombre que dio en el cuestionario (el de la ficha); el de la cuenta
+  // puede ser genérico («Participante») si la creó otra persona.
+  const nombre = (myPatient?.nombre?.trim() || (session.status === "authed" ? session.profile.nombre : "")).split(" ")[0];
   // The tour describes the activities screen — wait until there is one.
   const tour = useProductTour(!!myPatient && !pendiente);
   // El saludo solo en Hoy: en una actividad o en la ayuda, lo importante

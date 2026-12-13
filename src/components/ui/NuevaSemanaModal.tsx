@@ -59,23 +59,23 @@ function NuevaSemanaApp({
   return (
     <Modal onClose={cerrar}>
       <CampanaIlustracion />
-      <p className="m-0 mb-1 text-[12px] tracking-[0.14em] uppercase text-verde-profundo font-semibold">Semana nueva</p>
+      <p className="m-0 mb-1 text-[14px] tracking-[0.14em] uppercase text-verde-profundo font-semibold">Semana nueva</p>
       <h2 className="font-serif font-normal text-[26px] leading-tight m-0 mb-2">La semana de {patientNombre.split(" ")[0]} ya está lista</h2>
-      <p className="m-0 mb-5 text-[15px] leading-relaxed text-tinta-suave">
+      <p className="m-0 mb-5 text-base leading-relaxed text-tinta-suave">
         {texto} ¿Te avisamos en este teléfono? A la hora de cada actividad, con un resumen en la mañana y lo que hay que preparar en la noche.
       </p>
       {resultado === "activos" ? (
         <>
           <div className="rounded-2xl bg-fila-fria border border-borde-suave p-4 mb-4">
-            <p className="m-0 text-[15px] font-semibold text-semaforo-verde-texto">✓ Listo</p>
-            <p className="m-0 mt-0.5 text-[14px] text-tinta-suave">Te vamos a avisar a la hora de cada actividad, también en las próximas semanas.</p>
+            <p className="m-0 text-base font-semibold text-semaforo-verde-texto">✓ Listo</p>
+            <p className="m-0 mt-0.5 text-base text-tinta-suave">Te vamos a avisar a la hora de cada actividad, también en las próximas semanas.</p>
           </div>
           <Button variant="principal" fullWidth onClick={cerrar}>Ver la semana</Button>
         </>
       ) : resultado === "bloqueados" || resultado === "sin-pedir" ? (
         <>
           <div className="rounded-2xl bg-campo border border-borde-suave p-4 mb-4">
-            <p className="m-0 text-[14px] leading-relaxed text-tinta-suave">
+            <p className="m-0 text-base leading-relaxed text-tinta-suave">
               Quedaron apagados. Si cambiás de idea, activalos en Ajustes del teléfono → IntegraMente → Notificaciones.
             </p>
           </div>
@@ -97,7 +97,7 @@ function NuevaSemanaApp({
           <Button variant="secondary" fullWidth onClick={cerrar}>
             Ahora no
           </Button>
-          <p className="m-0 mt-1 text-center text-[13px] text-tinta-tenue">Podés cambiarlo cuando quieras en Mi cuenta → Avisos.</p>
+          <p className="m-0 mt-1 text-center text-base text-tinta-tenue">Podés cambiarlo cuando quieras en Mi cuenta → Avisos.</p>
         </div>
       )}
     </Modal>
@@ -142,17 +142,17 @@ function NuevaSemanaWeb({
   return (
     <Modal onClose={cerrar}>
       <CalendarIllustration />
-      <p className="m-0 mb-1 text-[12px] tracking-[0.14em] uppercase text-verde-profundo font-semibold">Semana nueva</p>
+      <p className="m-0 mb-1 text-[14px] tracking-[0.14em] uppercase text-verde-profundo font-semibold">Semana nueva</p>
       <h2 className="font-serif font-normal text-[26px] leading-tight m-0 mb-2">La semana de {patientNombre.split(" ")[0]} ya está lista</h2>
-      <p className="m-0 mb-5 text-[15px] leading-relaxed text-tinta-suave">
+      <p className="m-0 mb-5 text-base leading-relaxed text-tinta-suave">
         {total} {total === 1 ? "actividad" : "actividades"} repartidas en {dias} {dias === 1 ? "día" : "días"}.
         {conHora > 0 && " ¿Querés recibir un aviso en tu teléfono a la hora de cada una?"}
       </p>
 
       {agregado ? (
         <div className="rounded-2xl bg-fila-fria border border-borde-suave p-4 mb-4">
-          <p className="m-0 text-[15px] font-semibold text-semaforo-verde-texto">✓ Listo</p>
-          <p className="m-0 mt-0.5 text-[14px] text-tinta-suave">Las próximas semanas se van a sumar solas a tu calendario.</p>
+          <p className="m-0 text-base font-semibold text-semaforo-verde-texto">✓ Listo</p>
+          <p className="m-0 mt-0.5 text-base text-tinta-suave">Las próximas semanas se van a sumar solas a tu calendario.</p>
         </div>
       ) : (
         <div className="mb-4">
@@ -167,7 +167,7 @@ function NuevaSemanaWeb({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-borde-suave">
-        <p className="m-0 text-[13px] text-tinta-tenue">Podés hacerlo después desde el menú con tu nombre.</p>
+        <p className="m-0 text-base text-tinta-tenue">Podés hacerlo después desde el menú con tu nombre.</p>
         <div className="flex gap-2">
           {!agregado && (
             <button
@@ -176,7 +176,7 @@ function NuevaSemanaWeb({
                 marcarCalendarioSuscrito(userId);
                 cerrar();
               }}
-              className="text-[13.5px] font-semibold text-tinta-tenue underline decoration-dotted cursor-pointer bg-transparent border-none"
+              className="text-base font-semibold text-tinta-tenue underline decoration-dotted cursor-pointer bg-transparent border-none"
             >
               Ya lo tengo
             </button>

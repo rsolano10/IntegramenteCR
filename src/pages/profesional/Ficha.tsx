@@ -76,7 +76,7 @@ export function Ficha() {
           {planStatus === "pendiente" && (
             <div className="border-[1.5px] border-mostaza-vital bg-aviso rounded-2xl p-4.5 mb-5.5 flex items-center justify-between gap-3 flex-wrap">
               <p className="m-0 text-[15px] leading-relaxed text-semaforo-amarillo-texto">
-                {nombrePaciente} y su familia todavía no ven ningún programa — están viendo la pantalla de "en revisión".
+                {nombrePaciente} y su familia todavía no ven ningún programa. Están viendo la pantalla de "en revisión".
               </p>
               <Button dense onClick={() => setAssignOpen(true)}>
                 Asignar programa

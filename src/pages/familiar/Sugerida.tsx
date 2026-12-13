@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { RUTA_EXTRAS, tareaDeRecurso, useActividadesSugeridas } from "../../lib/usePlan";
-import { moduloLabel, moduloTheme, type ResourceModulo } from "../../lib/modulos";
+import { moduloLabelFamilia, moduloTheme, type ResourceModulo } from "../../lib/modulos";
 import type { MediaResource } from "../../lib/mediaResources";
 import { duracionCorta } from "../../lib/duracion";
 import { BotonVolver } from "../../components/ui/BotonVolver";
@@ -39,7 +39,7 @@ function FilaActividad({ r }: { r: MediaResource }) {
     <Link to={`${RUTA_EXTRAS}/${r.id}`} className="group flex items-center gap-3 px-4 py-3.5 no-underline hover:bg-campo/60 transition-colors">
       <span className="min-w-0 flex-1">
         <span className="block font-semibold leading-snug text-[17px] text-tinta">{r.titulo}</span>
-        {dur && <span className="block mt-0.5 text-[14px] text-tinta-suave">{dur}</span>}
+        {dur && <span className="block mt-0.5 text-base text-tinta-suave">{dur}</span>}
       </span>
       <span aria-hidden="true" className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-tinta-suave group-hover:text-verde-profundo group-hover:bg-verde-tenue">
         <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
@@ -56,7 +56,7 @@ export function Extras() {
   const [cuantas, setCuantas] = useState(POR_PAGINA);
   const recursos = data ?? [];
   const temaParam = params.get("tema") as ResourceModulo | null;
-  const tema = temaParam && moduloLabel[temaParam] ? temaParam : null;
+  const tema = temaParam && moduloLabelFamilia[temaParam] ? temaParam : null;
   const temas = ORDEN_TEMAS.map((m) => ({ m, n: recursos.filter((r) => r.modulo === m).length })).filter((t) => t.n > 0);
   // La idea del día, solo entre actividades (nunca una presentación).
   const idea = ideaDelDia(recursos.filter((r) => r.modulo !== "bienvenida"));
@@ -73,8 +73,8 @@ export function Extras() {
         <section className="flex items-center gap-4 rounded-[26px] px-5 py-4" style={{ background: `linear-gradient(140deg, #fff 0%, ${t.from} 120%)` }}>
           <IconoActividad modulo={tema} lado={76} />
           <div className="min-w-0">
-            <h1 className="m-0 font-serif font-normal text-[26px] leading-tight text-tinta">{moduloLabel[tema]}</h1>
-            <p className="m-0 mt-1 text-[15px] text-tinta-suave">
+            <h1 className="m-0 font-serif font-normal text-[26px] leading-tight text-tinta">{moduloLabelFamilia[tema]}</h1>
+            <p className="m-0 mt-1 text-base text-tinta-suave">
               {lista.length} {lista.length === 1 ? "actividad" : "actividades"} para practicar
             </p>
           </div>
@@ -104,7 +104,7 @@ export function Extras() {
     <div className="grid gap-6">
       <BotonVolver respaldo="/app/hoy" texto="Volver a Hoy" className="mb-1" />
       <header>
-        <p className="m-0 text-[13px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">¿Con ganas de más?</p>
+        <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">¿Con ganas de más?</p>
         <h1 className="m-0 mt-1 font-serif font-normal text-[30px] leading-tight text-tinta">Actividades extra</h1>
         <p className="m-0 mt-1.5 text-[16px] leading-relaxed text-tinta-suave">Ideas para hacer juntos cuando quieran. Son para practicar: no se registran.</p>
       </header>
@@ -113,7 +113,7 @@ export function Extras() {
 
       {idea && (
         <section aria-label="Una idea para hoy">
-          <p className="m-0 mb-2.5 text-[13px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">Una idea para hoy</p>
+          <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">Una idea para hoy</p>
           <Link
             to={`${RUTA_EXTRAS}/${idea.id}`}
             className="group relative overflow-hidden flex items-center gap-4 rounded-[26px] px-5 py-5 no-underline text-white shadow-[0_18px_40px_-30px_rgba(31,51,56,0.7)]"
@@ -122,7 +122,7 @@ export function Extras() {
             <span aria-hidden="true" className="absolute -right-10 -top-12 w-40 h-40 rounded-full bg-white/[0.07]" />
             <IconoActividad modulo={idea.modulo} lado={84} />
             <span className="relative min-w-0 flex-1">
-              <span className="block text-[14px] font-semibold text-[#c4dbdb]">{[moduloLabel[idea.modulo], duracionCorta(idea.duracion)].filter(Boolean).join(" · ")}</span>
+              <span className="block text-base font-semibold text-[#c4dbdb]">{[moduloLabelFamilia[idea.modulo], duracionCorta(idea.duracion)].filter(Boolean).join(" · ")}</span>
               <span className="block mt-0.5 font-serif text-[22px] leading-snug">{idea.titulo}</span>
               <span className="mt-3 inline-flex items-center gap-1.5 min-h-11 px-5 rounded-full bg-white text-verde-profundo text-[16px] font-semibold group-hover:bg-beige-serenidad transition-colors">
                 Ver actividad <span aria-hidden="true">›</span>
@@ -137,7 +137,7 @@ export function Extras() {
 
       {temas.length > 0 && (
         <section aria-label="Elegí un tema">
-          <p className="m-0 mb-2.5 text-[13px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">O elegí un tema</p>
+          <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">O elegí un tema</p>
           <ul className="m-0 p-0 list-none grid grid-cols-2 sm:grid-cols-3 gap-3">
             {temas.map(({ m, n }, i) => {
               // Si el último queda solo en su fila, ocupa todo el ancho.
@@ -160,8 +160,8 @@ export function Extras() {
                 >
                   <IconoActividad modulo={m} lado={60} />
                   <span>
-                    <span className="block font-semibold text-[17px] leading-snug text-tinta">{moduloLabel[m]}</span>
-                    <span className="block mt-0.5 text-[14px] text-tinta-suave">
+                    <span className="block font-semibold text-[17px] leading-snug text-tinta">{moduloLabelFamilia[m]}</span>
+                    <span className="block mt-0.5 text-base text-tinta-suave">
                       {n} {n === 1 ? "actividad" : "actividades"}
                     </span>
                   </span>

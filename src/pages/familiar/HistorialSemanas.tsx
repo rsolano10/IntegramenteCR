@@ -21,13 +21,13 @@ export function HistorialSemanas() {
     <div>
       <BotonVolver respaldo="/app/plan" className="mb-1" />
       <h1 className="font-serif font-normal text-[26px] leading-tight m-0 text-tinta">Historial de semanas</h1>
-      <p className="m-0 mt-1 mb-6 text-[15px] text-tinta-suave">
+      <p className="m-0 mt-1 mb-6 text-base text-tinta-suave">
         {isLoading ? "Cargando…" : semanas.length ? `${semanas.length} ${semanas.length === 1 ? "semana anterior" : "semanas anteriores"}.` : "Todavía no hay semanas anteriores."}
       </p>
       <div className="grid gap-6">
         {[...porMes.entries()].map(([mes, lista]) => (
           <section key={mes} aria-label={mes}>
-            <h2 className="m-0 mb-2.5 text-[13px] tracking-[0.14em] uppercase font-semibold text-tinta-suave first-letter:uppercase">{mes}</h2>
+            <h2 className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave first-letter:uppercase">{mes}</h2>
             <div className="grid gap-2">
               {lista.map((s) => (
                 <FilaSemana key={s.id} semana={s} />

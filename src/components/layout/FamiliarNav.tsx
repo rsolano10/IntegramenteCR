@@ -78,11 +78,12 @@ export function FamiliarNav() {
           <Link
             key={item.to}
             to={item.to}
+            data-tour={item.to}
             aria-current={active ? "page" : undefined}
             className={`flex flex-col items-center justify-center gap-1 min-h-16 no-underline ${active ? "text-verde-profundo" : "text-tinta-suave"}`}
           >
             <span className={`inline-flex items-center justify-center w-14 h-8 rounded-full transition-colors ${active ? "bg-verde-serenidad/20" : ""}`}>{item.icon(active)}</span>
-            <span className={`text-[14px] leading-none ${active ? "font-bold" : "font-semibold"}`}>{item.label}</span>
+            <span className={`text-base leading-none ${active ? "font-bold" : "font-semibold"}`}>{item.label}</span>
           </Link>
         );
       })}
@@ -100,8 +101,9 @@ export function PestanasFamilia() {
           <Link
             key={item.to}
             to={item.to}
+            data-tour={item.to}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex items-center gap-2 min-h-10 px-4 lg:px-5 rounded-full font-sans text-[15px] font-semibold whitespace-nowrap no-underline transition-colors ${
+            className={`inline-flex items-center gap-2 min-h-10 px-4 lg:px-5 rounded-full font-sans text-base font-semibold whitespace-nowrap no-underline transition-colors ${
               active ? "bg-verde-profundo text-white shadow-[0_6px_14px_-8px_rgba(31,51,56,0.6)]" : "text-tinta-suave hover:text-tinta hover:bg-campo"
             }`}
           >

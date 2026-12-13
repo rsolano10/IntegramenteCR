@@ -24,7 +24,7 @@ export function BotonWhatsApp({
       href={href}
       target="_blank"
       rel="noreferrer"
-      className={`${fullWidth ? "flex w-full" : "inline-flex"} items-center justify-center gap-2 min-h-11 px-4.5 rounded-full text-[14.5px] font-semibold no-underline ${tono} ${className}`}
+      className={`${fullWidth ? "flex w-full" : "inline-flex"} items-center justify-center gap-2 min-h-11 px-4.5 rounded-full text-base font-semibold no-underline ${tono} ${className}`}
     >
       <WhatsAppIcon size={18} className={variant === "outline" ? "text-[#1fa855]" : undefined} />
       {children}

@@ -23,7 +23,7 @@ export function BotonVolver({ respaldo, texto = "Volver", className = "" }: { re
     <button
       type="button"
       onClick={volver}
-      className={`${conEncabezado ? "hidden lg:inline-flex" : "inline-flex"} items-center gap-1 min-h-11 -ml-1 px-1 border-none bg-transparent font-sans text-[15px] font-semibold text-verde-profundo cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo rounded-lg ${className}`}
+      className={`${conEncabezado ? "hidden lg:inline-flex" : "inline-flex"} items-center gap-1 min-h-11 -ml-1 px-1 border-none bg-transparent font-sans text-base font-semibold text-verde-profundo cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo rounded-lg ${className}`}
     >
       <span aria-hidden="true">‹</span> {texto}
     </button>

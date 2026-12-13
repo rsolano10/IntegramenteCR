@@ -56,7 +56,7 @@ export function ElegirPrograma() {
     <div className="im-in max-w-[980px] mx-auto px-5 pt-6 pb-36 sm:px-8 lg:pt-10">
       <BotonVolver respaldo="/app/hoy" className="mb-2" />
       <div className="text-center max-w-[640px] mx-auto mb-8 lg:mb-10">
-        <p className="m-0 mb-3 text-xs sm:text-sm tracking-[0.16em] uppercase text-tinta-tenue">Último paso</p>
+        <p className="m-0 mb-3 text-[14px] sm:text-sm tracking-[0.16em] uppercase text-tinta-suave">Último paso</p>
         <h1 className="font-serif font-normal text-[28px] sm:text-[38px] leading-[1.14] m-0 mb-4">
           {esPropia ? "¿Cómo querés que te acompañemos?" : `¿Cómo querés acompañar a ${nombre}?`}
         </h1>
@@ -68,7 +68,7 @@ export function ElegirPrograma() {
       {sugerido && (
         <div className="flex items-start gap-3 max-w-[640px] mx-auto mb-8 bg-aviso border border-riesgo-borde rounded-2xl px-4.5 py-3.5">
           <span aria-hidden="true" className="text-[18px] leading-none mt-0.5">✦</span>
-          <p className="m-0 text-[15px] leading-relaxed text-riesgo-texto">
+          <p className="m-0 text-base leading-relaxed text-riesgo-texto">
             <strong>Nuestra sugerencia: {programas.find((p) => p.id === sugerido.id)!.nombre}.</strong> {sugerido.motivo} La decisión es
             de ustedes.
           </p>
@@ -100,7 +100,7 @@ export function ElegirPrograma() {
                     </span>
                   )}
                   <h2 className="font-serif font-normal text-[28px] leading-tight m-0">{p.nombre}</h2>
-                  <p className="m-0 mt-1 text-[15px] italic text-verde-profundo">{p.lema}</p>
+                  <p className="m-0 mt-1 text-base italic text-verde-profundo">{p.lema}</p>
                 </div>
                 <span
                   aria-hidden="true"
@@ -108,29 +108,29 @@ export function ElegirPrograma() {
                     activo ? "border-verde-profundo bg-verde-profundo text-white" : "border-borde-campo bg-white"
                   }`}
                 >
-                  {activo && <span className="text-[13px] leading-none">✓</span>}
+                  {activo && <span className="text-base leading-none">✓</span>}
                 </span>
               </div>
 
-              <p className="m-0 text-[15.5px] leading-relaxed text-tinta-suave">{p.descripcion}</p>
+              <p className="m-0 text-base leading-relaxed text-tinta-suave">{p.descripcion}</p>
 
               {p.periodo ? (
                 <div className="flex items-baseline gap-2 pb-5 border-b border-borde-suave">
                   <span className="font-serif text-[36px] leading-none text-tinta">{p.precio}</span>
-                  <span className="text-[14px] text-tinta-tenue">{p.periodo}</span>
+                  <span className="text-base text-tinta-tenue">{p.periodo}</span>
                 </div>
               ) : (
                 <div className="pb-5 border-b border-borde-suave">
                   <span className="block font-serif text-[26px] leading-tight text-tinta">{p.precio}</span>
-                  {p.notaPrecio && <span className="block mt-1 text-[14px] leading-relaxed text-tinta-suave">{p.notaPrecio}</span>}
+                  {p.notaPrecio && <span className="block mt-1 text-base leading-relaxed text-tinta-suave">{p.notaPrecio}</span>}
                 </div>
               )}
 
               <div>
-                <p className="m-0 mb-2.5 text-[12px] tracking-[0.12em] uppercase text-tinta-tenue font-semibold">Incluye</p>
+                <p className="m-0 mb-2.5 text-[14px] tracking-[0.12em] uppercase text-tinta-suave font-semibold">Incluye</p>
                 <ul className="list-none m-0 p-0 grid gap-2">
                   {p.incluye.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-[15px] leading-snug text-tinta">
+                    <li key={item} className="flex items-start gap-2.5 text-base leading-snug text-tinta">
                       <span aria-hidden="true" className="text-verde-serenidad font-bold">✓</span>
                       {item}
                     </li>
@@ -138,19 +138,19 @@ export function ElegirPrograma() {
                 </ul>
               </div>
 
-              {p.aclaracion && <p className="m-0 text-[14.5px] leading-relaxed text-tinta bg-campo border border-borde-suave rounded-2xl px-4 py-3">{p.aclaracion}</p>}
+              {p.aclaracion && <p className="m-0 text-base leading-relaxed text-tinta bg-campo border border-borde-suave rounded-2xl px-4 py-3">{p.aclaracion}</p>}
               {p.requisito && (
                 <div className="rounded-2xl bg-white border-[1.5px] border-mostaza-vital px-4 py-3.5">
-                  <p className="m-0 mb-1 text-[14.5px] font-bold text-tinta">Requisito de ingreso</p>
-                  <p className="m-0 text-[14.5px] leading-relaxed text-tinta">{p.requisito}</p>
+                  <p className="m-0 mb-1 text-base font-bold text-tinta">Requisito de ingreso</p>
+                  <p className="m-0 text-base leading-relaxed text-tinta">{p.requisito}</p>
                 </div>
               )}
 
               <div className="mt-auto bg-white/70 border border-borde-suave rounded-2xl p-4">
-                <p className="m-0 mb-2 text-[12px] tracking-[0.12em] uppercase text-tinta-tenue font-semibold">Ideal si…</p>
+                <p className="m-0 mb-2 text-[14px] tracking-[0.12em] uppercase text-tinta-suave font-semibold">Ideal si…</p>
                 <ul className="list-none m-0 p-0 grid gap-1.5">
                   {p.idealSi.map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-[14px] leading-snug text-tinta-suave">
+                    <li key={item} className="flex items-start gap-2 text-base leading-snug text-tinta-suave">
                       <span aria-hidden="true" className="text-tinta-tenue">·</span>
                       {item}
                     </li>
@@ -168,9 +168,9 @@ export function ElegirPrograma() {
           <span aria-hidden="true" className="text-tinta-tenue transition-transform group-open:rotate-180">⌄</span>
         </summary>
         <div className="px-3 sm:px-6 pb-5 overflow-x-auto">
-          <table className="w-full border-collapse text-[14.5px]">
+          <table className="w-full border-collapse text-base">
             <thead>
-              <tr className="text-left text-[12px] tracking-[0.1em] uppercase text-tinta-tenue">
+              <tr className="text-left text-[14px] tracking-[0.1em] uppercase text-tinta-suave">
                 <th className="py-2.5 pr-3 font-semibold"></th>
                 <th className="py-2.5 px-3 font-semibold text-center">Autoguiado</th>
                 <th className="py-2.5 pl-3 font-semibold text-center">Con sesiones</th>
@@ -187,7 +187,7 @@ export function ElegirPrograma() {
                       ) : v === false ? (
                         <span className="text-tinta-tenue" aria-label="No incluido">—</span>
                       ) : (
-                        <span className="text-[13.5px]">{v}</span>
+                        <span className="text-base">{v}</span>
                       )}
                     </td>
                   ))}
@@ -198,13 +198,13 @@ export function ElegirPrograma() {
         </div>
       </details>
 
-      <p className="m-0 mt-6 text-center text-[14px] leading-relaxed text-tinta-tenue max-w-[560px] mx-auto">
+      <p className="m-0 mt-6 text-center text-base leading-relaxed text-tinta-tenue max-w-[560px] mx-auto">
         <strong className="text-tinta-suave">Hoy no se cobra nada.</strong> Para cambiar de programa después, escribinos por WhatsApp.
       </p>
 
       <div className="fixed inset-x-0 bottom-0 z-10 bg-white/95 backdrop-blur border-t border-borde" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
         <div className="max-w-[980px] mx-auto px-5 sm:px-8 py-3.5 flex items-center justify-between gap-4">
-          <p className="m-0 text-[14px] sm:text-[15px] text-tinta-suave min-w-0">
+          <p className="m-0 text-base sm:text-base text-tinta-suave min-w-0">
             {programaSeleccionado ? (
               <>
                 <span className="hidden sm:inline">Elegiste </span>
@@ -218,7 +218,7 @@ export function ElegirPrograma() {
             {guardando ? "Guardando…" : "Continuar"}
           </Button>
         </div>
-        {error && <p className="m-0 pb-3 px-5 text-center text-[14px] text-alerta-texto">{error}</p>}
+        {error && <p className="m-0 pb-3 px-5 text-center text-base text-alerta-texto">{error}</p>}
       </div>
     </div>
   );

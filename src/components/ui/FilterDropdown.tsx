@@ -22,12 +22,12 @@ export function FilterDropdown({
   allLabel?: string;
 }) {
   return (
-    <label className="grid gap-1.5 text-[12px] font-semibold text-tinta-tenue">
+    <label className="grid gap-1.5 text-base font-semibold text-tinta-tenue">
       <span className="tracking-[0.08em] uppercase">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-10 px-3 rounded-lg border-[1.5px] border-borde-campo bg-white font-sans text-[14px] font-semibold text-tinta cursor-pointer"
+        className="min-h-10 px-3 rounded-lg border-[1.5px] border-borde-campo bg-white font-sans text-base font-semibold text-tinta cursor-pointer"
       >
         <option value="">{allLabel}</option>
         {options.map((o) => (

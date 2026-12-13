@@ -46,18 +46,18 @@ export function EditBasicInfoModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal onClose={onClose}>
       <h2 className="font-serif font-normal text-2xl m-0 mb-1.5">Editar datos básicos</h2>
-      <p className="m-0 mb-5 text-sm text-tinta-tenue">
+      <p className="m-0 mb-5 text-base text-tinta-tenue">
         Este cambio se actualiza en la vista familiar, la vista de participante y el panel clínico.
       </p>
       <div className="grid grid-cols-1 gap-4">
         <FormField label="Nombre" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} />
         <FormField label="Edad" type="text" value={edad} onChange={(e) => setEdad(e.target.value)} className="max-w-[120px]" />
         <div>
-          <p className="m-0 mb-2 text-[15px] font-semibold text-tinta-suave">Modalidad</p>
+          <p className="m-0 mb-2 text-base font-semibold text-tinta-suave">Modalidad</p>
           <PillToggle value={modalidadValue} onChange={setModalidadValue} options={modalidadOptions} />
         </div>
         <div>
-          <p className="m-0 mb-2 text-[15px] font-semibold text-tinta-suave">Intereses</p>
+          <p className="m-0 mb-2 text-base font-semibold text-tinta-suave">Intereses</p>
           <div className="flex flex-wrap gap-2">
             {interestOpts.map((o) => (
               <ChipToggle key={o.value} active={intereses.includes(o.value)} onToggle={() => toggleInterest(o.value)}>

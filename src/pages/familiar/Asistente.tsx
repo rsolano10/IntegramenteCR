@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePermiso } from "../../lib/consentimientos";
 import { ActivarClara } from "../../components/clara/ActivarClara";
 import { BotonWhatsApp } from "../../components/ui/BotonWhatsApp";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import {
@@ -113,8 +113,8 @@ export function Asistente({ extras }: { extras?: ReactNode }) {
         {/* Lo humano y lo urgente primero; Clara, después. */}
         <section className="rounded-3xl border border-borde bg-white p-5 sm:p-6 grid gap-3">
           <p className="m-0 text-[16px] font-semibold text-tinta">Para hablar con el equipo</p>
-          <p className="m-0 text-[15.5px] leading-relaxed text-tinta-suave">
-            Escribinos por WhatsApp. Ante una urgencia, llamá al <strong className="text-tinta">9-1-1</strong>.
+          <p className="m-0 text-base leading-relaxed text-tinta-suave">
+            Escribinos por WhatsApp. Ante una urgencia, llamá al <strong className="text-tinta">9‑1‑1</strong>.
           </p>
           <BotonWhatsApp href={waEquipo()} className="justify-self-start">
             Escribir al equipo
@@ -506,7 +506,7 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
     return `Listo: la persona ve el botón «${destinosApp[d].label}».`;
   });
   useConversationClientTool("mostrar_emergencia", () => {
-    agregar({ key: clave(), rol: "asistente", texto: "Si es una urgencia, llamá al 9-1-1. Acá tenés la guía para este momento:", accion: SOS, animar: true });
+    agregar({ key: clave(), rol: "asistente", texto: "Si es una urgencia, llamá al 9‑1‑1. Acá tenés la guía para este momento:", accion: SOS, animar: true });
     return "Listo: la persona ve el acceso a la guía de emergencia.";
   });
 
@@ -618,13 +618,14 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
         {/* Mismo contenedor y márgenes que el resto de las secciones. El
             relleno de abajo deja lugar a la barra flotante. */}
         <div ref={contenido} className="max-w-3xl mx-auto px-5 sm:px-8 lg:px-12 pt-6" style={{ paddingBottom: altoBarra + 16 }}>
-          {/* Una línea discreta: hablar con una persona por WhatsApp. */}
-          <div className="mb-4 flex items-center">
+          {/* Una línea discreta: hablar con una persona por WhatsApp y,
+              siempre a mano, la guía de qué hacer en una urgencia. */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <a
               href={waEquipo(undefined, paciente)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 min-h-11 text-[14.5px] font-semibold text-[#1a7f43] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo rounded-full"
+              className="inline-flex items-center gap-2 min-h-11 text-base font-semibold text-[#1a7f43] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo rounded-full"
             >
               <span aria-hidden="true" className="w-8 h-8 rounded-full bg-[#25d366] text-white flex items-center justify-center">
                 <WhatsAppIcon size={16} />
@@ -637,9 +638,16 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
                 <span className="sr-only"> por WhatsApp (se abre en otra pestaña)</span>
               </span>
             </a>
+            <Link
+              to={SOS.to}
+              className="inline-flex items-center gap-2 min-h-11 text-base font-semibold text-semaforo-rojo-texto no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo rounded-full"
+            >
+              <span aria-hidden="true" className="w-8 h-8 rounded-full border-2 border-semaforo-rojo flex items-center justify-center text-base font-bold">!</span>
+              <span className="underline decoration-semaforo-rojo/40 underline-offset-4">¿Es una urgencia?</span>
+            </Link>
           </div>
           <p className="m-0 mb-4 flex justify-center">
-            <span className="rounded-full bg-white/90 border border-borde-suave px-3 py-1 text-[12px] font-semibold text-tinta-suave shadow-sm">Hoy</span>
+            <span className="rounded-full bg-white/90 border border-borde-suave px-3 py-1 text-base font-semibold text-tinta-suave shadow-sm">Hoy</span>
           </p>
           <div role="log" aria-live="polite" aria-relevant="additions" aria-busy={ocupado} aria-label="Mensajes">
             <Bienvenida nombre={firstName} paciente={nombrePaciente} enVoz={enVoz} conPreguntas={vacio} onPregunta={submit} extras={vacio ? extras : null} letra={letra} />
@@ -710,7 +718,7 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
             </button>
           )}
           {error && (
-            <p className="m-0 mb-2 px-2 text-[13.5px] text-alerta-texto" role="alert">
+            <p className="m-0 mb-2 px-2 text-base text-alerta-texto" role="alert">
               {error}
             </p>
           )}
@@ -725,7 +733,7 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
               </div>
               <div className="min-w-0 flex-1">
                 <p className="m-0 font-serif text-[18px] leading-tight text-tinta truncate">{estadoVoz}</p>
-                <p className="m-0 mt-0.5 text-[13px] text-tinta-suave">{llamada ? `En llamada · ${llamada}` : "Hablá con naturalidad"}</p>
+                <p className="m-0 mt-0.5 text-base text-tinta-suave">{llamada ? `En llamada · ${llamada}` : "Hablá con naturalidad"}</p>
               </div>
               <BotonRedondo etiqueta={isMuted ? "Activar micrófono" : "Silenciar micrófono"} activo={isMuted} deshabilitado={!conectada} onClick={() => setMuted(!isMuted)}>
                 {isMuted ? <IconoMicApagado /> : <IconoMic grande />}
@@ -797,8 +805,8 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
               )}
             </form>
           )}
-          <p className="m-0 mt-2 px-2 text-center text-[12px] leading-snug text-tinta-suave">
-            Clara es una IA y puede equivocarse. Ante una urgencia, llamá al 9-1-1.
+          <p className="m-0 mt-2 px-2 text-center text-base leading-snug text-tinta-suave">
+            Clara es una IA y puede equivocarse. Ante una urgencia, llamá al 9‑1‑1.
             {!vacio && !enVoz && (
               <>
                 {" "}
@@ -897,7 +905,7 @@ function MasOpciones({ grande, onGrande }: { grande: boolean; onGrande: (g: bool
   }
 
   const opciones = [
-    { g: false, label: "Normal", muestra: "text-[15px]" },
+    { g: false, label: "Normal", muestra: "text-base" },
     { g: true, label: "Grande", muestra: "text-[21px]" },
   ];
 
@@ -929,7 +937,7 @@ function MasOpciones({ grande, onGrande }: { grande: boolean; onGrande: (g: bool
           onKeyDown={teclas}
           className="clara-entra absolute right-0 bottom-full mb-3 w-[min(17rem,calc(100vw-2.5rem))] rounded-[22px] bg-white border border-borde shadow-elevada p-2"
         >
-          <p className="m-0 px-3 pt-2 pb-1.5 text-[12px] tracking-[0.12em] uppercase font-semibold text-tinta-suave">Tamaño de la letra</p>
+          <p className="m-0 px-3 pt-2 pb-1.5 text-[14px] tracking-[0.12em] uppercase font-semibold text-tinta-suave">Tamaño de la letra</p>
           {opciones.map((o) => {
             const activo = grande === o.g;
             return (
@@ -950,7 +958,7 @@ function MasOpciones({ grande, onGrande }: { grande: boolean; onGrande: (g: bool
                 <span aria-hidden="true" className={`w-9 text-center font-serif leading-none text-tinta ${o.muestra}`}>
                   Aa
                 </span>
-                <span className="flex-1 text-[15px] font-semibold text-tinta">{o.label}</span>
+                <span className="flex-1 text-base font-semibold text-tinta">{o.label}</span>
                 {activo && (
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-verde-profundo">
                     <path d="M5 12.5l4.2 4.2L19 7" />
@@ -1025,7 +1033,7 @@ function AccesosDirectos({ destinos, onDestino, mensajeWhatsApp }: { destinos: D
             href={waLink(WHATSAPP_EQUIPO, mensajeWhatsApp)}
             target="_blank"
             rel="noreferrer"
-            className={`inline-flex items-center gap-2 min-h-11 px-4 rounded-full bg-[#25d366] text-white text-[14.5px] font-semibold no-underline hover:brightness-95 ${foco}`}
+            className={`inline-flex items-center gap-2 min-h-11 px-4 rounded-full bg-[#25d366] text-white text-base font-semibold no-underline hover:brightness-95 ${foco}`}
           >
             <WhatsAppIcon size={17} />
             {destinosApp[d].label}
@@ -1036,7 +1044,7 @@ function AccesosDirectos({ destinos, onDestino, mensajeWhatsApp }: { destinos: D
             key={d}
             type="button"
             onClick={() => onDestino(d)}
-            className={`inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full border-[1.5px] cursor-pointer text-[14.5px] font-semibold ${
+            className={`inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full border-[1.5px] cursor-pointer text-base font-semibold ${
               d === "activar" ? "border-verde-profundo bg-verde-profundo text-white hover:bg-tinta" : "border-verde-serenidad/60 bg-white text-verde-profundo hover:bg-verde-tenue"
             } ${foco}`}
           >
@@ -1114,7 +1122,7 @@ function Bienvenida({
                 <button
                   type="button"
                   onClick={() => onPregunta(q.t)}
-                  className="inline-flex items-center gap-2 min-h-11 pl-1.5 pr-3.5 rounded-full border border-borde bg-white cursor-pointer font-sans text-[14.5px] font-semibold text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+                  className="inline-flex items-center gap-2 min-h-11 pl-1.5 pr-3.5 rounded-full border border-borde bg-white cursor-pointer font-sans text-base font-semibold text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
                 >
                   <span aria-hidden="true" className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: q.fondo, color: q.tinta }}>
                     <Icono name={q.icono} className="w-4.5 h-4.5" />
@@ -1135,7 +1143,7 @@ function Bienvenida({
                   <span aria-hidden="true" className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: q.fondo, color: q.tinta }}>
                     <Icono name={q.icono} className="w-5 h-5" />
                   </span>
-                  <span className="text-[14.5px] font-semibold leading-snug text-tinta">{q.t}</span>
+                  <span className="text-base font-semibold leading-snug text-tinta">{q.t}</span>
                 </button>
               </li>
             ))}
@@ -1200,7 +1208,7 @@ function RespuestaClara({
               <button
                 type="button"
                 onClick={() => onAccion(b.accion!.to)}
-                className="inline-flex items-center gap-2 min-h-10 px-4 rounded-full text-white text-[14px] font-bold cursor-pointer border-none bg-semaforo-rojo hover:brightness-95"
+                className="inline-flex items-center gap-2 min-h-10 px-4 rounded-full text-white text-base font-bold cursor-pointer border-none bg-semaforo-rojo hover:brightness-95"
               >
                 <span aria-hidden="true" className="w-2 h-2 rounded-full bg-white" />
                 {b.accion.label}
@@ -1248,7 +1256,7 @@ function RespuestaClara({
                 </BotonIcono>
               </>
             )}
-            {calificacion !== undefined && <span className="text-[12px] text-tinta-tenue ml-1">{calificacion ? "¡Gracias!" : "Gracias, lo vamos a revisar."}</span>}
+            {calificacion !== undefined && <span className="text-base text-tinta-tenue ml-1">{calificacion ? "¡Gracias!" : "Gracias, lo vamos a revisar."}</span>}
           </div>
         )}
       </div>
@@ -1328,7 +1336,7 @@ function BorradorWhatsApp({ inicial, paciente }: { inicial: string; paciente?: s
   const [editando, setEditando] = useState(false);
   return (
     <div className="mt-2 rounded-[20px] border-[1.5px] border-[#25d366]/40 bg-[#f1fbf4] p-3.5">
-      <p className="m-0 mb-2 flex items-center gap-1.5 text-[12px] tracking-[0.08em] uppercase font-semibold text-[#1a7f43]">
+      <p className="m-0 mb-2 flex items-center gap-1.5 text-[14px] tracking-[0.08em] uppercase font-semibold text-[#1a7f43]">
         <WhatsAppIcon size={14} /> Mensaje para nuestro equipo
       </p>
       {editando ? (
@@ -1337,21 +1345,21 @@ function BorradorWhatsApp({ inicial, paciente }: { inicial: string; paciente?: s
           onChange={(e) => setTexto(e.target.value)}
           rows={5}
           aria-label="Mensaje para el equipo"
-          className="w-full rounded-xl border-[1.5px] border-borde bg-white px-3 py-2 font-sans text-[14.5px] leading-relaxed text-tinta resize-y"
+          className="w-full rounded-xl border-[1.5px] border-borde bg-white px-3 py-2 font-sans text-base leading-relaxed text-tinta resize-y"
         />
       ) : (
-        <p className="m-0 text-[14.5px] leading-relaxed text-tinta whitespace-pre-line">{texto}</p>
+        <p className="m-0 text-base leading-relaxed text-tinta whitespace-pre-line">{texto}</p>
       )}
       <div className="flex flex-wrap items-center gap-3 mt-3">
         <a
           href={texto.trim() ? waLink(WHATSAPP_EQUIPO, texto.trim()) : waEquipo(undefined, paciente)}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 min-h-10 px-4 rounded-full bg-[#25d366] text-white text-[14px] font-semibold no-underline hover:brightness-95"
+          className="inline-flex items-center gap-2 min-h-10 px-4 rounded-full bg-[#25d366] text-white text-base font-semibold no-underline hover:brightness-95"
         >
           <WhatsAppIcon size={17} /> Enviar por WhatsApp
         </a>
-        <button type="button" onClick={() => setEditando((v) => !v)} className="bg-transparent border-none p-0 cursor-pointer text-[13.5px] font-semibold text-verde-profundo underline decoration-dotted">
+        <button type="button" onClick={() => setEditando((v) => !v)} className="bg-transparent border-none p-0 cursor-pointer text-base font-semibold text-verde-profundo underline decoration-dotted">
           {editando ? "Listo" : "Editar mensaje"}
         </button>
       </div>

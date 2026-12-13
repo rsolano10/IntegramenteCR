@@ -5,6 +5,7 @@ import { nivelCognitivoLabel } from "../../lib/mediaResources";
 import { moduloTheme } from "../../lib/modulos";
 import { aTenerAMano, agruparEscenas, ayudaDeEtapa, escenasVisibles, opcionDe, plantilla, textoDeVoz, valorUno, type Guion, type Progreso, type Respuestas, type UsoSesion } from "../../lib/sesiones";
 import { detenerVoz, leerEnVoz } from "../../lib/voz";
+import { guionEnSingular } from "../../lib/sesiones/singular";
 import { BotonVoz, Hoja } from "./comun";
 import { LEER_CADA_PANTALLA, SesionContexto, type CtxSesion, type DatosSesion, type RegistroSesion } from "./contexto";
 import { Portada, VistaEscena } from "./Escenas";
@@ -15,7 +16,13 @@ export type { DatosSesion } from "./contexto";
 // La sesión guiada: portada y una escena por pantalla, a pantalla completa.
 // Arriba: salir, el avance, escuchar y (en ejercicios) «Parar». Abajo, en
 // cada escena: atrás, ayuda y la acción principal.
-export function SesionGuiada({
+export function SesionGuiada({ guion: guionOriginal, participante = false, ...props }: Parameters<typeof SesionGuiadaInterna>[0]) {
+  // La persona participante la hace desde su cuenta: se le habla en singular.
+  const guion = useMemo(() => (participante ? guionEnSingular(guionOriginal) : guionOriginal), [guionOriginal, participante]);
+  return <SesionGuiadaInterna guion={guion} participante={participante} {...props} />;
+}
+
+function SesionGuiadaInterna({
   guion,
   datos,
   etapas,
@@ -258,7 +265,7 @@ export function SesionGuiada({
               <button
                 type="button"
                 onClick={() => setPanel("parar")}
-                className="shrink-0 min-h-11 px-4 inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-alerta-borde bg-alerta text-alerta-texto font-bold text-[15px] cursor-pointer hover:bg-[#f7e0d8]"
+                className="shrink-0 min-h-11 px-4 inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-alerta-borde bg-alerta text-alerta-texto font-bold text-base cursor-pointer hover:bg-[#f7e0d8]"
               >
                 <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
                   <rect x="2" y="2" width="10" height="10" rx="2" fill="currentColor" />
@@ -278,11 +285,11 @@ export function SesionGuiada({
         <Hoja titulo="Ayuda" onClose={() => setPanel(null)}>
           <div className="grid gap-3 text-[16px] leading-relaxed text-tinta">
             {(pista || consejos.length > 0 || porEtapa.length > 0) && (
-              <p className="m-0 text-[13px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">Consejos de la actividad</p>
+              <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">Consejos de la actividad</p>
             )}
             {pista && (
               <div className="rounded-2xl bg-beige-serenidad px-4 py-3">
-                <p className="m-0 mb-1 text-[13px] tracking-[0.14em] uppercase font-semibold text-tinta-tenue">Una pista</p>
+                <p className="m-0 mb-1 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">Una pista</p>
                 <p className="m-0">{pista}</p>
               </div>
             )}
@@ -296,7 +303,7 @@ export function SesionGuiada({
             </ul>
             {porEtapa.length > 0 && (
               <div className="rounded-2xl bg-fila-fria px-4 py-3 grid gap-1.5">
-                <p className="m-0 text-[13px] tracking-[0.14em] uppercase font-semibold text-tinta-tenue">{etapas.length ? "Para su etapa" : "Según la etapa"}</p>
+                <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">{etapas.length ? "Para su etapa" : "Según la etapa"}</p>
                 {porEtapa.map((a) => (
                   <p key={a.etapa} className="m-0">
                     {!etapas.length && <strong className="font-semibold">{nivelCognitivoLabel[a.etapa]}: </strong>}

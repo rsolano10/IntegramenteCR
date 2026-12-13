@@ -13,14 +13,14 @@ export function SitioFooter() {
             <span>IntegraMente</span>
             <span className="font-sans text-[11px] tracking-[0.16em] uppercase text-[#a9b9bb]">en Casa</span>
           </div>
-          <p className="m-0 text-[15px] leading-relaxed max-w-[26em]">
+          <p className="m-0 text-base leading-relaxed max-w-[26em]">
             Salud cerebral en casa, con el equipo de IntegraMente.
           </p>
           <a
             href={contacto.instagram}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-5 inline-flex items-center gap-2.5 min-h-11 px-4 rounded-full border border-[#4a5f63] text-white text-[15px] font-semibold no-underline hover:border-[#9cc2c6] transition-colors"
+            className="mt-5 inline-flex items-center gap-2.5 min-h-11 px-4 rounded-full border border-[#4a5f63] text-white text-base font-semibold no-underline hover:border-[#9cc2c6] transition-colors"
           >
             <InstagramIcon /> Seguinos en Instagram
           </a>
@@ -28,13 +28,13 @@ export function SitioFooter() {
             href={contacto.facebook}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2.5 sm:mt-5 sm:ml-2.5 inline-flex items-center gap-2.5 min-h-11 px-4 rounded-full border border-[#4a5f63] text-white text-[15px] font-semibold no-underline hover:border-[#9cc2c6] transition-colors"
+            className="mt-2.5 sm:mt-5 sm:ml-2.5 inline-flex items-center gap-2.5 min-h-11 px-4 rounded-full border border-[#4a5f63] text-white text-base font-semibold no-underline hover:border-[#9cc2c6] transition-colors"
           >
             <FacebookIcon /> Seguinos en Facebook
           </a>
         </div>
-        <div className="grid gap-2.5 text-[15px] content-start">
-          <span className="text-[#a9b9bb] text-xs tracking-[0.14em] uppercase">Contacto</span>
+        <div className="grid gap-2.5 text-base content-start">
+          <span className="text-[#a9b9bb] text-[14px] tracking-[0.14em] uppercase">Contacto</span>
           <a href={`tel:${contacto.telefono.replace(/\s/g, "")}`} className="text-[#d3dcdd] py-2 md:py-0">
             Llamadas · {contacto.telefono}
           </a>
@@ -46,8 +46,8 @@ export function SitioFooter() {
           </a>
           <span>Costa Rica</span>
         </div>
-        <div className="grid gap-2.5 text-[15px] content-start">
-          <span className="text-[#a9b9bb] text-xs tracking-[0.14em] uppercase">Legal</span>
+        <div className="grid gap-2.5 text-base content-start">
+          <span className="text-[#a9b9bb] text-[14px] tracking-[0.14em] uppercase">Legal</span>
           <Link to="/legal/condiciones" className="text-[#d3dcdd] py-2 md:py-0">
             Condiciones de uso
           </Link>
@@ -63,8 +63,8 @@ export function SitioFooter() {
         </div>
       </div>
       <div className="max-w-[1280px] mx-auto px-5 pb-8 sm:px-8 lg:px-12 lg:pb-11">
-        <p className="m-0 text-[13.5px] leading-relaxed text-[#a9b9bb] max-w-[60em]">
-          No sustituye la consulta médica ni la valoración neuropsicológica. Ante una emergencia, llamá al 9-1-1.
+        <p className="m-0 text-base leading-relaxed text-[#a9b9bb] max-w-[60em]">
+          No sustituye la consulta médica ni la valoración neuropsicológica. Ante una emergencia, llamá al 9‑1‑1.
         </p>
       </div>
     </footer>

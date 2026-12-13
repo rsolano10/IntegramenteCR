@@ -200,17 +200,17 @@ export function AppHeader() {
       {modal === "auditoria" && (
         <Modal onClose={() => setModal(null)}>
           <h2 className="font-serif font-normal text-2xl m-0 mb-1.5">Historial de auditoría</h2>
-          <p className="m-0 mb-5 text-sm text-tinta-tenue">Toda edición queda registrada con autor, fecha y acción.</p>
+          <p className="m-0 mb-5 text-base text-tinta-tenue">Toda edición queda registrada con autor, fecha y acción.</p>
           {auditLog.length === 0 ? (
-            <p className="m-0 text-sm text-tinta-tenue">Todavía no hay actividad registrada en esta sesión.</p>
+            <p className="m-0 text-base text-tinta-tenue">Todavía no hay actividad registrada en esta sesión.</p>
           ) : (
             <div className="grid grid-cols-1 gap-2.5 max-h-[50vh] overflow-y-auto pr-1">
               {auditLog.map((entry) => (
                 <div key={entry.id} className="bg-campo border border-borde-suave rounded-xl px-3.5 py-3">
-                  <p className="m-0 text-[13px] text-tinta-tenue">
+                  <p className="m-0 text-base text-tinta-tenue">
                     {entry.creadoEn} · <strong className="text-tinta">{entry.autor}</strong>
                   </p>
-                  <p className="m-0 mt-0.5 text-[14px] text-tinta">
+                  <p className="m-0 mt-0.5 text-base text-tinta">
                     {entry.entidad}: {entry.accion}
                   </p>
                 </div>
@@ -256,7 +256,7 @@ export function AppHeader() {
           </Link>
         )}
         {crumbFor(pathname) && (
-          <span className="hidden sm:inline text-sm text-tinta-tenue pl-5 border-l border-borde truncate">{crumbFor(pathname)}</span>
+          <span className="hidden sm:inline text-base text-tinta-tenue pl-5 border-l border-borde truncate">{crumbFor(pathname)}</span>
         )}
       </div>
 
@@ -294,7 +294,7 @@ export function AppHeader() {
         <button
           type="button"
           onClick={() => doLogout()}
-          className="shrink-0 min-h-10 sm:min-h-11 px-3.5 sm:px-4.5 rounded-full border-[1.5px] border-borde bg-transparent font-sans text-sm sm:text-[15px] font-semibold cursor-pointer hover:border-verde-serenidad"
+          className="shrink-0 min-h-10 sm:min-h-11 px-3.5 sm:px-4.5 rounded-full border-[1.5px] border-borde bg-transparent font-sans text-base sm:text-base font-semibold cursor-pointer hover:border-verde-serenidad"
         >
           Cerrar sesión
         </button>

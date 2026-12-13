@@ -4,7 +4,7 @@ export function Metric({ value, label, tone = "verde" }: { value: string; label:
   return (
     <div className={`rounded-2xl p-4.5 ${bg}`}>
       <div className={`font-serif text-[32px] ${toneClass}`}>{value}</div>
-      <p className="m-0 mt-1 text-[15px] text-tinta-suave">{label}</p>
+      <p className="m-0 mt-1 text-base text-tinta-suave">{label}</p>
     </div>
   );
 }

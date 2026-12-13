@@ -28,7 +28,7 @@ export function AvisoEstadoCuenta({ patient, nombreCuenta }: { patient: MyPatien
       type="button"
       onClick={comprar}
       disabled={abriendo}
-      className="shrink-0 inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-verde-profundo text-white font-semibold text-[15px] border-0 cursor-pointer hover:bg-tinta disabled:opacity-60"
+      className="shrink-0 inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-verde-profundo text-white font-semibold text-base border-0 cursor-pointer hover:bg-tinta disabled:opacity-60"
     >
       {texto}
     </button>
@@ -41,9 +41,9 @@ export function AvisoEstadoCuenta({ patient, nombreCuenta }: { patient: MyPatien
       return (
         <div className={`${caja} bg-verde-tenue border border-borde`}>
           <div className="flex-1">
-            <p className="m-0 text-[15.5px] font-semibold text-tinta">Estamos revisando tu cuenta</p>
-            <p className="m-0 mt-0.5 text-[14px] leading-relaxed text-tinta-suave">
-              Mientras tanto, conocé la app con estas actividades de bienvenida. Tu semana gratis empieza cuando la aprobemos.
+            <p className="m-0 text-base font-semibold text-tinta">Estamos revisando tu cuenta</p>
+            <p className="m-0 mt-0.5 text-base leading-relaxed text-tinta-suave">
+              Normalmente tarda un día hábil. Cuando la aprobemos, lo vas a ver acá mismo y empieza tu semana gratis. Mientras tanto, conocé la app con estas actividades de bienvenida.
             </p>
           </div>
         </div>
@@ -53,14 +53,14 @@ export function AvisoEstadoCuenta({ patient, nombreCuenta }: { patient: MyPatien
       return (
         // En una sola línea: que no le robe lugar a lo del día.
         <div className="rounded-2xl px-4 py-2 mb-5 flex items-center gap-3 bg-fila-calida border border-mostaza-vital">
-          <p className="m-0 flex-1 text-[15px] leading-snug font-semibold text-tinta">
+          <p className="m-0 flex-1 text-base leading-snug font-semibold text-tinta">
             Semana gratis: {n <= 1 ? "último día" : `te quedan ${n} días`}
           </p>
           <button
             type="button"
             onClick={comprar}
             disabled={abriendo}
-            className="shrink-0 inline-flex items-center justify-center min-h-10 px-4 rounded-full bg-verde-profundo text-white font-semibold text-[14.5px] border-0 cursor-pointer hover:bg-tinta disabled:opacity-60"
+            className="shrink-0 inline-flex items-center justify-center min-h-10 px-4 rounded-full bg-verde-profundo text-white font-semibold text-base border-0 cursor-pointer hover:bg-tinta disabled:opacity-60"
           >
             Activar
           </button>
@@ -71,8 +71,8 @@ export function AvisoEstadoCuenta({ patient, nombreCuenta }: { patient: MyPatien
       return (
         <div className={`${caja} bg-white border-[1.5px] border-verde-serenidad`}>
           <div className="flex-1">
-            <p className="m-0 text-[15.5px] font-semibold text-tinta">Terminó tu semana gratis</p>
-            <p className="m-0 mt-0.5 text-[14px] text-tinta-suave">¿Seguimos? Activá tu programa o escribinos con tus dudas.</p>
+            <p className="m-0 text-base font-semibold text-tinta">Terminó tu semana gratis</p>
+            <p className="m-0 mt-0.5 text-base text-tinta-suave">¿Seguimos? Activá tu programa o escribinos con tus dudas.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {boton("Activar mi programa")}
@@ -98,7 +98,7 @@ export function CuentaRechazada({ patient }: { patient: MyPatient }) {
         </div>
       )}
       <div className="bg-campo border border-borde-suave rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-        <p className="m-0 flex-1 text-[15px] leading-relaxed text-tinta-suave">¿Querés conversarlo? Con gusto vemos otras alternativas.</p>
+        <p className="m-0 flex-1 text-base leading-relaxed text-tinta-suave">¿Querés conversarlo? Con gusto vemos otras alternativas.</p>
         <BotonWhatsApp href={waEquipo("Quisiera conversar sobre la revisión de mi solicitud.", patient.nombre)} />
       </div>
     </div>

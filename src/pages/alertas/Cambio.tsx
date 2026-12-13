@@ -8,7 +8,7 @@ export function Cambio() {
       <BotonVolver respaldo="/app/hoy" className="mb-2" />
       <div className="bg-white border-[1.5px] border-alerta-borde rounded-3xl overflow-hidden">
         <div className="bg-alerta p-5 sm:p-7.5">
-          <span className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white text-[15px] font-bold text-alerta-texto">
+          <span className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white text-base font-bold text-alerta-texto">
             <span className="w-2.5 h-2.5 rounded-full bg-semaforo-rojo" />
             Requiere valoración médica
           </span>
@@ -21,7 +21,7 @@ export function Cambio() {
         </div>
         <div className="p-5 sm:p-7.5 grid gap-5">
           <div>
-            <p className="m-0 mb-2.5 text-[13px] tracking-[0.14em] uppercase text-tinta-tenue">Causas frecuentes y tratables</p>
+            <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase text-tinta-suave">Causas frecuentes y tratables</p>
             <div className="grid gap-2 text-[17px] leading-relaxed text-tinta-suave">
               <span>Infección urinaria o respiratoria.</span>
               <span>Deshidratación o estreñimiento.</span>

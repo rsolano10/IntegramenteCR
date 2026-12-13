@@ -140,7 +140,7 @@ export function ResourceCard({
       <div className="flex flex-col gap-1.5 p-4 flex-1">
         <p className="m-0 text-[10.5px] uppercase tracking-[0.08em] text-tinta-tenue font-semibold">{tipoLabel[r.tipo]}</p>
         <h3 className="m-0 font-serif font-normal text-[18px] leading-snug text-tinta line-clamp-2">{r.titulo}</h3>
-        {r.detalle && <p className="m-0 text-[13px] text-tinta-suave leading-snug line-clamp-2">{r.detalle}</p>}
+        {r.detalle && <p className="m-0 text-base text-tinta-suave leading-snug line-clamp-2">{r.detalle}</p>}
 
         <div className="flex flex-wrap items-center gap-1.5 mt-auto pt-2.5">
           {(r.niveles_motores ?? []).map((nm) => (
@@ -156,7 +156,7 @@ export function ResourceCard({
         </div>
 
         {(r.duracion || r.frecuencia) && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1.5 border-t border-borde-suave text-[12px] text-tinta-tenue">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1.5 border-t border-borde-suave text-base text-tinta-tenue">
             {r.duracion && (
               <span className="inline-flex items-center gap-1">
                 <ClockIcon className="text-verde-serenidad" />

@@ -19,7 +19,7 @@ export function attentionFor(p: PatientRow): Attention | null {
 // consistent "this needs you" color across the app, not a new hue per type.
 export const attentionMeta: Record<Attention, { label: string; shortLabel: string; bg: string; text: string; dot: string }> = {
   nuevo: {
-    label: "Nuevo — por evaluar",
+    label: "Nuevo, por evaluar",
     shortLabel: "Por evaluar",
     bg: "bg-aviso",
     text: "text-semaforo-amarillo-texto",

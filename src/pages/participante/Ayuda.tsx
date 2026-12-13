@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { waEquipo } from "../../lib/whatsapp";
@@ -11,6 +11,22 @@ import { PhoneIcon } from "../../components/ui/Icons";
 import { normalizeCrPhone } from "../../lib/phone";
 
 const botonGrande = "flex items-center justify-center gap-3 min-h-17 rounded-2xl font-sans font-bold text-xl no-underline";
+
+// Siempre a mano en «Necesito ayuda»: la urgencia no espera a que alguien
+// lea un mensaje.
+function Urgencia() {
+  return (
+    <div className="grid gap-3 pt-2 border-t border-borde-suave">
+      <p className="m-0 text-[19px] leading-relaxed text-tinta-suave">¿Es una urgencia?</p>
+      <a href="tel:911" className={`${botonGrande} border-2 border-semaforo-rojo bg-white text-semaforo-rojo-texto`}>
+        <PhoneIcon className="w-7 h-7" /> Llamar al 9‑1‑1
+      </a>
+      <Link to="/app/participante/emergencia" className={`${botonGrande} border-2 border-borde bg-white text-tinta`}>
+        ¿Qué está pasando?
+      </Link>
+    </div>
+  );
+}
 
 export function Ayuda() {
   const navigate = useNavigate();
@@ -74,7 +90,7 @@ export function Ayuda() {
         </a>
       )}
       <a href="tel:911" className={`${botonGrande} border-2 border-semaforo-rojo bg-white text-semaforo-rojo`}>
-        Es una emergencia: 9-1-1
+        Es una emergencia: 9‑1‑1
       </a>
     </div>
   );
@@ -94,6 +110,7 @@ export function Ayuda() {
             Cancelar
           </BigActionButton>
         </div>
+        {!fallo && <Urgencia />}
         {fallo && (
           <div role="alert" className="grid gap-4">
             <p className="m-0 text-[19px] leading-relaxed text-alerta-texto">No pudimos dejar el aviso. Revisá la conexión, o llamá directamente.</p>
@@ -138,6 +155,7 @@ export function Ayuda() {
       <BigActionButton variant="secondary" size="md" onClick={() => navigate("/app/participante/hoy")}>
         Volver
       </BigActionButton>
+      <Urgencia />
     </div>
   );
 }

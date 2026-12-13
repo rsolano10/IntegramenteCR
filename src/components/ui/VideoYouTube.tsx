@@ -71,10 +71,10 @@ export function VideoYouTube({
           </span>
           <span className="absolute left-5 right-5 bottom-4 sm:left-7 sm:bottom-6 flex items-end justify-between gap-3 text-white">
             <span className="font-serif text-[19px] sm:text-[24px] leading-tight drop-shadow">{titulo}</span>
-            {duracion && <span className="shrink-0 text-[13px] font-semibold bg-black/45 rounded-full px-2.5 py-1">{duracion}</span>}
+            {duracion && <span className="shrink-0 text-base font-semibold bg-black/45 rounded-full px-2.5 py-1">{duracion}</span>}
           </span>
           {estado === "pronto" && (
-            <span className="absolute inset-x-5 top-5 sm:inset-x-auto sm:right-6 sm:left-auto text-center sm:text-left bg-white text-tinta text-[14.5px] font-semibold rounded-2xl px-4 py-2.5 shadow-elevada" role="status">
+            <span className="absolute inset-x-5 top-5 sm:inset-x-auto sm:right-6 sm:left-auto text-center sm:text-left bg-white text-tinta text-base font-semibold rounded-2xl px-4 py-2.5 shadow-elevada" role="status">
               Estamos terminando este video. Muy pronto vas a poder verlo acá.
             </span>
           )}

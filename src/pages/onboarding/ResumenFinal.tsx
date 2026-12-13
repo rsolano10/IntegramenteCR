@@ -53,7 +53,7 @@ const ALERTAS_CONSULTA = new Set([
 
 const incluye: { icono: "cerebro" | "equilibrio" | "manzana"; t: string; d: string; color: string; tinta: string }[] = [
   { icono: "cerebro", t: "Estimulación cognitiva", d: "Memoria, atención y lenguaje, conectados con la vida diaria.", color: "#6a969c", tinta: "#ffffff" },
-  { icono: "equilibrio", t: "Gerontogimnasia", d: "Movimiento seguro, a la medida de sus capacidades.", color: "#f4d096", tinta: "#1f3338" },
+  { icono: "equilibrio", t: "Ejercicio físico", d: "Movimiento seguro, a la medida de sus capacidades.", color: "#f4d096", tinta: "#1f3338" },
   { icono: "manzana", t: "Nutrición", d: "Ideas simples para comer e hidratarse mejor.", color: "#ebe6ce", tinta: "#3f6a70" },
 ];
 
@@ -165,18 +165,18 @@ export function ResumenFinal() {
       {/* Intereses */}
       {intereses.length > 0 && (
         <section className="mt-8">
-          <h2 className="m-0 mb-3 text-[13px] tracking-[0.14em] uppercase font-semibold text-tinta-tenue">
+          <h2 className="m-0 mb-3 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">
             {esPropia ? "Lo que disfrutás" : "Lo que disfruta"}
           </h2>
           <ul className="list-none m-0 p-0 flex flex-wrap gap-2">
             {intereses.map((x) => (
-              <li key={x} className="inline-flex items-center gap-2 rounded-full bg-white border border-borde px-4 py-2 text-[15px] text-tinta">
+              <li key={x} className="inline-flex items-center gap-2 rounded-full bg-white border border-borde px-4 py-2 text-base text-tinta">
                 <span aria-hidden="true" className="text-mostaza-vital">★</span>
                 {x}
               </li>
             ))}
           </ul>
-          <p className="m-0 mt-3 text-[14.5px] text-tinta-suave">Vamos a usarlos para elegir las actividades.</p>
+          <p className="m-0 mt-3 text-base text-tinta-suave">Vamos a usarlos para elegir las actividades.</p>
         </section>
       )}
 
@@ -190,7 +190,7 @@ export function ResumenFinal() {
                 <IconoCategoria icono={a.icono} className="w-6 h-6" />
               </span>
               <h3 className="m-0 mb-1 text-[16.5px] font-bold">{a.t}</h3>
-              <p className="m-0 text-[14.5px] leading-snug text-tinta-suave">{a.d}</p>
+              <p className="m-0 text-base leading-snug text-tinta-suave">{a.d}</p>
             </article>
           ))}
         </div>
@@ -200,16 +200,16 @@ export function ResumenFinal() {
               <img key={m.nombre} src={m.foto!.jpg} alt="" className="w-10 h-10 rounded-full object-cover object-[center_25%] border-2 border-white" />
             ))}
           </span>
-          <p className="m-0 text-[14.5px] leading-snug text-tinta">Nuestro equipo profesional revisa {esPropia ? "tus" : "sus"} respuestas y prepara el plan.</p>
+          <p className="m-0 text-base leading-snug text-tinta">Nuestro equipo profesional revisa {esPropia ? "tus" : "sus"} respuestas y prepara el plan.</p>
         </div>
         <details className="group mt-4">
-          <summary className="list-none [&::-webkit-details-marker]:hidden inline-flex items-center gap-1.5 min-h-11 cursor-pointer text-[15px] font-semibold text-verde-profundo">
+          <summary className="list-none [&::-webkit-details-marker]:hidden inline-flex items-center gap-1.5 min-h-11 cursor-pointer text-base font-semibold text-verde-profundo">
             Leer el resumen
             <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="transition-transform group-open:rotate-180">
               <path d="M5 7.5l5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </summary>
-          <p className="m-0 mt-1 text-[15.5px] leading-relaxed text-tinta-suave">{resumen}</p>
+          <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">{resumen}</p>
         </details>
       </section>
 
@@ -217,11 +217,11 @@ export function ResumenFinal() {
       {sugiereConsulta && (
         <section className="mt-8 rounded-3xl bg-fila-calida border border-mostaza-vital p-5 sm:p-6">
           <h2 className="m-0 mb-1.5 text-[16.5px] font-bold">Un consejo antes de empezar</h2>
-          <p className="m-0 mb-4 text-[15px] leading-relaxed text-tinta">
+          <p className="m-0 mb-4 text-base leading-relaxed text-tinta">
             Algunas respuestas nos indican que conviene conversar con {esPropia ? "tu" : "su"} médico. No es un diagnóstico: es para que el plan
             empiece de la forma más segura. Si querés, te orientamos.
           </p>
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 min-h-11 px-4 rounded-full bg-white border border-borde-campo text-verde-profundo font-semibold text-[15px] no-underline">
+          <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 min-h-11 text-verde-profundo font-semibold text-base underline underline-offset-4 decoration-verde-serenidad/60">
             <WhatsAppIcon size={18} /> Escribirle al equipo
           </a>
         </section>
@@ -229,7 +229,7 @@ export function ResumenFinal() {
 
       {/* Oferta */}
       <section className="mt-10 rounded-[32px] border-2 border-verde-serenidad bg-verde-tenue p-6 sm:p-10 text-center">
-        <span className="inline-block mb-3 text-[12px] tracking-[0.14em] uppercase font-bold bg-mostaza-vital text-tinta rounded-full px-3.5 py-1.5">Sin costo</span>
+        <span className="inline-block mb-3 text-[14px] tracking-[0.14em] uppercase font-bold bg-mostaza-vital text-tinta rounded-full px-3.5 py-1.5">Sin costo</span>
         <h2 className="m-0 mb-2 font-serif font-normal text-[30px] sm:text-[38px] leading-tight">Una semana gratis</h2>
         <p className="m-0 mb-7 text-[16px] leading-relaxed text-tinta-suave max-w-[30em] mx-auto">
           Empieza cuando nuestro equipo apruebe {esPropia ? "tu" : "la"} cuenta, así no perdés ningún día. Sin cobros automáticos.
@@ -242,19 +242,19 @@ export function ResumenFinal() {
             href={wa}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2.5 min-h-[52px] px-6 rounded-full bg-white border-[1.5px] border-verde-serenidad text-verde-profundo font-semibold text-[16px] no-underline hover:bg-white/70"
+            className="inline-flex items-center justify-center gap-2 min-h-11 text-verde-profundo font-semibold text-base underline underline-offset-4 decoration-verde-serenidad/60"
           >
-            <WhatsAppIcon size={20} /> Hablar con el equipo por WhatsApp
+            <WhatsAppIcon size={18} /> ¿Dudas? Hablá con el equipo por WhatsApp
           </a>
         </div>
-        {error && <p className="m-0 mt-4 text-[14px] text-alerta-texto">{error}</p>}
+        {error && <p className="m-0 mt-4 text-base text-alerta-texto">{error}</p>}
       </section>
 
-      <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[14.5px]">
-        <button type="button" onClick={() => navigate("/app/perfil/programa")} className="bg-transparent border-0 p-2 cursor-pointer text-verde-profundo font-semibold">
+      <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-base">
+        <button type="button" onClick={() => navigate("/app/perfil/programa")} className="min-h-11 bg-transparent border-0 p-2 cursor-pointer text-verde-profundo font-semibold underline underline-offset-4 decoration-verde-serenidad/60">
           Ver los programas
         </button>
-        <button type="button" onClick={() => navigate("/app/perfil/resumen")} className="bg-transparent border-0 p-2 cursor-pointer text-tinta-suave">
+        <button type="button" onClick={() => navigate("/app/perfil/resumen")} className="min-h-11 bg-transparent border-0 p-2 cursor-pointer text-tinta-suave underline underline-offset-4">
           Revisar mis respuestas
         </button>
       </div>

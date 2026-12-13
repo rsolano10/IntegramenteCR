@@ -97,7 +97,7 @@ export function useTam() {
     titulo: large ? "text-[34px]" : "text-[28px] sm:text-[30px]",
     grande: large ? "text-[28px]" : "text-[23px] sm:text-[25px]",
     cuerpo: large ? "text-[21px]" : "text-[17.5px]",
-    chico: large ? "text-[18px]" : "text-[15px]",
-    ceja: large ? "text-[14px]" : "text-[14px]",
+    chico: large ? "text-[18px]" : "text-base",
+    ceja: large ? "text-[16px]" : "text-[14px]",
   };
 }

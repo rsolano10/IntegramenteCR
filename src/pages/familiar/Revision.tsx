@@ -38,10 +38,10 @@ export function Revision() {
     return (
       <div>
         <BotonVolver respaldo={isParticipante ? "/app/participante/hoy" : "/app/plan"} className="mb-1" />
-        <p className="m-0 mb-1.5 text-[13px] tracking-[0.14em] uppercase text-tinta-tenue">Semana</p>
+        <p className="m-0 mb-1.5 text-[14px] tracking-[0.14em] uppercase text-tinta-suave">Semana</p>
         <h3 className="font-serif font-normal text-[23px] m-0 mb-4.5">Semanas por evaluar</h3>
         {!pending || pending.length === 0 ? (
-          <p className="m-0 text-[15px] text-tinta-tenue">No hay semanas pendientes de evaluar por ahora.</p>
+          <p className="m-0 text-base text-tinta-tenue">No hay semanas pendientes de evaluar por ahora.</p>
         ) : (
           <div className="grid gap-2.5">
             {pending.map((p) => (
@@ -51,8 +51,8 @@ export function Revision() {
                 onClick={() => navigate(`${revisionBase}?plan=${p.id}`)}
                 className="text-left flex items-center justify-between gap-3 bg-white border border-borde rounded-2xl px-4 py-3.5 cursor-pointer hover:border-verde-serenidad"
               >
-                <span className="text-[15px] font-semibold text-tinta">{formatWeekOf(p.publishAt)}</span>
-                <span className="text-[14px] font-semibold text-verde-profundo">Evaluar ›</span>
+                <span className="text-base font-semibold text-tinta">{formatWeekOf(p.publishAt)}</span>
+                <span className="text-base font-semibold text-verde-profundo">Evaluar ›</span>
               </button>
             ))}
           </div>
@@ -76,7 +76,7 @@ export function Revision() {
   return (
     <div>
       <BotonVolver respaldo={isParticipante ? "/app/participante/hoy" : "/app/plan"} className="mb-1" />
-      <p className="m-0 mb-1.5 text-[13px] tracking-[0.14em] uppercase text-tinta-tenue">Revisión semanal</p>
+      <p className="m-0 mb-1.5 text-[14px] tracking-[0.14em] uppercase text-tinta-suave">Revisión semanal</p>
       <h3 className="font-serif font-normal text-[23px] m-0 mb-4.5">Tres preguntas y listo</h3>
       <div className="grid gap-5 mb-5">
         <div>
@@ -112,7 +112,7 @@ export function Revision() {
           />
         </div>
       </div>
-      {error && <p className="m-0 mb-4 text-[14px] text-alerta-texto">{error}</p>}
+      {error && <p className="m-0 mb-4 text-base text-alerta-texto">{error}</p>}
       <Button variant="principal" fullWidth onClick={submit} disabled={saving}>
         {saving ? "Guardando…" : "Ver resumen de la semana"}
       </Button>

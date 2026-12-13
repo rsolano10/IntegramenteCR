@@ -45,6 +45,7 @@ export function Consentimiento() {
   // El participante: letra más grande y cada permiso se puede escuchar.
   const grande = rol === "paciente";
   const listo = obligatorios.every((d) => marcas[d.tipo]);
+  const faltan = obligatorios.filter((d) => !marcas[d.tipo]).length;
   const actualizacion = (guardados ?? []).some((g) => g.tipo === "terminos");
 
   async function aceptar() {
@@ -60,7 +61,7 @@ export function Consentimiento() {
 
   return (
     <div className="im-in max-w-[680px] mx-auto px-5 py-10 pb-20 sm:px-8">
-      <p className="m-0 mb-2 text-[12.5px] tracking-[0.16em] uppercase font-semibold text-tinta-tenue">Vigente desde el {FECHA_LEGAL}</p>
+      <p className="m-0 mb-2 text-[14px] tracking-[0.16em] uppercase font-semibold text-tinta-suave">Vigente desde el {FECHA_LEGAL}</p>
       <h1 className="m-0 mb-3 font-serif font-normal text-[30px] sm:text-[36px] leading-tight">
         {actualizacion ? "Actualizamos nuestras condiciones" : "Antes de empezar"}
       </h1>
@@ -69,7 +70,7 @@ export function Consentimiento() {
           ? "Para usar la plataforma con información de salud necesitamos tu aceptación y tu compromiso de confidencialidad."
           : "Cuidamos información sensible. Por eso te pedimos cada autorización por separado, en pocas palabras; el texto completo de cada una está a un toque."}
       </p>
-      <p className="m-0 mb-8 text-[15px] leading-relaxed text-tinta-suave">
+      <p className="m-0 mb-8 text-base leading-relaxed text-tinta-suave">
         Podés leer las{" "}
         <Link to="/legal/condiciones" target="_blank" className="text-verde-profundo font-semibold">
           Condiciones de uso
@@ -91,7 +92,7 @@ export function Consentimiento() {
       {opcionales.length > 0 && (
         <>
           <h2 className="m-0 mb-1.5 font-serif font-normal text-[22px]">Opcionales</h2>
-          <p className="m-0 mb-3 text-[15px] leading-relaxed text-tinta-suave">
+          <p className="m-0 mb-3 text-base leading-relaxed text-tinta-suave">
             El programa funciona igual sin estas. Las podés activar o desactivar cuando quieras en <strong className="text-tinta">Mis datos y permisos</strong>.
           </p>
           <div className="grid gap-3 mb-9">
@@ -103,14 +104,19 @@ export function Consentimiento() {
       )}
 
       {registrar.isError && (
-        <p role="alert" className="m-0 mb-4 text-[15px] text-alerta-texto">
+        <p role="alert" className="m-0 mb-4 text-base text-alerta-texto">
           No pudimos guardar tu respuesta. Revisá la conexión y probá de nuevo.
         </p>
       )}
-      <Button variant="principal" fullWidth onClick={aceptar} disabled={!listo || registrar.isPending}>
+      {/* El motivo va antes del botón desactivado: se lee antes de tocarlo. */}
+      {!listo && (
+        <p id="falta-marcar" className={`m-0 mb-3 text-center leading-relaxed text-tinta-suave ${grande ? "text-[18px]" : "text-base"}`}>
+          Para seguir, marcá las {faltan === 1 ? "autorización necesaria que falta" : `${faltan} autorizaciones necesarias que faltan`}.
+        </p>
+      )}
+      <Button variant="principal" fullWidth onClick={aceptar} disabled={!listo || registrar.isPending} aria-describedby={!listo ? "falta-marcar" : undefined}>
         {registrar.isPending ? "Guardando…" : "Aceptar y seguir"}
       </Button>
-      {!listo && <p className="m-0 mt-3 text-center text-[14px] text-tinta-tenue">Marcá las autorizaciones necesarias para seguir.</p>}
     </div>
   );
 }
@@ -131,7 +137,7 @@ function Permiso({ def, rol, grande, marcado, onAlternar }: { def: DefConsentimi
     setLeyendo(true);
     leerEnVoz(`${def.titulo}. ${completo ? def.texto(rol) : def.resumen}`, () => setLeyendo(false), { soloDispositivo: true });
   };
-  const chico = grande ? "text-[16px]" : "text-[14px]";
+  const chico = grande ? "text-[18px]" : "text-base";
   return (
     <div className={`rounded-2xl border-[1.5px] ${marcado ? "border-verde-serenidad bg-verde-tenue" : "border-borde bg-white"}`}>
       <button
@@ -150,11 +156,18 @@ function Permiso({ def, rol, grande, marcado, onAlternar }: { def: DefConsentimi
           {marcado ? "✓" : ""}
         </span>
         <span className="leading-snug">
-          <strong className={`block mb-1 text-tinta ${grande ? "text-[19px]" : "text-[16px]"}`}>{def.titulo}</strong>
-          <span className={`text-tinta-suave ${grande ? "text-[17.5px]" : "text-[15px]"}`}>{def.resumen}</span>
+          <strong className={`block mb-1 text-tinta ${grande ? "text-[19px]" : "text-[16px]"}`}>
+            {def.titulo}
+            {def.obligatorio && (
+              <span className={`ml-2 inline-block align-middle rounded-full bg-fila-calida border border-mostaza-vital px-2 py-0.5 font-semibold text-tinta ${grande ? "text-base" : "text-base"}`}>
+                Necesaria
+              </span>
+            )}
+          </strong>
+          <span className={`text-tinta-suave ${grande ? "text-[18px]" : "text-base"}`}>{def.resumen}</span>
         </span>
       </button>
-      {completo && <p className={`m-0 mx-3.5 mb-2 rounded-xl bg-white/70 border border-borde-suave px-3.5 py-3 leading-relaxed text-tinta-suave ${grande ? "text-[16.5px]" : "text-[14px]"}`}>{def.texto(rol)}</p>}
+      {completo && <p className={`m-0 mx-3.5 mb-2 rounded-xl bg-white/70 border border-borde-suave px-3.5 py-3 leading-relaxed text-tinta-suave ${grande ? "text-[18px]" : "text-base"}`}>{def.texto(rol)}</p>}
       <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 pb-3 ${grande ? "pl-[70px] pr-4" : "pl-[56px] pr-3.5"}`}>
         <button type="button" onClick={() => setCompleto((v) => !v)} aria-expanded={completo} className={`min-h-9 p-0 border-0 bg-transparent font-sans font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer ${chico}`}>
           {completo ? "Ocultar el texto completo" : "Leer el texto completo"}

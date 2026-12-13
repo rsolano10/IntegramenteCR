@@ -319,7 +319,7 @@ export function LoginSignupCard({
                   {resendMsg && <span className="text-[13px] text-tinta-tenue">{resendMsg}</span>}
                 </div>
                 <p className="m-0 text-[13px] leading-relaxed text-tinta-tenue">
-                  ¿No te llega? Escribinos a <span className="text-verde-profundo font-semibold">programas.integramente@gmail.com</span> o al +506 8343 5772.
+                  ¿No te llega? Escribinos a <span className="text-verde-profundo font-semibold">programas.integramente@gmail.com</span> o llamanos al +506 8343 5772 (teléfono, no WhatsApp).
                 </p>
               </div>
             )}

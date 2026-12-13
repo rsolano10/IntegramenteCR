@@ -83,7 +83,7 @@ export const professional = {
 // `tel`: lo que se marca al tocar la tarjeta. CONAPAM se quitó hasta tener
 // su número verificado: una tarjeta de ayuda sin número no ayuda.
 export const emergencyContacts: { id: string; label: string; value: string; tel: string; note?: string }[] = [
-  { id: "emergencia", label: "Emergencia inmediata", value: "9-1-1", tel: "911" },
+  { id: "emergencia", label: "Emergencia inmediata", value: "9‑1‑1", tel: "911" },
   {
     id: "apoyo",
     label: "Línea de apoyo emocional · Costa Rica",

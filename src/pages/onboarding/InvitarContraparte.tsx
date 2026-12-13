@@ -89,11 +89,11 @@ export function InvitarContraparte() {
   return (
     <div className="im-in max-w-[560px] mx-auto px-5 py-14 sm:px-8 lg:py-20">
       <h1 className="font-serif font-normal text-[28px] m-0 mb-2">{isFamiliar ? `Invitá a ${myPatient.nombre || "la persona"}` : "Invitá a tu familiar"}</h1>
-      <p className="m-0 mb-6 text-[15px] leading-relaxed text-tinta-suave">
+      <p className="m-0 mb-6 text-base leading-relaxed text-tinta-suave">
         Le enviamos un correo para que cree su propia cuenta y pueda usar la aplicación también.
       </p>
       <div className="grid gap-4 mb-5">
-        <label className="grid gap-2 text-[15px] font-semibold text-tinta-suave">
+        <label className="grid gap-2 text-base font-semibold text-tinta-suave">
           Nombre
           <input
             type="text"
@@ -105,7 +105,7 @@ export function InvitarContraparte() {
             className="min-h-13 px-4 rounded-xl border-[1.5px] border-borde-campo bg-campo font-sans text-[16px] text-tinta"
           />
         </label>
-        <label className="grid gap-2 text-[15px] font-semibold text-tinta-suave">
+        <label className="grid gap-2 text-base font-semibold text-tinta-suave">
           Correo electrónico
           <input
             type="email"
@@ -116,7 +116,7 @@ export function InvitarContraparte() {
           />
         </label>
       </div>
-      {error && <p className="m-0 mb-4 text-[14px] text-alerta-texto">{error}</p>}
+      {error && <p className="m-0 mb-4 text-base text-alerta-texto">{error}</p>}
       <div className="flex gap-3">
         <Button variant="secondary" onClick={finish}>
           Omitir

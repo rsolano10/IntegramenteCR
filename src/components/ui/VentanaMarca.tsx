@@ -30,7 +30,7 @@ export function EncabezadoMarca({ ceja, titulo, chips, inicio }: { ceja: string;
       <div className="relative pr-10 flex items-center gap-4">
         {inicio}
         <div className="min-w-0">
-          <p className="m-0 text-[12px] tracking-[0.14em] uppercase font-semibold text-[#c4dbdb]">{ceja}</p>
+          <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#c4dbdb]">{ceja}</p>
           <h2 className="m-0 mt-1.5 font-serif font-normal text-[28px] sm:text-[34px] leading-tight text-white break-words">{titulo}</h2>
         </div>
       </div>
@@ -40,7 +40,7 @@ export function EncabezadoMarca({ ceja, titulo, chips, inicio }: { ceja: string;
 }
 
 export function ChipMarca({ children }: { children: ReactNode }) {
-  return <span className="inline-flex items-center gap-2 min-w-0 max-w-full text-[13px] font-semibold bg-white/15 rounded-full px-3 py-1.5 break-all">{children}</span>;
+  return <span className="inline-flex items-center gap-2 min-w-0 max-w-full text-base font-semibold bg-white/15 rounded-full px-3 py-1.5 break-all">{children}</span>;
 }
 
 export function PestanasMarca<T extends string>({ tabs, tab, onTab }: { tabs: { id: T; label: string }[]; tab: T; onTab: (t: T) => void }) {
@@ -53,7 +53,7 @@ export function PestanasMarca<T extends string>({ tabs, tab, onTab }: { tabs: { 
           role="tab"
           aria-selected={tab === t.id}
           onClick={() => onTab(t.id)}
-          className={`flex-1 sm:flex-none px-1 sm:px-3 py-3.5 text-[13px] sm:text-[15px] font-semibold whitespace-nowrap border-b-[2.5px] -mb-px cursor-pointer transition-colors ${
+          className={`flex-1 sm:flex-none px-1 sm:px-3 py-3.5 text-base sm:text-base font-semibold whitespace-nowrap border-b-[2.5px] -mb-px cursor-pointer transition-colors ${
             tab === t.id ? "border-verde-profundo text-tinta" : "border-transparent text-tinta-tenue hover:text-tinta"
           }`}
         >
@@ -68,9 +68,9 @@ export function PestanasMarca<T extends string>({ tabs, tab, onTab }: { tabs: { 
 export function TituloPestana({ ceja, children, detalle }: { ceja: string; children: ReactNode; detalle?: ReactNode }) {
   return (
     <div>
-      <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">{ceja}</p>
+      <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">{ceja}</p>
       <p className="m-0 mt-0.5 font-serif text-[24px] leading-tight text-tinta">{children}</p>
-      {detalle && <p className="m-0 mt-1 text-[15px] leading-relaxed text-tinta-suave">{detalle}</p>}
+      {detalle && <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">{detalle}</p>}
     </div>
   );
 }

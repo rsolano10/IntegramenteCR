@@ -25,7 +25,7 @@ export function LogoEnCasa() {
     <span className="inline-flex items-end gap-1.5 h-8" aria-label="IntegraMente en casa">
       <img src="/marca/isotipo.png" alt="" className="h-full w-auto" />
       <img src="/marca/logotipo.png" alt="" className="h-[88%] w-auto" />
-      <span className="pb-[3px] font-sans text-[15px] font-semibold leading-none text-verde-profundo whitespace-nowrap">en casa</span>
+      <span className="pb-[3px] font-sans text-base font-semibold leading-none text-verde-profundo whitespace-nowrap">en casa</span>
     </span>
   );
 }

@@ -34,20 +34,20 @@ export function ClinicalRow({
   return (
     <>
       {/* Phone / tablet: stacked card */}
-      <div className={`lg:hidden grid gap-2.5 py-4 px-3 border-b border-borde-suave text-[15px] ${highlightClass}`}>
+      <div className={`lg:hidden grid gap-2.5 py-4 px-3 border-b border-borde-suave text-base ${highlightClass}`}>
         <div>
           <strong className="text-[16px]">{nombre}</strong>
           <br />
-          <span className="text-[13px] text-tinta-tenue">{meta}</span>
+          <span className="text-base text-tinta-tenue">{meta}</span>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-tinta-suave text-[14px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-tinta-suave text-base">
           <span>{modalidad}</span>
           {pending ? (
-            <span className="text-[13px] font-bold text-semaforo-amarillo-texto">Pendiente de revisión</span>
+            <span className="text-base font-bold text-semaforo-amarillo-texto">Pendiente de revisión</span>
           ) : semaforo ? (
             <SemaforoChip sem={semaforo} variant="bare" />
           ) : (
-            <span className="text-[13px] text-tinta-tenue">Sin evaluar</span>
+            <span className="text-base text-tinta-tenue">Sin evaluar</span>
           )}
           <span>Adherencia: {adherencia}</span>
         </div>
@@ -64,15 +64,15 @@ export function ClinicalRow({
         <span>
           <strong>{nombre}</strong>
           <br />
-          <span className="text-[14px] text-tinta-tenue">{meta}</span>
+          <span className="text-base text-tinta-tenue">{meta}</span>
         </span>
         <span className="text-tinta-suave">{modalidad}</span>
         {pending ? (
-          <span className="text-[14px] font-bold text-semaforo-amarillo-texto">Pendiente</span>
+          <span className="text-base font-bold text-semaforo-amarillo-texto">Pendiente</span>
         ) : semaforo ? (
           <SemaforoChip sem={semaforo} variant="bare" />
         ) : (
-          <span className="text-[14px] text-tinta-tenue">Sin evaluar</span>
+          <span className="text-base text-tinta-tenue">Sin evaluar</span>
         )}
         <span className="text-tinta-suave">{adherencia}</span>
         <Button variant={buttonVariant} dense onClick={onClick}>

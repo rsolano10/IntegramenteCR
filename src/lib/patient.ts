@@ -90,7 +90,7 @@ export function getPlanRestrictions(a: Answers): PlanRestriction[] {
   const items: PlanRestriction[] = [];
 
   if (profiles.fisico === "rojo" || alertas.some((al) => al.codigo === "alerta_caida")) {
-    items.push({ texto: "Sin ejercicios de pie con desplazamiento — antecedente de caídas.", color: "rojo" });
+    items.push({ texto: "Sin ejercicios de pie con desplazamiento: antecedente de caídas.", color: "rojo" });
   } else if (profiles.fisico === "amarillo") {
     items.push({ texto: "Actividades de pie solo con apoyo firme cerca.", color: "amarillo" });
   }
@@ -102,7 +102,7 @@ export function getPlanRestrictions(a: Answers): PlanRestriction[] {
   }
 
   if (alertas.some((al) => al.codigo === "alerta_deglucion") || profiles.nutricional === "rojo") {
-    items.push({ texto: "Supervisión estrecha al comer — señales de dificultad para tragar.", color: "rojo" });
+    items.push({ texto: "Supervisión estrecha al comer: señales de dificultad para tragar.", color: "rojo" });
   } else if (profiles.nutricional === "amarillo") {
     items.push({ texto: "Priorizar frutas, vegetales y agua sobre ultraprocesados.", color: "amarillo" });
   }

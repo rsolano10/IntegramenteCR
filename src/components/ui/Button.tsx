@@ -12,10 +12,10 @@ const base = "inline-flex items-center justify-center rounded-full font-sans fon
 const sizes = {
   lg: "min-h-[56px] px-8 text-[17px]",
   // Still a standalone tap target (settings screens, modal footers).
-  md: "min-h-[48px] px-5 text-[15px]",
+  md: "min-h-[48px] px-5 text-base",
   // Compact — table rows, inline toolbars, anywhere several controls sit
   // close together.
-  sm: "min-h-[30px] px-3 text-[13px]",
+  sm: "min-h-[30px] px-3 text-base",
 };
 
 const variants: Record<Variant, string> = {

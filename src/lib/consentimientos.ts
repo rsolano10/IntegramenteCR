@@ -48,7 +48,7 @@ export const CONSENTIMIENTOS: DefConsentimiento[] = [
     titulo: "Condiciones y privacidad",
     obligatorio: true,
     roles: ["familiar", "paciente", "profesional", "equipo", "referidor"],
-    resumen: "Es un programa de estimulación, no un diagnóstico ni atención médica. Ante una urgencia, 9-1-1.",
+    resumen: "Es un programa de estimulación, no un diagnóstico ni atención médica. Ante una urgencia, llamá al 9‑1‑1.",
     texto: () =>
       "Leí y acepto las Condiciones de uso y la Política de privacidad de IntegraMente en Casa. Entiendo que es un programa de estimulación con acompañamiento profesional, que no es un diagnóstico, que no reemplaza la atención médica y que ante una urgencia debo llamar al 9-1-1.",
   },

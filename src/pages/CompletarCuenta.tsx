@@ -23,7 +23,7 @@ export function CompletarCuenta() {
           Puede que ya lo hayas usado antes, o que haya pasado demasiado tiempo desde que te lo enviaron. Contactá a tu clínica para
           que te reenvíe la invitación.
         </p>
-        <Link to="/app/login" className="inline-block text-[15px] text-verde-profundo">
+        <Link to="/app/login" className="inline-block text-base text-verde-profundo">
           ‹ Volver a iniciar sesión
         </Link>
       </AuthCard>
@@ -33,7 +33,7 @@ export function CompletarCuenta() {
   return (
     <AuthCard>
       <SetPasswordForm
-        title="¡Bienvenido a IntegraMente en Casa!"
+        title="¡Te damos la bienvenida a IntegraMente en Casa!"
         subtitle="Tu clínica ya creó tu cuenta. Elegí una contraseña para poder entrar de ahora en adelante."
         cta="Crear contraseña y entrar"
       />
