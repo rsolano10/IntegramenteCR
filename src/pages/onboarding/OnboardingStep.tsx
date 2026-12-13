@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAppStore } from "../../lib/store";
 import { supabase } from "../../lib/supabase";
 import { paraSegunRespuesta } from "../../lib/paraMi";
+import { campoEsOpcional, faltaEnCampo } from "../../lib/campoObligatorio";
 import { useSession } from "../../lib/useSession";
 import { CONSENTIMIENTOS, usePermiso, useRegistrarConsentimientos, type RolCuenta } from "../../lib/consentimientos";
 import { CheckRow } from "../../components/ui/CheckRow";
@@ -306,9 +307,8 @@ export function OnboardingStep() {
       });
   }, [userId, assistedPatientId, myPatient, stepId, location.state, answers, hydrateOnboarding, navigate]);
 
-  // Elegir una opción simple avanza sola (salvo que muestre un aviso, sea
-  // la última o se esté editando).
-  const [avanzar, setAvanzar] = useState(0);
+  // Elegir una opción la deja marcada y se puede cambiar: solo «Continuar»
+  // avanza (un toque sin querer no registra una respuesta del plan).
 
   useEffect(() => {
     if (!question) navigate(withAssisted(`/app/perfil/${questions[0].id}`), { replace: true });
@@ -345,12 +345,6 @@ export function OnboardingStep() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [duplicateResolved]);
 
-  useEffect(() => {
-    if (!avanzar) return;
-    const t = window.setTimeout(() => goNext(), 420);
-    return () => window.clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [avanzar]);
 
   if (!question) return null;
 
@@ -529,7 +523,11 @@ export function OnboardingStep() {
     : false;
   const warningActive = warningTriggered ? question.warning! : null;
 
-  const canContinue = question.type === "text" || question.type === "info" || hasAnswer(value);
+  // Texto: el nombre y la edad son obligatorios; el WhatsApp, solo con los
+  // recordatorios por WhatsApp (D2, ver campoObligatorio.ts).
+  const opcionesCampo = { quiereWhatsApp: quiereWa && !assistedPatientId };
+  const faltaTexto = question.type === "text" ? faltaEnCampo(question.id, text, opcionesCampo) : null;
+  const canContinue = question.type === "text" ? !faltaTexto : question.type === "info" || hasAnswer(value);
 
   if (mostrarIntro && modulo) {
     return (
@@ -607,7 +605,12 @@ export function OnboardingStep() {
         )
       )}
 
-      <h1 id="pregunta-titulo" className="font-serif font-normal text-[24px] sm:text-[32px] leading-[1.2] lg:leading-[1.14] m-0 mb-2">{resolveText(question.title, answers)}</h1>
+      <h1 id="pregunta-titulo" className="font-serif font-normal text-[24px] sm:text-[32px] leading-[1.2] lg:leading-[1.14] m-0 mb-2">
+        {resolveText(question.title, answers)}
+        {question.type === "text" && campoEsOpcional(question.id, opcionesCampo) && (
+          <span className="text-[0.65em] text-tinta-suave whitespace-nowrap"> (opcional)</span>
+        )}
+      </h1>
       {question.subtitle && <p id="pregunta-ayuda" className="m-0 mb-2 text-[16px] leading-relaxed text-tinta-suave">{resolveText(question.subtitle, answers)}</p>}
       {question.example && <p id="pregunta-ejemplo" className="m-0 mb-6 text-base text-tinta-suave">{resolveText(question.example, answers)}</p>}
       {!question.example && <div className="mb-6" />}
@@ -619,11 +622,7 @@ export function OnboardingStep() {
               key={opt.value}
               multiple={false}
               activa={value === opt.value}
-              onClick={() => {
-                answerQuestion(question.id, opt.value);
-                const avisa = question.warning?.when(opt.value);
-                if (!editando && !avisa && applicable[idx + 1] && !submitting) setAvanzar((n) => n + 1);
-              }}
+              onClick={() => answerQuestion(question.id, opt.value)}
             >
               {opt.label}
             </OpcionTarjeta>
@@ -657,7 +656,9 @@ export function OnboardingStep() {
           type="text"
           inputMode={question.inputMode ?? "text"}
           aria-labelledby="pregunta-titulo"
-          aria-describedby={[question.subtitle && "pregunta-ayuda", question.example && "pregunta-ejemplo"].filter(Boolean).join(" ") || undefined}
+          aria-describedby={[question.subtitle && "pregunta-ayuda", question.example && "pregunta-ejemplo", faltaTexto && "pregunta-falta"].filter(Boolean).join(" ") || undefined}
+          aria-required={!campoEsOpcional(question.id, opcionesCampo)}
+          aria-invalid={!!faltaTexto && !!text.trim()}
           autoComplete={question.id === "whatsapp_telefono" ? "tel-national" : "off"}
           value={text}
           onChange={(e) => {
@@ -666,6 +667,13 @@ export function OnboardingStep() {
           }}
           className="w-full min-h-14 px-5 rounded-[18px] border-2 border-borde-control bg-white font-sans text-[18px] text-tinta mb-2 focus:border-verde-profundo"
         />
+      )}
+      {/* Qué falta para seguir: en tono de ayuda mientras está vacío, como
+          aviso si lo escrito no sirve (un número incompleto). */}
+      {faltaTexto && (
+        <p id="pregunta-falta" aria-live="polite" className={`m-0 mb-2 text-base ${text.trim() ? "text-alerta-texto" : "text-tinta-suave"}`}>
+          {faltaTexto}
+        </p>
       )}
 
       {/* El permiso de WhatsApp, junto al número: sin marcarlo no se envía nada. */}
