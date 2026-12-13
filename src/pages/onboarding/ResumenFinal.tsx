@@ -141,7 +141,7 @@ export function ResumenFinal() {
     const { error: e } = await supabase.rpc("solicitar_semana_gratis", { p_patient: myPatient?.id ?? null });
     setActivando(false);
     if (e) {
-      setError("No pudimos activarla. Probá de nuevo o escribinos por WhatsApp.");
+      setError("No pudimos enviar el pedido. Probá de nuevo o escribinos por WhatsApp.");
       return;
     }
     queryClient.invalidateQueries({ queryKey: ["my-patient", session.session.user.id] });
@@ -233,12 +233,29 @@ export function ResumenFinal() {
       <section className="mt-10 rounded-[32px] border-2 border-verde-serenidad bg-verde-tenue p-6 sm:p-10 text-center">
         <span className="inline-block mb-3 text-[14px] tracking-[0.14em] uppercase font-bold bg-mostaza-vital text-tinta rounded-full px-3.5 py-1.5">Sin costo</span>
         <h2 className="m-0 mb-2 font-serif font-normal text-[30px] sm:text-[38px] leading-tight">Una semana gratis</h2>
-        <p className="m-0 mb-7 text-[16px] leading-relaxed text-tinta-suave max-w-[30em] mx-auto">
-          Empieza cuando nuestro equipo apruebe {esPropia ? "tu" : "la"} cuenta, así no perdés ningún día. Sin cobros automáticos.
-        </p>
+        <p className="m-0 mb-5 text-[16px] leading-relaxed text-tinta-suave max-w-[30em] mx-auto">Sin cobros automáticos. Así funciona:</p>
+        {/* La secuencia explícita, con el mismo plazo que la tarjeta
+            «Estamos revisando tu cuenta» de Hoy. */}
+        <ol className="list-none m-0 mb-7 p-0 grid gap-3 max-w-[30em] mx-auto text-left">
+          {[
+            ["Pedís tu semana gratis", "Con el botón de acá abajo."],
+            ["El equipo revisa tu cuenta", "Normalmente tarda un día hábil. Te avisamos por WhatsApp o por correo."],
+            ["Empieza tu semana gratis", `Con el plan ${esPropia ? "armado para vos" : `de ${nombre}`}. Mientras tanto, podés conocer la app con actividades de bienvenida.`],
+          ].map(([titulo, detalle], i) => (
+            <li key={titulo} className="flex gap-3.5 rounded-2xl bg-white border border-borde-suave px-4 py-3.5">
+              <span aria-hidden="true" className="shrink-0 w-8 h-8 rounded-full bg-verde-profundo text-white font-bold flex items-center justify-center">
+                {i + 1}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-base font-semibold text-tinta">{titulo}</span>
+                <span className="block text-base leading-relaxed text-tinta-suave">{detalle}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
         <div className="grid gap-3 max-w-[360px] mx-auto">
           <Button onClick={activar} disabled={activando} fullWidth>
-            {activando ? "Activando…" : "Activar mi semana gratis"}
+            {activando ? "Enviando…" : "Pedir mi semana gratis"}
           </Button>
           <a
             href={wa}
