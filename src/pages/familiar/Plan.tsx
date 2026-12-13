@@ -1,10 +1,10 @@
 import { useNavigate } from "react-router-dom";
-import { useMyPatient } from "../../lib/useMyPatient";
-import { useCurrentPlanMeta, usePendingReviews, usePlan } from "../../lib/usePlan";
+import { usePendingReviews, usePlanActual } from "../../lib/usePlan";
 import { weekDays } from "../../lib/planWeek";
 import type { PlanDay } from "../../lib/mockData";
 import { useSemanasAnteriores } from "../../lib/semanasAnteriores";
 import { Cargando } from "../../components/ui/Cargando";
+import { ErrorDeCarga } from "../../components/ui/ErrorDeCarga";
 import { CajaAvance } from "../../components/ui/CajaAvance";
 import { TarjetaActividad } from "../../components/actividad/TarjetaActividad";
 import { GrupoRepetida } from "../../components/actividad/GrupoRepetida";
@@ -15,12 +15,11 @@ import { contarHechas } from "../../lib/estadoActividad";
 import { rangoSemana, semanaTerminada } from "../../lib/planWeek";
 
 export function Plan() {
-  const { data: myPatient } = useMyPatient();
-  const { data: plan, isLoading: loadingPlan } = usePlan(myPatient?.id);
+  const { days: plan, planMeta, estado, reintentar, paciente: myPatient } = usePlanActual();
   const { data: pendientes } = usePendingReviews(myPatient?.id);
-  const { data: planMeta } = useCurrentPlanMeta(myPatient?.id);
 
-  if (loadingPlan) return <Cargando />;
+  if (estado === "cargando") return <Cargando />;
+  if (estado === "error") return <ErrorDeCarga onReintentar={reintentar} />;
 
   // Sin semana en curso (la última ya terminó y no hay otra publicada): solo
   // el aviso, sin el detalle de la semana pasada, que queda en «Semanas

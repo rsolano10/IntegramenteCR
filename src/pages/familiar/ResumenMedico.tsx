@@ -1,4 +1,5 @@
 import { useMyPatient } from "../../lib/useMyPatient";
+import { ErrorDeCarga } from "../../components/ui/ErrorDeCarga";
 import { useResumen } from "../../lib/resumen";
 import { ResumenSeguimiento } from "../../components/resumen/ResumenSeguimiento";
 import { CompartirResumen } from "../../components/resumen/CompartirResumen";
@@ -7,8 +8,9 @@ import { Cargando } from "../../components/ui/Cargando";
 // «Resumen para el médico»: lo que hicieron en casa, listo para llevar a la
 // consulta (impreso) o mandar por enlace.
 export function ResumenMedico() {
-  const { data: myPatient } = useMyPatient();
-  const { data, isLoading, error } = useResumen(myPatient?.id ?? null, !!myPatient);
+  const { data: myPatient, isPending: cargandoPaciente } = useMyPatient();
+  const { data, isPending, error, refetch } = useResumen(myPatient?.id ?? null, !!myPatient);
+  const isLoading = cargandoPaciente || (!!myPatient && isPending && !error);
   return (
     <div className="max-w-3xl mx-auto w-full px-4 sm:px-6 py-6 grid gap-5">
       <div className="print:hidden">
@@ -20,7 +22,7 @@ export function ResumenMedico() {
       {isLoading ? (
         <Cargando />
       ) : error || !data ? (
-        <p className="m-0 text-base text-tinta-suave">No pudimos armar el resumen. Probá de nuevo en un momento.</p>
+        <ErrorDeCarga onReintentar={() => void refetch()} />
       ) : (
         <>
           <CompartirResumen patientId={myPatient?.id} nombre={myPatient?.nombre?.split(" ")[0]} />

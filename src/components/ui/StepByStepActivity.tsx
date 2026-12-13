@@ -3,9 +3,9 @@ import { avisoBreve } from "../../lib/avisoBreve";
 import { esMovimiento } from "../../lib/movimiento/simon/def";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useVolver } from "../../lib/useVolver";
-import { useMyPatient } from "../../lib/useMyPatient";
 import { useParaMi } from "../../lib/useParaMi";
-import { usePlan, useMarkRegistro, useGuardarProgreso } from "../../lib/usePlan";
+import { usePlanActual, useMarkRegistro, useGuardarProgreso } from "../../lib/usePlan";
+import { ErrorDeCarga } from "./ErrorDeCarga";
 import { guionDe } from "../../lib/sesiones";
 import { guionDeJuego } from "../../lib/sesiones/juego";
 import { datosDeTarea } from "../../lib/sesiones/datos";
@@ -55,8 +55,7 @@ export function StepByStepActivity({
   // Cerrar (×) vuelve a la pantalla de la que se vino: la actividad, Hoy o
   // Mi semana. Al terminar de registrar, a la lista (backTo).
   const volver = useVolver(backTo);
-  const { data: myPatient } = useMyPatient();
-  const { data: days, isLoading: loadingPlan } = usePlan(myPatient?.id);
+  const { days, estado: estadoPlan, reintentar, paciente: myPatient } = usePlanActual();
   const { data: perfil } = usePerfilRecursos();
   const markRegistro = useMarkRegistro(myPatient?.id);
   const guardarProgreso = useGuardarProgreso(myPatient?.id);
@@ -102,15 +101,22 @@ export function StepByStepActivity({
     </div>
   );
 
-  if (loadingPlan && tarea === undefined) return shell(<div />);
+  // «No encontramos esa actividad» solo cuando el plan ya llegó y no está.
+  if (tarea === undefined && estadoPlan === "cargando") return shell(<div />);
+  if (tarea === undefined && estadoPlan === "error") return shell(<ErrorDeCarga large={large} onReintentar={reintentar} onVolver={volver} />);
 
   if (!task) {
     return shell(
       <div>
         <p className={`m-0 ${large ? "text-2xl" : "text-lg"} text-tinta-suave`}>No encontramos esa actividad.</p>
-        <Button variant="principal" onClick={volver} className="mt-6">
-          Volver
-        </Button>
+        <div className="flex flex-wrap gap-3 mt-6">
+          <Button variant="principal" onClick={reintentar}>
+            Reintentar
+          </Button>
+          <Button variant="secondary" onClick={volver}>
+            Atrás
+          </Button>
+        </div>
       </div>,
     );
   }

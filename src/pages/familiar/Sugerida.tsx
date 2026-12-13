@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { RUTA_EXTRAS, tareaDeRecurso, useActividadesSugeridas } from "../../lib/usePlan";
+import { RUTA_EXTRAS, tareaDeRecurso, useSugeridasConCarga } from "../../lib/usePlan";
 import { moduloLabelFamilia, moduloTheme, type ResourceModulo } from "../../lib/modulos";
 import type { MediaResource } from "../../lib/mediaResources";
 import { duracionCorta } from "../../lib/duracion";
@@ -8,6 +8,7 @@ import { BotonVolver } from "../../components/ui/BotonVolver";
 import { PanelActividad } from "../../components/actividad/PanelActividad";
 import { IconoActividad } from "../../components/actividad/IconoActividad";
 import { Cargando } from "../../components/ui/Cargando";
+import { ErrorDeCarga } from "../../components/ui/ErrorDeCarga";
 import { StepByStepActivity } from "../../components/ui/StepByStepActivity";
 import { ClaraElige } from "../../components/clara/ClaraElige";
 
@@ -51,7 +52,7 @@ function FilaActividad({ r }: { r: MediaResource }) {
 }
 
 export function Extras() {
-  const { data, isLoading } = useActividadesSugeridas();
+  const { data, estado, reintentar } = useSugeridasConCarga();
   const [params, setParams] = useSearchParams();
   const [cuantas, setCuantas] = useState(POR_PAGINA);
   const recursos = data ?? [];
@@ -61,7 +62,8 @@ export function Extras() {
   // La idea del día, solo entre actividades (nunca una presentación).
   const idea = ideaDelDia(recursos.filter((r) => r.modulo !== "bienvenida"));
 
-  if (isLoading) return <Cargando />;
+  if (estado === "cargando") return <Cargando />;
+  if (estado === "error") return <ErrorDeCarga onReintentar={reintentar} />;
 
   // ─── Un tema: sus actividades ───
   if (tema) {
@@ -178,11 +180,19 @@ export function Extras() {
 
 export function Sugerida() {
   const { resourceId } = useParams();
-  const { data, isLoading } = useActividadesSugeridas();
+  const { data, estado, reintentar } = useSugeridasConCarga();
   const recurso = data?.find((r) => r.id === resourceId) ?? null;
   const volver = <BotonVolver respaldo={RUTA_EXTRAS} texto="Volver a las actividades extra" className="mb-1" />;
 
-  if (isLoading) return <Cargando />;
+  if (estado === "cargando") return <Cargando />;
+  if (estado === "error") {
+    return (
+      <div>
+        {volver}
+        <ErrorDeCarga onReintentar={reintentar} />
+      </div>
+    );
+  }
   if (!recurso) {
     return (
       <div>
@@ -204,8 +214,15 @@ export function Sugerida() {
 
 export function SugeridaPasos() {
   const { resourceId } = useParams();
-  const { data, isLoading } = useActividadesSugeridas();
+  const { data, estado, reintentar } = useSugeridasConCarga();
   const recurso = data?.find((r) => r.id === resourceId) ?? null;
-  if (isLoading) return <div className="min-h-screen bg-fondo-papel" />;
+  if (estado === "cargando") return <div className="min-h-screen bg-fondo-papel" />;
+  if (estado === "error") {
+    return (
+      <div className="min-h-screen bg-fondo-papel px-5 py-10">
+        <ErrorDeCarga onReintentar={reintentar} />
+      </div>
+    );
+  }
   return <StepByStepActivity taskId={undefined} tarea={recurso ? tareaDeRecurso(recurso) : null} backTo={RUTA_EXTRAS} size="compact" />;
 }

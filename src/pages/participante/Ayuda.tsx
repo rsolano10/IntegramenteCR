@@ -34,11 +34,11 @@ export function Ayuda() {
   // Coming from "No pude" on an activity pre-fills the reason instead of
   // making the person retype what already happened — editable in WhatsApp.
   const draft = (location.state as { draft?: string } | null)?.draft ?? "";
-  const { data: myPatient } = useMyPatient();
+  const { data: myPatient, isPending: cargandoPaciente } = useMyPatient();
 
   // Only when there's no familiar to relay through does this screen need to
   // reach the clinic directly — otherwise the family already handles it.
-  const { data: hasFamiliar, isLoading: loadingHasFamiliar } = useQuery({
+  const { data: hasFamiliar, isPending: pendienteHasFamiliar } = useQuery({
     queryKey: ["has-familiar-admin", myPatient?.id],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("has_familiar_admin", { p_patient_id: myPatient!.id });
@@ -78,7 +78,9 @@ export function Ayuda() {
     else setConfirmed(true);
   }
 
-  if (loadingHasFamiliar) return <Cargando />;
+  // Mientras llega la persona, cargando: si no, mostraría un instante el
+  // camino sin familiar (WhatsApp) aunque tenga a alguien.
+  if (cargandoPaciente || (!!myPatient && pendienteHasFamiliar)) return <Cargando />;
 
   const nombreFamiliar = familiar?.nombre?.split(" ")[0] ?? null;
   const tel = familiar?.telefono ? normalizeCrPhone(familiar.telefono) : null;

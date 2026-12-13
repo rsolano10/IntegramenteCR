@@ -6,8 +6,10 @@ import { BotonVolver } from "../../components/ui/BotonVolver";
 // Historial completo de semanas anteriores (se llega desde «Ver semanas
 // anteriores» al final de Mi semana). «Volver» regresa a la pantalla de la que se vino.
 export function HistorialSemanas() {
-  const { data: myPatient } = useMyPatient();
-  const { data, isLoading } = useSemanasAnteriores(myPatient?.id, null);
+  const { data: myPatient, isPending: cargandoPaciente } = useMyPatient();
+  const { data, isPending } = useSemanasAnteriores(myPatient?.id, null);
+  // Sin paciente todavía, la consulta está apagada: es cargando, no «no hay».
+  const isLoading = cargandoPaciente || (!!myPatient && isPending);
   const semanas = data?.semanas ?? [];
 
   // Agrupadas por mes («noviembre de 2026»), de lo más reciente a lo más viejo.

@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { estadoDeCarga } from "./estadoCarga";
 import { supabase } from "./supabase";
 import { avisarRegistro } from "./avisosSync";
 import { pedirReprogramarAvisos } from "./avisosLocales";
@@ -252,6 +253,9 @@ export function usePlan(patientId: string | undefined) {
       return groupIntoDays((tasks ?? []) as PlanTaskRow[], plan.publish_at as string);
     },
     enabled: !!patientId,
+    // supabase-js ya reintenta los cortes de red: un reintento más basta, y
+    // así «No pudimos cargar · Reintentar» no tarda medio minuto en llegar.
+    retry: 1,
   });
 }
 
@@ -289,6 +293,7 @@ export function useCurrentPlanMeta(patientId: string | undefined) {
       return data as PlanMeta | null;
     },
     enabled: !!patientId,
+    retry: 1,
   });
 }
 
@@ -408,4 +413,49 @@ export function useSubmitWeekReview(patientId: string | undefined) {
       queryClient.invalidateQueries({ queryKey: ["pending-reviews", patientId] }),
     ]);
   };
+}
+
+// El plan publicado de la persona activa, con su estado de carga completo
+// (ver estadoCarga.ts): «cargando» también mientras llega el paciente.
+// También espera los datos de la semana (planMeta): sin ellos, Hoy saltaría
+// de las actividades a «Estamos preparando la próxima semana».
+export function usePlanActual() {
+  const paciente = useMyPatient();
+  const plan = usePlan(paciente.data?.id);
+  const meta = useCurrentPlanMeta(paciente.data?.id);
+  const estado = estadoDeCarga({
+    pacientePendiente: paciente.isPending,
+    pacienteError: paciente.isError,
+    hayPaciente: !!paciente.data,
+    datosPendientes: plan.isPending || meta.isPending,
+    datosError: plan.isError || meta.isError,
+    hayDatos: plan.data !== undefined && meta.data !== undefined,
+  });
+  const reintentar = () => {
+    if (paciente.isError) void paciente.refetch();
+    else {
+      void plan.refetch();
+      void meta.refetch();
+    }
+  };
+  return { days: plan.data, planMeta: meta.data, estado, reintentar, paciente: paciente.data };
+}
+
+// Las actividades extra («¿Con ganas de más?»), con el mismo estado de carga.
+export function useSugeridasConCarga() {
+  const paciente = useMyPatient();
+  const sugeridas = useActividadesSugeridas();
+  const estado = estadoDeCarga({
+    pacientePendiente: paciente.isPending,
+    pacienteError: paciente.isError,
+    hayPaciente: !!paciente.data,
+    datosPendientes: sugeridas.isPending,
+    datosError: sugeridas.isError,
+    hayDatos: sugeridas.data !== undefined,
+  });
+  const reintentar = () => {
+    if (paciente.isError) void paciente.refetch();
+    else void sugeridas.refetch();
+  };
+  return { data: sugeridas.data, estado, reintentar };
 }

@@ -1,10 +1,10 @@
-import { useMyPatient } from "../../lib/useMyPatient";
-import { usePlan, useCurrentPlanMeta, useActividadesSugeridas, RUTA_EXTRAS } from "../../lib/usePlan";
+import { usePlanActual, useActividadesSugeridas, RUTA_EXTRAS } from "../../lib/usePlan";
 import { CierreDelDia, DiaLibre, EnlaceExtras, LineaDelDia, ResumenDelDia } from "../../components/hoy/HoyDelDia";
 import { siguienteDia } from "../../lib/siguienteDia";
 import { AvisoPedidoAyuda } from "../../components/familiar/AvisoPedidoAyuda";
 import { AvisoEvaluarSemana, AvisoSemanaEnRevision } from "../../components/familiar/AvisoEvaluarSemana";
 import { Cargando } from "../../components/ui/Cargando";
+import { ErrorDeCarga } from "../../components/ui/ErrorDeCarga";
 import { estaRegistrada } from "../../lib/estadoActividad";
 import { semanaTerminada } from "../../lib/planWeek";
 import { AvisoReferidor } from "../../components/familiar/AvisoReferidor";
@@ -13,9 +13,8 @@ import { PreguntaConformidad } from "../../components/familiar/PreguntaConformid
 const rutaActividad = (id: string) => `/app/hoy/actividad/${id}`;
 
 export function Hoy() {
-  const { data: myPatient } = useMyPatient();
-  const { data: days, isLoading: loadingPlan } = usePlan(myPatient?.id);
-  const { data: planMeta } = useCurrentPlanMeta(myPatient?.id);
+  // Mientras llega el paciente o la semana: cargando, nunca «día libre».
+  const { days, planMeta, estado, reintentar, paciente: myPatient } = usePlanActual();
 
   const today = days?.find((d) => d.isToday);
   const tasks = today?.tasks ?? [];
@@ -26,7 +25,8 @@ export function Hoy() {
   const { data: sugeridas } = useActividadesSugeridas();
   const extras = sugeridas && sugeridas.length > 0 ? RUTA_EXTRAS : undefined;
 
-  if (loadingPlan) return <Cargando />;
+  if (estado === "cargando") return <Cargando />;
+  if (estado === "error") return <ErrorDeCarga onReintentar={reintentar} />;
 
   // La semana del último plan ya terminó y la clínica no publicó la
   // siguiente: nada de «hoy» con actividades de la semana pasada.

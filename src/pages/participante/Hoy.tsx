@@ -1,24 +1,24 @@
-import { useMyPatient } from "../../lib/useMyPatient";
-import { usePlan, useCurrentPlanMeta } from "../../lib/usePlan";
+import { usePlanActual } from "../../lib/usePlan";
 import { CierreDelDia, DiaLibre, LineaDelDia, ResumenDelDia } from "../../components/hoy/HoyDelDia";
 import { siguienteDia } from "../../lib/siguienteDia";
 import { AvisoEvaluarSemana, AvisoSemanaEnRevision } from "../../components/familiar/AvisoEvaluarSemana";
 import { Cargando } from "../../components/ui/Cargando";
+import { ErrorDeCarga } from "../../components/ui/ErrorDeCarga";
 import { estaRegistrada } from "../../lib/estadoActividad";
 import { semanaTerminada } from "../../lib/planWeek";
 
 const rutaActividad = (id: string) => `/app/participante/actividad/${id}`;
 
 export function ParticipanteHoy() {
-  const { data: myPatient } = useMyPatient();
-  const { data: days, isLoading: loadingPlan } = usePlan(myPatient?.id);
-  const { data: planMeta } = useCurrentPlanMeta(myPatient?.id);
+  // Mientras llega el paciente o la semana: cargando, nunca «día libre».
+  const { days, planMeta, estado, reintentar } = usePlanActual();
   const today = days?.find((d) => d.isToday);
   const tasks = today?.tasks ?? [];
   const allTasks = days?.flatMap((d) => d.tasks) ?? [];
   const weekComplete = allTasks.length > 0 && allTasks.every((t) => t.estado !== "pendiente" && t.estado !== "futuro");
 
-  if (loadingPlan) return <Cargando />;
+  if (estado === "cargando") return <Cargando />;
+  if (estado === "error") return <ErrorDeCarga large onReintentar={reintentar} />;
 
   if (planMeta && semanaTerminada(planMeta.publish_at)) {
     return (
