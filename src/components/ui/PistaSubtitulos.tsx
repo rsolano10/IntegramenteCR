@@ -16,7 +16,28 @@ export function conSubtitulos(video?: string | null): { crossOrigin?: "anonymous
   return subtitulosDe(video) ? { crossOrigin: "anonymous" } : {};
 }
 
+// Videos que ya traen el texto grabado en la imagen (revisados cuadro por
+// cuadro el 2026-12-13). En ellos la pista empieza apagada para no mostrar
+// dos subtítulos a la vez; se puede activar desde el menú del reproductor
+// y los lectores de pantalla la siguen teniendo. Un video nuevo sin texto
+// grabado no va en esta lista: su pista se ve desde el inicio.
+const CON_TEXTO_GRABADO = new Set([
+  "home/intro-app",
+  "home/intro-estimulacion",
+  "home/intro-nutricion",
+  "home/intro-terapia-ocupacional",
+  "home/promocion-medicos",
+  ...Array.from({ length: 30 }, (_, i) => `gerontogimnasia/ger-${String(i + 1).padStart(3, "0")}`),
+]);
+
+export function tieneTextoGrabado(video?: string | null): boolean {
+  if (!video || !video.includes(PUBLICO)) return false;
+  const ruta = video.split("?")[0].split(PUBLICO)[1]?.replace(/\.[^.]+$/, "");
+  return !!ruta && CON_TEXTO_GRABADO.has(decodeURIComponent(ruta));
+}
+
 export function PistaSubtitulos({ video }: { video?: string | null }) {
   const src = subtitulosDe(video);
-  return src ? <track kind="captions" srcLang="es" label="Español" src={src} default /> : null;
+  if (!src) return null;
+  return <track kind="captions" srcLang="es" label="Español" src={src} default={!tieneTextoGrabado(video)} />;
 }
