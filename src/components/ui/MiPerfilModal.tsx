@@ -167,7 +167,7 @@ function MiPerfilContent({
         .eq("id", myPatient.id);
       if (patientError) {
         setSaving(false);
-        setError("No pudimos guardar los datos de tu familiar. Probá de nuevo.");
+        setError("No pudimos guardar los datos de la persona. Probá de nuevo.");
         return;
       }
     }

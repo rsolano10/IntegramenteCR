@@ -124,7 +124,7 @@ export function ResumenFinal() {
   const generado = llmSummary.current ?? buildFinalSummary(answers);
   const resumen = validateFinalSummary(generado)
     ? generado
-    : `Gracias por compartirnos esta información sobre ${nombre}. Prepararemos su Plan de Salud Cerebral a partir de sus capacidades actuales, sus necesidades de apoyo y las experiencias que han sido significativas para él o ella.`;
+    : `Gracias por compartirnos esta información sobre ${nombre}. Prepararemos su Plan de Salud Cerebral a partir de sus capacidades actuales, sus necesidades de apoyo y las experiencias que han sido significativas en su vida.`;
   const intereses = interesesElegidos(answers);
   const sugiereConsulta = computeActiveAlerts(answers).some((a) => ALERTAS_CONSULTA.has(a.codigo));
   const wa = waEquipo(

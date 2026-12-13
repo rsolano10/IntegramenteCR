@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAppStore } from "../../lib/store";
 import { supabase } from "../../lib/supabase";
+import { useParaMi } from "../../lib/useParaMi";
 import { useSession } from "../../lib/useSession";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { comparacion, programaSugerido, programas, type ProgramaId } from "../../lib/programas";
@@ -24,6 +25,7 @@ export function ElegirPrograma() {
   const [elegido, setElegido] = useState<ProgramaId | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
+  const paraMi = useParaMi();
 
   if (isPending || session.status !== "authed") return <div className="min-h-[40vh]" />;
   if (!myPatient) return <Navigate to="/app/consent" replace />;
@@ -31,7 +33,7 @@ export function ElegirPrograma() {
   if (myPatient.plan_status !== "pendiente") return <Navigate to="/app/login" replace />;
 
   const tieneRespuestas = typeof answers.nombre_participante === "string" && !!answers.nombre_participante;
-  const esPropia = tieneRespuestas && participanteEsRespondente(answers);
+  const esPropia = tieneRespuestas ? participanteEsRespondente(answers) : paraMi;
   const nombre = tieneRespuestas ? nombreConTratamiento(answers) : myPatient.nombre;
   const sugerido = tieneRespuestas ? programaSugerido(answers) : null;
   // Si ya había elegido antes (volvió desde el panel), arranca marcado.
@@ -61,7 +63,9 @@ export function ElegirPrograma() {
           {esPropia ? "¿Cómo querés que te acompañemos?" : `¿Cómo querés acompañar a ${nombre}?`}
         </h1>
         <p className="m-0 text-base sm:text-[17px] leading-relaxed text-tinta-suave">
-          La diferencia es cuánto acompañamiento profesional van a tener.
+          {esPropia
+            ? "La diferencia es cuánto acompañamiento profesional vas a tener. La decisión es tuya."
+            : `La diferencia es cuánto acompañamiento profesional van a tener. La decisión es tuya, idealmente conversada con ${nombre}.`}
         </p>
       </div>
 
@@ -69,8 +73,7 @@ export function ElegirPrograma() {
         <div className="flex items-start gap-3 max-w-[640px] mx-auto mb-8 bg-aviso border border-riesgo-borde rounded-2xl px-4.5 py-3.5">
           <span aria-hidden="true" className="text-[18px] leading-none mt-0.5">✦</span>
           <p className="m-0 text-base leading-relaxed text-riesgo-texto">
-            <strong>Nuestra sugerencia: {programas.find((p) => p.id === sugerido.id)!.nombre}.</strong> {sugerido.motivo} La decisión es
-            de ustedes.
+            <strong>Nuestra sugerencia: {programas.find((p) => p.id === sugerido.id)!.nombre}.</strong> {sugerido.motivo}
           </p>
         </div>
       )}

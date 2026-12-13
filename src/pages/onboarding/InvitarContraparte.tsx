@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useSession, roleHome } from "../../lib/useSession";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { callAdminAccounts } from "../../lib/adminAccounts";
 import { Button } from "../../components/ui/Button";
+import { useParaMiEstado } from "../../lib/useParaMi";
 
 // Shown once, right after self_onboard creates the patient — asks whether
 // there's a second person (patient or caregiver, depending on who just
@@ -16,6 +17,7 @@ export function InvitarContraparte() {
   const { data: myPatient, isPending: isLoading } = useMyPatient();
   const role = session.status === "authed" ? session.profile.role : null;
   const isFamiliar = role === "familiar";
+  const { paraMi, cargando: cargandoParaMi } = useParaMiEstado();
 
   const [answer, setAnswer] = useState<"yes" | "no" | null>(null);
   const [nombre, setNombre] = useState("");
@@ -25,7 +27,11 @@ export function InvitarContraparte() {
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
 
-  if (isLoading || !myPatient || !role || role === "profesional") return <div className="min-h-[40vh]" />;
+  if (isLoading || cargandoParaMi || !myPatient || !role || role === "profesional") return <div className="min-h-[40vh]" />;
+  // La propia persona con cuenta de familia («para mí»): preguntarle si
+  // «puede usar la aplicación» no tiene sentido, y una invitación desde acá
+  // crearía la otra cuenta con el rol equivocado (participante). Sigue directo.
+  if (isFamiliar && paraMi) return <Navigate to={roleHome(role)} replace />;
 
   const effectiveNombre = !nombreTouched && isFamiliar ? myPatient.nombre : nombre;
 

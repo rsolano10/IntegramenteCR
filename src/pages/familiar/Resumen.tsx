@@ -6,6 +6,7 @@ import { usePlanMeta } from "../../lib/usePlan";
 import { BotonWhatsApp } from "../../components/ui/BotonWhatsApp";
 import { ModuloIcon } from "../../components/ui/ModuloIcon";
 import { useMyPatient } from "../../lib/useMyPatient";
+import { useParaMi } from "../../lib/useParaMi";
 import { useSession } from "../../lib/useSession";
 import { waEquipo } from "../../lib/whatsapp";
 import { moduloLabelFamilia, moduloTheme, type ResourceModulo } from "../../lib/modulos";
@@ -35,6 +36,8 @@ export function Resumen() {
   const location = useLocation();
   const session = useSession();
   const { data: myPatient } = useMyPatient();
+  // La propia persona (participante o cuenta «para mí»): «Hiciste».
+  const esPropia = useParaMi();
   const [searchParams] = useSearchParams();
   const planId = searchParams.get("plan") ?? undefined;
   // Recién enviada la evaluación, el estado del router trae lo último; la
@@ -66,14 +69,13 @@ export function Resumen() {
   const preocupacion = planMeta?.review_preocupacion ?? routerState.preocupacion;
   const mood = planMeta?.week_mood ? animo[planMeta.week_mood] : null;
   const nombre = myPatient?.nombre?.split(" ")[0];
-  const esPropia = session.status === "authed" && session.profile.role === "paciente";
   const semana = planMeta?.publish_at ? rangoSemana(planMeta.publish_at) : null;
   const hechasLista = (tareas ?? []).filter((t) => t.estado === "realizado" || t.estado === "parcial");
   const pendientesLista = (tareas ?? []).filter((t) => t.estado === "no");
 
   return (
     <div className="grid gap-4">
-      <BotonVolver respaldo={esPropia ? "/app/participante/hoy" : "/app/plan"} className="justify-self-start -mb-2" />
+      <BotonVolver respaldo={session.status === "authed" && session.profile.role === "paciente" ? "/app/participante/hoy" : "/app/plan"} className="justify-self-start -mb-2" />
 
       {/* ─── El logro de la semana ─── */}
       <section
@@ -190,7 +192,7 @@ export function Resumen() {
       {/* ─── Actividades ─── */}
       {hechasLista.length > 0 && (
         <section className="rounded-[26px] bg-white border border-borde px-5 py-5 sm:px-6">
-          <h2 className="m-0 mb-3 font-serif font-normal text-[22px] text-tinta">Lo que hicieron</h2>
+          <h2 className="m-0 mb-3 font-serif font-normal text-[22px] text-tinta">{esPropia ? "Lo que hiciste" : "Lo que hicieron"}</h2>
           <ul className="list-none m-0 p-0 flex flex-wrap gap-2">
             {hechasLista.map((t, i) => (
               <li key={`${t.titulo}-${i}`} className="inline-flex items-center gap-1.5 rounded-full bg-fila-fria px-3 py-1.5 text-base text-tinta">

@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { useAppStore } from "../../lib/store";
-import { supabase } from "../../lib/supabase";
 import { useSession } from "../../lib/useSession";
 import { useMyPatient } from "../../lib/useMyPatient";
-import type { Answers } from "../../lib/onboardingSchema";
+import { useParaMi, useRespuestasGuardadas } from "../../lib/useParaMi";
 import { FamiliarNav } from "./FamiliarNav";
 import { WelcomeMessageModal } from "../ui/WelcomeMessageModal";
 import { Button } from "../ui/Button";
@@ -26,11 +24,11 @@ import { terminarNuevoFamiliar } from "../../lib/pacienteActivo";
 import { useAlturaChat } from "../../lib/useAlturaChat";
 import { RecargarAlDeslizar } from "../ui/RecargarAlDeslizar";
 
-const pasosRevision = [
+const pasosRevision = (paraMi: boolean) => [
   { titulo: "Cuestionario recibido", detalle: "Ya tenemos toda la información que nos compartiste.", estado: "hecho" },
   {
     titulo: "Revisión del equipo clínico",
-    detalle: "Una profesional revisa cada respuesta para entender las necesidades y fortalezas de tu familiar.",
+    detalle: `Una profesional revisa cada respuesta para entender ${paraMi ? "tus necesidades y fortalezas" : "las necesidades y fortalezas de tu familiar"}.`,
     estado: "actual",
   },
   {
@@ -40,7 +38,8 @@ const pasosRevision = [
   },
 ] as const;
 
-function PendienteRevision({ nombre, desdeAyuda, programaElegido }: { nombre: string; desdeAyuda: boolean; programaElegido: boolean }) {
+function PendienteRevision({ nombre, desdeAyuda, programaElegido, paraMi }: { nombre: string; desdeAyuda: boolean; programaElegido: boolean; paraMi: boolean }) {
+  const pasos = pasosRevision(paraMi);
   return (
     <div className="max-w-[560px] mx-auto pt-4 pb-16">
       {!programaElegido && (
@@ -72,13 +71,13 @@ function PendienteRevision({ nombre, desdeAyuda, programaElegido }: { nombre: st
             <path d="M13 8.5v5l3.2 1.9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
-        <h1 className="font-serif font-normal text-[26px] sm:text-[30px] leading-[1.18] m-0 mb-3">Estamos armando el programa de {nombre}</h1>
+        <h1 className="font-serif font-normal text-[26px] sm:text-[30px] leading-[1.18] m-0 mb-3">{paraMi ? "Estamos armando tu programa" : `Estamos armando el programa de ${nombre}`}</h1>
         <p className="m-0 text-base sm:text-[17px] leading-relaxed text-tinta-suave">
           No tenés que hacer nada más por ahora. Te avisamos en cuanto esté listo.
         </p>
       </div>
       <ol className="list-none m-0 p-0 grid gap-0 bg-white border border-borde rounded-3xl px-5 py-5 sm:px-6">
-        {pasosRevision.map((paso, i) => (
+        {pasos.map((paso, i) => (
           <li key={paso.titulo} className="grid grid-cols-[28px_1fr] gap-3.5">
             <div className="flex flex-col items-center">
               <span
@@ -92,9 +91,9 @@ function PendienteRevision({ nombre, desdeAyuda, programaElegido }: { nombre: st
               >
                 {paso.estado === "hecho" ? "✓" : i + 1}
               </span>
-              {i < pasosRevision.length - 1 && <span className="w-px flex-1 bg-borde my-1" />}
+              {i < pasos.length - 1 && <span className="w-px flex-1 bg-borde my-1" />}
             </div>
-            <div className={i < pasosRevision.length - 1 ? "pb-5" : ""}>
+            <div className={i < pasos.length - 1 ? "pb-5" : ""}>
               <p className={`m-0 text-[16px] font-semibold ${paso.estado === "pendiente" ? "text-tinta-tenue" : "text-tinta"}`}>
                 {paso.titulo}
                 {paso.estado === "actual" && <span className="ml-2 text-base font-normal text-aviso-texto">en curso</span>}
@@ -174,15 +173,8 @@ export function FamiliarShell() {
   // PerfilResumen / "editar módulo" still only read/write the local
   // onboarding2 copy — this is what makes them show the account's real
   // saved answers instead of staying blank or showing a previous account's.
-  const { data: onboardingRow } = useQuery({
-    queryKey: ["onboarding-answers", myPatient?.id],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("onboarding_answers").select("answers").eq("patient_id", myPatient!.id).single();
-      if (error) throw error;
-      return data.answers as Answers;
-    },
-    enabled: !!myPatient,
-  });
+  const { data: onboardingRow } = useRespuestasGuardadas(myPatient?.id);
+  const paraMi = useParaMi();
   useEffect(() => {
     if (onboardingRow) hydrateOnboarding(onboardingRow);
   }, [onboardingRow, hydrateOnboarding]);
@@ -212,7 +204,7 @@ export function FamiliarShell() {
           <p className="m-0 mb-1 text-[14px] text-[#e6f0f0] first-letter:uppercase">
             {new Date().toLocaleDateString("es-CR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Costa_Rica" })}
           </p>
-          <h1 className="font-serif font-normal text-2xl sm:text-[28px] m-0 text-white">Hola, {nombreFamiliar}</h1>
+          <p className="font-serif font-normal text-2xl sm:text-[28px] m-0 text-white">Hola, {nombreFamiliar}</p>
         </div>
       </div>
       )}
@@ -230,10 +222,10 @@ export function FamiliarShell() {
         {rechazada && myPatient ? (
           <CuentaRechazada patient={myPatient} />
         ) : pendiente ? (
-          <PendienteRevision nombre={myPatient?.nombre ?? "tu familiar"} desdeAyuda={pathname === "/app/ayuda"} programaElegido={myPatient?.programa_elegido ?? true} />
+          <PendienteRevision nombre={myPatient?.nombre ?? "tu familiar"} paraMi={paraMi} desdeAyuda={pathname === "/app/ayuda"} programaElegido={myPatient?.programa_elegido ?? true} />
         ) : (
           <>
-            {pathname === "/app/hoy" && <SaludoDelDia nombre={nombreFamiliar} paciente={myPatient?.nombre?.split(" ")[0] ?? null} />}
+            {pathname === "/app/hoy" && <SaludoDelDia nombre={nombreFamiliar} paciente={paraMi ? null : myPatient?.nombre?.split(" ")[0] ?? null} />}
             {myPatient && conAvisoCuenta && <AvisoEstadoCuenta patient={myPatient} nombreCuenta={session.status === "authed" ? session.profile.nombre : ""} />}
             {/* Hoy y Mi semana: deslizar hacia abajo para actualizar. */}
             {conAvisoCuenta ? (
@@ -252,7 +244,7 @@ export function FamiliarShell() {
         // Tour first, welcome-message second — never stack two full-screen
         // modals when a brand-new account's plan gets assigned before their
         // very first dashboard visit.
-        if (tour.pending) return <ProductTour steps={familiarTourSteps} onFinish={tour.dismiss} />;
+        if (tour.pending) return <ProductTour steps={familiarTourSteps(paraMi)} onFinish={tour.dismiss} />;
         if (!pendiente && myPatient?.welcome_message_pending) return <WelcomeMessageModal patientId={myPatient.id} />;
         // One full-screen thing at a time: tour → welcome message → new week.
         const userId = session.status === "authed" ? session.session.user.id : null;

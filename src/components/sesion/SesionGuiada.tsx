@@ -16,10 +16,19 @@ export type { DatosSesion } from "./contexto";
 // La sesión guiada: portada y una escena por pantalla, a pantalla completa.
 // Arriba: salir, el avance, escuchar y (en ejercicios) «Parar». Abajo, en
 // cada escena: atrás, ayuda y la acción principal.
-export function SesionGuiada({ guion: guionOriginal, participante = false, ...props }: Parameters<typeof SesionGuiadaInterna>[0]) {
+export function SesionGuiada({
+  guion: guionOriginal,
+  participante = false,
+  singular = false,
+  ...props
+}: Parameters<typeof SesionGuiadaInterna>[0] & { singular?: boolean }) {
   // La persona participante la hace desde su cuenta: se le habla en singular.
-  const guion = useMemo(() => (participante ? guionEnSingular(guionOriginal) : guionOriginal), [guionOriginal, participante]);
-  return <SesionGuiadaInterna guion={guion} participante={participante} {...props} />;
+  // `singular`: la propia persona usa una cuenta de familia («para mí»): se
+  // le habla igual que a la participante, pero el registro sigue siendo de
+  // su cuenta.
+  const deVos = participante || singular;
+  const guion = useMemo(() => (deVos ? guionEnSingular(guionOriginal) : guionOriginal), [guionOriginal, deVos]);
+  return <SesionGuiadaInterna guion={guion} participante={participante} deVos={deVos} {...props} />;
 }
 
 function SesionGuiadaInterna({
@@ -28,6 +37,7 @@ function SesionGuiadaInterna({
   etapas,
   size = "compact",
   participante = false,
+  deVos = participante,
   progreso,
   onProgreso,
   onSalir,
@@ -42,6 +52,8 @@ function SesionGuiadaInterna({
   etapas: NivelCognitivo[];
   size?: "compact" | "large";
   participante?: boolean;
+  // Le habla de vos a una sola persona (participante o cuenta «para mí»).
+  deVos?: boolean;
   progreso?: Progreso | null;
   // Guarda el avance (la misión de la semana) mientras se hace.
   onProgreso?: (p: Progreso) => void;
@@ -179,7 +191,8 @@ function SesionGuiadaInterna({
     datos,
     etapas,
     large,
-    participante,
+    // En el contexto, «participante» decide solo cómo se le habla.
+    participante: deVos,
     tema,
     respuestas,
     responder: (clave, valor) => setRespuestas((r) => ({ ...r, [clave]: valor })),

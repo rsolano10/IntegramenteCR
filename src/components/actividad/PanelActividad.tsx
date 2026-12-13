@@ -9,6 +9,7 @@ import { moduloTheme } from "../../lib/modulos";
 import { aTenerAMano, guionDe, resumenPasos, type PasoResumen, type Progreso } from "../../lib/sesiones";
 import { cuidadoAplica } from "../../lib/sesiones/cuidados";
 import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
+import { useParaMi } from "../../lib/useParaMi";
 import type { PlanDay, PlanTask } from "../../lib/mockData";
 import { cuandoEsElDia, diaConFecha } from "../../lib/planWeek";
 
@@ -50,6 +51,11 @@ export function PanelActividad({
   const [preguntando, setPreguntando] = useState(false);
   const [verPasos, setVerPasos] = useState(false);
   const { data: perfil } = usePerfilRecursos();
+  // Una sola persona (participante o cuenta «para mí»): «podés», no «pueden».
+  const paraMi = useParaMi();
+  const deVos = large || paraMi;
+  const pueden = deVos ? "podés" : "pueden";
+  const Pueden = deVos ? "Podés" : "Pueden";
   // La familia en celular tiene el menú inferior fijo; el botón va encima.
   const conMenuInferior = !demo && !large && typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches;
   const guion = guionDe(task.codigo);
@@ -78,7 +84,7 @@ export function PanelActividad({
   const accion = demo
     ? { texto: "Empezar", nota: demo.nota, onClick: demo.onEmpezar }
     : practica
-    ? { texto: "Empezar", nota: "Es una actividad extra, fuera del plan: la hacen para practicar y no se registra.", onClick: () => ir("sin-registro") }
+    ? { texto: "Empezar", nota: `Es una actividad extra, fuera del plan: ${deVos ? "la hacés" : "la hacen"} para practicar y no se registra.`, onClick: () => ir("sin-registro") }
     : hoyPendiente
     ? { texto: "Empezar", nota: null, onClick: () => ir("normal") }
     : hecha
@@ -88,8 +94,8 @@ export function PanelActividad({
           texto: cuando.tiempo === "pasado" ? "Hacerla igual" : "Probarla ahora",
           nota:
             cuando.tiempo === "pasado"
-              ? `Esta actividad era para ${diaConFecha(dia.dia, cuando.fecha)}. Pueden hacerla igual, pero ya no se registra.`
-              : `Es para ${diaConFecha(dia.dia, cuando.fecha)} y se registra ese día. Ahora pueden probarla, sin registrar.`,
+              ? `Esta actividad era para ${diaConFecha(dia.dia, cuando.fecha)}. ${Pueden} hacerla igual, pero ya no se registra.`
+              : `Es para ${diaConFecha(dia.dia, cuando.fecha)} y se registra ese día. Ahora ${pueden} probarla, sin registrar.`,
           onClick: () => ir("sin-registro"),
         };
 
@@ -249,7 +255,7 @@ export function PanelActividad({
         <Modal onClose={() => setPreguntando(false)}>
           <h3 className="m-0 mb-2 font-serif font-normal text-[24px] leading-tight text-tinta">Esta actividad ya está registrada</h3>
           <p className="m-0 mb-5 text-[16px] leading-relaxed text-tinta-suave">
-            Quedó como <strong className="text-tinta">«{hecha}»</strong>. Pueden hacerla de nuevo. ¿Qué hacemos con el registro?
+            Quedó como <strong className="text-tinta">«{hecha}»</strong>. {Pueden} hacerla de nuevo. ¿Qué hacemos con el registro?
           </p>
           <div className="grid gap-2.5">
             <button

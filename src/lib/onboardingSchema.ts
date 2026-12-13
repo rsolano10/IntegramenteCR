@@ -245,7 +245,7 @@ export const questions: Question[] = [
   {
     id: "transicion_conocer_persona",
     type: "info",
-    title: "Conozcamos a la persona",
+    title: (a) => (voiceGroup(a) === "propia_persona" ? "Queremos conocerte" : "Conozcamos a la persona"),
     body: (a) => {
       const group = voiceGroup(a);
       if (group === "propia_persona") {

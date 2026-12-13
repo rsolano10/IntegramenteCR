@@ -1226,7 +1226,7 @@ export function Mision({ e }: { e: De<"mision"> }) {
 
 // ─── Cuidados ───
 export function Cuidados({ e }: { e: De<"cuidados"> }) {
-  const { tema, datos } = useSesion();
+  const { tema, datos, participante } = useSesion();
   const t = useTam();
   // Con el perfil de nutrición cargado, solo lo que le aplica a la persona.
   const conPerfil = datos.modulo === "nutricion" && !!datos.nutricion;
@@ -1234,7 +1234,7 @@ export function Cuidados({ e }: { e: De<"cuidados"> }) {
   return (
     <>
       <Titulo>{e.titulo}</Titulo>
-      {(conPerfil || e.nota) && <Nota className="mt-2">{conPerfil ? "Por lo que su equipo sabe de tu familiar:" : e.nota}</Nota>}
+      {(conPerfil || e.nota) && <Nota className="mt-2">{conPerfil ? (participante ? "Por lo que tu equipo sabe de vos:" : "Por lo que su equipo sabe de tu familiar:") : e.nota}</Nota>}
       <ul className="m-0 mt-5 p-0 list-none grid gap-2.5">
         {items.map((it, i) => (
           <li key={it.texto} className="ses-sube flex items-center gap-4 rounded-[22px] bg-white border border-borde px-4 py-4" style={{ animationDelay: `${i * 70}ms` }}>

@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from "react-rout
 import { useQueryClient } from "@tanstack/react-query";
 import { useAppStore } from "../../lib/store";
 import { supabase } from "../../lib/supabase";
+import { paraSegunRespuesta } from "../../lib/paraMi";
 import { useSession } from "../../lib/useSession";
 import { CONSENTIMIENTOS, usePermiso, useRegistrarConsentimientos, type RolCuenta } from "../../lib/consentimientos";
 import { CheckRow } from "../../components/ui/CheckRow";
@@ -326,6 +327,15 @@ export function OnboardingStep() {
     else if (paraHome === "ser-querido") answerQuestion("rol_respondente", "familiar");
   }, [question?.id, answers.rol_respondente, paraHome, assistedPatientId, answerQuestion]);
 
+  // Y al revés: lo que responde queda guardado en la cuenta (`para`), así la
+  // app le habla igual después del cuestionario (ver useParaMi).
+  const rolElegido = typeof answers.rol_respondente === "string" ? answers.rol_respondente : "";
+  useEffect(() => {
+    if (assistedPatientId || !rolElegido || session.status !== "authed") return;
+    const para = paraSegunRespuesta(rolElegido);
+    if (paraHome !== para) supabase.auth.updateUser({ data: { para } }).catch(() => {});
+  }, [rolElegido, paraHome, assistedPatientId, session.status]);
+
   // Once the duplicate question is answered (via the confirmation panel
   // below), automatically resume the submission that paused for it —
   // goNext reads duplicateResolved via closure, so this needs the value to
@@ -399,7 +409,7 @@ export function OnboardingStep() {
     // demo default here — an empty name blocks submission instead.
     const nombre = typeof answers.nombre_participante === "string" ? answers.nombre_participante.trim() : "";
     if (!nombre) {
-      setSubmitError(assistedPatientId ? "Falta el nombre. Volvé y completalo antes de continuar." : "Falta el nombre de tu familiar. Volvé y completalo antes de continuar.");
+      setSubmitError(assistedPatientId ? "Falta el nombre. Volvé y completalo antes de continuar." : "Falta el nombre. Volvé y completalo antes de continuar.");
       return;
     }
     if (session.status !== "authed") return;

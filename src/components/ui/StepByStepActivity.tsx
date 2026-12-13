@@ -4,6 +4,7 @@ import { esMovimiento } from "../../lib/movimiento/simon/def";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useVolver } from "../../lib/useVolver";
 import { useMyPatient } from "../../lib/useMyPatient";
+import { useParaMi } from "../../lib/useParaMi";
 import { usePlan, useMarkRegistro, useGuardarProgreso } from "../../lib/usePlan";
 import { guionDe } from "../../lib/sesiones";
 import { guionDeJuego } from "../../lib/sesiones/juego";
@@ -63,6 +64,7 @@ export function StepByStepActivity({
   const task = tarea !== undefined ? tarea : (days?.flatMap((d) => d.tasks).find((t) => t.id === taskId) ?? null);
 
   const large = size === "large";
+  const paraMi = useParaMi();
   const [faseIdx, setFaseIdx] = useState(0);
   const [screen, setScreen] = useState<"guia" | "registro" | "helpPrompt">("guia");
   const [helpText, setHelpText] = useState("");
@@ -135,6 +137,7 @@ export function StepByStepActivity({
         inicio={desdeTablero ? 0 : -1}
         size={size}
         participante={large}
+        singular={paraMi}
         progreso={task.progreso}
         onProgreso={guardar}
         onSalir={volver}

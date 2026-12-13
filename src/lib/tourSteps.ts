@@ -1,14 +1,20 @@
 import type { TourStep } from "../components/ui/ProductTour";
 
-export const familiarTourSteps: TourStep[] = [
+// Con `paraMi` (la propia persona usa la cuenta de familia, ver paraMi.ts)
+// el recorrido le habla a ella y nunca de «tu familiar».
+export const familiarTourSteps = (paraMi = false): TourStep[] => [
   {
     title: "Te damos la bienvenida a IntegraMente en Casa",
-    body: "Este es tu espacio para acompañar a tu familiar día a día. Te mostramos rápido dónde está cada cosa: son solo tres lugares.",
+    body: paraMi
+      ? "Este es tu espacio para hacer tus actividades día a día. Te mostramos rápido dónde está cada cosa: son solo tres lugares."
+      : "Este es tu espacio para acompañar a tu familiar día a día. Te mostramos rápido dónde está cada cosa: son solo tres lugares.",
   },
   {
     title: "Hoy",
     destino: "/app/hoy",
-    body: "Las actividades del día. Tocá una para ver de qué se trata y empezarla. Al terminar, la app les pregunta cómo les fue.",
+    body: paraMi
+      ? "Las actividades del día. Tocá una para ver de qué se trata y empezarla. Al terminar, la app te pregunta cómo te fue."
+      : "Las actividades del día. Tocá una para ver de qué se trata y empezarla. Al terminar, la app les pregunta cómo les fue.",
   },
   {
     title: "Mi semana",
@@ -23,7 +29,9 @@ export const familiarTourSteps: TourStep[] = [
   {
     title: "Tu cuenta",
     destino: "cuenta",
-    body: "Arriba a la derecha, en el menú con tu nombre, están tu cuenta, el perfil de tu familiar y los avisos en tu teléfono.",
+    body: paraMi
+      ? "Arriba a la derecha, en el menú con tu nombre, están tu cuenta, tu perfil y los avisos en tu teléfono."
+      : "Arriba a la derecha, en el menú con tu nombre, están tu cuenta, el perfil de tu familiar y los avisos en tu teléfono.",
   },
 ];
 

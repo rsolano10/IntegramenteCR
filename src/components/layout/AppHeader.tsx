@@ -11,6 +11,7 @@ import { useAppStore } from "../../lib/store";
 import { supabase } from "../../lib/supabase";
 import { useSession } from "../../lib/useSession";
 import { useMyPatient } from "../../lib/useMyPatient";
+import { useParaMi } from "../../lib/useParaMi";
 import { useEsAdmin } from "../../lib/useEsAdmin";
 import { AccountMenu } from "../ui/AccountMenu";
 import { Modal } from "../ui/Modal";
@@ -86,6 +87,7 @@ export function AppHeader() {
   const auditLog = useAppStore((s) => s.auditLog);
   const [modal, setModal] = useState<OpenModal>(null);
   const { data: misPacientes } = useMisPacientes();
+  const paraMi = useParaMi();
   const resetOnboardingForNewAccount = useAppStore((s) => s.resetOnboardingForNewAccount);
   // Otras pantallas (los botones de Clara en Ayuda) pueden pedir abrir una
   // ventana del menú de la cuenta.
@@ -132,7 +134,8 @@ export function AppHeader() {
           initials={iniciales(nombre, "F")}
           name={nombre}
           subtitle={
-            role === "paciente"
+            // paraMi sigue a la persona activa: con varias, solo la propia dice «Tu cuenta».
+            role === "paciente" || paraMi
               ? "Tu cuenta"
               : myPatient
                 ? `Familiar de ${myPatient.nombre}`
