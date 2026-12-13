@@ -1,5 +1,6 @@
 import { lazy, Suspense, useLayoutEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { tituloDeRuta } from "./lib/tituloPagina";
 import { ResumenPublico } from "./pages/ResumenPublico";
 import { Landing } from "./pages/Landing";
 import { esNativa } from "./lib/plataforma";
@@ -36,6 +37,7 @@ function ScrollToTop() {
   const { pathname } = useLocation();
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    document.title = tituloDeRuta(pathname);
   }, [pathname]);
   return null;
 }

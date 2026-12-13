@@ -130,12 +130,12 @@ function SaludoDelDia({ nombre, paciente }: { nombre: string; paciente: string |
       >
         <span className="block text-[14px] font-bold uppercase tracking-[0.12em] text-[#e6f0f0]">{parte({ weekday: "short" }).slice(0, 3)}</span>
         <span className="block font-serif text-[26px] leading-none my-0.5">{ahora.toLocaleDateString("es-CR", { timeZone: tz, day: "numeric" })}</span>
-        <span className="block text-[14px] font-bold uppercase tracking-[0.12em] text-mostaza-vital">{parte({ month: "short" }).slice(0, 3)}</span>
+        <span className="block text-[14px] font-bold uppercase tracking-[0.12em] text-[#f9e3b6]">{parte({ month: "short" }).slice(0, 3)}</span>
       </div>
       <div className="min-w-0">
-        <p className="m-0 font-serif text-[26px] leading-tight text-tinta">
+        <h1 className="m-0 font-serif font-normal text-[26px] leading-tight text-tinta">
           {saludo}, {nombre}
-        </p>
+        </h1>
         {paciente && (
           <p className="m-0 mt-1.5 inline-flex items-center gap-2 rounded-full bg-white border border-borde pl-2 pr-3.5 py-1 text-base text-tinta-suave">
             <img src="/marca/isotipo.png" alt="" aria-hidden="true" className="w-[18px] h-auto" />

@@ -1,16 +1,23 @@
-import { useContext, useEffect, useState, type ReactNode, useRef } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode, useRef } from "react";
 import { detenerVoz, lecturaDisponible, leerEnVoz } from "../../lib/voz";
 import { EnGrupo, useSesion, useTam } from "./contexto";
 import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 
-export function Ceja({ children }: { children: ReactNode }) {
+// La ceja es texto chico sobre el título; en las pantallas que no tienen
+// otro título (el cierre) funciona como su encabezado: como="h1".
+export function Ceja({ children, como: Etiqueta = "p" }: { children: ReactNode; como?: "p" | "h1" }) {
   const t = useTam();
-  return <p className={`m-0 mb-2 tracking-[0.16em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>{children}</p>;
+  return <Etiqueta className={`m-0 mb-2 tracking-[0.16em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>{children}</Etiqueta>;
 }
+
+// Nivel del título de cada pantalla: h1, salvo las partes que siguen a la
+// primera en una pantalla agrupada, que van como h2 (un solo h1 por pantalla).
+export const NivelTitulo = createContext<"h1" | "h2">("h1");
 
 export function Titulo({ children, className = "" }: { children: ReactNode; className?: string }) {
   const t = useTam();
-  return <h1 className={`m-0 font-serif font-normal leading-tight text-tinta ${t.titulo} ${className}`}>{children}</h1>;
+  const H = useContext(NivelTitulo);
+  return <H className={`m-0 font-serif font-normal leading-tight text-tinta ${t.titulo} ${className}`}>{children}</H>;
 }
 
 export function Nota({ children, className = "" }: { children: ReactNode; className?: string }) {

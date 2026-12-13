@@ -101,6 +101,21 @@ function SesionGuiadaInterna({
   });
   const primerTrabajo = escenas.findIndex((e) => ["repeticiones", "tiempo", "colores", "orientacion", "objetos", "reaccion"].includes(e.tipo));
   const escena = idx >= 0 ? escenas[Math.min(idx, escenas.length - 1)] : null;
+
+  // Cada pantalla nueva (también la primera) lleva el foco a su título, así
+  // el lector de pantalla la anuncia y el teclado sigue desde ahí (WCAG 2.4.3
+  // y 4.1.3). Sin título visible, el foco va a la pantalla, que se nombra con
+  // su número.
+  const pasoRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const cont = pasoRef.current;
+    if (!cont) return;
+    const destino = cont.querySelector<HTMLElement>("h1, h2") ?? cont;
+    destino.setAttribute("tabindex", "-1");
+    destino.style.outline = "none";
+    destino.focus({ preventScroll: true });
+  }, [idx]);
+  const numeroPantalla = Math.max(0, Math.min(idx, escenas.length - 1) + 1);
   const m = datos.modulo ? moduloTheme[datos.modulo] : moduloTheme.bienvenida;
   const tema = { claro: m.from, fuerte: m.to, tinta: m.ink, relleno: `${m.to}80` };
 
@@ -255,6 +270,7 @@ function SesionGuiadaInterna({
               aria-valuemin={0}
               aria-valuemax={escenas.length}
               aria-valuenow={Math.max(0, idx + 1)}
+              aria-valuetext={idx >= 0 ? `Pantalla ${numeroPantalla} de ${escenas.length}` : "Portada"}
             >
               {escenas.map((_, i) => (
                 <span key={i} className="flex-1 h-1.5 rounded-full transition-colors duration-300" style={{ background: i <= idx ? tema.fuerte : "#e4dfc7" }} />
@@ -276,7 +292,7 @@ function SesionGuiadaInterna({
           </div>
         </header>
 
-        <div key={idx} className="im-paso flex-1 w-full max-w-xl mx-auto px-5 pt-3 sm:pt-8 flex flex-col sm:justify-center">
+        <div key={idx} ref={pasoRef} role="group" aria-label={idx >= 0 ? `Pantalla ${numeroPantalla} de ${escenas.length}` : "Portada"} className="im-paso flex-1 w-full max-w-xl mx-auto px-5 pt-3 sm:pt-8 flex flex-col sm:justify-center">
           {escena ? <VistaEscena e={escena} /> : <Portada />}
         </div>
       </div>

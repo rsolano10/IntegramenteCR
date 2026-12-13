@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 import { createPortal } from "react-dom";
 import { menuItemClass } from "./RowMenu";
 
@@ -82,6 +83,14 @@ export function AccountMenu({
   const [open, setOpen] = useState(false);
   const [cambiando, setCambiando] = useState(false);
   const puedeCambiar = !!cambio && (cambio.opciones.length > 0 || !!cambio.onNuevo);
+  // El menú abierto se comporta como ventana (WCAG 2.4.3): el foco entra,
+  // Tab no se va a la pantalla de atrás y al cerrar vuelve al botón. En
+  // celular es la hoja de abajo; desde 640 px, el desplegable.
+  const hojaRef = useRef<HTMLDivElement>(null);
+  const desplegableRef = useRef<HTMLDivElement>(null);
+  const [ancho, setAncho] = useState(false);
+  useFocoAtrapado(hojaRef, open && !ancho);
+  useFocoAtrapado(desplegableRef, open && ancho);
 
   useEffect(() => {
     if (!open) return;
@@ -101,7 +110,6 @@ export function AccountMenu({
             type="button"
             onClick={() => setCambiando((v) => !v)}
             aria-expanded={cambiando}
-            aria-label={`${subtitle}. ${cambio!.opciones.length > 0 ? "Cambiar de persona" : "Inscribir a otra persona"}`}
             className={`w-full block ${enHoja ? "px-5" : "px-4"} py-3.5 border-0 bg-transparent text-left cursor-pointer hover:bg-borde-suave/50 font-sans`}
           >
             <span className="flex items-center justify-between gap-2 text-base font-semibold text-tinta">
@@ -111,6 +119,7 @@ export function AccountMenu({
               </svg>
             </span>
             <span className="block text-base text-tinta-tenue">{subtitle}</span>
+            <span className="sr-only">. {cambio!.opciones.length > 0 ? "Cambiar de persona" : "Inscribir a otra persona"}</span>
           </button>
           {cambiando && (
             <div className="grid pb-2">
@@ -118,7 +127,6 @@ export function AccountMenu({
                 <button
                   key={o.id}
                   type="button"
-                  role="menuitem"
                   onClick={() => {
                     setOpen(false);
                     setCambiando(false);
@@ -133,7 +141,6 @@ export function AccountMenu({
               {cambio!.onNuevo && (
                 <button
                   type="button"
-                  role="menuitem"
                   onClick={() => {
                     setOpen(false);
                     setCambiando(false);
@@ -168,7 +175,6 @@ export function AccountMenu({
           {!item.seccion && items[i - 1]?.seccion && <span aria-hidden="true" className="block mt-1.5 mb-1 border-t border-borde-suave" />}
           <button
             type="button"
-            role="menuitem"
             onClick={() => {
               setOpen(false);
               item.onClick();
@@ -192,14 +198,17 @@ export function AccountMenu({
     <div className="relative">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setAncho(window.matchMedia("(min-width: 640px)").matches);
+          setOpen((v) => !v);
+        }}
         aria-expanded={open}
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         data-tour="cuenta"
         className="flex items-center gap-2.5 pl-1 pr-2.5 sm:pr-3.5 py-1 rounded-full border-[1.5px] border-borde bg-white cursor-pointer hover:border-verde-serenidad"
       >
         <span
-          className={`w-11 h-11 rounded-full text-white flex items-center justify-center font-serif font-bold text-base sm:text-base shrink-0 ${badge ? "bg-tinta" : "bg-verde-serenidad"}`}
+          className={`w-11 h-11 rounded-full text-white flex items-center justify-center font-serif font-bold text-base sm:text-base shrink-0 ${badge ? "bg-tinta" : "bg-verde-profundo"}`}
           style={badge ? { boxShadow: "0 0 0 2px #fff, 0 0 0 4px var(--color-mostaza-vital)" } : undefined}
           title={badge}
         >
@@ -213,6 +222,7 @@ export function AccountMenu({
             {badge ? <BadgeRol texto={badge} /> : <span className="block text-[14px] text-tinta-tenue">{subtitle}</span>}
           </span>
         )}
+        <span className="sr-only">, tu cuenta</span>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" className="shrink-0 text-tinta-tenue">
           <path d="M3.5 5.5 7 9l3.5-3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -228,7 +238,9 @@ export function AccountMenu({
             className="hidden sm:block fixed inset-0 z-30 cursor-default border-none bg-transparent p-0"
           />
           <div
-            role="menu"
+            ref={desplegableRef}
+            role="dialog"
+            aria-label="Tu cuenta"
             className="hidden sm:block absolute right-0 top-[calc(100%+8px)] z-40 w-64 bg-white border border-borde rounded-2xl shadow-elevada overflow-hidden"
           >
             {contenido(false)}
@@ -239,7 +251,7 @@ export function AccountMenu({
           {createPortal(
             <div className="sm:hidden fixed inset-0 z-50">
               <button type="button" aria-label="Cerrar menú" onClick={() => setOpen(false)} className="absolute inset-0 border-none bg-tinta/40 p-0 cursor-default" />
-              <div role="menu" className="hoja-menu fixed bottom-0 inset-x-0 bg-white rounded-t-[28px] shadow-elevada overflow-hidden pb-3">
+              <div ref={hojaRef} role="dialog" aria-modal="true" aria-label="Tu cuenta" className="hoja-menu fixed bottom-0 inset-x-0 bg-white rounded-t-[28px] shadow-elevada overflow-hidden pb-3">
                 <span aria-hidden="true" className="block mx-auto mt-2.5 mb-1 w-10 h-1.5 rounded-full bg-borde" />
                 {contenido(true)}
               </div>

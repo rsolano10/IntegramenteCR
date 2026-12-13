@@ -64,7 +64,7 @@ export function LineaDelDia({ tasks, size = "compact", rutaActividad }: { tasks:
       {grupos.map((g) => (
         <section key={g.id} aria-label={g.label}>
           {conRotulos && (
-            <p className={`m-0 mb-2.5 flex items-center gap-2.5 font-semibold text-tinta-suave ${large ? "text-[18px]" : "text-[13px] tracking-[0.14em] uppercase"}`}>
+            <p className={`m-0 mb-2.5 flex items-center gap-2.5 font-semibold text-tinta-suave ${large ? "text-[18px]" : "text-[14px] tracking-[0.12em] uppercase"}`}>
               <span aria-hidden="true" className="w-2 h-2 rounded-full bg-mostaza-vital" />
               {g.label}
             </p>

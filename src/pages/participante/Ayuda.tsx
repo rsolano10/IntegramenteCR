@@ -98,9 +98,9 @@ export function Ayuda() {
   if (!confirmed) {
     return (
       <div className="flex flex-col gap-6 flex-1 justify-center text-center">
-        <p className="m-0 text-[30px] leading-snug font-serif">
+        <h1 className="m-0 text-[30px] leading-snug font-serif font-normal">
           {hasFamiliar ? `Vamos a avisarle a ${nombreFamiliar ?? "tu familiar"}` : "Vamos a escribirle a tu equipo por WhatsApp"}
-        </p>
+        </h1>
         <p className="m-0 text-[20px] leading-relaxed text-tinta-suave">¿Querés continuar?</p>
         <div className="grid gap-3">
           <BigActionButton variant="principal" size="md" onClick={pedirAyuda} disabled={enviando}>
@@ -124,7 +124,7 @@ export function Ayuda() {
   if (hasFamiliar) {
     return (
       <div className="flex flex-col gap-6 flex-1 justify-center text-center">
-        <p className="m-0 text-[32px] leading-snug font-serif">Le dejamos el aviso a {nombreFamiliar ?? "tu familiar"}</p>
+        <h1 className="m-0 text-[32px] leading-snug font-serif font-normal">Le dejamos el aviso a {nombreFamiliar ?? "tu familiar"}</h1>
         <p className="m-0 text-[21px] leading-relaxed text-tinta-suave">
           Lo va a ver cuando abra la app. Si necesitás ayuda ya, llamá.
         </p>
@@ -142,7 +142,7 @@ export function Ayuda() {
   const texto = draft.trim() ? `Necesito ayuda. ${draft.trim()}` : "Necesito ayuda.";
   return (
     <div className="flex flex-col gap-6 flex-1 justify-center text-center">
-      <p className="m-0 text-[30px] leading-snug font-serif">Escribile a tu equipo por WhatsApp</p>
+      <h1 className="m-0 text-[30px] leading-snug font-serif font-normal">Escribile a tu equipo por WhatsApp</h1>
       <p className="m-0 text-[20px] leading-relaxed text-tinta-suave">Se abre WhatsApp con el mensaje listo. Solo tocá enviar.</p>
       <a
         href={waEquipo(texto, myPatient?.nombre)}

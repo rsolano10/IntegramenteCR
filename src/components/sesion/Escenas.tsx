@@ -7,7 +7,7 @@ import type { NombreIcono } from "../../lib/sesiones/iconos";
 import { Icono } from "./Icono";
 import { lecturaDisponible } from "../../lib/voz";
 import { MaterialDeApoyo } from "../ui/ResourceDetailView";
-import { Ceja, Marca, Nota, Pie, Titulo } from "./comun";
+import { Ceja, Marca, NivelTitulo, Nota, Pie, Titulo } from "./comun";
 import { IconoActividad } from "../actividad/IconoActividad";
 import { EnGrupo, LEER_CADA_PANTALLA, useSesion, useTam } from "./contexto";
 import { Colores, DescansoEntre, Objetos, Orientacion, Reaccion, Reto } from "./EscenasGer";
@@ -264,6 +264,7 @@ export function Video({ e }: { e: De<"video"> }) {
 export function Consigna({ e }: { e: De<"consigna"> }) {
   const { guion, respuestas } = useSesion();
   const t = useTam();
+  const H = useContext(NivelTitulo);
   return (
     <>
       <div className="flex flex-col items-center text-center pt-2">
@@ -279,7 +280,7 @@ export function Consigna({ e }: { e: De<"consigna"> }) {
             ))}
           </div>
         )}
-        <p className={`m-0 mt-4 mb-2 tracking-[0.16em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>{e.titulo}</p>
+        <H className={`m-0 mt-4 mb-2 tracking-[0.16em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>{e.titulo}</H>
         <p className={`m-0 max-w-md font-serif leading-snug text-tinta ${t.grande}`}>{plantilla(e.texto, guion, respuestas)}</p>
         {e.nota && <Nota className="mt-3 max-w-md">{e.nota}</Nota>}
       </div>
@@ -1393,7 +1394,7 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
         <div className="ses-sube w-[120px] h-[120px] rounded-full bg-white border border-borde flex items-center justify-center shadow-elevada">
           <Icono nombre={paradaAntes ? "corazon" : "estrella"} className="w-16 h-16 text-tinta" relleno="#f4c372" />
         </div>
-        <Ceja>
+        <Ceja como="h1">
           <span className="block mt-5">{ceja}</span>
         </Ceja>
         <p className={`m-0 max-w-md font-serif italic leading-snug text-verde-profundo ${t.grande}`}>{paradaAntes ? "Parar a tiempo también es cuidarse." : e.texto}</p>
@@ -1604,7 +1605,9 @@ function Grupo({ e }: { e: De<"grupo"> }) {
       <EnGrupo.Provider value={true}>
         {e.partes.map((p, i) => (
           <div key={i} className={`flex flex-col ${i > 0 ? "mt-9 pt-7 border-t border-borde-suave" : ""}`}>
-            <VistaEscena e={p} />
+            <NivelTitulo.Provider value={i > 0 ? "h2" : "h1"}>
+              <VistaEscena e={p} />
+            </NivelTitulo.Provider>
           </div>
         ))}
       </EnGrupo.Provider>

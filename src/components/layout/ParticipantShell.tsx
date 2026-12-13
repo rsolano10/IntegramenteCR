@@ -137,14 +137,14 @@ function AvatarMenu() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Tu cuenta"
+        aria-label={foto_url ? "Tu cuenta" : `${initials}, tu cuenta`}
         data-tour="cuenta"
         className="w-12 h-12 rounded-full overflow-hidden border-2 border-white shrink-0 cursor-pointer"
       >
         {foto_url ? (
           <img src={foto_url} alt="" className="w-full h-full object-cover" />
         ) : (
-          <span className="w-full h-full flex items-center justify-center bg-verde-serenidad text-white font-serif font-bold text-lg">{initials}</span>
+          <span className="w-full h-full flex items-center justify-center bg-verde-profundo text-white font-serif font-bold text-lg">{initials}</span>
         )}
       </button>
 
@@ -155,7 +155,7 @@ function AvatarMenu() {
               {foto_url ? (
                 <img src={foto_url} alt="" className="w-full h-full object-cover" />
               ) : (
-                <span className="w-full h-full flex items-center justify-center bg-verde-serenidad text-white font-serif font-bold text-2xl">{initials}</span>
+                <span className="w-full h-full flex items-center justify-center bg-verde-profundo text-white font-serif font-bold text-2xl">{initials}</span>
               )}
             </div>
             <p className="m-0 text-[22px] font-serif">{nombre}</p>

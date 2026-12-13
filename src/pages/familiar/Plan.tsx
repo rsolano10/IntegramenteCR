@@ -36,6 +36,7 @@ export function Plan() {
 
   return (
     <div className="grid gap-8">
+      <h1 className="sr-only">Mi semana</h1>
       {/* Primero siempre la semana actual (o el mensaje de que se está
           preparando); el aviso de evaluar la anterior va después. */}
       {sinSemanaActual ? (

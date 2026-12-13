@@ -42,9 +42,9 @@ export function PerfilResumen() {
                   <button
                     type="button"
                     onClick={() => editQuestion(q.id)}
-                    className="justify-self-start sm:justify-self-end border-none bg-transparent p-0 font-sans text-base font-semibold text-verde-profundo underline decoration-dotted cursor-pointer"
+                    className="justify-self-start sm:justify-self-end inline-flex items-center min-h-11 -my-2.5 border-none bg-transparent p-0 font-sans text-base font-semibold text-verde-profundo underline decoration-dotted cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
                   >
-                    Editar
+                    Editar<span className="sr-only">: {resolveText(q.title, answers)}</span>
                   </button>
                 </div>
               ))}

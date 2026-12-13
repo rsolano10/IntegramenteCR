@@ -7,8 +7,12 @@
 // axe encuentra alguna infracción de WCAG A/AA. Usa el Chrome instalado en la
 // máquina; otra ruta con CHROME=/ruta/al/chrome.
 //
-// Las pantallas con sesión no se revisan acá (necesitan una cuenta): para
-// esas, la prueba con VoiceOver/TalkBack del backlog de accesibilidad.
+// Con A11Y_PASS (la contraseña de las cuentas de prueba) también entra con
+// familia@ y participante@integramentecr.com y revisa sus pantallas, más
+// tres controles que axe no hace: un solo h1, título propio de la página y
+// sin desborde horizontal. La contraseña va solo por variable de entorno,
+// nunca en el repo:   A11Y_PASS=... npm run a11y
+// Otras cuentas: A11Y_FAMILIA=correo A11Y_PARTICIPANTE=correo.
 import { chromium } from "playwright-core";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -26,6 +30,17 @@ const etiquetas = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const opciones = process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" };
 const navegador = await chromium.launch(opciones);
 let total = 0;
+
+function informar(r, etiqueta) {
+  const n = r.violations.reduce((s, v) => s + v.nodes.length, 0);
+  total += n;
+  console.log(`${n === 0 ? "✓" : "✗"} ${etiqueta}${n ? ` · ${n}` : ""}`);
+  for (const v of r.violations) {
+    console.log(`    ${v.impact} ${v.id}: ${v.help}`);
+    for (const nodo of v.nodes.slice(0, 3)) console.log(`      ${nodo.target.join(" ")}`);
+  }
+}
+
 for (const t of tamanos) {
   const ctx = await navegador.newContext({ viewport: { width: t.width, height: t.height }, locale: "es-CR" });
   const pagina = await ctx.newPage();
@@ -34,15 +49,63 @@ for (const t of tamanos) {
     await pagina.waitForTimeout(1500);
     await pagina.addScriptTag({ content: axe });
     const r = await pagina.evaluate((tags) => window.axe.run(document, { runOnly: { type: "tag", values: tags } }), etiquetas);
-    const n = r.violations.reduce((s, v) => s + v.nodes.length, 0);
-    total += n;
-    console.log(`${n === 0 ? "✓" : "✗"} ${t.nombre} ${ruta}${n ? ` · ${n}` : ""}`);
-    for (const v of r.violations) {
-      console.log(`    ${v.impact} ${v.id}: ${v.help}`);
-      for (const nodo of v.nodes.slice(0, 3)) console.log(`      ${nodo.target.join(" ")}`);
-    }
+    informar(r, `${t.nombre} ${ruta}`);
   }
   await ctx.close();
+}
+
+// Pantallas con sesión (solo si hay contraseña de las cuentas de prueba).
+const cuentas = [
+  {
+    correo: process.env.A11Y_FAMILIA ?? "familia@integramentecr.com",
+    rutas: ["/app/hoy", "/app/plan", "/app/historial", "/app/ayuda", "/app/emergencia", "/app/hoy/extras", "/app/mis-datos", "/app/perfil/resumen", "/app/revision"],
+  },
+  {
+    correo: process.env.A11Y_PARTICIPANTE ?? "participante@integramentecr.com",
+    rutas: ["/app/participante/hoy", "/app/participante/ayuda", "/app/participante/emergencia"],
+  },
+];
+if (process.env.A11Y_PASS) {
+  for (const cuenta of cuentas) {
+    for (const t of tamanos) {
+      const ctx = await navegador.newContext({ viewport: { width: t.width, height: t.height }, locale: "es-CR" });
+      const pagina = await ctx.newPage();
+      await pagina.goto(base + "/ingresar", { waitUntil: "networkidle" }).catch(() => {});
+      await pagina.locator('input[type="email"]').first().fill(cuenta.correo);
+      const clave = pagina.locator('input[type="password"]').first();
+      await clave.fill(process.env.A11Y_PASS);
+      await clave.press("Enter");
+      try {
+        await pagina.waitForURL(/\/app\//, { timeout: 30000 });
+      } catch {
+        console.log(`✗ no se pudo entrar con ${cuenta.correo}`);
+        total++;
+        await ctx.close();
+        continue;
+      }
+      for (const ruta of cuenta.rutas) {
+        await pagina.goto(base + ruta, { waitUntil: "networkidle" }).catch(() => {});
+        await pagina.waitForTimeout(2000);
+        await pagina.addScriptTag({ content: axe });
+        const r = await pagina.evaluate((tags) => window.axe.run(document, { runOnly: { type: "tag", values: tags } }), etiquetas);
+        const extra = await pagina.evaluate(() => {
+          const visibles = [...document.querySelectorAll("h1")].length;
+          const problemas = [];
+          if (visibles !== 1) problemas.push(`${visibles} h1 (debería haber uno)`);
+          if (!document.title.includes("·")) problemas.push(`título genérico «${document.title}»`);
+          if (document.documentElement.scrollWidth > window.innerWidth + 1) problemas.push("desborde horizontal");
+          return problemas;
+        });
+        for (const prob of extra) {
+          r.violations.push({ impact: "moderate", id: "estructura", help: prob, nodes: [{ target: [ruta] }] });
+        }
+        informar(r, `${t.nombre} ${cuenta.correo.split("@")[0]} ${pagina.url().replace(base, "")}`);
+      }
+      await ctx.close();
+    }
+  }
+} else {
+  console.log("\n(Sin A11Y_PASS: no se revisan las pantallas con sesión.)");
 }
 await navegador.close();
 console.log(total === 0 ? "\nSin infracciones de WCAG A/AA." : `\n${total} elementos con infracciones.`);

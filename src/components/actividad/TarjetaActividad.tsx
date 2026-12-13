@@ -66,7 +66,7 @@ export function TarjetaActividad({
       <IconoActividad modulo={task.modulo} juego={task.extras?.modo === "interactiva"} lado={large ? 68 : 58} apagado={registrada} />
       <span className="min-w-0 flex-1">
         {proxima && (
-          <span className={`block font-bold uppercase tracking-[0.12em] text-verde-profundo ${large ? "text-[15px]" : "text-[13px]"}`}>Próxima</span>
+          <span className={`block font-bold uppercase tracking-[0.12em] text-verde-profundo ${large ? "text-[15px]" : "text-[14px]"}`}>Próxima</span>
         )}
         {task.hora && (
           <span className={`block font-semibold leading-snug whitespace-nowrap ${large ? "text-[17px]" : "text-[14.5px]"} ${registrada ? "text-tinta-suave" : "text-verde-profundo"}`}>

@@ -14,6 +14,7 @@ export function Ayuda() {
   // un problema. Cómo pasar al programa con sesiones está en «Mi programa».
   return (
     <Suspense fallback={<div className="h-full" />}>
+      <h1 className="sr-only">Ayuda</h1>
       <Asistente />
     </Suspense>
   );
