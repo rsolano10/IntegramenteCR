@@ -128,7 +128,7 @@ function SaludoDelDia({ nombre, paciente }: { nombre: string; paciente: string |
         aria-label={fecha}
         title={fecha.charAt(0).toUpperCase() + fecha.slice(1)}
       >
-        <span className="block text-[14px] font-bold uppercase tracking-[0.12em] text-[#c4dbdb]">{parte({ weekday: "short" }).slice(0, 3)}</span>
+        <span className="block text-[14px] font-bold uppercase tracking-[0.12em] text-[#e6f0f0]">{parte({ weekday: "short" }).slice(0, 3)}</span>
         <span className="block font-serif text-[26px] leading-none my-0.5">{ahora.toLocaleDateString("es-CR", { timeZone: tz, day: "numeric" })}</span>
         <span className="block text-[14px] font-bold uppercase tracking-[0.12em] text-mostaza-vital">{parte({ month: "short" }).slice(0, 3)}</span>
       </div>
@@ -209,7 +209,7 @@ export function FamiliarShell() {
       {pendiente && (
       <div className="shrink-0 bg-verde-profundo text-white px-5 pt-6 pb-6 sm:px-8 lg:px-12">
         <div className="max-w-3xl mx-auto">
-          <p className="m-0 mb-1 text-[14px] text-[#c4dbdb] first-letter:uppercase">
+          <p className="m-0 mb-1 text-[14px] text-[#e6f0f0] first-letter:uppercase">
             {new Date().toLocaleDateString("es-CR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Costa_Rica" })}
           </p>
           <h1 className="font-serif font-normal text-2xl sm:text-[28px] m-0 text-white">Hola, {nombreFamiliar}</h1>
@@ -222,11 +222,11 @@ export function FamiliarShell() {
 
       {modoChat ? (
         // El aviso de estado de la cuenta va dentro de la conversación (Ayuda).
-        <div className="flex-1 min-h-0">
+        <main id="contenido" tabIndex={-1} className="flex-1 min-h-0 focus:outline-none">
           <Outlet />
-        </div>
+        </main>
       ) : (
-      <div className="max-w-3xl mx-auto px-5 py-6 sm:px-8 lg:px-12 lg:py-8">
+      <main id="contenido" tabIndex={-1} className="max-w-3xl mx-auto px-5 py-6 sm:px-8 lg:px-12 lg:py-8 focus:outline-none">
         {rechazada && myPatient ? (
           <CuentaRechazada patient={myPatient} />
         ) : pendiente ? (
@@ -245,7 +245,7 @@ export function FamiliarShell() {
             )}
           </>
         )}
-      </div>
+      </main>
       )}
 
       {(() => {

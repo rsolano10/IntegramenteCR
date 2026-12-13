@@ -294,7 +294,7 @@ export function AppHeader() {
         <button
           type="button"
           onClick={() => doLogout()}
-          className="shrink-0 min-h-10 sm:min-h-11 px-3.5 sm:px-4.5 rounded-full border-[1.5px] border-borde bg-transparent font-sans text-base sm:text-base font-semibold cursor-pointer hover:border-verde-serenidad"
+          className="shrink-0 min-h-11 px-3.5 sm:px-4.5 rounded-full border-[1.5px] border-borde bg-transparent font-sans text-base sm:text-base font-semibold cursor-pointer hover:border-verde-serenidad"
         >
           Cerrar sesión
         </button>

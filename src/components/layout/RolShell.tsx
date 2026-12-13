@@ -4,7 +4,7 @@ import { Outlet } from "react-router-dom";
 // encabezado común (AppHeader) arriba y el contenido, sin menú lateral.
 export function RolShell() {
   return (
-    <main className="min-w-0 bg-fondo-papel px-4 sm:px-6 lg:px-8 py-6">
+    <main id="contenido" tabIndex={-1} className="min-w-0 bg-fondo-papel px-4 sm:px-6 lg:px-8 py-6">
       <Outlet />
     </main>
   );

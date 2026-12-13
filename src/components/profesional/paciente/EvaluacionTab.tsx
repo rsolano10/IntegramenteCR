@@ -165,7 +165,7 @@ function Cuestionario({ answers }: { answers: Answers }) {
           <p className="m-0 mt-0.5 text-[13.5px] text-tinta-tenue">Respuestas de la familia, tal como las dieron.</p>
         </div>
         <div className="flex items-center gap-2.5 w-full sm:w-auto">
-          <input
+          <input aria-label="Buscar en las respuestas"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}

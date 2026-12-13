@@ -57,11 +57,11 @@ export function SemanaDetalle({
                       </p>
                       <span className="shrink-0 flex flex-wrap justify-end gap-1">
                         {t.dificultad_percibida && (
-                          <span className="text-[11.5px] font-semibold rounded-full px-2 py-0.5 bg-white border border-borde text-tinta-suave" title="Cómo le resultó el juego, según la familia">
+                          <span className="text-[14px] font-semibold rounded-full px-2 py-0.5 bg-white border border-borde text-tinta-suave" title="Cómo le resultó el juego, según la familia">
                             Le resultó {dificultadLabel[t.dificultad_percibida].toLowerCase()}
                           </span>
                         )}
-                        <span className={`text-[11.5px] font-semibold rounded-full px-2 py-0.5 ${estadoMeta[t.estado].chip}`}>{estadoMeta[t.estado].label}</span>
+                        <span className={`text-[14px] font-semibold rounded-full px-2 py-0.5 ${estadoMeta[t.estado].chip}`}>{estadoMeta[t.estado].label}</span>
                       </span>
                     </div>
                     {t.comentario && (
@@ -89,7 +89,7 @@ export function EvaluacionFamilia({ plan, stats }: { plan: PlanSummary; stats: R
   const mood = plan.week_mood ? moodMeta[plan.week_mood] : null;
   return (
     <section className="rounded-2xl bg-white border-[1.5px] border-verde-serenidad p-4">
-      <p className="m-0 mb-2.5 text-[11.5px] tracking-[0.14em] uppercase text-verde-profundo font-semibold">Evaluación de la familia</p>
+      <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase text-verde-profundo font-semibold">Evaluación de la familia</p>
       {plan.family_reviewed_at ? (
         <div className="grid gap-2">
           {mood && (
@@ -119,7 +119,7 @@ export function EvaluacionFamilia({ plan, stats }: { plan: PlanSummary; stats: R
 function Quote({ label, text, empty, highlight = false }: { label: string; text: string | null; empty: string; highlight?: boolean }) {
   return (
     <div className={`rounded-xl px-3 py-2 border ${highlight ? "bg-riesgo border-riesgo-borde" : "bg-campo border-borde-suave"}`}>
-      <p className={`m-0 text-[11px] uppercase tracking-[0.08em] ${highlight ? "text-riesgo-texto" : "text-tinta-tenue"}`}>{label}</p>
+      <p className={`m-0 text-[14px] uppercase tracking-[0.08em] ${highlight ? "text-riesgo-texto" : "text-tinta-tenue"}`}>{label}</p>
       <p className={`m-0 mt-0.5 text-[14px] leading-relaxed ${text ? (highlight ? "text-riesgo-texto font-semibold" : "text-tinta") : "text-tinta-tenue italic"}`}>
         {text ? `“${text}”` : empty}
       </p>
@@ -178,7 +178,7 @@ function RevisionClinica({
 
   return (
     <section className="rounded-2xl bg-white border border-borde p-4">
-      <p className="m-0 mb-2.5 text-[11.5px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Tu revisión</p>
+      <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Tu revisión</p>
       {plan.reviewed_at ? (
         <div className="grid gap-2">
           <p className="m-0 text-[14px] font-semibold text-[#22663f]">
@@ -193,7 +193,7 @@ function RevisionClinica({
             onChange={(e) => setFeedback(e.target.value)}
             rows={4}
             aria-label="Mensaje para la familia"
-            className="w-full rounded-xl border-[1.5px] border-borde-campo bg-campo px-3 py-2.5 font-sans text-[13.5px] leading-relaxed text-tinta resize-y focus:border-verde-serenidad"
+            className="w-full rounded-xl border-[1.5px] border-borde-control bg-campo px-3 py-2.5 font-sans text-[13.5px] leading-relaxed text-tinta resize-y focus:border-verde-profundo"
           />
           <p className="m-0 -mt-1 text-[12px] text-tinta-tenue">La familia lo ve en el resumen de la semana. Podés dejarlo vacío.</p>
           {error && <p className="m-0 text-[13px] text-alerta-texto">{error}</p>}
@@ -234,7 +234,7 @@ function DelEquipo({ planId }: { planId: string }) {
   return (
     <div className="mt-4 pt-3 border-t border-borde-suave grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="m-0 text-[11.5px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Del equipo</p>
+        <p className="m-0 text-[14px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Del equipo</p>
         <EstadoRevisionChip estado={estado} compacto />
       </div>
       {sugerencias > 0 && <p className="m-0 text-[12.5px] text-[#6e521c]">{sugerencias} {sugerencias === 1 ? "sugerencia te espera" : "sugerencias te esperan"} al armar la próxima semana.</p>}

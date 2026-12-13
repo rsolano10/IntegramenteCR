@@ -128,7 +128,7 @@ export function Usuarios() {
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label="Buscar paciente, familiar o correo"
                 placeholder="Buscar paciente, familiar o correo"
-                className="w-full min-h-11 pl-10.5 pr-4 rounded-full border-[1.5px] border-borde-campo bg-white font-sans text-[15px] text-tinta focus:border-verde-serenidad focus:outline-none"
+                className="w-full min-h-11 pl-10.5 pr-4 rounded-full border-[1.5px] border-borde-control bg-white font-sans text-[15px] text-tinta focus:border-verde-profundo"
               />
             </label>
           </CajaBarra>

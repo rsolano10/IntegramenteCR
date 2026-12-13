@@ -5,7 +5,7 @@ import { AvisoSinConexion } from "./components/ui/AvisoSinConexion";
 import { AvisoBreve } from "./components/ui/AvisoBreve";
 import { reprogramarAvisos } from "./lib/avisosLocales";
 import { useEffect, type ReactNode } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { AppHeader } from "./components/layout/AppHeader";
 import { FamiliarShell } from "./components/layout/FamiliarShell";
 import { ParticipantShell } from "./components/layout/ParticipantShell";
@@ -251,6 +251,14 @@ function RouteGuard({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+function Principal() {
+  return (
+    <main id="contenido" tabIndex={-1} className="min-w-0 focus:outline-none">
+      <Outlet />
+    </main>
+  );
+}
+
 export default function AppLayout() {
   return (
     // Una sola columna que nunca crece más que la pantalla (minmax(0, 1fr)):
@@ -270,6 +278,8 @@ export default function AppLayout() {
         <Route index element={<Navigate to="/app/login" replace />} />
         <Route path="login" element={<Login />} />
         <Route path="cambiar-password" element={<CambiarPassword />} />
+        {/* Pantallas sueltas (sin menú): su propio <main> para el lector de pantalla. */}
+        <Route element={<Principal />}>
         <Route path="consent" element={<Consent />} />
         <Route path="consentimiento" element={<Consentimiento />} />
         <Route path="mis-datos" element={<MisDatos />} />
@@ -279,6 +289,7 @@ export default function AppLayout() {
         <Route path="perfil/invitar" element={<InvitarContraparte />} />
         <Route path="perfil/programa" element={<ElegirPrograma />} />
         <Route path="perfil/:step" element={<OnboardingStep />} />
+        </Route>
 
         <Route element={<FamiliarShell />}>
           <Route path="hoy" element={<Hoy />} />
@@ -333,10 +344,12 @@ export default function AppLayout() {
             a paso es pantalla completa, sin la barra/nav del shell — mismo
             criterio que las rutas de alerta de abajo. AppHeader también se
             oculta para estas rutas (ver AppHeader.tsx). */}
+        <Route element={<Principal />}>
         <Route path="hoy/actividad/:taskId/pasos" element={<ActividadPasos />} />
         <Route path="plan/actividad/:taskId/pasos" element={<ActividadPasos />} />
         <Route path="hoy/extras/:resourceId/pasos" element={<SugeridaPasos />} />
         <Route path="participante/actividad/:taskId/pasos" element={<ParticipanteActividadPasos />} />
+        </Route>
 
         {/* Equipo clínico: sus tareas de revisión. */}
         <Route path="equipo" element={<RolShell />}>
@@ -349,6 +362,7 @@ export default function AppLayout() {
           <Route path="persona/:id" element={<ReferidorPersona />} />
         </Route>
 
+<Route element={<Principal />}>
         <Route path="alerta/ideacion" element={<Ideacion />} />
         <Route path="alerta/maltrato" element={<Maltrato />} />
         <Route path="alerta/caida" element={<Caida />} />
@@ -358,6 +372,7 @@ export default function AppLayout() {
 
         <Route path="estado/offline" element={<Offline />} />
         <Route path="estado/vacio" element={<Vacio />} />
+        </Route>
 
         <Route path="*" element={<Navigate to="/app/login" replace />} />
       </Routes>

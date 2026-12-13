@@ -10,9 +10,9 @@ export function ProfesionalShell() {
   return (
     <div className="im-in flex flex-1 flex-col lg:flex-row min-h-full">
       <ProfesionalNav />
-      <div className="flex-1 min-w-0">
+      <main id="contenido" tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
         <Outlet />
-      </div>
+      </main>
       {tour.pending && <ProductTour steps={profesionalTourSteps} onFinish={tour.dismiss} />}
     </div>
   );

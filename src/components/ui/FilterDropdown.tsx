@@ -27,7 +27,7 @@ export function FilterDropdown({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-10 px-3 rounded-lg border-[1.5px] border-borde-campo bg-white font-sans text-base font-semibold text-tinta cursor-pointer"
+        className="min-h-11 px-3 rounded-lg border-[1.5px] border-borde-campo bg-white font-sans text-base font-semibold text-tinta cursor-pointer"
       >
         <option value="">{allLabel}</option>
         {options.map((o) => (

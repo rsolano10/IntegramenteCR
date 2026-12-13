@@ -69,31 +69,31 @@ export function CalendarioRevision({
                     }`}
                   >
                     {m && m.com + m.sug > 0 && (
-                      <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-verde-serenidad text-white text-[10.5px] font-bold inline-flex items-center justify-center">
+                      <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-verde-serenidad text-white text-[14px] font-bold inline-flex items-center justify-center">
                         {m.com + m.sug}
                       </span>
                     )}
-                    {a.hora && <span className="block text-[10.5px] opacity-80">{formatHora(a.hora)}</span>}
+                    {a.hora && <span className="block text-[14px] opacity-80">{formatHora(a.hora)}</span>}
                     <span className={`font-semibold ${d && m?.cambio?.op !== "nivel" && m?.cambio?.op !== "mover" ? "line-through opacity-70" : ""}`}>{a.titulo}</span>
-                    {d && <span className="block text-[11px] font-semibold text-[#6e521c]">→ {d.despues}</span>}
+                    {d && <span className="block text-[14px] font-semibold text-[#6e521c]">→ {d.despues}</span>}
                     {a.interactivo ? (
-                      <span className="flex items-center gap-1 text-[10.5px] opacity-90">
+                      <span className="flex items-center gap-1 text-[14px] opacity-90">
                         <IconoInteractivo /> {a.nivel ? nivelLabel[a.nivel] : "Según el perfil"}
                       </span>
                     ) : (
-                      <span className="block text-[10.5px] opacity-80">
+                      <span className="block text-[14px] opacity-80">
                         {a.codigo ? `${a.codigo} · ` : ""}
                         {areaDeModulo(a.modulo) ?? ""}
                       </span>
                     )}
-                    {a.estado && <span className="block mt-0.5 text-[10.5px] font-semibold opacity-90">{ESTADO[a.estado] ?? a.estado}</span>}
-                    {a.comentario && <span className="block text-[10.5px] italic opacity-90">«{a.comentario}»</span>}
+                    {a.estado && <span className="block mt-0.5 text-[14px] font-semibold opacity-90">{ESTADO[a.estado] ?? a.estado}</span>}
+                    {a.comentario && <span className="block text-[14px] italic opacity-90">«{a.comentario}»</span>}
                   </button>
                 );
               })}
               {fantasmas.map((i) => (
                 <span key={i.id} className="rounded-lg border-[1.5px] border-dashed border-[#c99a45] bg-mostaza-vital/20 px-2 py-1.5 text-[12px] leading-tight text-[#6e521c]">
-                  <span className="block text-[10.5px] font-bold uppercase tracking-wide">Sugerencia</span>
+                  <span className="block text-[14px] font-bold uppercase tracking-wide">Sugerencia</span>
                   <span className="font-semibold">+ {i.cambio?.op === "agregar" ? i.cambio.hacia.titulo : ""}</span>
                 </span>
               ))}

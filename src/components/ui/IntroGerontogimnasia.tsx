@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { resourceUrl, type MediaResource } from "../../lib/mediaResources";
 import { CODIGO_INTRO_GER } from "../../lib/reglasRecursos";
+import { PistaSubtitulos, conSubtitulos } from "./PistaSubtitulos";
 
 const VISTO_KEY = "im.ger-introduccion-vista";
 
@@ -59,7 +60,9 @@ export function IntroGerontogimnasia({ large = false }: { large?: boolean }) {
       <div className="grid gap-3 mt-3">
         {intro.sabias_que && <p className={`m-0 leading-relaxed text-tinta-suave ${large ? "text-[17px]" : "text-base"}`}>{intro.sabias_que}</p>}
         {url && (
-          <video controls playsInline preload="metadata" poster={poster} src={url} onEnded={marcarVisto} onPlay={marcarVisto} className="w-full rounded-2xl bg-tinta object-contain" style={{ maxHeight: large ? 560 : 480 }} />
+          <video controls playsInline preload="metadata" poster={poster} src={url} {...conSubtitulos(url)} onEnded={marcarVisto} onPlay={marcarVisto} className="w-full rounded-2xl bg-tinta object-contain" style={{ maxHeight: large ? 560 : 480 }}>
+            <PistaSubtitulos video={url} />
+          </video>
         )}
       </div>
     </details>

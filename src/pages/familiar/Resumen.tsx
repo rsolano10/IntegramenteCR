@@ -84,7 +84,7 @@ export function Resumen() {
         <img src="/marca/isotipo.png" alt="" aria-hidden="true" className="absolute -right-10 -top-8 w-44 opacity-[0.12] rotate-12 select-none" />
         <img src="/marca/isotipo.png" alt="" aria-hidden="true" className="absolute -left-12 -bottom-12 w-40 opacity-[0.08] -rotate-12 select-none" />
         {r.pct >= 0.3 && <Petalos />}
-        <p className="relative m-0 text-[14px] tracking-[0.16em] uppercase font-semibold text-[#c4dbdb]">
+        <p className="relative m-0 text-[14px] tracking-[0.16em] uppercase font-semibold text-[#e6f0f0]">
           {semana ? `Tu semana · ${semana}` : "Tu semana"}
         </p>
         <AnilloLogro logradas={r.logradas} total={r.total} />
@@ -238,7 +238,7 @@ function AnilloLogro({ logradas, total }: { logradas: number; total: number }) {
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center" aria-hidden="true">
         <span className="font-serif text-[44px] leading-none">{Math.round(logradas * progreso)}</span>
-        <span className="mt-1 text-base font-semibold text-white/75">de {total}</span>
+        <span className="mt-1 text-base font-semibold text-white/90">de {total}</span>
       </span>
     </div>
   );

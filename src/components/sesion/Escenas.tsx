@@ -11,6 +11,7 @@ import { Ceja, Marca, Nota, Pie, Titulo } from "./comun";
 import { IconoActividad } from "../actividad/IconoActividad";
 import { EnGrupo, LEER_CADA_PANTALLA, useSesion, useTam } from "./contexto";
 import { Colores, DescansoEntre, Objetos, Orientacion, Reaccion, Reto } from "./EscenasGer";
+import { PistaSubtitulos, conSubtitulos } from "../ui/PistaSubtitulos";
 
 type De<T extends Escena["tipo"]> = Extract<Escena, { tipo: T }>;
 
@@ -245,9 +246,12 @@ export function Video({ e }: { e: De<"video"> }) {
           preload="metadata"
           poster={datos.posterUrl}
           src={datos.videoUrl}
+          {...conSubtitulos(datos.videoUrl)}
           className="mt-5 w-full rounded-[24px] bg-tinta object-contain shadow-elevada"
           style={{ maxHeight: "58vh" }}
-        />
+        >
+          <PistaSubtitulos video={datos.videoUrl} />
+        </video>
       ) : (
         <Nota className="mt-5">El video no está disponible ahora. {participante ? "Podés" : "Pueden"} seguir con las consignas.</Nota>
       )}
@@ -1468,7 +1472,7 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
                     </button>
                   ))}
                 </div>
-                <textarea
+                <textarea aria-label="Algo más que quieras contar (opcional)"
                   value={texto}
                   onChange={(ev) => setTexto(ev.target.value)}
                   rows={2}
@@ -1534,7 +1538,7 @@ export function GuiaMovimiento({ guia }: { guia?: PasoGuia[] }) {
             <li key={p.titulo} className="flex-1 max-w-[110px] flex flex-col items-center gap-1 text-center">
               <span className="relative w-14 h-14 rounded-full flex items-center justify-center bg-white border border-borde">
                 <Icono nombre={p.icono} className="w-9 h-9 text-tinta" relleno={tema.relleno} />
-                <span className="absolute -top-1 -left-1 w-5 h-5 rounded-full bg-verde-profundo text-white text-[11px] font-semibold flex items-center justify-center">{i + 1}</span>
+                <span className="absolute -top-1 -left-1 w-5 h-5 rounded-full bg-verde-profundo text-white text-[14px] font-semibold flex items-center justify-center">{i + 1}</span>
               </span>
               <span className="text-base leading-tight font-semibold text-tinta-suave">{p.titulo}</span>
             </li>

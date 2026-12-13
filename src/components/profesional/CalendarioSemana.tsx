@@ -35,7 +35,7 @@ export function CalendarioSemana({
           <div key={c.key} className={`px-2.5 py-3 border-b border-l border-borde-suave text-center ${c.cantidad === 0 ? "bg-aviso/60" : "bg-campo"}`}>
             <p className={`m-0 text-[13px] font-semibold ${c.resaltado ? "text-verde-profundo" : "text-tinta"}`}>{c.titulo}</p>
             {c.detalle && <p className="m-0 text-[12px] text-tinta-tenue">{c.detalle}</p>}
-            <p className={`m-0 mt-1 text-[11.5px] font-semibold ${c.cantidad === 0 ? "text-aviso-texto" : "text-tinta-tenue"}`}>
+            <p className={`m-0 mt-1 text-[14px] font-semibold ${c.cantidad === 0 ? "text-aviso-texto" : "text-tinta-tenue"}`}>
               {c.cantidad === 0 ? "Sin actividades" : `${c.cantidad} ${c.cantidad === 1 ? "actividad" : "actividades"}`}
             </p>
           </div>
@@ -70,7 +70,7 @@ export function CalendarioSemana({
 function Fila({ hora, children }: { hora: number | null; children: ReactNode }) {
   return (
     <>
-      <div className={`sticky left-0 z-[1] border-t border-borde-suave px-2 py-1.5 text-right text-[11.5px] text-tinta-tenue ${hora === null ? "bg-campo" : "bg-white"}`}>
+      <div className={`sticky left-0 z-[1] border-t border-borde-suave px-2 py-1.5 text-right text-[14px] text-tinta-tenue ${hora === null ? "bg-campo" : "bg-white"}`}>
         {hora === null ? "Sin hora fija" : `${hora % 12 === 0 ? 12 : hora % 12} ${hora < 12 ? "a.m." : "p.m."}`}
       </div>
       {children}

@@ -53,7 +53,7 @@ export function PanelTerapeuta({ juego, e, onOmitir, onPausa, onRecalibrar, onTe
     <aside className="absolute bottom-[max(16px,env(safe-area-inset-bottom))] right-[max(16px,env(safe-area-inset-right))] z-20 w-[min(17rem,40vw)] rounded-2xl bg-fondo-papel/95 p-3 text-tinta shadow-elevada" aria-label="Panel del terapeuta">
       <div className="mb-2 flex items-center justify-between">
         <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-tinta-tenue">Panel del terapeuta</p>
-        <button type="button" onClick={() => setAbierto(false)} className="min-h-9 rounded-lg border-0 bg-transparent px-2 text-[14px] font-semibold text-tinta-suave cursor-pointer">
+        <button type="button" onClick={() => setAbierto(false)} className="min-h-11 rounded-lg border-0 bg-transparent px-2 text-[14px] font-semibold text-tinta-suave cursor-pointer">
           Plegar
         </button>
       </div>

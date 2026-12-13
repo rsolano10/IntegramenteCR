@@ -21,7 +21,7 @@ export function CheckRow({ checked, onToggle, children, disabled }: Props) {
     >
       <span
         className={`w-7 h-7 rounded-lg flex items-center justify-center text-[17px] text-white border-[1.5px] shrink-0 ${
-          checked ? "bg-verde-serenidad border-verde-serenidad" : "bg-white border-[#c7c0a4]"
+          checked ? "bg-verde-serenidad border-verde-serenidad" : "bg-white border-borde-control"
         }`}
       >
         {checked ? "✓" : ""}
@@ -42,7 +42,7 @@ export function RadioRow({ checked, onSelect, children }: { checked: boolean; on
     >
       <span
         className={`w-[22px] h-[22px] rounded-full border-2 ${
-          checked ? "border-verde-serenidad bg-verde-serenidad shadow-[inset_0_0_0_4px_#ffffff]" : "border-[#c7c0a4] bg-white"
+          checked ? "border-verde-serenidad bg-verde-serenidad shadow-[inset_0_0_0_4px_#ffffff]" : "border-borde-control bg-white"
         }`}
       />
       <span className="text-[16px]">{children}</span>

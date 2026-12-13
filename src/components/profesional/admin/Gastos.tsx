@@ -388,7 +388,7 @@ function Tarifas({ onAviso }: { onAviso: (t: string, error?: boolean) => void })
     },
     onError: (e) => onAviso((e as Error).message, true),
   });
-  const campo = "w-28 min-h-10 px-3 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[15px] text-tinta tabular-nums focus:border-verde-serenidad focus:outline-none";
+  const campo = "w-28 min-h-10 px-3 rounded-xl border-[1.5px] border-borde-control bg-white font-sans text-[15px] text-tinta tabular-nums focus:border-verde-profundo";
   return (
     <Seccion titulo="Tarifas">
       <p className="m-0 text-[14px] leading-relaxed text-tinta-suave max-w-[66ch]">
@@ -459,7 +459,7 @@ function EditarGasto({ gasto, onClose, onListo }: { gasto: Gasto | null; onClose
     },
     onSuccess: () => onListo(gasto ? "Gasto actualizado." : "Gasto registrado."),
   });
-  const campo = "w-full min-h-11 px-3.5 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[15px] text-tinta focus:border-verde-serenidad focus:outline-none";
+  const campo = "w-full min-h-11 px-3.5 rounded-xl border-[1.5px] border-borde-control bg-white font-sans text-[15px] text-tinta focus:border-verde-profundo";
   return (
     <Modal onClose={onClose}>
       <h3 className="m-0 mb-5 pr-10 font-serif font-normal text-[24px] text-tinta">{gasto ? "Editar gasto" : "Registrar gasto"}</h3>

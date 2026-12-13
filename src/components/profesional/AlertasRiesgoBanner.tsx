@@ -74,7 +74,7 @@ export function AlertasRiesgoBanner({ patientId }: { patientId?: string }) {
     <section role="alert" className="border-[1.5px] border-semaforo-rojo bg-alerta rounded-3xl p-5 sm:p-6 mb-6">
       <div className="flex items-center gap-2.5 mb-3.5">
         <span className="relative flex w-3 h-3">
-          <span className="absolute inline-flex w-full h-full rounded-full bg-semaforo-rojo opacity-60 animate-ping" />
+          <span className="absolute inline-flex w-full h-full rounded-full bg-semaforo-rojo opacity-60 motion-safe:animate-ping" />
           <span className="relative inline-flex w-3 h-3 rounded-full bg-semaforo-rojo" />
         </span>
         <p className="m-0 text-[13px] tracking-[0.14em] uppercase text-alerta-texto font-bold">

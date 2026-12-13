@@ -88,7 +88,7 @@ function Contenido({ persona, onClose }: { persona: MyPatient; onClose: () => vo
   );
 }
 
-const inputClass = "w-full min-w-0 min-h-12 px-4 rounded-xl border-[1.5px] border-borde-campo bg-campo font-sans text-[16px] text-tinta focus:border-verde-serenidad focus:outline-none";
+const inputClass = "w-full min-w-0 min-h-12 px-4 rounded-xl border-[1.5px] border-borde-control bg-campo font-sans text-[16px] text-tinta focus:border-verde-profundo";
 
 // Su perfil: los datos básicos (editables ahí mismo) y todo lo que contaron
 // al inscribirla, por tema, con «Editar» en cada respuesta.

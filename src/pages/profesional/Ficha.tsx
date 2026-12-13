@@ -119,7 +119,7 @@ export function Ficha() {
         <div className="grid grid-cols-1 gap-4">
           <div className="bg-aviso border-[1.5px] border-dashed border-mostaza-vital rounded-2xl p-6">
             <p className="m-0 mb-2 text-[13px] tracking-[0.14em] uppercase text-semaforo-amarillo-texto">Nota interna · no visible para la familia</p>
-            <textarea
+            <textarea aria-label="Nota interna"
               value={notaInterna}
               onChange={(e) => setNotaInterna(e.target.value)}
               className="w-full min-h-[120px] rounded-xl border-[1.5px] border-mostaza-vital bg-white p-3.5 font-sans text-[16px] leading-relaxed text-tinta resize-y"
@@ -127,7 +127,7 @@ export function Ficha() {
           </div>
           <div className="bg-white border border-borde rounded-2xl p-6">
             <p className="m-0 mb-2 text-[13px] tracking-[0.14em] uppercase text-verde-profundo">Mensaje para la familia</p>
-            <textarea
+            <textarea aria-label="Mensaje para la familia"
               value={mensajeBorrador}
               onChange={(e) => setMensajeBorrador(e.target.value)}
               placeholder="Escribí un mensaje para Marcela…"

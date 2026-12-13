@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useId } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppStore } from "../../lib/store";
 import { supabase } from "../../lib/supabase";
@@ -171,7 +171,7 @@ export function LoginSignupCard({
               <path d="M3.5 6.5l8.5 6.5 8.5-6.5" />
             </svg>
           </span>
-          <h2 className="font-serif font-normal text-[28px] leading-tight m-0 mb-2 text-tinta">Revisá tu correo</h2>
+          <h1 className="font-serif font-normal text-[28px] leading-tight m-0 mb-2 text-tinta">Revisá tu correo</h1>
           <p className="m-0 mb-5 text-[15.5px] leading-relaxed text-tinta-suave">
             Te mandamos un enlace a <strong className="text-tinta break-all">{email}</strong>. Tocalo para activar tu cuenta y empezar.
           </p>
@@ -191,7 +191,7 @@ export function LoginSignupCard({
       ) : (
         <>
           <div className="mb-4 lg:mb-6">
-            <h2 className="m-0 font-serif font-normal text-[26px] lg:text-[28px] leading-tight text-tinta">{isRegister ? "Creá tu cuenta" : "Entrá a tu cuenta"}</h2>
+            <h1 className="m-0 font-serif font-normal text-[26px] lg:text-[28px] leading-tight text-tinta">{isRegister ? "Creá tu cuenta" : "Entrá a tu cuenta"}</h1>
             {/* En el celular y la app, directo al formulario. */}
             <p className="hidden lg:block m-0 mt-1.5 text-[15px] leading-relaxed text-tinta-suave">
               {isRegister ? "En un minuto: después te hacemos unas preguntas para armar el plan." : "Con el correo y la contraseña que usaste al registrarte."}
@@ -262,6 +262,7 @@ export function LoginSignupCard({
                   onEnter={submit}
                   autoComplete={isRegister ? "new-password" : "current-password"}
                   invalid={!isRegister && !!touched.password && !!passwordError}
+                  describedBy={!isRegister && touched.password && passwordError ? "login-password-error" : undefined}
                   placeholder={isRegister ? "Creá una contraseña" : "Tu contraseña"}
                   className={CAMPO}
                 />
@@ -269,7 +270,7 @@ export function LoginSignupCard({
               {isRegister ? (
                 <PasswordRequirements password={password} />
               ) : (
-                touched.password && passwordError && <span className="text-[13.5px] text-alerta-texto">{passwordError}</span>
+                touched.password && passwordError && <span id="login-password-error" className="text-[13.5px] text-alerta-texto">{passwordError}</span>
               )}
             </label>
 
@@ -287,7 +288,7 @@ export function LoginSignupCard({
             >
               {loading ? (
                 <>
-                  <span aria-hidden="true" className="w-5 h-5 rounded-full border-2 border-white/40 border-t-white animate-spin" />
+                  <span aria-hidden="true" className="w-5 h-5 rounded-full border-2 border-white/40 border-t-white motion-safe:animate-spin" />
                   {isRegister ? "Creando tu cuenta…" : "Entrando…"}
                 </>
               ) : (
@@ -370,7 +371,7 @@ export function LoginSignupCard({
 }
 
 const CAMPO =
-  "w-full min-h-14 pl-12 pr-12 rounded-2xl border-[1.5px] bg-white font-sans text-[17px] text-tinta placeholder:text-tinta-tenue/70 outline-none focus:border-verde-profundo focus:ring-4 focus:ring-verde-serenidad/15 transition-shadow";
+  "w-full min-h-14 pl-12 pr-12 rounded-2xl border-[1.5px] bg-white font-sans text-[17px] text-tinta placeholder:text-tinta-tenue/70 focus:border-verde-profundo transition-shadow";
 
 function IconoCampo({ tipo }: { tipo: "correo" | "persona" | "candado" }) {
   const d =
@@ -407,12 +408,14 @@ function Campo({
   autoComplete: string;
   placeholder: string;
 }) {
+  const id = useId();
   return (
     <label className="grid gap-1.5">
       <span className="text-[14px] font-semibold text-tinta-suave">{etiqueta}</span>
       <span className="relative block">
         <IconoCampo tipo={icono} />
         <input
+          aria-describedby={error ? `${id}-error` : undefined}
           type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -420,10 +423,14 @@ function Campo({
           autoComplete={autoComplete}
           placeholder={placeholder}
           aria-invalid={!!error || undefined}
-          className={`${CAMPO} ${error ? "border-semaforo-rojo bg-alerta" : "border-borde-campo"}`}
+          className={`${CAMPO} ${error ? "border-semaforo-rojo bg-alerta" : "border-borde-control"}`}
         />
       </span>
-      {error && <span className="text-[13.5px] text-alerta-texto">{error}</span>}
+      {error && (
+        <span id={`${id}-error`} className="text-[13.5px] text-alerta-texto">
+          {error}
+        </span>
+      )}
     </label>
   );
 }

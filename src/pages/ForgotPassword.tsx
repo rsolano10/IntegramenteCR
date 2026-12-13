@@ -38,7 +38,7 @@ export function ForgotPassword() {
                 onKeyDown={(e) => e.key === "Enter" && email.trim() && submit()}
                 autoComplete="email"
                 placeholder="nombre@correo.com"
-                className="w-full min-h-14 px-4 rounded-2xl border-[1.5px] border-borde-campo bg-white font-sans text-[17px] text-tinta outline-none focus:border-verde-profundo focus:ring-4 focus:ring-verde-serenidad/15"
+                className="w-full min-h-14 px-4 rounded-2xl border-[1.5px] border-borde-control bg-white font-sans text-[17px] text-tinta focus:border-verde-profundo"
               />
             </label>
             <button

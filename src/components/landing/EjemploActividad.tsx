@@ -14,6 +14,7 @@ import { PanelActividad } from "../actividad/PanelActividad";
 import { SesionGuiada } from "../sesion/SesionGuiada";
 import { ResourceDetailView } from "../ui/ResourceDetailView";
 import { contenidoDeRecurso } from "../../lib/contenidoRecurso";
+import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 
 // «Ver una actividad de ejemplo» del home: la misma actividad que ve la
 // familia en la app, con los mismos componentes. Primero el tablero de la
@@ -49,8 +50,10 @@ export default function EjemploActividad({ codigo, onClose }: { codigo: string; 
   const esJuego = !!task && esInteractivo(task.extras) && task.extras?.modo === "interactiva";
   const guion = task ? (guionDe(task.codigo) ?? (esJuego ? guionDeJuego(task) : null)) : null;
 
+  const focoRef = useRef<HTMLDivElement>(null);
+  useFocoAtrapado(focoRef);
   return (
-    <div role="dialog" aria-modal="true" aria-label={recurso?.titulo ?? "Actividad de ejemplo"} className="im-in fixed inset-0 z-50 flex flex-col bg-fondo-papel">
+    <div ref={focoRef} role="dialog" aria-modal="true" aria-label={recurso?.titulo ?? "Actividad de ejemplo"} className="im-in fixed inset-0 z-50 flex flex-col bg-fondo-papel">
       {/* Siempre a la vista (fuera del scroll): volver al home, a las áreas. */}
       <div className="shrink-0 flex items-center justify-between gap-3 px-3 sm:px-6 py-2 bg-verde-profundo text-white">
         <button
@@ -63,13 +66,13 @@ export default function EjemploActividad({ codigo, onClose }: { codigo: string; 
           </svg>
           Volver al inicio
         </button>
-        <span className="hidden sm:inline text-[12.5px] font-semibold tracking-[0.12em] uppercase text-[#c4dbdb]">Así se ve en la app · ejemplo</span>
-        <span className="sm:hidden text-[12px] font-semibold tracking-[0.12em] uppercase text-[#c4dbdb]">Ejemplo</span>
+        <span className="hidden sm:inline text-[12.5px] font-semibold tracking-[0.12em] uppercase text-[#e6f0f0]">Así se ve en la app · ejemplo</span>
+        <span className="sm:hidden text-[12px] font-semibold tracking-[0.12em] uppercase text-[#e6f0f0]">Ejemplo</span>
       </div>
       <div ref={caja} data-sesion-scroll="" className="flex-1 min-h-0 overflow-y-auto overscroll-contain [&>div]:min-h-full">
       {isLoading ? (
         <div className="min-h-[70vh] flex items-center justify-center">
-          <span className="w-8 h-8 rounded-full border-[3px] border-beige-serenidad border-t-verde-serenidad animate-spin" />
+          <span className="w-8 h-8 rounded-full border-[3px] border-beige-serenidad border-t-verde-serenidad motion-safe:animate-spin" />
         </div>
       ) : error || !recurso || !task ? (
         <p className="m-0 px-5 py-10 text-center text-[16px] text-tinta-suave">No pudimos cargar la actividad. Probá de nuevo en un momento.</p>

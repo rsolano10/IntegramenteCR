@@ -627,7 +627,7 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
               rel="noreferrer"
               className="inline-flex items-center gap-2 min-h-11 text-base font-semibold text-[#1a7f43] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo rounded-full"
             >
-              <span aria-hidden="true" className="w-8 h-8 rounded-full bg-[#25d366] text-white flex items-center justify-center">
+              <span aria-hidden="true" className="w-8 h-8 rounded-full bg-[#1a7f43] text-white flex items-center justify-center">
                 <WhatsAppIcon size={16} />
               </span>
               <span>
@@ -1033,7 +1033,7 @@ function AccesosDirectos({ destinos, onDestino, mensajeWhatsApp }: { destinos: D
             href={waLink(WHATSAPP_EQUIPO, mensajeWhatsApp)}
             target="_blank"
             rel="noreferrer"
-            className={`inline-flex items-center gap-2 min-h-11 px-4 rounded-full bg-[#25d366] text-white text-base font-semibold no-underline hover:brightness-95 ${foco}`}
+            className={`inline-flex items-center gap-2 min-h-11 px-4 rounded-full bg-[#1a7f43] text-white text-base font-semibold no-underline hover:brightness-95 ${foco}`}
           >
             <WhatsAppIcon size={17} />
             {destinosApp[d].label}
@@ -1062,7 +1062,7 @@ function Hora({ hora, clara, porVoz }: { hora?: number; clara: boolean; porVoz?:
   if (!hora) return null;
   const t = new Date(hora).toLocaleTimeString("es-CR", { hour: "numeric", minute: "2-digit" });
   return (
-    <span className={`flex items-center justify-end gap-1 -mr-1 mt-0.5 text-[11.5px] leading-none ${clara ? "text-tinta-suave" : "text-white/85"}`}>
+    <span className={`flex items-center justify-end gap-1 -mr-1 mt-0.5 text-[14px] leading-none ${clara ? "text-tinta-suave" : "text-white/85"}`}>
       {porVoz && (
         <>
           <IconoMic />
@@ -1355,7 +1355,7 @@ function BorradorWhatsApp({ inicial, paciente }: { inicial: string; paciente?: s
           href={texto.trim() ? waLink(WHATSAPP_EQUIPO, texto.trim()) : waEquipo(undefined, paciente)}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 min-h-10 px-4 rounded-full bg-[#25d366] text-white text-base font-semibold no-underline hover:brightness-95"
+          className="inline-flex items-center gap-2 min-h-10 px-4 rounded-full bg-[#1a7f43] text-white text-base font-semibold no-underline hover:brightness-95"
         >
           <WhatsAppIcon size={17} /> Enviar por WhatsApp
         </a>

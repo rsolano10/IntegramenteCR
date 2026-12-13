@@ -11,7 +11,7 @@ export function Logo({ size = "md", compacto = false }: { size?: "sm" | "md"; co
         <img src="/marca/isotipo.png" alt="" className="h-full w-auto" />
         <img src="/marca/logotipo.png" alt="IntegraMente" className="h-[88%] w-auto" />
       </span>
-      <span className={`${compacto ? "hidden sm:inline " : ""}pl-2.5 sm:pl-3 border-l border-borde-campo text-[11px] sm:text-xs tracking-[0.16em] uppercase text-tinta-suave font-semibold whitespace-nowrap`}>
+      <span className={`${compacto ? "hidden sm:inline " : ""}pl-2.5 sm:pl-3 border-l border-borde-campo text-[14px] sm:text-xs tracking-[0.16em] uppercase text-tinta-suave font-semibold whitespace-nowrap`}>
         en Casa
       </span>
     </span>

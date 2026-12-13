@@ -29,7 +29,7 @@ export function Pagination({
             <select
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="min-h-8 px-2 rounded-lg border border-borde-campo bg-white font-sans text-base text-tinta"
+              className="min-h-11 px-2 rounded-lg border border-borde-campo bg-white font-sans text-base text-tinta"
             >
               {pageSizeOptions.map((n) => (
                 <option key={n} value={n}>
@@ -44,7 +44,7 @@ export function Pagination({
             type="button"
             onClick={() => onPageChange(page - 1)}
             disabled={page <= 1}
-            className="min-h-8 px-3 rounded-lg border border-borde-campo bg-white font-sans text-base font-semibold text-tinta disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="min-h-11 px-3 rounded-lg border border-borde-campo bg-white font-sans text-base font-semibold text-tinta disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             ‹ Anterior
           </button>
@@ -55,7 +55,7 @@ export function Pagination({
             type="button"
             onClick={() => onPageChange(page + 1)}
             disabled={page >= pageCount}
-            className="min-h-8 px-3 rounded-lg border border-borde-campo bg-white font-sans text-base font-semibold text-tinta disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="min-h-11 px-3 rounded-lg border border-borde-campo bg-white font-sans text-base font-semibold text-tinta disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             Siguiente ›
           </button>

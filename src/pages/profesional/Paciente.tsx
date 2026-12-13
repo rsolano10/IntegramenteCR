@@ -374,7 +374,7 @@ function ProgramaSelector({
           <>
           <button type="button" aria-label="Cerrar" tabIndex={-1} onClick={() => setOpen(false)} className="fixed inset-0 z-40 cursor-default bg-transparent border-0" />
         <div role="menu" className="fixed z-50 w-64 bg-white border border-borde rounded-2xl shadow-elevada p-1.5" style={{ top: pos.top, left: pos.left }}>
-          <p className="m-0 px-3 pt-2 pb-1.5 text-[11.5px] tracking-[0.1em] uppercase text-tinta-tenue font-semibold">Cambiar programa</p>
+          <p className="m-0 px-3 pt-2 pb-1.5 text-[14px] tracking-[0.1em] uppercase text-tinta-tenue font-semibold">Cambiar programa</p>
           {opciones.map((o) => (
             <button
               key={o.id}

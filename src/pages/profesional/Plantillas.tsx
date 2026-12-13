@@ -186,17 +186,17 @@ function EditorPlantilla({ inicial, onCerrar }: { inicial: Plantilla | null; onC
                   className={`relative text-left rounded-lg px-2 py-1.5 text-[12px] leading-tight cursor-pointer font-sans ${m?.sug ? "bg-mostaza-vital/30 text-tinta border-[1.5px] border-dashed border-[#c99a45]" : "bg-verde-profundo text-white border-none hover:bg-tinta"}`}
                 >
                   {m && m.sug + m.com > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-verde-serenidad text-white text-[10.5px] font-bold inline-flex items-center justify-center">{m.sug + m.com}</span>
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-verde-serenidad text-white text-[14px] font-bold inline-flex items-center justify-center">{m.sug + m.com}</span>
                   )}
-                  {t.hora && <span className="block text-[10.5px] opacity-80">{formatHora(t.hora)}</span>}
+                  {t.hora && <span className="block text-[14px] opacity-80">{formatHora(t.hora)}</span>}
                   <span className="font-semibold">{t.titulo}</span>
-                  {d && <span className="block text-[11px] font-semibold text-[#6e521c]">→ {d.despues}</span>}
+                  {d && <span className="block text-[14px] font-semibold text-[#6e521c]">→ {d.despues}</span>}
                   {esInteractivo(t.extras) ? (
-                    <span className="flex items-center gap-1 text-[10.5px] opacity-90">
+                    <span className="flex items-center gap-1 text-[14px] opacity-90">
                       <IconoInteractivo /> Juego · {t.nivel_interactivo ? nivelLabel[t.nivel_interactivo] : "según el perfil"}
                     </span>
                   ) : (
-                    <span className="block text-[10.5px] opacity-80">
+                    <span className="block text-[14px] opacity-80">
                       {t.codigo ? `${t.codigo} · ` : ""}
                       {moduloLabel[t.modulo]}
                     </span>
@@ -206,7 +206,7 @@ function EditorPlantilla({ inicial, onCerrar }: { inicial: Plantilla | null; onC
               }),
               ...fantasmas.map((i) => (
                 <span key={i.id} className="rounded-lg border-[1.5px] border-dashed border-[#c99a45] bg-mostaza-vital/20 px-2 py-1.5 text-[12px] leading-tight text-[#6e521c]">
-                  <span className="block text-[10.5px] font-bold uppercase tracking-wide">Sugerencia</span>
+                  <span className="block text-[14px] font-bold uppercase tracking-wide">Sugerencia</span>
                   <span className="font-semibold">+ {i.cambio?.op === "agregar" ? i.cambio.hacia.titulo : ""}</span>
                 </span>
               )),
@@ -343,7 +343,7 @@ function EditorTareaPlantilla({
 function SemanaMini({ p }: { p: Plantilla }) {
   return (
     <div className="relative h-32 shrink-0 overflow-hidden bg-[linear-gradient(135deg,#6a969c,#3f6a70)] px-4 pt-3.5 pb-3 flex flex-col">
-      <span className="self-start inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/18 text-white text-[10.5px] font-semibold uppercase tracking-[0.06em] backdrop-blur-sm">
+      <span className="self-start inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/18 text-white text-[14px] font-semibold uppercase tracking-[0.06em] backdrop-blur-sm">
         Semana tipo
       </span>
       <div className="mt-auto grid grid-cols-7 gap-1.5 items-end" aria-hidden="true">
@@ -356,7 +356,7 @@ function SemanaMini({ p }: { p: Plantilla }) {
                   <span key={t.key} className="w-3.5 h-[6px] rounded-full" style={{ background: moduloTheme[t.modulo]?.from ?? "#fff" }} />
                 ))}
               </div>
-              <span className="text-[10px] font-bold text-white/75">{d.slice(0, 2)}</span>
+              <span className="text-[14px] font-bold text-white">{d.slice(0, 2)}</span>
             </div>
           );
         })}
@@ -859,7 +859,7 @@ export function Plantillas() {
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar plantilla o perfil"
               aria-label="Buscar plantilla o perfil"
-              className="flex-1 min-w-[220px] max-w-[520px] min-h-11 px-4 rounded-full border-[1.5px] border-borde-campo bg-white font-sans text-[15px] text-tinta focus:border-verde-serenidad focus:outline-none"
+              className="flex-1 min-w-[220px] max-w-[520px] min-h-11 px-4 rounded-full border-[1.5px] border-borde-control bg-white font-sans text-[15px] text-tinta focus:border-verde-profundo"
             />
             <div role="group" aria-label="Mostrar" className="inline-flex p-1 rounded-full bg-white border-[1.5px] border-borde-campo">
               {(

@@ -117,7 +117,7 @@ function HeroPhone() {
               </span>
             </div>
             <div className="px-5 pt-2 pb-4">
-              <p className="m-0 text-[11px] text-[#c4dbdb]">Esta semana · 12 al 18 de octubre</p>
+              <p className="m-0 text-[11px] text-[#e6f0f0]">Esta semana · 12 al 18 de octubre</p>
               <p className="m-0 font-serif text-[20px] leading-tight">Hola, Marcela</p>
             </div>
           </div>
@@ -136,7 +136,7 @@ function HeroPhone() {
               return (
                 <div key={a.titulo} className="h-[58px] grid grid-cols-[36px_1fr] gap-2">
                   <div className={`rounded-xl flex flex-col items-center justify-center transition-colors duration-500 ${hoy ? "bg-verde-profundo text-white" : "bg-white border border-borde text-tinta"}`}>
-                    <span className={`text-[8.5px] uppercase font-semibold ${hoy ? "text-[#c4dbdb]" : "text-tinta-tenue"}`}>{a.dia}</span>
+                    <span className={`text-[8.5px] uppercase font-semibold ${hoy ? "text-[#e6f0f0]" : "text-tinta-tenue"}`}>{a.dia}</span>
                     <span className="font-serif text-[16px] leading-tight">{a.n}</span>
                   </div>
                   <div className="relative flex rounded-2xl bg-white border border-borde overflow-hidden">
@@ -193,7 +193,7 @@ function HeroPhone() {
       </div>
       {/* Notificación flotante: el recordatorio que llega al teléfono */}
       <div className="absolute -right-3 sm:-right-16 top-[7%] w-[200px] rounded-2xl bg-white border border-borde shadow-elevada px-3.5 py-3">
-        <p className="m-0 text-[10px] font-semibold text-[#2f8f5b] uppercase tracking-wide">Recordatorio · 9:00</p>
+        <p className="m-0 text-[10px] font-semibold text-[#1f6b43] uppercase tracking-wide">Recordatorio · 9:00</p>
         <p className="m-0 mt-0.5 text-[12.5px] leading-snug text-tinta">Hoy toca “Caminata con música” con doña Rosa 🎶</p>
       </div>
     </div>
@@ -530,17 +530,18 @@ export function Landing() {
             ))}
           </nav>
           <div className="flex items-center gap-1 sm:gap-2">
-            <Link to="/ingresar?mode=login" className="inline-flex items-center min-h-10 px-2 sm:px-4 rounded-full text-[15px] font-semibold text-tinta no-underline hover:bg-white whitespace-nowrap">
+            <Link to="/ingresar?mode=login" className="inline-flex items-center min-h-11 px-2 sm:px-4 rounded-full text-[15px] font-semibold text-tinta no-underline hover:bg-white whitespace-nowrap">
               <span className="sm:hidden">Ingresar</span>
               <span className="hidden sm:inline">Iniciar sesión</span>
             </Link>
-            <Button dense variant="principal" to={registro} className="whitespace-nowrap !min-h-10 !px-3.5 sm:!px-5">
+            <Button dense variant="principal" to={registro} className="whitespace-nowrap !min-h-11 !px-3.5 sm:!px-5">
               Probar gratis
             </Button>
           </div>
         </div>
       </header>
 
+      <main id="contenido" tabIndex={-1}>
       {/* ─── Hero ─── */}
       <section id="top" className="max-w-[1280px] mx-auto px-5 pt-8 pb-10 sm:px-8 lg:px-12 lg:pt-14 lg:pb-24 grid gap-8 md:gap-14 lg:gap-16 items-center lg:grid-cols-[1.1fr_0.9fr]">
         <div>
@@ -746,7 +747,7 @@ export function Landing() {
                   <div className="relative aspect-[16/10] bg-campo">
                     <FotoEquipo foto={m.foto} alt={m.nombre} i={i} />
                     {!m.foto && (
-                      <span className="absolute top-3 left-3 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-tinta bg-white/85 rounded-full px-2 py-0.5">
+                      <span className="absolute top-3 left-3 text-[14px] font-semibold uppercase tracking-[0.1em] text-tinta bg-white/85 rounded-full px-2 py-0.5">
                         Foto pronto
                       </span>
                     )}
@@ -891,7 +892,7 @@ export function Landing() {
         <div className="relative max-w-[1280px] mx-auto px-5 py-14 sm:px-8 lg:px-12 lg:py-22 grid gap-6 lg:gap-14 items-center text-center lg:text-left lg:grid-cols-[1fr_auto]">
           <div>
             <h2 className="font-serif font-normal text-[30px] sm:text-[36px] lg:text-[46px] leading-[1.12] m-0 mb-3 text-white">Cuidar la mente es cuidar la vida.</h2>
-            <p className="m-0 mb-2 font-serif italic text-[20px] lg:text-[22px] text-mostaza-vital">Preservá lo que te hace ser vos.</p>
+            <p className="m-0 mb-2 font-serif italic text-[20px] lg:text-[24px] text-mostaza-vital">Preservá lo que te hace ser vos.</p>
             <p className="m-0 text-[17px] lg:text-lg leading-relaxed text-[#dce9e9] max-w-[34em] mx-auto lg:mx-0">
               Empezá con un cuestionario de unos 10 minutos.
             </p>
@@ -930,6 +931,7 @@ export function Landing() {
           </div>
         </div>
       </section>
+      </main>
 
       <SitioFooter />
 
@@ -1000,7 +1002,7 @@ function InfoRequisito() {
             type="button"
             onClick={() => setAbierto(false)}
             aria-label="Cerrar"
-            className="absolute top-1.5 right-1.5 w-8 h-8 rounded-full bg-transparent border-0 text-white/80 text-[20px] leading-none cursor-pointer"
+            className="absolute top-0.5 right-0.5 w-11 h-11 rounded-full bg-transparent border-0 text-white/80 text-[20px] leading-none cursor-pointer"
           >
             ×
           </button>

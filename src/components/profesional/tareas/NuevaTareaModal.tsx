@@ -38,7 +38,7 @@ const tituloSugerido = (tipo: TipoTarea, c: ContextoTarea) => {
   return "Consulta al equipo";
 };
 
-const campo = "w-full min-h-11 px-3.5 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[15px] text-tinta focus:border-verde-serenidad focus:outline-none";
+const campo = "w-full min-h-11 px-3.5 rounded-xl border-[1.5px] border-borde-control bg-white font-sans text-[15px] text-tinta focus:border-verde-profundo";
 
 export function NuevaTareaModal({ contexto = {}, onClose, onCreada }: { contexto?: ContextoTarea; onClose: () => void; onCreada: (msg: string) => void }) {
   const qc = useQueryClient();

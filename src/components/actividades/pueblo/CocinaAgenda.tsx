@@ -208,7 +208,7 @@ function Encabezado({ titulo, final }: { titulo: string; final: boolean }) {
       {/* El almanaque: al terminar se arranca la hoja y aparece el día siguiente */}
       <div className="relative w-[52px] h-[58px] shrink-0">
         <div className="absolute inset-0 rounded-[4px] flex flex-col overflow-hidden" style={{ background: "#fff", boxShadow: "0 3px 0 rgba(51,36,28,0.3)" }}>
-          <span className="h-4 text-[10px] font-bold text-center leading-4 text-white" style={{ background: P.grano }}>
+          <span className="h-4 text-[14px] font-bold text-center leading-4 text-white" style={{ background: P.grano }}>
             DÍA
           </span>
           <span className="flex-1 flex items-center justify-center font-rotulo text-[24px]" style={{ color: P.tierra }}>

@@ -15,7 +15,7 @@ import {
 } from "../../lib/mediaResources";
 import { esInteractivo } from "../../lib/clasificarNumeros";
 
-const tagClass = "inline-flex items-center px-2 py-0.5 rounded-full bg-beige-serenidad text-tinta text-[11px] font-semibold";
+const tagClass = "inline-flex items-center px-2 py-0.5 rounded-full bg-beige-serenidad text-tinta text-[14px] font-semibold";
 
 // Shared visual for "one resource" — used by the clinic's own library
 // (Biblioteca.tsx, with a RowMenu of actions) and the family's read-only
@@ -83,7 +83,7 @@ export function ResourceCard({
         )}
 
         <span
-          className={`absolute top-2.5 left-2.5 inline-flex items-center gap-1 pl-1.5 pr-2.5 py-1 rounded-full text-white text-[10.5px] font-semibold uppercase tracking-[0.04em] backdrop-blur-sm ${theme.chip}`}
+          className={`absolute top-2.5 left-2.5 inline-flex items-center gap-1 pl-1.5 pr-2.5 py-1 rounded-full text-white text-[14px] font-semibold uppercase tracking-[0.04em] backdrop-blur-sm ${theme.chip}`}
         >
           <ModuloIcon modulo={r.modulo} className="w-3 h-3 text-white" />
           {moduloLabel[r.modulo]}
@@ -91,7 +91,7 @@ export function ResourceCard({
 
         {/* Movimiento con cámara (Simón dice). */}
         {conCamara && (
-          <span className="absolute top-[38px] left-2.5 inline-flex items-center gap-1 pl-1.5 pr-2.5 py-1 rounded-full bg-white/90 text-tinta text-[10.5px] font-semibold uppercase tracking-[0.04em] backdrop-blur-sm">
+          <span className="absolute top-[38px] left-2.5 inline-flex items-center gap-1 pl-1.5 pr-2.5 py-1 rounded-full bg-white/90 text-tinta text-[14px] font-semibold uppercase tracking-[0.04em] backdrop-blur-sm">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
               <circle cx="12" cy="12.5" r="3.5" />
@@ -101,7 +101,7 @@ export function ResourceCard({
         )}
         {/* Actividad con juego en pantalla: mismo estilo que el módulo, más sutil. */}
         {esInteractivo(r.extras) && (
-          <span className="absolute top-[38px] left-2.5 inline-flex items-center gap-1 pl-1.5 pr-2.5 py-1 rounded-full bg-white/85 text-tinta text-[10.5px] font-semibold uppercase tracking-[0.04em] backdrop-blur-sm">
+          <span className="absolute top-[38px] left-2.5 inline-flex items-center gap-1 pl-1.5 pr-2.5 py-1 rounded-full bg-white/85 text-tinta text-[14px] font-semibold uppercase tracking-[0.04em] backdrop-blur-sm">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4.2 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16" />
             </svg>
@@ -118,7 +118,7 @@ export function ResourceCard({
           </div>
         ) : (
           r.codigo && (
-            <span className="absolute top-2.5 right-2.5 px-2 py-1 rounded-full bg-tinta/50 text-white text-[10px] font-mono tracking-wide backdrop-blur-sm">
+            <span className="absolute top-2.5 right-2.5 px-2 py-1 rounded-full bg-tinta/50 text-white text-[14px] font-mono tracking-wide backdrop-blur-sm">
               {r.codigo}
             </span>
           )
@@ -131,20 +131,20 @@ export function ResourceCard({
         )}
 
         {!r.activo && (
-          <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-tinta/70 text-white text-[10.5px] font-semibold backdrop-blur-sm">
+          <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-full bg-tinta/70 text-white text-[14px] font-semibold backdrop-blur-sm">
             Inactivo
           </span>
         )}
       </div>
 
       <div className="flex flex-col gap-1.5 p-4 flex-1">
-        <p className="m-0 text-[10.5px] uppercase tracking-[0.08em] text-tinta-tenue font-semibold">{tipoLabel[r.tipo]}</p>
+        <p className="m-0 text-[14px] uppercase tracking-[0.08em] text-tinta-tenue font-semibold">{tipoLabel[r.tipo]}</p>
         <h3 className="m-0 font-serif font-normal text-[18px] leading-snug text-tinta line-clamp-2">{r.titulo}</h3>
         {r.detalle && <p className="m-0 text-base text-tinta-suave leading-snug line-clamp-2">{r.detalle}</p>}
 
         <div className="flex flex-wrap items-center gap-1.5 mt-auto pt-2.5">
           {(r.niveles_motores ?? []).map((nm) => (
-            <span key={nm} className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${nivelMotorClass[nm]}`}>
+            <span key={nm} className={`inline-flex items-center px-2 py-0.5 rounded-full text-[14px] font-semibold ${nivelMotorClass[nm]}`}>
               {nivelMotorLabel[nm]}
             </span>
           ))}

@@ -17,7 +17,7 @@ export function EditorJuegoClasificar({
   const [lista, setLista] = useState((v.numeros ?? []).join(", "));
   const usarLista = (v.numeros?.length ?? 0) > 0;
   const campo =
-    "w-full min-w-0 min-h-11 px-3 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[14.5px] text-tinta focus:border-verde-serenidad";
+    "w-full min-w-0 min-h-11 px-3 rounded-xl border-[1.5px] border-borde-control bg-white font-sans text-[14.5px] text-tinta focus:border-verde-profundo";
   const etiqueta = "grid gap-1 text-[13px] font-semibold text-tinta-suave";
   const cambiar = (cambios: Partial<ExtrasClasificar>) =>
     onChange({ ...v, ...cambios });

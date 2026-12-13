@@ -148,7 +148,7 @@ export function Ayuda() {
         href={waEquipo(texto, myPatient?.nombre)}
         target="_blank"
         rel="noreferrer"
-        className="flex items-center justify-center gap-3 min-h-[72px] rounded-3xl bg-[#25d366] text-white font-sans font-bold text-[22px] no-underline"
+        className="flex items-center justify-center gap-3 min-h-[72px] rounded-3xl bg-[#1a7f43] text-white font-sans font-bold text-[22px] no-underline"
       >
         <WhatsAppIcon size={28} /> Abrir WhatsApp
       </a>

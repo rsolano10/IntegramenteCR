@@ -22,6 +22,7 @@ import { MaterialDeApoyo } from "./ResourceDetailView";
 import { IconoActividad } from "../actividad/IconoActividad";
 import { RegistroJuegoContexto } from "../../lib/actividades/registroJuego";
 import type { PlanTask } from "../../lib/mockData";
+import { PistaSubtitulos, conSubtitulos } from "./PistaSubtitulos";
 
 // Modo paso a paso: una cosa por pantalla, a pantalla completa (se llega
 // desde "Empezar" en Hoy, desde la actividad o desde el recordatorio de
@@ -290,7 +291,9 @@ export function StepByStepActivity({
           <p className={eyebrow}>Mirá cómo se hace</p>
           <h1 className={titleClass}>{task.titulo}</h1>
           {guia.notas.length > 0 && <p className={`m-0 mb-4 text-tinta-suave ${smallClass}`}>{guia.notas.join(" ")}</p>}
-          <video controls playsInline preload="metadata" poster={posterUrl} src={videoUrl} className="w-full rounded-2xl bg-tinta object-contain" style={{ maxHeight: "60vh" }} />
+          <video controls playsInline preload="metadata" poster={posterUrl} src={videoUrl} {...conSubtitulos(videoUrl)} className="w-full rounded-2xl bg-tinta object-contain" style={{ maxHeight: "60vh" }}>
+            <PistaSubtitulos video={videoUrl} />
+          </video>
           {navegacion(totalPasos > 0 ? "Ir a las consignas" : "Siguiente")}
         </div>,
         progreso,
@@ -404,7 +407,7 @@ export function StepByStepActivity({
             </button>
           ))}
         </div>
-        <textarea
+        <textarea aria-label="Algo más que quieras contar (opcional)"
           value={helpText}
           onChange={(e) => setHelpText(e.target.value)}
           rows={2}

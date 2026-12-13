@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ResumenPublico } from "./pages/ResumenPublico";
 import { Landing } from "./pages/Landing";
 import { esNativa } from "./lib/plataforma";
+import { SaltarAlContenido } from "./components/ui/SaltarAlContenido";
 
 // El home se carga de inmediato; el resto (la app, el registro, las páginas
 // legales) en archivos separados que se piden recién cuando se visitan.
@@ -63,6 +64,7 @@ function EmailLinkFallback() {
 export function App() {
   return (
     <>
+    <SaltarAlContenido />
     <ScrollToTop />
     <Suspense fallback={<div className="min-h-screen bg-fondo-papel" />}>
     <Routes>

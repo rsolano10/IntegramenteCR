@@ -20,7 +20,7 @@
   --color-mostaza-vital: #f4d096;
   --color-tinta: #1f3338;
   --color-tinta-suave: #4a5b5f;
-  --color-tinta-tenue: #5e6f72;
+  --color-tinta-tenue: #526366;
   --color-fondo-papel: #f7f4e9;
   /* Fondos de sección del home: alternan cálido (arena) y frío (verde)
      con blanco y papel, con diferencia visible entre una sección y otra
@@ -33,8 +33,8 @@
   --color-semaforo-verde: #6a969c;
   --color-semaforo-verde-claro: #a8d5a2;
   --color-semaforo-amarillo: #e8b857;
-  --color-semaforo-amarillo-texto: #8a6a2a;
-  --color-semaforo-rojo: #c0664f;
+  --color-semaforo-amarillo-texto: #806226;
+  --color-semaforo-rojo: #a8513c;
   --color-semaforo-rojo-texto: #8c3f2a;
 
   /* Soft surfaces */
@@ -42,7 +42,7 @@
   --color-fila-fria: #f2f6f6;
   --color-fila-calida: #fbf7ea;
   --color-aviso: #fbf1dc;
-  --color-aviso-texto: #8a6a2a;
+  --color-aviso-texto: #806226;
   --color-alerta: #fbefeb;
   --color-alerta-borde: #e3b7aa;
   --color-alerta-texto: #8c3f2a;
@@ -53,11 +53,13 @@
   /* Promovidos desde hex sueltos que se repetían por todo src/ sin ser
      tokens (auditoría de marca, octubre 2026) — ver brand-audit artifact. */
   --color-borde-campo: #ddd7be;
+  /* Borde de los controles (campos, casillas): 3:1 sobre blanco (WCAG 1.4.11). */
+  --color-borde-control: #948d76;
   --color-borde-suave: #efeada;
   --color-verde-tenue: #f5f9f9;
   --color-pastilla-fondo: #f2eede;
-  --color-pastilla-texto: #6b7c80;
-  --color-semaforo-verde-texto: #4c7a4c;
+  --color-pastilla-texto: #5b6b6e;
+  --color-semaforo-verde-texto: #3d6a3d;
   --color-alerta-texto-suave: #6e4436;
 
   --shadow-elevada: 0 24px 60px -40px rgba(31, 51, 56, 0.55);
@@ -81,9 +83,13 @@
     color: var(--color-verde-profundo);
   }
 
-  input:focus,
-  textarea:focus,
-  button:focus-visible {
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  button:focus-visible,
+  a:focus-visible,
+  [role="button"]:focus-visible,
+  [tabindex]:focus-visible {
     outline: 3px solid var(--color-tinta);
     outline-offset: 2px;
   }

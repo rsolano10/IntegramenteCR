@@ -1,6 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useBodyScrollLock } from "../../lib/useBodyScrollLock";
 import type { VideoSitio } from "../../lib/landingContenido";
+import { PistaSubtitulos, conSubtitulos } from "../ui/PistaSubtitulos";
+import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 
 // Un video del sitio (presentación de la app, de cada área) en un modal:
 // arranca solo, con los controles del navegador. Los verticales (grabados
@@ -13,8 +15,10 @@ export function VideoModal({ video, onClose }: { video: VideoSitio; onClose: () 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+  const focoRef = useRef<HTMLDivElement>(null);
+  useFocoAtrapado(focoRef);
   return (
-    <div
+    <div ref={focoRef}
       role="dialog"
       aria-modal="true"
       aria-label={video.titulo}
@@ -42,8 +46,11 @@ export function VideoModal({ video, onClose }: { video: VideoSitio; onClose: () 
           autoPlay
           playsInline
           preload="metadata"
+          {...conSubtitulos(video.src)}
           className="w-full h-full rounded-[24px] bg-black object-contain shadow-elevada"
-        />
+        >
+          <PistaSubtitulos video={video.src} />
+        </video>
       </div>
     </div>
   );

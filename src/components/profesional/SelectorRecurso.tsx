@@ -20,14 +20,14 @@ export function SelectorRecurso({ titulo, onElegir, onClose, excluir }: { titulo
     <Modal onClose={onClose} size="lg">
       <h2 className="m-0 mb-4 font-serif font-normal text-[24px]">{titulo}</h2>
       <div className="grid gap-2 sm:grid-cols-[1fr_200px] mb-4">
-        <input
+        <input aria-label="Buscar por título o código"
           autoFocus
           value={buscar}
           onChange={(e) => setBuscar(e.target.value)}
           placeholder="Buscar por título o código"
           className="min-h-11 px-4 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[15px]"
         />
-        <select value={modulo} onChange={(e) => setModulo(e.target.value as ResourceModulo | "todos")} className="min-h-11 px-3 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[15px]">
+        <select aria-label="Módulo" value={modulo} onChange={(e) => setModulo(e.target.value as ResourceModulo | "todos")} className="min-h-11 px-3 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[15px]">
           <option value="todos">Todos los módulos</option>
           {(Object.keys(moduloLabel) as ResourceModulo[]).map((m) => (
             <option key={m} value={m}>

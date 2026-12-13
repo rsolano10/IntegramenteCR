@@ -51,7 +51,7 @@ const colorDe = (m: string | null) => (m && m in moduloTheme ? moduloTheme[m as 
 function Titulo({ ceja, children }: { ceja: string; children: ReactNode }) {
   return (
     <div className="mb-4">
-      <p className="m-0 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">{ceja}</p>
+      <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-profundo">{ceja}</p>
       <h2 className="m-0 mt-0.5 font-serif font-normal text-[23px] leading-tight text-tinta">{children}</h2>
     </div>
   );
@@ -77,7 +77,7 @@ export function ResumenSeguimiento({ datos, para = "medico" }: { datos: ResumenD
         <div aria-hidden="true" className="absolute -right-16 -top-24 w-60 h-60 rounded-full bg-verde-serenidad/45" />
         <div aria-hidden="true" className="absolute right-24 -bottom-36 w-52 h-52 rounded-full bg-mostaza-vital/20" />
         <div className="relative">
-          <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#cfe2e2]">Resumen de seguimiento en casa</p>
+          <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#e6f0f0]">Resumen de seguimiento en casa</p>
           <h1 className="m-0 mt-1.5 font-serif font-normal text-[31px] sm:text-[36px] leading-tight">{persona.nombre}</h1>
           <div className="mt-4 flex flex-wrap gap-2 text-[13px] font-semibold">
             {persona.edad && <span className={chip}>{persona.edad} años</span>}
@@ -169,7 +169,7 @@ export function ResumenSeguimiento({ datos, para = "medico" }: { datos: ResumenD
                     <div className="w-full max-w-[44px] flex-1 flex flex-col justify-end rounded-t-[10px] bg-beige-serenidad/70 overflow-hidden">
                       <div className="w-full rounded-t-[10px] bg-verde-profundo" style={{ height: `${pct > 0 ? Math.max(6, pct * 100) : 0}%` }} />
                     </div>
-                    <span className="text-[11.5px] text-tinta-tenue whitespace-nowrap">{fechaCorta(s.inicio)}</span>
+                    <span className="text-[14px] text-tinta-tenue whitespace-nowrap">{fechaCorta(s.inicio)}</span>
                   </div>
                 );
               })}

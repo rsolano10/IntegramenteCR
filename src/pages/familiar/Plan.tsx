@@ -103,7 +103,7 @@ function EstaSemana({ plan, publishAt }: { plan: PlanDay[]; publishAt: string | 
                   day.isToday ? "bg-verde-profundo border-verde-profundo text-white" : "bg-white border-borde text-tinta"
                 }`}
               >
-                <span className={`block text-[14px] font-semibold uppercase tracking-wide ${day.isToday ? "text-[#c4dbdb]" : "text-tinta-suave"}`}>{day.dia.slice(0, 3)}</span>
+                <span className={`block text-[14px] font-semibold uppercase tracking-wide ${day.isToday ? "text-[#e6f0f0]" : "text-tinta-suave"}`}>{day.dia.slice(0, 3)}</span>
                 <span className="block font-serif text-[21px] leading-tight">{fecha ? fecha.getDate() : "·"}</span>
                 <span aria-hidden="true" className={`mx-auto mt-1 block w-1.5 h-1.5 rounded-full ${listo ? (day.isToday ? "bg-mostaza-vital" : "bg-semaforo-verde-claro") : "bg-transparent"}`} />
               </button>
@@ -132,7 +132,7 @@ function EstaSemana({ plan, publishAt }: { plan: PlanDay[]; publishAt: string | 
                     day.isToday ? "bg-verde-profundo text-white shadow-elevada" : "bg-white border border-borde text-tinta"
                   }`}
                 >
-                  <span className={`block text-[14px] font-semibold uppercase tracking-wide ${day.isToday ? "text-[#c4dbdb]" : "text-tinta-suave"}`}>
+                  <span className={`block text-[14px] font-semibold uppercase tracking-wide ${day.isToday ? "text-[#e6f0f0]" : "text-tinta-suave"}`}>
                     {day.dia.slice(0, 3)}
                   </span>
                   <span className="block font-serif text-[22px] leading-tight">{fecha ? fecha.getDate() : "·"}</span>

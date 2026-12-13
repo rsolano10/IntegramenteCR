@@ -44,7 +44,7 @@ export function ContactoWhatsApp({ patientId, patientNombre, size = "md" }: { pa
           target="_blank"
           rel="noreferrer"
           title={`${c.nombre} · ${c.whatsapp_phone}`}
-          className={`inline-flex items-center gap-1.5 rounded-full font-semibold no-underline bg-[#25d366] text-white hover:brightness-95 ${
+          className={`inline-flex items-center gap-1.5 rounded-full font-semibold no-underline bg-[#1a7f43] text-white hover:brightness-95 ${
             size === "sm" ? "min-h-9 px-3 text-[13px]" : "px-3.5 py-1.5 text-[13px]"
           }`}
         >

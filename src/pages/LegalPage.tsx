@@ -16,7 +16,7 @@ export function LegalPage() {
         </Link>
       </header>
 
-      <div className="max-w-[760px] mx-auto px-5 pb-20 sm:px-8">
+      <main id="contenido" tabIndex={-1} className="max-w-[760px] mx-auto px-5 pb-20 sm:px-8">
         <Link to="/" className="inline-block mb-6 text-[15px] text-verde-profundo">
           ‹ Volver al inicio
         </Link>
@@ -38,7 +38,7 @@ export function LegalPage() {
             </div>
           ))}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

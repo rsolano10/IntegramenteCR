@@ -16,9 +16,9 @@ export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
       {visible && (
         <>
           <p className="m-0 text-[16px] text-tinta-suave">{texto}</p>
-          <div className="h-[118px] rounded-[26px] bg-verde-serenidad/15 animate-pulse" aria-hidden="true" />
-          <div className="h-[84px] rounded-[22px] bg-white/70 border border-borde animate-pulse" aria-hidden="true" />
-          <div className="h-[84px] rounded-[22px] bg-white/70 border border-borde animate-pulse" aria-hidden="true" />
+          <div className="h-[118px] rounded-[26px] bg-verde-serenidad/15 motion-safe:animate-pulse" aria-hidden="true" />
+          <div className="h-[84px] rounded-[22px] bg-white/70 border border-borde motion-safe:animate-pulse" aria-hidden="true" />
+          <div className="h-[84px] rounded-[22px] bg-white/70 border border-borde motion-safe:animate-pulse" aria-hidden="true" />
         </>
       )}
     </div>

@@ -18,7 +18,7 @@ export function Avatar({ nombre, area, chico = false }: { nombre: string | null;
   return (
     <span
       aria-hidden="true"
-      className={`${chico ? "w-6 h-6 text-[10.5px]" : "w-7 h-7 text-[11.5px]"} shrink-0 rounded-full inline-flex items-center justify-center font-bold text-white`}
+      className={`${chico ? "w-6 h-6 text-[14px]" : "w-7 h-7 text-[14px]"} shrink-0 rounded-full inline-flex items-center justify-center font-bold text-white`}
       style={{ background: colorArea(area) }}
     >
       {ini}
@@ -247,12 +247,12 @@ export function PanelRevision({
 
       {!sinComentar && objetoId && (
         <div className="grid gap-1.5">
-          <textarea
+          <textarea aria-label="Comentario"
             value={comentario}
             onChange={(e) => setComentario(e.target.value)}
             rows={2}
             placeholder={eje ? `Comentario sobre ${ejeLabel(eje).toLowerCase()}…` : "Comentario general…"}
-            className="w-full rounded-xl border-[1.5px] border-borde-campo bg-white px-3 py-2 font-sans text-[14px] text-tinta resize-y focus:border-verde-serenidad focus:outline-none"
+            className="w-full rounded-xl border-[1.5px] border-borde-control bg-white px-3 py-2 font-sans text-[14px] text-tinta resize-y focus:border-verde-profundo"
           />
           <button type="button" onClick={comentar} disabled={!comentario.trim() || agregar.isPending} className={`${btn} justify-self-start border-0 bg-tinta text-white`}>
             Comentar
@@ -264,7 +264,7 @@ export function PanelRevision({
 }
 
 function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="inline-block rounded-md border border-borde border-b-2 bg-white px-1 font-sans text-[10.5px] font-semibold text-tinta-suave">{children}</kbd>;
+  return <kbd className="inline-block rounded-md border border-borde border-b-2 bg-white px-1 font-sans text-[14px] font-semibold text-tinta-suave">{children}</kbd>;
 }
 
 const DECISION: Record<string, string> = { aceptada: "Aceptada", descartada: "Descartada", resuelta: "Resuelto" };
@@ -286,8 +286,8 @@ export function Tarjeta({ i, acciones, enFoco = false, onFoco, decidida }: { i: 
       </div>
       {(i.para_proxima || i.eje) && (
         <div className="flex flex-wrap gap-1">
-          {i.para_proxima && <span className="rounded-full bg-verde-tenue px-2 py-0.5 text-[11px] font-semibold text-verde-profundo">Del seguimiento</span>}
-          {i.eje && <span className="rounded-full bg-campo px-2 py-0.5 text-[11px] font-semibold text-tinta-suave">{ejeLabel(i.eje)}</span>}
+          {i.para_proxima && <span className="rounded-full bg-verde-tenue px-2 py-0.5 text-[14px] font-semibold text-verde-profundo">Del seguimiento</span>}
+          {i.eje && <span className="rounded-full bg-campo px-2 py-0.5 text-[14px] font-semibold text-tinta-suave">{ejeLabel(i.eje)}</span>}
         </div>
       )}
       {d && (

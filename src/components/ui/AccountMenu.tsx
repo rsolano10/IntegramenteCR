@@ -163,7 +163,7 @@ export function AccountMenu({
         {items.map((item, i) => (
           <div key={item.label} className="contents">
           {item.seccion && item.seccion !== items[i - 1]?.seccion && (
-            <p className={`m-0 px-4 pb-1 text-[11.5px] font-semibold tracking-[0.12em] uppercase text-tinta-tenue ${i > 0 ? "pt-3 mt-1.5 border-t border-borde-suave" : "pt-1.5"}`}>{item.seccion}</p>
+            <p className={`m-0 px-4 pb-1 text-[14px] font-semibold tracking-[0.12em] uppercase text-tinta-tenue ${i > 0 ? "pt-3 mt-1.5 border-t border-borde-suave" : "pt-1.5"}`}>{item.seccion}</p>
           )}
           {!item.seccion && items[i - 1]?.seccion && <span aria-hidden="true" className="block mt-1.5 mb-1 border-t border-borde-suave" />}
           <button
@@ -199,7 +199,7 @@ export function AccountMenu({
         className="flex items-center gap-2.5 pl-1 pr-2.5 sm:pr-3.5 py-1 rounded-full border-[1.5px] border-borde bg-white cursor-pointer hover:border-verde-serenidad"
       >
         <span
-          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full text-white flex items-center justify-center font-serif font-bold text-base sm:text-base shrink-0 ${badge ? "bg-tinta" : "bg-verde-serenidad"}`}
+          className={`w-11 h-11 rounded-full text-white flex items-center justify-center font-serif font-bold text-base sm:text-base shrink-0 ${badge ? "bg-tinta" : "bg-verde-serenidad"}`}
           style={badge ? { boxShadow: "0 0 0 2px #fff, 0 0 0 4px var(--color-mostaza-vital)" } : undefined}
           title={badge}
         >
@@ -210,7 +210,7 @@ export function AccountMenu({
         ) : (
           <span className="hidden sm:block text-left leading-tight">
             <span className="block text-base font-semibold text-tinta">{name}</span>
-            {badge ? <BadgeRol texto={badge} /> : <span className="block text-[11px] text-tinta-tenue">{subtitle}</span>}
+            {badge ? <BadgeRol texto={badge} /> : <span className="block text-[14px] text-tinta-tenue">{subtitle}</span>}
           </span>
         )}
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" className="shrink-0 text-tinta-tenue">
@@ -254,7 +254,7 @@ export function AccountMenu({
 
 export function BadgeRol({ texto }: { texto: string }) {
   return (
-    <span className="inline-flex items-center gap-1 mt-0.5 h-[18px] px-1.5 rounded-md bg-tinta text-mostaza-vital text-[10.5px] font-extrabold tracking-[0.06em] uppercase">
+    <span className="inline-flex items-center gap-1 mt-0.5 h-[18px] px-1.5 rounded-md bg-tinta text-mostaza-vital text-[14px] font-extrabold tracking-[0.06em] uppercase">
       <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" />
       </svg>

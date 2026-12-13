@@ -597,13 +597,13 @@ export function OnboardingStep() {
         )
       )}
 
-      <h1 className="font-serif font-normal text-[24px] sm:text-[32px] leading-[1.2] lg:leading-[1.14] m-0 mb-2">{resolveText(question.title, answers)}</h1>
-      {question.subtitle && <p className="m-0 mb-2 text-[16px] leading-relaxed text-tinta-suave">{resolveText(question.subtitle, answers)}</p>}
-      {question.example && <p className="m-0 mb-6 text-base text-tinta-suave">{resolveText(question.example, answers)}</p>}
+      <h1 id="pregunta-titulo" className="font-serif font-normal text-[24px] sm:text-[32px] leading-[1.2] lg:leading-[1.14] m-0 mb-2">{resolveText(question.title, answers)}</h1>
+      {question.subtitle && <p id="pregunta-ayuda" className="m-0 mb-2 text-[16px] leading-relaxed text-tinta-suave">{resolveText(question.subtitle, answers)}</p>}
+      {question.example && <p id="pregunta-ejemplo" className="m-0 mb-6 text-base text-tinta-suave">{resolveText(question.example, answers)}</p>}
       {!question.example && <div className="mb-6" />}
 
       {question.type === "single" && (
-        <div role="radiogroup" className="grid gap-3 mb-2">
+        <div role="radiogroup" aria-labelledby="pregunta-titulo" className="grid gap-3 mb-2">
           {resolveOptions(question, answers).map((opt) => (
             <OpcionTarjeta
               key={opt.value}
@@ -622,7 +622,7 @@ export function OnboardingStep() {
       )}
 
       {question.type === "multi" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
+        <div role="group" aria-labelledby="pregunta-titulo" className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
           {resolveOptions(question, answers).map((opt) => {
             const list = Array.isArray(value) ? value : [];
             const capReached = !!question.maxSelect && list.filter((v) => !question.exclusive?.includes(v)).length >= question.maxSelect;
@@ -646,12 +646,15 @@ export function OnboardingStep() {
         <input
           type="text"
           inputMode={question.inputMode ?? "text"}
+          aria-labelledby="pregunta-titulo"
+          aria-describedby={[question.subtitle && "pregunta-ayuda", question.example && "pregunta-ejemplo"].filter(Boolean).join(" ") || undefined}
+          autoComplete={question.id === "whatsapp_telefono" ? "tel-national" : "off"}
           value={text}
           onChange={(e) => {
             setText(e.target.value);
             answerQuestion(question.id, e.target.value);
           }}
-          className="w-full min-h-14 px-5 rounded-[18px] border-2 border-borde-campo bg-white font-sans text-[18px] text-tinta mb-2 focus:outline-none focus:border-verde-serenidad"
+          className="w-full min-h-14 px-5 rounded-[18px] border-2 border-borde-control bg-white font-sans text-[18px] text-tinta mb-2 focus:border-verde-profundo"
         />
       )}
 
@@ -675,7 +678,7 @@ export function OnboardingStep() {
         </div>
       )}
 
-      {submitError && <p className="m-0 mt-4 text-base text-alerta-texto">{submitError}</p>}
+      {submitError && <p role="alert" className="m-0 mt-4 text-base text-alerta-texto">{submitError}</p>}
 
       <div className="flex items-center justify-between gap-4 mt-10 pt-6 border-t border-borde">
         <Button variant="secondary" onClick={goBack} disabled={submitting}>

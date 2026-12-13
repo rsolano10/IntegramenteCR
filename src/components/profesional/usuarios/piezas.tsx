@@ -51,7 +51,7 @@ export function EjesChips({ p }: { p: PatientRow }) {
       {evaluados.map((e) => {
         const s = SEM[p[e.key] as Sem];
         return (
-          <span key={e.key} title={`${e.nombre}: ${s?.nivel}`} className={`min-w-[26px] h-[26px] px-1 rounded-lg text-[11.5px] font-extrabold inline-flex items-center justify-center ${s?.bg ?? "bg-campo"} ${s?.text ?? "text-tinta"}`}>
+          <span key={e.key} title={`${e.nombre}: ${s?.nivel}`} className={`min-w-[26px] h-[26px] px-1 rounded-lg text-[14px] font-extrabold inline-flex items-center justify-center ${s?.bg ?? "bg-campo"} ${s?.text ?? "text-tinta"}`}>
             {e.letra}
           </span>
         );
@@ -93,7 +93,7 @@ export function FamiliaAvatares({ p, cuentas }: { p: PatientRow; cuentas: Map<st
             <span
               key={l.profile_id}
               title={`${l.nombre} · ${relationLabel[l.relation]} · ${textoEstadoFamiliar[e]}`}
-              className="w-[30px] h-[30px] rounded-full bg-beige-serenidad text-tinta text-[11px] font-extrabold inline-flex items-center justify-center"
+              className="w-[30px] h-[30px] rounded-full bg-beige-serenidad text-tinta text-[14px] font-extrabold inline-flex items-center justify-center"
               style={{ marginLeft: i ? -10 : 0, boxShadow: `0 0 0 2px #fff, 0 0 0 3.5px ${ANILLO[e]}` }}
             >
               {iniciales(l.nombre)}

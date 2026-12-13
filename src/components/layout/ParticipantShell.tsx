@@ -164,7 +164,7 @@ function AvatarMenu() {
             <BigActionButton variant="caution" size="md" disabled={uploading} onClick={() => fileRef.current?.click()}>
               {uploading ? "Subiendo…" : "Cambiar foto"}
             </BigActionButton>
-            {error && <p className="m-0 text-lg text-alerta-texto">{error}</p>}
+            {error && <p role="alert" className="m-0 text-lg text-alerta-texto">{error}</p>}
             <BigActionButton
               variant="secondary"
               size="md"
@@ -196,8 +196,8 @@ function AvatarMenu() {
             ‹ Atrás
           </button>
           <p className="m-0 mb-4 text-[20px] leading-relaxed text-tinta">¿Cómo querés que te llamemos?</p>
-          <input type="text" value={nombreValue} onChange={(e) => setNombreValue(e.target.value)} className={`${bigInputClass} mb-4`} />
-          {error && <p className="m-0 mb-4 text-lg text-alerta-texto">{error}</p>}
+          <input aria-label="¿Cómo querés que te llamemos?" autoComplete="given-name" type="text" value={nombreValue} onChange={(e) => setNombreValue(e.target.value)} className={`${bigInputClass} mb-4`} />
+          {error && <p role="alert" className="m-0 mb-4 text-lg text-alerta-texto">{error}</p>}
           <BigActionButton variant="principal" disabled={savingNombre || !nombreValue.trim()} onClick={saveNombre}>
             {savingNombre ? "Guardando…" : "Guardar"}
           </BigActionButton>
@@ -211,10 +211,10 @@ function AvatarMenu() {
           </button>
           <p className="m-0 mb-4 text-[20px] leading-relaxed text-tinta">Cambiar contraseña</p>
           <div className="grid grid-cols-1 gap-3.5 mb-4">
-            <input type="password" placeholder="Contraseña actual" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} className={bigInputClass} />
-            <input type="password" placeholder="Nueva contraseña" value={newPw} onChange={(e) => setNewPw(e.target.value)} className={bigInputClass} />
+            <input aria-label="Contraseña actual" autoComplete="current-password" type="password" placeholder="Contraseña actual" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} className={bigInputClass} />
+            <input aria-label="Nueva contraseña" autoComplete="new-password" type="password" placeholder="Nueva contraseña" value={newPw} onChange={(e) => setNewPw(e.target.value)} className={bigInputClass} />
             <PasswordRequirements password={newPw} />
-            <input type="password" placeholder="Confirmar nueva contraseña" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} className={bigInputClass} />
+            <input aria-label="Confirmar nueva contraseña" autoComplete="new-password" type="password" placeholder="Confirmar nueva contraseña" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} className={bigInputClass} />
           </div>
           {pwError && <p className="m-0 mb-4 text-lg text-alerta-texto">{pwError}</p>}
           <BigActionButton variant="principal" disabled={pwLoading || !currentPw || !newPw || !confirmPw} onClick={submitPassword}>
@@ -283,7 +283,7 @@ export function ParticipantShell() {
         </div>
       </div>
       )}
-      <div className={`flex-1 px-5 py-6 sm:px-8 flex justify-center ${conBotonAyuda ? "pb-32" : ""}`}>
+      <main id="contenido" tabIndex={-1} className={`flex-1 px-5 py-6 sm:px-8 flex justify-center focus:outline-none ${conBotonAyuda ? "pb-32" : ""}`}>
         <div className="w-full max-w-xl flex flex-col gap-5.5">
           {rechazada && myPatient ? (
             <CuentaRechazada patient={myPatient} />
@@ -305,7 +305,7 @@ export function ParticipantShell() {
             </>
           )}
         </div>
-      </div>
+      </main>
 
       {conBotonAyuda && (
         <div className="fixed bottom-0 inset-x-0 z-20 px-5 pt-3 pb-4 sm:px-8 bg-[linear-gradient(to_top,var(--color-fondo-papel)_75%,transparent)]">

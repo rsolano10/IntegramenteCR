@@ -14,6 +14,7 @@ import type { EstadoCuenta } from "../../../lib/useMyPatient";
 import { RowMenu, type RowMenuItem } from "../../ui/RowMenu";
 import { AlDia, Avatar, BotonPaso, EjesDetalle, Seccion } from "./piezas";
 import { estadoFamiliar, textoEstadoFamiliar } from "../../../lib/usuariosVista";
+import { useFocoAtrapado } from "../../../lib/useFocoAtrapado";
 
 // Vista rápida de una familia, en un panel lateral sobre la lista: el
 // siguiente paso (con lo que hay que revisar antes de aprobar), el recorrido
@@ -88,8 +89,10 @@ export function VistaRapida({
   const pasoActual = f?.estado ? RECORRIDO.findIndex((r) => r.estados.includes(f.estado!)) : -1;
   const detalle = f ? detalleCuenta(f) : null;
 
+  const focoRef = useRef<HTMLDivElement>(null);
+  useFocoAtrapado(focoRef);
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="vista-rapida-titulo">
+    <div ref={focoRef} className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="vista-rapida-titulo">
       <div className="absolute inset-0 bg-tinta/35 motion-safe:animate-[modal-backdrop-in_160ms_ease-out]" onClick={onClose} aria-hidden="true" />
       <aside className="absolute inset-y-0 right-0 w-full sm:w-[520px] bg-white shadow-[-18px_0_40px_rgba(31,51,56,0.18)] flex flex-col motion-safe:animate-[vista-entra_220ms_ease-out]">
         {/* Encabezado */}

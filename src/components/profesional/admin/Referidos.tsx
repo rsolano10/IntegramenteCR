@@ -176,7 +176,7 @@ export function Referidos({ onAviso }: { onAviso: (t: string, error?: boolean) =
                     {[`De ${nombreDe.get(l.referidor_id) ?? "un referidor"}`, fecha(l.created_at), l.motivo].filter(Boolean).join(" · ")}
                   </span>
                 </span>
-                <select
+                <select aria-label="Estado del referido"
                   value={l.estado}
                   onChange={(e) => cambiarLead.mutate({ id: l.id, estado: e.target.value as Lead["estado"] })}
                   className="min-h-10 px-3 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[14px] text-tinta"

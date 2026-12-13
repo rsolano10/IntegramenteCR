@@ -335,7 +335,7 @@ function Chat({ contexto, inicial, quien, large = false, mostrar, adjuntos, plac
                     href={waEquipo(b.whatsapp, myPatient?.nombre)}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-2.5 inline-flex items-center gap-2 min-h-11 px-4 rounded-full bg-[#25d366] text-white font-bold no-underline"
+                    className="mt-2.5 inline-flex items-center gap-2 min-h-11 px-4 rounded-full bg-[#1a7f43] text-white font-bold no-underline"
                   >
                     <WhatsAppIcon size={18} /> Escribir al equipo
                   </a>

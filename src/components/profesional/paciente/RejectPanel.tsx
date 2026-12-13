@@ -95,7 +95,7 @@ export function RejectPanel({
           onChange={(e) => setMensaje(e.target.value)}
           rows={6}
           placeholder="Ej.: Gracias por confiar en nosotros. Por lo que nos contaron…"
-          className="w-full rounded-2xl border-[1.5px] border-borde-campo bg-campo px-4 py-3 font-sans text-[14.5px] leading-relaxed text-tinta resize-y focus:border-verde-serenidad"
+          className="w-full rounded-2xl border-[1.5px] border-borde-control bg-campo px-4 py-3 font-sans text-[14.5px] leading-relaxed text-tinta resize-y focus:border-verde-profundo"
         />
         <span className={`text-[12.5px] ${valido ? "text-semaforo-verde-texto" : "text-tinta-tenue"}`}>
           {valido ? "✓ Listo para enviar" : `Mínimo ${MIN_CHARS} caracteres · faltan ${MIN_CHARS - largo}`}

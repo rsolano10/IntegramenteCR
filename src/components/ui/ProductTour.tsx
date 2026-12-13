@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useBodyScrollLock } from "../../lib/useBodyScrollLock";
+import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 
 export interface TourStep {
   title: string;
@@ -57,8 +58,10 @@ export function ProductTour({ steps, onFinish }: { steps: TourStep[]; onFinish: 
   const abajo = !caja || caja.top + caja.height / 2 < window.innerHeight / 2;
   const posicion = caja ? (abajo ? "items-end pb-6" : "items-start pt-6") : "items-center";
 
+  const focoRef = useRef<HTMLDivElement>(null);
+  useFocoAtrapado(focoRef);
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="tour-titulo" className={`fixed inset-0 z-[90] flex justify-center px-4 ${posicion}`}>
+    <div ref={focoRef} role="dialog" aria-modal="true" aria-labelledby="tour-titulo" className={`fixed inset-0 z-[90] flex justify-center px-4 ${posicion}`}>
       {caja ? (
         <div
           aria-hidden="true"

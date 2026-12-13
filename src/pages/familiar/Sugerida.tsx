@@ -122,7 +122,7 @@ export function Extras() {
             <span aria-hidden="true" className="absolute -right-10 -top-12 w-40 h-40 rounded-full bg-white/[0.07]" />
             <IconoActividad modulo={idea.modulo} lado={84} />
             <span className="relative min-w-0 flex-1">
-              <span className="block text-base font-semibold text-[#c4dbdb]">{[moduloLabelFamilia[idea.modulo], duracionCorta(idea.duracion)].filter(Boolean).join(" · ")}</span>
+              <span className="block text-base font-semibold text-[#e6f0f0]">{[moduloLabelFamilia[idea.modulo], duracionCorta(idea.duracion)].filter(Boolean).join(" · ")}</span>
               <span className="block mt-0.5 font-serif text-[22px] leading-snug">{idea.titulo}</span>
               <span className="mt-3 inline-flex items-center gap-1.5 min-h-11 px-5 rounded-full bg-white text-verde-profundo text-[16px] font-semibold group-hover:bg-beige-serenidad transition-colors">
                 Ver actividad <span aria-hidden="true">›</span>

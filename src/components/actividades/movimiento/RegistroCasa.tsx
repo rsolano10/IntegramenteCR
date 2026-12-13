@@ -51,7 +51,7 @@ export function RegistroCasa({ registro, onCerrar }: { registro: RegistroJuego |
       </div>
       {v && (
         <div className="grid gap-2">
-          <textarea value={texto} onChange={(ev) => setTexto(ev.target.value)} rows={2} placeholder="Si querés, contá algo más (opcional)." className="w-full rounded-2xl border-[1.5px] border-borde-campo bg-campo px-4 py-3 font-sans text-[16px] leading-relaxed text-tinta" />
+          <textarea aria-label="Algo más que quieras contar (opcional)" value={texto} onChange={(ev) => setTexto(ev.target.value)} rows={2} placeholder="Si querés, contá algo más (opcional)." className="w-full rounded-2xl border-[1.5px] border-borde-campo bg-campo px-4 py-3 font-sans text-[16px] leading-relaxed text-tinta" />
           <button type="button" disabled={guardando} onClick={() => guardar(v)} className="min-h-14 rounded-full border-0 bg-verde-profundo px-6 text-[18px] font-bold text-white cursor-pointer disabled:opacity-60">
             {guardando ? "Guardando…" : "Guardar"}
           </button>

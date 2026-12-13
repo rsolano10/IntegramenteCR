@@ -31,7 +31,7 @@ export function MiProgramaModal({ onClose, nombreCuenta }: { onClose: () => void
         <ContenidoPrograma patient={patient} nombreCuenta={nombreCuenta} onClose={onClose} />
       ) : (
         <div className="p-10 flex justify-center">
-          <span className="inline-block w-7 h-7 rounded-full border-[3px] border-beige-serenidad border-t-verde-serenidad animate-spin" />
+          <span className="inline-block w-7 h-7 rounded-full border-[3px] border-beige-serenidad border-t-verde-serenidad motion-safe:animate-spin" />
         </div>
       )}
     </Modal>
@@ -81,7 +81,7 @@ export function ContenidoPrograma({ patient, nombreCuenta, onClose, sinEncabezad
         <div aria-hidden="true" className="absolute -right-16 -top-20 w-56 h-56 rounded-full bg-verde-serenidad/40" />
         <div aria-hidden="true" className="absolute right-16 -bottom-28 w-44 h-44 rounded-full bg-mostaza-vital/25" />
         <div className="relative pr-10">
-          <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#c4dbdb]">El programa de {nombre}</p>
+          <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#e6f0f0]">El programa de {nombre}</p>
           <h2 className="m-0 mt-1.5 font-serif font-normal text-[30px] sm:text-[34px] leading-tight text-white">{clinico ? tierClinico.nombre : actual?.nombre}</h2>
           <span className="inline-flex items-center gap-2 mt-4 text-base font-semibold bg-white/15 rounded-full px-3 py-1.5">
             <span className={`w-2 h-2 rounded-full ${estado.activar ? "bg-mostaza-vital" : "bg-[#9fd3b8]"}`} />
@@ -296,7 +296,7 @@ function ComoObtenerlo() {
           <img src="/marca/isotipo.png" alt="" className="h-full w-auto" />
         </span>
         <div>
-          <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#c4dbdb]">Con el equipo de IntegraMente</p>
+          <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#e6f0f0]">Con el equipo de IntegraMente</p>
           <p className="m-0 font-serif text-[22px] sm:text-[24px] leading-tight text-white">¿Cómo paso al programa con sesiones?</p>
         </div>
       </div>

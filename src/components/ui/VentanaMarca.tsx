@@ -15,7 +15,7 @@ export function VentanaMarca({ onClose, children }: { onClose: () => void; child
 export function CargandoVentana() {
   return (
     <div className="p-10 flex justify-center">
-      <span className="inline-block w-7 h-7 rounded-full border-[3px] border-beige-serenidad border-t-verde-serenidad animate-spin" />
+      <span className="inline-block w-7 h-7 rounded-full border-[3px] border-beige-serenidad border-t-verde-serenidad motion-safe:animate-spin" />
     </div>
   );
 }
@@ -30,7 +30,7 @@ export function EncabezadoMarca({ ceja, titulo, chips, inicio }: { ceja: string;
       <div className="relative pr-10 flex items-center gap-4">
         {inicio}
         <div className="min-w-0">
-          <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#c4dbdb]">{ceja}</p>
+          <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#e6f0f0]">{ceja}</p>
           <h2 className="m-0 mt-1.5 font-serif font-normal text-[28px] sm:text-[34px] leading-tight text-white break-words">{titulo}</h2>
         </div>
       </div>
@@ -68,7 +68,7 @@ export function PestanasMarca<T extends string>({ tabs, tab, onTab }: { tabs: { 
 export function TituloPestana({ ceja, children, detalle }: { ceja: string; children: ReactNode; detalle?: ReactNode }) {
   return (
     <div>
-      <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">{ceja}</p>
+      <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-profundo">{ceja}</p>
       <p className="m-0 mt-0.5 font-serif text-[24px] leading-tight text-tinta">{children}</p>
       {detalle && <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">{detalle}</p>}
     </div>

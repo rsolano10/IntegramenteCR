@@ -18,11 +18,11 @@ export function ResumenPublico() {
     retry: false,
   });
   return (
-    <main className="min-h-screen bg-fondo-papel px-4 py-6 sm:py-10">
+    <main id="contenido" tabIndex={-1} className="min-h-screen bg-fondo-papel px-4 py-6 sm:py-10">
       <div className="max-w-3xl mx-auto grid gap-4">
         {isLoading ? (
           <div className="min-h-[50vh] flex items-center justify-center">
-            <span className="w-8 h-8 rounded-full border-[3px] border-beige-serenidad border-t-verde-serenidad animate-spin" />
+            <span className="w-8 h-8 rounded-full border-[3px] border-beige-serenidad border-t-verde-serenidad motion-safe:animate-spin" />
           </div>
         ) : data ? (
           <>

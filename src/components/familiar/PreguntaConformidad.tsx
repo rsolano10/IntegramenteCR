@@ -62,7 +62,7 @@ export function PreguntaConformidad() {
             <span>Nada conforme</span>
             <span>Muy conforme</span>
           </div>
-          <button type="button" disabled={guardando} onClick={() => responder(null)} className="mt-2 min-h-10 border-0 bg-transparent p-0 font-sans text-[14px] font-semibold text-tinta-suave underline decoration-dotted cursor-pointer">
+          <button type="button" disabled={guardando} onClick={() => responder(null)} className="mt-2 min-h-11 border-0 bg-transparent p-0 font-sans text-[14px] font-semibold text-tinta-suave underline decoration-dotted cursor-pointer">
             Ahora no
           </button>
         </>

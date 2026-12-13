@@ -551,9 +551,9 @@ export function PlanificadorTab({
                     {borrador.cambios.map((c, i) => (
                       <li key={i} className="rounded-2xl border border-borde bg-white px-3 py-2.5 text-[13.5px] leading-relaxed">
                         <span className="flex items-center gap-2 text-[12.5px] text-tinta-tenue">
-                          <span aria-hidden="true" className="w-6 h-6 rounded-full bg-verde-serenidad text-white text-[10.5px] font-bold inline-flex items-center justify-center">IA</span>
+                          <span aria-hidden="true" className="w-6 h-6 rounded-full bg-verde-serenidad text-white text-[14px] font-bold inline-flex items-center justify-center">IA</span>
                           Sugerencia de la IA
-                          {c.obligatorio && <span className="rounded-full bg-riesgo px-2 py-0.5 text-[11px] font-semibold text-riesgo-texto">por seguridad</span>}
+                          {c.obligatorio && <span className="rounded-full bg-riesgo px-2 py-0.5 text-[14px] font-semibold text-riesgo-texto">por seguridad</span>}
                         </span>
                         <span className="mt-1.5 grid gap-0.5 rounded-xl bg-campo px-2.5 py-2">
                           {c.tipo === "reemplazar" ? (
@@ -693,7 +693,7 @@ export function PlanificadorTab({
                 <>
                   {fantasmas.map((i) => (
                     <span key={i.id} className="rounded-lg border-[1.5px] border-dashed border-[#c99a45] bg-mostaza-vital/20 px-2 py-1.5 text-[12px] leading-tight text-[#6e521c]">
-                      <span className="block text-[10.5px] font-bold uppercase tracking-wide">Sugerencia</span>
+                      <span className="block text-[14px] font-bold uppercase tracking-wide">Sugerencia</span>
                       <span className="font-semibold">+ {i.cambio?.op === "agregar" ? i.cambio.hacia.titulo : ""}</span>
                     </span>
                   ))}
@@ -701,10 +701,10 @@ export function PlanificadorTab({
                     const editable = t.estado === "pendiente" || t.estado === "futuro";
                     return (
                       <div key={t.id} className="relative rounded-lg bg-beige-serenidad border border-borde px-2 py-1.5 pr-6 text-[12px] leading-tight text-tinta-suave">
-                        {t.hora && <span className="block text-[10.5px] text-tinta-tenue">{formatHora(t.hora)}</span>}
+                        {t.hora && <span className="block text-[14px] text-tinta-tenue">{formatHora(t.hora)}</span>}
                         {t.media_resource_id && interactivos.has(t.media_resource_id) && <IconoInteractivo className="mr-1 -mt-0.5 text-verde-profundo" />}
                         {t.titulo}
-                        {!editable && <span className="block text-[10.5px] text-[#22663f] mt-0.5">✓ registrada</span>}
+                        {!editable && <span className="block text-[14px] text-[#22663f] mt-0.5">✓ registrada</span>}
                         {editable && (
                           <button
                             type="button"
@@ -727,7 +727,7 @@ export function PlanificadorTab({
                     return (
                       <div key={t.key} className={`relative rounded-lg overflow-visible ${m?.sug ? "bg-[#8a6a2a] text-white outline-[1.5px] outline-dashed outline-[#c99a45] outline-offset-1" : "bg-verde-profundo text-white"}`}>
                         {m && m.sug + m.com > 0 && (
-                          <span title={d ? `Sugerencia: ${d.despues}` : "Comentarios"} className="absolute -top-1.5 -right-1.5 z-[1] min-w-[18px] h-[18px] px-1 rounded-full bg-mostaza-vital text-tinta text-[10.5px] font-bold inline-flex items-center justify-center">
+                          <span title={d ? `Sugerencia: ${d.despues}` : "Comentarios"} className="absolute -top-1.5 -right-1.5 z-[1] min-w-[18px] h-[18px] px-1 rounded-full bg-mostaza-vital text-tinta text-[14px] font-bold inline-flex items-center justify-center">
                             {m.sug + m.com}
                           </span>
                         )}
@@ -736,10 +736,10 @@ export function PlanificadorTab({
                           onClick={() => setEditor({ mode: "edit", task: t })}
                           className="w-full text-left px-2 py-1.5 text-[12px] leading-tight cursor-pointer border-none bg-transparent text-white hover:bg-verde-profundo font-sans"
                         >
-                          {t.hora && <span className="block text-[10.5px] opacity-80">{formatHora(t.hora)}</span>}
+                          {t.hora && <span className="block text-[14px] opacity-80">{formatHora(t.hora)}</span>}
                           <span className="font-semibold">{t.titulo}</span>
-                          {d && <span className="block text-[10.5px] font-semibold text-mostaza-vital">→ {d.despues}</span>}
-                          {!juego && t.modulo && <span className="block text-[10.5px] opacity-80">{moduloLabel[t.modulo]}</span>}
+                          {d && <span className="block text-[14px] font-semibold text-mostaza-vital">→ {d.despues}</span>}
+                          {!juego && t.modulo && <span className="block text-[14px] opacity-80">{moduloLabel[t.modulo]}</span>}
                         </button>
                         {juego && t.nivelInteractivo && (
                           <button
@@ -747,7 +747,7 @@ export function PlanificadorTab({
                             onClick={() => cambiarNivelDraft(t.key, NIVELES[(NIVELES.indexOf(t.nivelInteractivo!) + 1) % NIVELES.length])}
                             title="Tocá para cambiar el nivel"
                             aria-label={`Nivel ${nivelLabel[t.nivelInteractivo]}. Tocá para cambiarlo`}
-                            className="w-full flex items-center gap-1 px-2 py-1 border-0 border-t border-white/20 bg-black/10 text-white text-[10.5px] font-semibold cursor-pointer hover:bg-black/20 font-sans"
+                            className="w-full flex items-center gap-1 px-2 py-1 border-0 border-t border-white/20 bg-black/10 text-white text-[14px] font-semibold cursor-pointer hover:bg-black/20 font-sans"
                           >
                             <IconoInteractivo /> {nivelLabel[t.nivelInteractivo]}
                             <span aria-hidden="true" className="ml-auto opacity-75">↻</span>
@@ -848,7 +848,7 @@ export function PlanificadorTab({
         <div className="grid gap-2.5">
           {(estadoRev?.tareas.length || estadoPlantilla?.estado === "revisada" || abiertasRev > 0) ? (
             <div className="rounded-2xl bg-campo border border-borde-suave px-3.5 py-3 grid gap-1.5 text-[13px]">
-              <p className="m-0 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-tinta-tenue">Revisión</p>
+              <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.12em] text-tinta-tenue">Revisión</p>
               {estadoPlantilla?.estado === "revisada" && <p className="m-0 text-tinta">✓ Plantilla revisada</p>}
               {(estadoRev?.tareas ?? []).map((t) => (
                 <p key={t.id} className="m-0 flex justify-between gap-2 text-tinta">

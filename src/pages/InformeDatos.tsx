@@ -72,7 +72,7 @@ export function InformeDatosPage() {
 function Seccion({ ceja, titulo, children }: { ceja: string; titulo: ReactNode; children: ReactNode }) {
   return (
     <section className="break-inside-avoid-page">
-      <p className="m-0 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">{ceja}</p>
+      <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-profundo">{ceja}</p>
       <h2 className="m-0 mt-0.5 mb-4 font-serif font-normal text-[23px] leading-tight text-tinta">{titulo}</h2>
       {children}
     </section>
@@ -106,7 +106,7 @@ function Informe({ d }: { d: InformeDatos }) {
         <div aria-hidden="true" className="absolute -right-16 -top-24 w-60 h-60 rounded-full bg-verde-serenidad/45" />
         <div aria-hidden="true" className="absolute right-24 -bottom-36 w-52 h-52 rounded-full bg-mostaza-vital/20" />
         <div className="relative">
-          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-[#cfe2e2]">Tus datos en IntegraMente</p>
+          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-[#e6f0f0]">Tus datos en IntegraMente</p>
           <h1 className="m-0 mt-1.5 font-serif font-normal text-[30px] sm:text-[36px] leading-tight">{d.cuenta?.nombre ?? "Tu cuenta"}</h1>
           <p className="m-0 mt-2 max-w-[560px] text-base leading-relaxed text-[#e1ecec]">
             Todo lo que guardamos sobre vos y {d.personas_participantes.length === 1 ? "la persona que acompañás" : "las personas que acompañás"}, al {fecha(d.generado_el)}.

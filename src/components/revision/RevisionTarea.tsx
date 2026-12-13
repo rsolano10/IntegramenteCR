@@ -140,7 +140,7 @@ export function RevisionTarea({ t, onTerminada }: { t: TareaEquipo; onTerminada?
         <div className="relative grid gap-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#cfe2e2]">{TIPO_TAREA[t.tipo]}</p>
+              <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#e6f0f0]">{TIPO_TAREA[t.tipo]}</p>
               <h2 className="m-0 mt-1 font-serif font-normal text-[26px] leading-tight">{t.titulo}</h2>
               <p className="m-0 mt-1 text-[14px] text-[#e1ecec]">
                 {[sobreQue(t), t.creada_por_nombre ? `Pedida por ${t.creada_por_nombre}` : null, t.vence ? `Para el ${new Date(`${t.vence}T12:00:00`).toLocaleDateString("es-CR", { day: "numeric", month: "long" })}` : null]
@@ -180,7 +180,7 @@ export function RevisionTarea({ t, onTerminada }: { t: TareaEquipo; onTerminada?
             </p>
           )}
           {verNota && abierta && (
-            <textarea
+            <textarea aria-label="Nota para la coordinación (opcional)"
               value={nota}
               onChange={(e) => setNota(e.target.value)}
               rows={2}

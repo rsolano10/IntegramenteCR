@@ -11,6 +11,8 @@ export function PasswordInput({
   onEnter,
   autoComplete,
   invalid = false,
+  ariaLabel,
+  describedBy,
   className = "min-h-13 px-4 rounded-xl border-[1.5px] bg-campo font-sans text-[17px] text-tinta",
 }: {
   value: string;
@@ -20,6 +22,8 @@ export function PasswordInput({
   onEnter?: () => void;
   autoComplete?: string;
   invalid?: boolean;
+  ariaLabel?: string;
+  describedBy?: string;
   className?: string;
 }) {
   const [visible, setVisible] = useState(false);
@@ -35,13 +39,15 @@ export function PasswordInput({
         onKeyDown={onEnter ? (e) => e.key === "Enter" && onEnter() : undefined}
         autoComplete={autoComplete}
         aria-invalid={invalid || undefined}
-        className={`w-full pr-12 ${invalid ? "border-semaforo-rojo bg-alerta" : "border-borde-campo focus:border-verde-serenidad"} ${className}`}
+        aria-label={ariaLabel}
+        aria-describedby={describedBy}
+        className={`w-full pr-12 ${invalid ? "border-semaforo-rojo bg-alerta" : "border-borde-control focus:border-verde-profundo"} ${className}`}
       />
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
-        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-tinta-tenue hover:text-tinta cursor-pointer"
+        className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-full border-0 bg-transparent text-tinta-tenue hover:text-tinta cursor-pointer"
       >
         {visible ? (
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">

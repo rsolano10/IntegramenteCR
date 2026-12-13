@@ -12,6 +12,7 @@ import {
 } from "../../lib/clasificarNumeros";
 import { detenerVoz, lecturaDisponible, leerEnVoz } from "../../lib/voz";
 import { Modal } from "../ui/Modal";
+import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 
 // Juego «Clasificar números por valor» (extras.modo = "clasificar").
 // Pensado para personas mayores: se juega tocando un número y después la
@@ -25,6 +26,8 @@ const ESPERA_RONDA = 1300;
 export function ClasificarNumeros({ extras, size = "compact" }: { extras: ExtrasClasificar; size?: "compact" | "large" }) {
   const config = useMemo(() => normalizarConfig(extras), [extras]);
   const [estado, despachar] = useReducer((e: EstadoJuego, a: Accion) => reducirJuego(e, a, config), config, (c) => estadoInicial(c));
+  const focoRef = useRef<HTMLDivElement>(null);
+  useFocoAtrapado(focoRef, estado.fase === "pausa");
   const [ayuda, setAyuda] = useState(false);
   const large = size === "large";
 
@@ -51,7 +54,7 @@ export function ClasificarNumeros({ extras, size = "compact" }: { extras: Extras
       {estado.fase === "fin" && <Fin large={large} onOtraVez={() => despachar({ tipo: "reiniciar" })} />}
 
       {estado.fase === "pausa" && (
-        <div role="dialog" aria-modal="true" aria-labelledby="pausa-titulo" className="fixed inset-0 z-40 bg-tinta/80 backdrop-blur-sm flex items-center justify-center p-6">
+        <div ref={focoRef} role="dialog" aria-modal="true" aria-labelledby="pausa-titulo" className="fixed inset-0 z-40 bg-tinta/80 backdrop-blur-sm flex items-center justify-center p-6">
           <div className="w-full max-w-sm rounded-[26px] bg-white p-7 text-center shadow-elevada">
             <p id="pausa-titulo" className="m-0 font-serif text-[28px] leading-tight text-tinta">
               Pausaste la actividad

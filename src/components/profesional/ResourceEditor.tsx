@@ -34,6 +34,8 @@ import { erroresDeActividad } from "../../lib/actividades/registro";
 import { EditorActividadInteractiva } from "./EditorActividadInteractiva";
 import { EditorMovimiento } from "./EditorMovimiento";
 import { SIMON_DEF, type ExtrasMovimiento } from "../../lib/movimiento/simon/def";
+import { PistaSubtitulos, conSubtitulos } from "../ui/PistaSubtitulos";
+import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 
 const modulos = Object.keys(moduloLabel) as ResourceModulo[];
 const tipos = Object.keys(tipoLabel) as ResourceTipo[];
@@ -497,13 +499,15 @@ export function ResourceEditor({
   }
 
   const labelCls = "grid gap-1.5 min-w-0 text-[13px] font-semibold text-tinta-suave";
-  const fieldCls = "w-full min-w-0 min-h-11 px-3 rounded-xl border-[1.5px] border-borde-campo bg-campo font-sans text-[14.5px] text-tinta focus:border-verde-serenidad";
+  const fieldCls = "w-full min-w-0 min-h-11 px-3 rounded-xl border-[1.5px] border-borde-control bg-campo font-sans text-[14.5px] text-tinta focus:border-verde-profundo";
 
   // Portal: the page container animates with a transform (.im-in), which
   // would turn `position: fixed` into "fixed to that container" and slide
   // this full-screen editor under the app header.
+  const focoRef = useRef<HTMLDivElement>(null);
+  useFocoAtrapado(focoRef);
   return createPortal(
-    <div className="fixed inset-0 z-50 bg-fondo-papel flex flex-col" role="dialog" aria-modal="true" aria-label={isNew ? "Nuevo recurso" : "Editar recurso"}>
+    <div ref={focoRef} className="fixed inset-0 z-50 bg-fondo-papel flex flex-col" role="dialog" aria-modal="true" aria-label={isNew ? "Nuevo recurso" : "Editar recurso"}>
       {/* Barra superior */}
       <header className="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-white border-b border-borde" style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top, 0px))" }}>
         <div className="flex items-center gap-3 min-w-0">
@@ -511,7 +515,7 @@ export function ResourceEditor({
             ×
           </button>
           <div className="min-w-0">
-            <p className="m-0 text-[11.5px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">{isNew ? "Nuevo recurso" : "Editar recurso"}</p>
+            <p className="m-0 text-[14px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">{isNew ? "Nuevo recurso" : "Editar recurso"}</p>
             <p className="m-0 text-[15px] font-semibold text-tinta truncate">{f.titulo || "Sin título"}</p>
           </div>
         </div>
@@ -549,7 +553,7 @@ export function ResourceEditor({
       <div className="flex-1 min-h-0 overflow-y-auto">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] items-start">
           {/* ── Lienzo: la actividad tal como la ve la familia, editable ── */}
-          <main className={`${mobileView === "editar" ? "" : "hidden"} lg:block`}>
+          <div className={`${mobileView === "editar" ? "" : "hidden"} lg:block`}>
             <p className="m-0 mb-3 text-[12.5px] text-tinta-tenue">
               Así la ve la familia. Escribí directo sobre cada parte; lo opcional aparece como “+ Agregar”.
             </p>
@@ -672,7 +676,7 @@ export function ResourceEditor({
                     <p className="m-0 mt-0.5 mb-3.5 text-[13px] text-tinta-tenue">Arrastralo acá, o elegí una opción. Si no hay, la familia ve una imagen del módulo.</p>
                     {source === "link" ? (
                       <div className="flex gap-2 max-w-[460px] mx-auto">
-                        <input type="url" value={externalUrl} onChange={(e) => setExternalUrl(e.target.value)} placeholder="https://youtube.com/…" autoFocus className={fieldCls} />
+                        <input aria-label="Enlace del recurso" type="url" value={externalUrl} onChange={(e) => setExternalUrl(e.target.value)} placeholder="https://youtube.com/…" autoFocus className={fieldCls} />
                         <Button variant="secondary" dense onClick={() => setSource("upload")}>
                           Cancelar
                         </Button>
@@ -776,7 +780,7 @@ export function ResourceEditor({
                 </Bloque>
               </div>
             </article>
-          </main>
+          </div>
 
           {/* ── Panel: vista previa real + ficha clínica ── */}
           <aside className={`${mobileView === "panel" ? "" : "hidden"} lg:block lg:sticky lg:top-0`}>
@@ -831,7 +835,7 @@ export function ResourceEditor({
                         <span className="w-20 h-1.5 rounded-full bg-borde" />
                       </div>
                       <div className="max-h-[560px] overflow-y-auto px-4 pb-6">
-                        <p className="m-0 mb-1 text-[11px] tracking-[0.14em] uppercase text-tinta-tenue">
+                        <p className="m-0 mb-1 text-[14px] tracking-[0.14em] uppercase text-tinta-tenue">
                           {moduloLabel[f.modulo]} · {tipoLabel[f.tipo]}
                           {duracion ? ` · ${duracion}` : ""}
                         </p>
@@ -855,7 +859,7 @@ export function ResourceEditor({
                   <ul className="m-0 p-0 list-none grid gap-1">
                     {checklist.map((c) => (
                       <li key={c.t} className={`flex items-center gap-2 text-[13.5px] ${c.ok ? "text-[#22663f]" : "text-tinta-tenue"}`}>
-                        <span aria-hidden="true" className={`w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px] ${c.ok ? "bg-[#e3efe6]" : "border border-borde-campo"}`}>
+                        <span aria-hidden="true" className={`w-4 h-4 rounded-full inline-flex items-center justify-center text-[14px] ${c.ok ? "bg-[#e3efe6]" : "border border-borde-campo"}`}>
                           {c.ok ? "✓" : ""}
                         </span>
                         {c.t}
@@ -947,7 +951,11 @@ function IconBtn({ label, onClick, disabled, children }: { label: string; onClic
 
 // Just the media part of ResourceDetailView, at canvas size.
 function ResourceDetailMediaOnly({ kind, url }: { kind: MediaKind | null; url: string }) {
-  if (kind === "video") return <video controls src={url} className="w-full rounded-2xl bg-tinta" style={{ maxHeight: 320 }} />;
+  if (kind === "video") return (
+      <video controls src={url} {...conSubtitulos(url)} className="w-full rounded-2xl bg-tinta" style={{ maxHeight: 320 }}>
+        <PistaSubtitulos video={url} />
+      </video>
+    );
   if (kind === "imagen") return <img src={url} alt="" className="w-full rounded-2xl object-cover" style={{ maxHeight: 320 }} />;
   if (kind === "audio") return <audio controls src={url} className="w-full" />;
   return (

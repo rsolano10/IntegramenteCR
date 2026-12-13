@@ -14,7 +14,8 @@
     "app:sync": "npm run build && cap sync",
     "app:ios": "cap open ios",
     "app:android": "cap open android",
-    "app:iconos": "capacitor-assets generate --ios --android --assetPath recursos-app --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#ffffff'"
+    "app:iconos": "capacitor-assets generate --ios --android --assetPath recursos-app --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#ffffff'",
+    "a11y": "node scripts/a11y/revisar.mjs"
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "8.0.2",
@@ -50,7 +51,9 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
+    "axe-core": "4.14.1",
     "oxlint": "^1.75.0",
+    "playwright-core": "1.66.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.12",
     "typescript": "~6.0.2",

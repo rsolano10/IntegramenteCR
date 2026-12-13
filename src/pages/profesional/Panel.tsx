@@ -292,7 +292,7 @@ export function Panel() {
             {/* Filtros: columna en escritorio, fila deslizable en celular */}
             <nav aria-label="Filtrar pendientes" className="min-w-0 bg-[#faf7ee] border-b lg:border-b-0 lg:border-r border-borde-suave">
               <div className="lg:sticky lg:top-4 lg:p-4">
-                <p className="hidden lg:block m-0 mb-2 px-2 text-[11.5px] font-extrabold tracking-[0.14em] uppercase text-tinta-tenue">Ver</p>
+                <p className="hidden lg:block m-0 mb-2 px-2 text-[14px] font-extrabold tracking-[0.14em] uppercase text-tinta-tenue">Ver</p>
                 <div className="flex lg:grid gap-2 lg:gap-1 overflow-x-auto px-4 py-3 lg:p-0 [scrollbar-width:none]">
                   <Filtro activo={!filtroActivo} onClick={() => setFiltro(null)} n={total} label="Todo" />
                   {grupos.map((g) => (
@@ -455,7 +455,7 @@ function Filtro({ activo, onClick, n, label, icono, urgente }: { activo: boolean
 }
 
 function EmpezaPorAca() {
-  return <span className="inline-flex items-center h-[20px] px-2 rounded-full bg-mostaza-vital text-tinta text-[11px] font-extrabold tracking-[0.04em] uppercase shrink-0">Empezá por acá</span>;
+  return <span className="inline-flex items-center h-[20px] px-2 rounded-full bg-mostaza-vital text-tinta text-[14px] font-extrabold tracking-[0.04em] uppercase shrink-0">Empezá por acá</span>;
 }
 
 function FilaFamilia({
@@ -504,7 +504,7 @@ function FilaAsistente({ it, primero, onAbrir }: { it: Extract<Item, { kind: "as
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-serif text-[18px] leading-tight text-tinta group-hover:underline decoration-1 underline-offset-4">{r.patient_nombre}</span>
             {primero && !urgente && <EmpezaPorAca />}
-            {urgente && <span className="inline-flex items-center h-[20px] px-2 rounded-full bg-semaforo-rojo text-white text-[11px] font-extrabold tracking-[0.04em] uppercase">Urgente</span>}
+            {urgente && <span className="inline-flex items-center h-[20px] px-2 rounded-full bg-semaforo-rojo text-white text-[14px] font-extrabold tracking-[0.04em] uppercase">Urgente</span>}
           </span>
           <span className={`block mt-0.5 text-[13.5px] leading-snug ${urgente ? "text-alerta-texto" : "text-tinta-suave"}`}>
             {r.motivos.map((m) => motivoLabel[m] ?? m).join(" · ")} · {haceCuanto(r.ultimo_at)}
@@ -561,16 +561,16 @@ function Esqueleto() {
     <div className="grid grid-cols-1 lg:grid-cols-[264px_minmax(0,1fr)]" aria-busy="true" aria-label="Cargando pendientes">
       <div className="hidden lg:grid content-start gap-2 p-4 bg-[#faf7ee] border-r border-borde-suave">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-[46px] rounded-xl bg-white animate-pulse" />
+          <div key={i} className="h-[46px] rounded-xl bg-white motion-safe:animate-pulse" />
         ))}
       </div>
       <div className="p-6 sm:p-7 grid gap-5">
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex items-center gap-3.5">
-            <div className="w-[42px] h-[42px] rounded-full bg-campo animate-pulse" />
+            <div className="w-[42px] h-[42px] rounded-full bg-campo motion-safe:animate-pulse" />
             <div className="flex-1 grid gap-2">
-              <div className="h-4 w-1/3 rounded bg-campo animate-pulse" />
-              <div className="h-3 w-1/2 rounded bg-campo animate-pulse" />
+              <div className="h-4 w-1/3 rounded bg-campo motion-safe:animate-pulse" />
+              <div className="h-3 w-1/2 rounded bg-campo motion-safe:animate-pulse" />
             </div>
           </div>
         ))}

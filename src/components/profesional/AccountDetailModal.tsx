@@ -122,7 +122,7 @@ export function AccountDetailModal({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-2.5">
-              <input
+              <input aria-label="Correo nuevo"
                 type="email"
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
@@ -146,7 +146,7 @@ export function AccountDetailModal({
         <div className="grid grid-cols-1 gap-3">
           <PillToggle value={role} onChange={setRole} options={roleOptions} />
           {(role === "profesional" || role === "equipo" || role === "referidor") && (
-            <input
+            <input aria-label="Especialidad"
               type="text"
               value={especialidad}
               onChange={(e) => setEspecialidad(e.target.value)}

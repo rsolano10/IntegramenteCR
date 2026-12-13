@@ -200,7 +200,7 @@ function MiPerfilContent({
             ) : (
               <span className="w-full h-full flex items-center justify-center bg-beige-serenidad text-verde-profundo font-serif text-2xl">{initials || "·"}</span>
             )}
-            <span className="absolute inset-0 flex items-center justify-center bg-tinta/55 text-[11px] font-semibold text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
+            <span className="absolute inset-0 flex items-center justify-center bg-tinta/55 text-[14px] font-semibold text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
               {uploading ? "Subiendo…" : "Cambiar"}
             </span>
           </button>
@@ -252,7 +252,7 @@ function MiPerfilContent({
                   <span className="inline-flex items-center px-3.5 rounded-l-xl border-[1.5px] border-r-0 border-borde-campo bg-pastilla-fondo text-base text-tinta-suave">
                     +506
                   </span>
-                  <input
+                  <input aria-label="Teléfono de WhatsApp"
                     type="tel"
                     inputMode="tel"
                     value={phone}
@@ -645,7 +645,7 @@ function SwitchRow({
 }
 
 const inputClass =
-  "w-full min-w-0 min-h-12 px-4 rounded-xl border-[1.5px] border-borde-campo bg-campo font-sans text-[16px] text-tinta focus:border-verde-serenidad";
+  "w-full min-w-0 min-h-12 px-4 rounded-xl border-[1.5px] border-borde-control bg-campo font-sans text-[16px] text-tinta focus:border-verde-profundo";
 
 function Field({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: string; children: ReactNode }) {
   return (
@@ -653,7 +653,7 @@ function Field({ label, hint, error, children }: { label: string; hint?: ReactNo
       {label}
       {children}
       {error ? (
-        <span className="text-base font-normal text-alerta-texto">{error}</span>
+        <span role="alert" className="text-base font-normal text-alerta-texto">{error}</span>
       ) : hint ? (
         <span className="text-base font-normal text-tinta-tenue">{hint}</span>
       ) : null}

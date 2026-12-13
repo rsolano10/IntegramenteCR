@@ -135,7 +135,7 @@ export function AyudaWhatsApp({ href }: { href: string }) {
       }`}
       style={flotanteBottom}
     >
-      <span className="w-8 h-8 rounded-full bg-[#25d366] text-white flex items-center justify-center">
+      <span className="w-8 h-8 rounded-full bg-[#1a7f43] text-white flex items-center justify-center">
         <WhatsAppIcon size={18} />
       </span>
       {/* En celular, solo el ícono: el texto tapaba contenido y botones. */}

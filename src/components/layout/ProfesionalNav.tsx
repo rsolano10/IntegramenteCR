@@ -161,7 +161,7 @@ export function ProfesionalNav() {
               {item.icon(active)}
               {item.label}
               {cuenta(item) > 0 && (
-                <span className={`min-w-[20px] h-5 px-1 rounded-full inline-flex items-center justify-center text-[11.5px] font-bold ${active ? "bg-white text-tinta" : "bg-mostaza-vital text-tinta"}`}>{cuenta(item)}</span>
+                <span className={`min-w-[20px] h-5 px-1 rounded-full inline-flex items-center justify-center text-[14px] font-bold ${active ? "bg-white text-tinta" : "bg-mostaza-vital text-tinta"}`}>{cuenta(item)}</span>
               )}
             </Link>
           );

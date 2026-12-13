@@ -172,12 +172,12 @@ export function Biblioteca() {
       >
         {statusMsg && <CajaAviso texto={statusMsg.text} error={statusMsg.error} onCerrar={() => setStatusMsg(null)} />}
         <CajaBarra>
-            <input
+            <input aria-label="Buscar"
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={pestana === "juegos" ? "Buscar juego" : "Buscar recurso o código"}
-              className="flex-1 min-w-[220px] min-h-11 px-4 rounded-full border-[1.5px] border-borde-campo bg-white font-sans text-[15px] text-tinta focus:border-verde-serenidad focus:outline-none"
+              className="flex-1 min-w-[220px] min-h-11 px-4 rounded-full border-[1.5px] border-borde-control bg-white font-sans text-[15px] text-tinta focus:border-verde-profundo"
             />
             {pestana === "recursos" && (
             <FilterDropdown

@@ -62,7 +62,7 @@ export function ContactanosModal({ onClose }: { onClose: () => void }) {
           </section>
 
           <section>
-            <p className="m-0 mb-2.5 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">También podés</p>
+            <p className="m-0 mb-2.5 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-profundo">También podés</p>
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
               <Canal titulo="Correo" detalle="Para enviar documentos" valor={CORREO} href={`mailto:${CORREO}`} icono={<IconoCorreo />} />
               <Canal titulo="Teléfono" detalle="Para llamadas, no WhatsApp" valor={TELEFONO} href={`tel:${TELEFONO.replace(/\s/g, "")}`} icono={<IconoTelefono />} />

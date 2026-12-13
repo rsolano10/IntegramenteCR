@@ -61,7 +61,7 @@ export function CajaAvance({
       <span aria-hidden="true" className="absolute right-10 -bottom-14 w-28 h-28 rounded-full bg-mostaza-vital/15" />
       <AnilloAvance hechas={hechas} total={total} lado={large ? 104 : 88} />
       <div className="relative min-w-0">
-        {antetitulo && <p className="m-0 mb-1 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#c4dbdb]">{antetitulo}</p>}
+        {antetitulo && <p className="m-0 mb-1 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#e6f0f0]">{antetitulo}</p>}
         <p className={`m-0 font-serif leading-tight ${large ? "text-[26px]" : "text-[22px]"}`}>{titulo}</p>
         <p className={`m-0 mt-1 text-white/85 ${large ? "text-[18px]" : "text-base"}`}>{detalle}</p>
       </div>

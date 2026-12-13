@@ -64,13 +64,13 @@ export function CompartirResumen({ patientId, nombre }: { patientId?: string | n
                 <Button variant="secondary" dense onClick={() => copiar(e.token)}>
                   {copiado === e.token ? "¡Copiado!" : "Copiar enlace"}
                 </Button>
-                <a href={whatsapp(e.token)} target="_blank" rel="noreferrer" className="inline-flex items-center min-h-10 px-4 rounded-full border-[1.5px] border-borde bg-white text-[14px] font-semibold text-tinta no-underline hover:border-verde-serenidad">
+                <a href={whatsapp(e.token)} target="_blank" rel="noreferrer" className="inline-flex items-center min-h-11 px-4 rounded-full border-[1.5px] border-borde bg-white text-[14px] font-semibold text-tinta no-underline hover:border-verde-serenidad">
                   Mandar por WhatsApp
                 </a>
                 <button
                   type="button"
                   onClick={() => window.confirm("¿Anular este enlace? Quien lo tenga ya no va a poder abrirlo.") && revocar.mutate(e.token)}
-                  className="min-h-10 px-3 border-0 bg-transparent text-[14px] font-semibold text-alerta-texto cursor-pointer underline decoration-dotted"
+                  className="min-h-11 px-3 border-0 bg-transparent text-[14px] font-semibold text-alerta-texto cursor-pointer underline decoration-dotted"
                 >
                   Anular
                 </button>

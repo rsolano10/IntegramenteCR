@@ -13,7 +13,7 @@ export type Objetivo = { tipo: "actividad"; pos: Pos; recurso: Rec; interactivo:
 type Accion = "comentar" | "reemplazar" | "mover" | "nivel" | "quitar" | "agregar";
 
 const FRASES = ["Más suave para empezar", "Por seguridad", "Repite mucho la misma área", "Le costó la semana pasada", "Mejor en la mañana"];
-const campo = "w-full min-h-11 px-3 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[14.5px] text-tinta focus:border-verde-serenidad focus:outline-none";
+const campo = "w-full min-h-11 px-3 rounded-xl border-[1.5px] border-borde-control bg-white font-sans text-[14.5px] text-tinta focus:border-verde-profundo";
 
 export function SugerirModal({
   objetivo,
@@ -103,7 +103,7 @@ export function SugerirModal({
   return (
     <>
       <Modal onClose={onClose}>
-        <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-verde-serenidad">{paraProxima ? "Para la próxima semana" : "Sugerir"}</p>
+        <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-verde-profundo">{paraProxima ? "Para la próxima semana" : "Sugerir"}</p>
         <h3 className="m-0 mt-0.5 mb-1 pr-10 font-serif font-normal text-[23px] leading-tight text-tinta">{esAct ? objetivo.recurso.titulo : `${textoPos(objetivo.pos)}`}</h3>
         <p className="m-0 mb-4 text-[13.5px] text-tinta-tenue">{esAct ? textoPos(objetivo.pos) : "Celda vacía"} · La coordinación lo acepta o lo descarta.</p>
 

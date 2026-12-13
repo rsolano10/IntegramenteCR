@@ -432,7 +432,7 @@ function RegistrarPago({ fila, onClose, onListo }: { fila: FilaCuenta; onClose: 
     },
     onSuccess: (n) => onListo(`Pago de ${colones(n)} registrado para ${fila.paciente_nombre ?? fila.nombre}.`),
   });
-  const campo = "w-full min-h-11 px-3.5 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[15px] text-tinta focus:border-verde-serenidad focus:outline-none";
+  const campo = "w-full min-h-11 px-3.5 rounded-xl border-[1.5px] border-borde-control bg-white font-sans text-[15px] text-tinta focus:border-verde-profundo";
   return (
     <Modal onClose={onClose}>
       <h3 className="m-0 mb-1 pr-10 font-serif font-normal text-[24px] text-tinta">Registrar pago</h3>

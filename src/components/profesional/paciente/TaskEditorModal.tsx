@@ -43,7 +43,7 @@ function newDraftKey() {
   return `d${seq}`;
 }
 
-const inputCls = "w-full min-w-0 min-h-11 px-3 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[14.5px] text-tinta focus:border-verde-serenidad";
+const inputCls = "w-full min-w-0 min-h-11 px-3 rounded-xl border-[1.5px] border-borde-control bg-white font-sans text-[14.5px] text-tinta focus:border-verde-profundo";
 
 // Una actividad del planificador. Desde la biblioteca, el contenido del
 // recurso se muestra tal cual (no se reescribe acá — se edita en
@@ -326,7 +326,7 @@ export function TaskEditorModal({
                         : "Todavía no hay una sesión de Simón dice en el consultorio con esta persona."}{" "}
                       Para asignarlo igual, escribí por qué (queda registrado).
                     </span>
-                    <textarea value={justificacion} onChange={(e) => setJustificacion(e.target.value)} rows={2} placeholder="Ej.: lo hizo con el equipo en la valoración y la familia ya lo conoce." className={inputCls} />
+                    <textarea aria-label="Por qué se asigna igual" value={justificacion} onChange={(e) => setJustificacion(e.target.value)} rows={2} placeholder="Ej.: lo hizo con el equipo en la valoración y la familia ya lo conoce." className={inputCls} />
                   </>
                 )}
               </div>
@@ -351,7 +351,7 @@ export function TaskEditorModal({
           </div>
         ) : (
           <div className="mb-4">
-            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nombre o código…" className={`${inputCls} mb-2.5`} />
+            <input aria-label="Buscar recurso por nombre o código" type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nombre o código…" className={`${inputCls} mb-2.5`} />
             <div className="flex flex-wrap gap-1.5 mb-2.5">
               {(["todos", ...modulos] as const).map((m) => (
                 <button

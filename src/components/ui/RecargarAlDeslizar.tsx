@@ -82,7 +82,7 @@ export function RecargarAlDeslizar({ children }: { children: ReactNode }) {
             stroke="currentColor"
             strokeWidth="2.2"
             strokeLinecap="round"
-            className={recargando ? "animate-spin" : ""}
+            className={recargando ? "motion-safe:animate-spin" : ""}
             style={recargando ? undefined : { transform: `rotate(${(tiron / UMBRAL) * 270}deg)` }}
           >
             <path d="M20 12a8 8 0 1 1-2.3-5.6" />

@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useBodyScrollLock } from "../../lib/useBodyScrollLock";
+import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 
 const EXIT_MS = 150;
 
@@ -30,6 +31,8 @@ export function Modal({
 }) {
   useBodyScrollLock();
   const [closing, setClosing] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  useFocoAtrapado(panel);
 
   // Backdrop click / Escape / the × all funnel through this instead of
   // calling onClose directly, so the exit animation below gets to play
@@ -62,6 +65,7 @@ export function Modal({
       onClick={requestClose}
     >
       <div
+        ref={panel}
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
@@ -73,7 +77,7 @@ export function Modal({
             type="button"
             onClick={requestClose}
             aria-label="Cerrar"
-            className={`${bare ? "absolute top-3 right-3 sm:top-4 sm:right-4 bg-white/90 backdrop-blur shadow-sm" : "float-right -mt-1 -mr-1 bg-campo"} w-9 h-9 inline-flex items-center justify-center rounded-full text-tinta-tenue hover:bg-borde-suave hover:text-tinta transition-colors cursor-pointer`}
+            className={`${bare ? "absolute top-3 right-3 sm:top-4 sm:right-4 bg-white/90 backdrop-blur shadow-sm" : "float-right -mt-1 -mr-1 bg-campo"} w-11 h-11 inline-flex items-center justify-center rounded-full text-tinta-tenue hover:bg-borde-suave hover:text-tinta transition-colors cursor-pointer`}
           >
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
               <path d="M3.5 3.5l11 11M14.5 3.5l-11 11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />

@@ -75,7 +75,7 @@ export function RowMenu({ items }: { items: RowMenuItem[] }) {
         aria-expanded={open}
         aria-haspopup="true"
         aria-label="Más opciones"
-        className="w-9 h-9 inline-flex items-center justify-center rounded-full text-tinta-tenue text-xl leading-none cursor-pointer hover:bg-campo"
+        className="w-11 h-11 inline-flex items-center justify-center rounded-full text-tinta-tenue text-xl leading-none cursor-pointer hover:bg-campo"
       >
         ⋯
       </button>

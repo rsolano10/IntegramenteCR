@@ -62,7 +62,7 @@ export function ValoracionCard({
     <section className="rounded-3xl border border-borde bg-white p-5 sm:p-6 grid gap-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-verde-serenidad">Valoración</p>
+          <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-verde-profundo">Valoración</p>
           <h3 className="m-0 mt-0.5 font-serif font-normal text-[24px] leading-tight text-tinta">Etapa y ejes de {primer}</h3>
         </div>
         <p className="m-0 text-[12.5px] text-tinta-tenue">Solo para el equipo · nunca la ve la familia</p>
@@ -294,7 +294,7 @@ function Fila({
             </select>
           )}
           {forma !== "ajustar" && (
-            <textarea
+            <textarea aria-label="Comentario o motivo"
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
               rows={2}

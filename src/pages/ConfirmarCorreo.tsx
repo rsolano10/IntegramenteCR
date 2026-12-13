@@ -29,7 +29,7 @@ export function ConfirmarCorreo() {
     return (
       <AuthCard>
         <div className="py-6 text-center">
-          <span className="inline-block w-8 h-8 rounded-full border-[3px] border-beige-serenidad border-t-verde-serenidad animate-spin mb-4" />
+          <span className="inline-block w-8 h-8 rounded-full border-[3px] border-beige-serenidad border-t-verde-serenidad motion-safe:animate-spin mb-4" />
           <p className="m-0 text-[16px] text-tinta-suave">{signedIn ? "¡Listo! Abriendo tu evaluación…" : "Confirmando tu correo…"}</p>
         </div>
       </AuthCard>

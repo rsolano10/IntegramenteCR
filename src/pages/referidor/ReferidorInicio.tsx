@@ -125,7 +125,7 @@ function Referir({ onAviso }: { onAviso: (t: string, error?: boolean) => void })
     },
     onError: (e) => onAviso((e as Error).message, true),
   });
-  const campo = "w-full min-h-11 px-3.5 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[15px] text-tinta focus:border-verde-serenidad focus:outline-none";
+  const campo = "w-full min-h-11 px-3.5 rounded-xl border-[1.5px] border-borde-control bg-white font-sans text-[15px] text-tinta focus:border-verde-profundo";
   return (
     <div className="grid gap-8">
       <section className="grid gap-3">

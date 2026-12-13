@@ -95,7 +95,7 @@ export function ElegirPrograma() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   {esSugerido && (
-                    <span className="inline-block mb-2.5 text-[11px] tracking-[0.12em] uppercase bg-mostaza-vital text-semaforo-amarillo-texto px-2.5 py-1 rounded-full font-bold">
+                    <span className="inline-block mb-2.5 text-[14px] tracking-[0.12em] uppercase bg-mostaza-vital text-semaforo-amarillo-texto px-2.5 py-1 rounded-full font-bold">
                       Sugerido para {esPropia ? "vos" : "ustedes"}
                     </span>
                   )}
@@ -183,7 +183,7 @@ export function ElegirPrograma() {
                   {[fila.autoguiado, fila.orientado].map((v, i) => (
                     <td key={i} className="py-3 px-3 text-center text-tinta">
                       {v === true ? (
-                        <span className="text-verde-serenidad font-bold" aria-label="Incluido">✓</span>
+                        <span className="text-verde-profundo font-bold" aria-label="Incluido">✓</span>
                       ) : v === false ? (
                         <span className="text-tinta-tenue" aria-label="No incluido">—</span>
                       ) : (

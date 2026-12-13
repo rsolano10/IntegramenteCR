@@ -1,6 +1,7 @@
-import { useContext, useEffect, useState, type ReactNode } from "react";
+import { useContext, useEffect, useState, type ReactNode, useRef } from "react";
 import { detenerVoz, lecturaDisponible, leerEnVoz } from "../../lib/voz";
 import { EnGrupo, useSesion, useTam } from "./contexto";
+import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 
 export function Ceja({ children }: { children: ReactNode }) {
   const t = useTam();
@@ -141,8 +142,10 @@ export function Hoja({ titulo, onClose, children, tono = "normal" }: { titulo: s
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
+  const focoRef = useRef<HTMLDivElement>(null);
+  useFocoAtrapado(focoRef);
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={titulo}>
+    <div ref={focoRef} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={titulo}>
       <button type="button" aria-label="Cerrar" onClick={onClose} className="modal-backdrop-in absolute inset-0 border-0 bg-tinta/45 cursor-pointer" />
       <div
         className={`ses-hoja relative w-full sm:max-w-lg max-h-[88vh] overflow-y-auto rounded-t-[30px] sm:rounded-[30px] bg-white px-6 pt-5 pb-[max(24px,env(safe-area-inset-bottom))] shadow-marco ${

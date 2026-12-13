@@ -16,7 +16,7 @@ export function PasswordRequirements({ password }: { password: string }) {
             <li key={rule.id} className={`flex items-center gap-2 text-base ${ok ? "text-semaforo-verde-texto" : "text-tinta-tenue"}`}>
               <span
                 aria-hidden="true"
-                className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] leading-none shrink-0 ${
+                className={`w-4 h-4 rounded-full flex items-center justify-center text-[14px] leading-none shrink-0 ${
                   ok ? "bg-semaforo-verde-claro text-tinta" : "border border-borde-campo"
                 }`}
               >

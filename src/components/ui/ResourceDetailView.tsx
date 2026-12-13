@@ -4,6 +4,7 @@ import { nivelCognitivoLabel, resourceUrl, type AdaptacionPorEtapa, type MediaKi
 import { modulosFicha, type ResourceModulo } from "../../lib/modulos";
 import { antesDeEmpezar, comoIncorporarDobleTarea, cuandoParar } from "../../lib/bloquesGerontogimnasia";
 import { ClasificarNumeros } from "../actividades/ClasificarNumeros";
+import { PistaSubtitulos, conSubtitulos } from "./PistaSubtitulos";
 // Las actividades interactivas se cargan solo cuando se abren.
 const ActividadInteractiva = lazy(() => import("../actividades/interactivas/Marco"));
 const ActividadMovimiento = lazy(() => import("../actividades/movimiento/ActividadMovimiento"));
@@ -280,9 +281,12 @@ export function ResourceDetailView({ content, size = "compact" }: { content: Res
           preload="metadata"
           poster={posterUrl}
           src={mediaUrl}
+          {...conSubtitulos(mediaUrl)}
           className={`w-full ${radio} bg-tinta object-contain`}
           style={{ maxHeight: esGer ? (large ? 560 : 480) : large ? 260 : 200 }}
-        />
+        >
+          <PistaSubtitulos video={mediaUrl} />
+        </video>
       )}
       {mediaUrl && content.mediaKind === "imagen" && (
         <img src={mediaUrl} alt="" className={`w-full object-cover ${radio}`} style={{ maxHeight: large ? 260 : 200 }} />

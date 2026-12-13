@@ -276,9 +276,9 @@ function SesionGuiadaInterna({
           </div>
         </header>
 
-        <main key={idx} className="im-paso flex-1 w-full max-w-xl mx-auto px-5 pt-3 sm:pt-8 flex flex-col sm:justify-center">
+        <div key={idx} className="im-paso flex-1 w-full max-w-xl mx-auto px-5 pt-3 sm:pt-8 flex flex-col sm:justify-center">
           {escena ? <VistaEscena e={escena} /> : <Portada />}
-        </main>
+        </div>
       </div>
 
       {panel === "ayuda" && (

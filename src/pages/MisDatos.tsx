@@ -86,7 +86,7 @@ export function MisDatos() {
         <div aria-hidden="true" className="absolute -right-16 -top-24 w-60 h-60 rounded-full bg-verde-serenidad/45" />
         <div aria-hidden="true" className="absolute right-20 -bottom-36 w-52 h-52 rounded-full bg-mostaza-vital/20" />
         <div className="relative">
-          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-[#cfe2e2]">Tu privacidad</p>
+          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-[#e6f0f0]">Tu privacidad</p>
           <h1 className="m-0 mt-1.5 font-serif font-normal text-[30px] sm:text-[36px] leading-tight">Mis datos y permisos</h1>
           <p className="m-0 mt-2 max-w-[520px] text-base leading-relaxed text-[#e1ecec]">
             Todo se hace acá, al instante: ver tus datos, corregirlos, decidir qué usos permitís o eliminarlos. Más detalle en la{" "}
@@ -132,7 +132,7 @@ export function MisDatos() {
       {/* Permisos: oponerse a un uso */}
       {opcionales.length > 0 && (
         <section>
-          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">Permisos</p>
+          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-profundo">Permisos</p>
           <h2 className="m-0 mt-0.5 mb-1 font-serif font-normal text-[24px] leading-tight">Qué usos permitís</h2>
           <p className="m-0 mb-4 text-base text-tinta-suave">Se aplican al tocar. El programa sigue funcionando aunque los desactives.</p>
           <div className="grid gap-3">
@@ -162,7 +162,7 @@ export function MisDatos() {
       {/* Historial */}
       <section className="grid gap-3">
         <div>
-          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">Constancias</p>
+          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-profundo">Constancias</p>
           <h2 className="m-0 mt-0.5 font-serif font-normal text-[24px] leading-tight">Historial</h2>
         </div>
         <details className="rounded-[20px] border border-borde bg-white px-4 py-3 group">

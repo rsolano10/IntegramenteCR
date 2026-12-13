@@ -9,6 +9,7 @@ import { CarruselMovil } from "../components/landing/CarruselMovil";
 import { useScrolled } from "../lib/useScrollFx";
 import { areas, contacto, videosSitio } from "../lib/landingContenido";
 import { WHATSAPP_EQUIPO, WHATSAPP_EQUIPO_VISIBLE, waLink } from "../lib/whatsapp";
+import { PistaSubtitulos, conSubtitulos } from "../components/ui/PistaSubtitulos";
 
 // Página para médicos y geriatras (/medicos). Prioridad del negocio: que
 // refieran pacientes. Mismo lenguaje visual que el home (encabezado fijo,
@@ -100,7 +101,7 @@ function Encabezado({ accion }: { accion: ReactNode }) {
 }
 
 const campo =
-  "w-full min-h-12 px-4 rounded-xl border-[1.5px] border-borde-campo bg-campo font-sans text-[16px] text-tinta focus:outline-none focus:border-verde-serenidad";
+  "w-full min-h-12 px-4 rounded-xl border-[1.5px] border-borde-control bg-campo font-sans text-[16px] text-tinta focus:border-verde-profundo";
 
 interface Referencia {
   medico: string;
@@ -208,7 +209,7 @@ export function Medicos() {
     <div className="font-sans text-tinta bg-fondo-papel min-h-full">
       <Encabezado
         accion={
-          <a href="#formulario" className="inline-flex items-center min-h-10 px-4 sm:px-5 rounded-full bg-verde-profundo text-white text-[15px] font-semibold no-underline hover:bg-tinta whitespace-nowrap">
+          <a href="#formulario" className="inline-flex items-center min-h-11 px-4 sm:px-5 rounded-full bg-verde-profundo text-white text-[15px] font-semibold no-underline hover:bg-tinta whitespace-nowrap">
             {/* En celular, corto para que entre junto al logo. */}
             <span className="sm:hidden">Referir</span>
             <span className="hidden sm:inline">Referir un paciente</span>
@@ -216,7 +217,7 @@ export function Medicos() {
         }
       />
 
-      <main className="overflow-x-clip">
+      <main id="contenido" tabIndex={-1} className="overflow-x-clip">
         {/* ─── Hero ─── */}
         <section className="max-w-[1280px] mx-auto px-5 pt-8 pb-16 sm:px-8 lg:px-12 lg:pt-14 lg:pb-24 grid gap-12 lg:gap-16 items-center lg:grid-cols-[1.05fr_0.95fr]">
           <div>
@@ -249,8 +250,11 @@ export function Medicos() {
               controls
               playsInline
               preload="none"
+              {...conSubtitulos(videosSitio.medicos.src)}
               className="relative block w-full aspect-video rounded-[28px] bg-black object-cover shadow-elevada"
-            />
+            >
+              <PistaSubtitulos video={videosSitio.medicos.src} />
+            </video>
             <div className="relative mt-6 sm:mt-8 flex flex-wrap items-stretch justify-center gap-3">
               <div className="rounded-2xl bg-white border border-borde shadow-elevada px-4 py-3 max-w-[230px]">
                 <p className="m-0 font-serif text-[28px] leading-none text-verde-profundo">100%</p>
@@ -405,12 +409,12 @@ export function ReferirPaciente() {
     <div className="font-sans text-tinta bg-fondo-papel min-h-full">
       <Encabezado
         accion={
-          <Link to="/medicos" className="inline-flex items-center min-h-10 px-4 rounded-full text-[15px] font-semibold text-verde-profundo no-underline hover:bg-white whitespace-nowrap">
+          <Link to="/medicos" className="inline-flex items-center min-h-11 px-4 rounded-full text-[15px] font-semibold text-verde-profundo no-underline hover:bg-white whitespace-nowrap">
             Información para médicos
           </Link>
         }
       />
-      <main className="bg-seccion-arena">
+      <main id="contenido" tabIndex={-1} className="bg-seccion-arena">
         <div className="max-w-[880px] mx-auto px-5 pt-10 pb-16 sm:px-8 lg:pt-14 lg:pb-24">
           <Eyebrow>Para médicos y geriatras</Eyebrow>
           <h1 className="m-0 mb-3 font-serif font-normal text-[36px] sm:text-[46px] leading-[1.05]">Referir un paciente</h1>

@@ -60,7 +60,7 @@ export function AvisoEstadoCuenta({ patient, nombreCuenta }: { patient: MyPatien
             type="button"
             onClick={comprar}
             disabled={abriendo}
-            className="shrink-0 inline-flex items-center justify-center min-h-10 px-4 rounded-full bg-verde-profundo text-white font-semibold text-base border-0 cursor-pointer hover:bg-tinta disabled:opacity-60"
+            className="shrink-0 inline-flex items-center justify-center min-h-11 px-4 rounded-full bg-verde-profundo text-white font-semibold text-base border-0 cursor-pointer hover:bg-tinta disabled:opacity-60"
           >
             Activar
           </button>

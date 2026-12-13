@@ -17,7 +17,7 @@ export function BotonWhatsApp({
 }) {
   const tono =
     variant === "solid"
-      ? "bg-[#25d366] text-white hover:brightness-95"
+      ? "bg-[#1a7f43] text-white hover:brightness-95"
       : "bg-white text-tinta border-[1.5px] border-borde hover:border-[#25d366]";
   return (
     <a

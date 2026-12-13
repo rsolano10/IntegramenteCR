@@ -20,7 +20,7 @@ interface Acompanante {
 }
 
 const TONOS = ["bg-verde-profundo text-white", "bg-mostaza-vital text-tinta", "bg-verde-serenidad text-white", "bg-beige-serenidad text-tinta"];
-const campo = "w-full min-w-0 min-h-12 px-4 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[16px] text-tinta focus:border-verde-serenidad focus:outline-none";
+const campo = "w-full min-w-0 min-h-12 px-4 rounded-xl border-[1.5px] border-borde-control bg-white font-sans text-[16px] text-tinta focus:border-verde-profundo";
 
 // En su propia ventana (cuenta del participante).
 export function SumarAcompanante({ onClose }: { onClose: () => void }) {
@@ -85,7 +85,7 @@ export function AcompanantesContenido({ onListo }: { onListo?: () => void }) {
 
       {acompanan && acompanan.length > 0 && (
         <section>
-          <p className="m-0 mb-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-verde-serenidad">
+          <p className="m-0 mb-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-verde-profundo">
             Ya acompañan{quien ? ` a ${quien}` : ""} · {acompanan.length}
           </p>
           <ul className="m-0 p-0 list-none grid gap-2.5 sm:grid-cols-2">

@@ -53,7 +53,7 @@ export function GrillaJuegos({ juegos, onAbrir, menu }: { juegos: MediaResource[
               ) : (
                 <div className="absolute inset-0" style={{ backgroundImage: `linear-gradient(135deg, ${tema.from}, ${tema.to})` }} />
               )}
-              <span className="absolute top-2.5 left-2.5 inline-flex items-center px-2.5 py-1 rounded-full bg-white/90 text-tinta text-[11px] font-bold uppercase tracking-[0.05em]">
+              <span className="absolute top-2.5 left-2.5 inline-flex items-center px-2.5 py-1 rounded-full bg-white/90 text-tinta text-[14px] font-bold uppercase tracking-[0.05em]">
                 {ex ? `Nivel sugerido · ${nivelLabel[nivelDe(ex)]}` : "Juego"}
               </span>
             </div>
@@ -73,7 +73,7 @@ export function GrillaJuegos({ juegos, onAbrir, menu }: { juegos: MediaResource[
               {(r.niveles_cognitivos ?? []).length > 0 && (
                 <div className="mt-auto pt-2 flex flex-wrap gap-1">
                   {(r.niveles_cognitivos ?? []).map((n) => (
-                    <span key={n} className="inline-flex items-center h-6 px-2 rounded-full bg-campo border border-borde-suave text-[11.5px] font-bold text-tinta-suave">
+                    <span key={n} className="inline-flex items-center h-6 px-2 rounded-full bg-campo border border-borde-suave text-[14px] font-bold text-tinta-suave">
                       {nivelCognitivoLabel[n]}
                     </span>
                   ))}
@@ -145,7 +145,7 @@ export function FichaJuego({ r, onClose, onAjustes, menu }: { r: MediaResource; 
                 {NIVELES.map((n) => (
                   <li key={n} className={`text-[13.5px] leading-snug ${n === nivel ? "text-tinta" : "text-tinta-suave"}`}>
                     <strong className="text-tinta">{nivelLabel[n]}</strong>
-                    {n === nivelDe(ex) && <span className="ml-1.5 text-[11px] font-bold text-aviso-texto">SUGERIDO</span>}
+                    {n === nivelDe(ex) && <span className="ml-1.5 text-[14px] font-bold text-aviso-texto">SUGERIDO</span>}
                     <br />
                     {resumenNivel(ex, n)}
                   </li>

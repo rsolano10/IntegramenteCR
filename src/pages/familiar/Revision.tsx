@@ -93,7 +93,7 @@ export function Revision() {
         </div>
         <div>
           <p className="m-0 mb-2.5 text-[16px] font-semibold">¿Qué actividad le gustó más?</p>
-          <input
+          <input aria-label="¿Qué actividad le gustó más?"
             type="text"
             value={favorita}
             onChange={(e) => setFavorita(e.target.value)}
@@ -103,7 +103,7 @@ export function Revision() {
         </div>
         <div>
           <p className="m-0 mb-2.5 text-[16px] font-semibold">¿Hubo algo que te preocupó?</p>
-          <input
+          <input aria-label="¿Hubo algo que te preocupó?"
             type="text"
             value={preocupacion}
             onChange={(e) => setPreocupacion(e.target.value)}

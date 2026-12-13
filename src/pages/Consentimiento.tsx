@@ -150,7 +150,7 @@ function Permiso({ def, rol, grande, marcado, onAlternar }: { def: DefConsentimi
         <span
           aria-hidden="true"
           className={`rounded-lg flex items-center justify-center text-white border-[1.5px] shrink-0 ${grande ? "w-9 h-9 text-[21px]" : "w-7 h-7 text-[17px]"} ${
-            marcado ? "bg-verde-serenidad border-verde-serenidad" : "bg-white border-[#c7c0a4]"
+            marcado ? "bg-verde-serenidad border-verde-serenidad" : "bg-white border-borde-control"
           }`}
         >
           {marcado ? "✓" : ""}
@@ -169,11 +169,11 @@ function Permiso({ def, rol, grande, marcado, onAlternar }: { def: DefConsentimi
       </button>
       {completo && <p className={`m-0 mx-3.5 mb-2 rounded-xl bg-white/70 border border-borde-suave px-3.5 py-3 leading-relaxed text-tinta-suave ${grande ? "text-[18px]" : "text-base"}`}>{def.texto(rol)}</p>}
       <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 pb-3 ${grande ? "pl-[70px] pr-4" : "pl-[56px] pr-3.5"}`}>
-        <button type="button" onClick={() => setCompleto((v) => !v)} aria-expanded={completo} className={`min-h-9 p-0 border-0 bg-transparent font-sans font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer ${chico}`}>
+        <button type="button" onClick={() => setCompleto((v) => !v)} aria-expanded={completo} className={`min-h-11 p-0 border-0 bg-transparent font-sans font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer ${chico}`}>
           {completo ? "Ocultar el texto completo" : "Leer el texto completo"}
         </button>
         {grande && lecturaDisponible && (
-          <button type="button" onClick={escuchar} className={`min-h-9 inline-flex items-center gap-1.5 p-0 border-0 bg-transparent font-sans font-semibold text-verde-profundo cursor-pointer ${chico}`}>
+          <button type="button" onClick={escuchar} className={`min-h-11 inline-flex items-center gap-1.5 p-0 border-0 bg-transparent font-sans font-semibold text-verde-profundo cursor-pointer ${chico}`}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M4 10v4h4l5 4V6L8 10H4Z" />
               {!leyendo && <path d="M16.5 8.5a5 5 0 0 1 0 7" />}

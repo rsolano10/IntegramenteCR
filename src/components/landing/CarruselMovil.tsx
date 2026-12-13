@@ -53,6 +53,8 @@ export function CarruselMovil({
       <ul
         ref={pista}
         aria-label={etiqueta}
+        // Con teclado: Tab llega a la pista y las flechas la desplazan.
+        tabIndex={0}
         className={`relative list-none m-0 flex gap-4 overflow-x-auto snap-x snap-mandatory -mx-5 px-5 sm:-mx-8 sm:px-8 scroll-px-5 sm:scroll-px-8 pt-1 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0 md:pb-0 md:overflow-visible ${escritorio}`}
       >
         {hijos.map((h, i) => (
@@ -62,13 +64,12 @@ export function CarruselMovil({
         ))}
       </ul>
       {hijos.length > 1 && (
-        <div className="md:hidden flex justify-center gap-1.5 mt-3" role="tablist" aria-label={`Elegir: ${etiqueta}`}>
+        <div className="md:hidden flex justify-center gap-1.5 mt-3" role="group" aria-label={`Elegir: ${etiqueta}`}>
           {hijos.map((_, i) => (
             <button
               key={i}
               type="button"
-              role="tab"
-              aria-selected={i === activa}
+              aria-current={i === activa ? "true" : undefined}
               aria-label={`${i + 1} de ${hijos.length}`}
               onClick={() => irA(i)}
               className={`relative h-2 rounded-full border-none p-0 cursor-pointer transition-all duration-300 after:absolute after:content-[''] after:-inset-y-[18px] after:-inset-x-[3px] ${

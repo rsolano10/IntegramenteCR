@@ -61,15 +61,16 @@ export function PantallaAcceso({
             <>
               <GotasMarca tamano={54} />
               <span className="block mt-1.5 font-serif text-[22px] leading-none tracking-[-0.01em] text-white">IntegraMente</span>
-              <span className="block mt-1 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[#cfe2e2]">en Casa</span>
+              <span className="block mt-1 text-[14px] font-semibold uppercase tracking-[0.24em] text-[#e6f0f0]">en Casa</span>
             </>
           );
           const cls = "relative flex flex-col items-center text-center lg:hidden";
           return esNativa ? (
             <div className={cls}>{marca}</div>
           ) : (
-            <Link to="/" aria-label="IntegraMente en Casa, ir al inicio" className={`${cls} no-underline self-center`}>
+            <Link to="/" className={`${cls} no-underline self-center`}>
               {marca}
+              <span className="sr-only">, ir al inicio</span>
             </Link>
           );
         })()}
@@ -85,8 +86,8 @@ export function PantallaAcceso({
         <div className="relative hidden lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:items-start">
           <GotasMarca tamano={300} className="-ml-4 mb-6" />
           <div className="min-w-0">
-            <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#cfe2e2]">IntegraMente en Casa</p>
-            <h1 className="m-0 mt-2 font-serif font-normal text-[52px] leading-[1.05] text-balance min-h-[1.05em]">{titulo}</h1>
+            <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#e6f0f0]">IntegraMente en Casa</p>
+            <p className="m-0 mt-2 font-serif font-normal text-[52px] leading-[1.05] text-balance min-h-[1.05em]">{titulo}</p>
             <p className="m-0 mt-3 max-w-[30rem] min-h-[3.25em] text-[17px] leading-relaxed text-[#e1ecec]">{bajada}</p>
           </div>
         </div>
@@ -94,7 +95,7 @@ export function PantallaAcceso({
       </aside>
 
       {/* El formulario: una hoja que sube en el celular, una tarjeta al lado en escritorio. */}
-      <main className="hoja-sube relative -mt-7 lg:mt-0 rounded-t-[30px] lg:rounded-none bg-fondo-papel px-5 sm:px-8 pt-5 sm:pt-7 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] lg:px-14 lg:pt-16 lg:pb-14 flex-1 flex lg:items-start lg:justify-center">
+      <main id="contenido" tabIndex={-1} className="hoja-sube relative -mt-7 lg:mt-0 rounded-t-[30px] lg:rounded-none bg-fondo-papel px-5 sm:px-8 pt-5 sm:pt-7 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] lg:px-14 lg:pt-16 lg:pb-14 flex-1 flex lg:items-start lg:justify-center">
         <div className="w-full max-w-[440px] mx-auto">
           <AltoSuave className="lg:bg-white lg:border lg:border-borde lg:rounded-[30px] lg:shadow-elevada">
             <div className="lg:p-10">{children}</div>

@@ -113,7 +113,7 @@ function Fila({ s, onListo }: { s: Solicitud; onListo: (t: string) => void }) {
         s.respuesta && <p className="m-0 text-[14px] text-tinta-tenue">Respuesta: {s.respuesta}</p>
       ) : (
         <div className="grid gap-2">
-          <textarea
+          <textarea aria-label="Respuesta para la persona"
             value={respuesta}
             onChange={(e) => setRespuesta(e.target.value)}
             rows={2}

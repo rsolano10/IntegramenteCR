@@ -11,7 +11,7 @@ export function SitioFooter() {
           <div className="font-serif text-xl lg:text-2xl text-white mb-3 flex items-center gap-2.5">
             <img src="/marca/isotipo.png" alt="" className="h-8 w-auto" />
             <span>IntegraMente</span>
-            <span className="font-sans text-[11px] tracking-[0.16em] uppercase text-[#a9b9bb]">en Casa</span>
+            <span className="font-sans text-[14px] tracking-[0.16em] uppercase text-[#a9b9bb]">en Casa</span>
           </div>
           <p className="m-0 text-base leading-relaxed max-w-[26em]">
             Salud cerebral en casa, con el equipo de IntegraMente.
