@@ -1,8 +1,8 @@
 # Base de conocimiento de Clara: las actividades de IntegraMente en Casa
 
-Generada el 16 de noviembre de 2026 con `scripts/clara/generar-base.ts`, a partir de los guiones de la app y del contenido validado de cada recurso. No editar a mano: se regenera.
+Generada el 13 de diciembre de 2026 con `scripts/clara/generar-base.ts`, a partir de los guiones de la app y del contenido validado de cada recurso. No editar a mano: se regenera.
 
-Total: 141 actividades en 8 categorías.
+Total: 165 actividades en 8 categorías.
 
 ## Cómo funcionan las actividades en la app
 
@@ -31,13 +31,13 @@ Total: 141 actividades en 8 categorías.
 ## Las categorías
 
 - **Atención y memoria** (48): Ejercicios para la atención, la memoria y la organización, con situaciones de la vida diaria. Incluye los juegos en pantalla de «Un día en el pueblo».
-- **Gerontogimnasia** (10): Ejercicios físicos indicados por el equipo (equilibrio, fuerza, movilidad), con video, dosis y señales para parar. La dosis la define el equipo.
+- **Gerontogimnasia** (31): Ejercicios físicos indicados por el equipo (equilibrio, fuerza, movilidad), con video, dosis y señales para parar. La dosis la define el equipo.
 - **Movimiento** (8): Juegos con el cuerpo que combinan moverse y pensar: pelota, ritmo, caminatas cortas.
 - **Música** (8): Actividades con música, ritmo y canciones conocidas para estimular la memoria y el ánimo.
 - **Reminiscencia** (16): Recuerdos de la propia historia con fotos, objetos y conversaciones.
 - **Sentidos** (8): Estimulación de los sentidos: olores, texturas, sonidos y sabores conocidos.
 - **Nutrición** (40): Fichas de alimentación saludable con recetas y consejos prácticos; respetan las indicaciones de salud de cada persona.
-- **Bienvenida** (3): Recursos para empezar: conocer la app y al equipo.
+- **Bienvenida** (6): Recursos para empezar: conocer la app y al equipo.
 
 ## Atención y memoria
 
@@ -709,13 +709,10 @@ Total: 141 actividades en 8 categorías.
   1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
   2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Silla firme con respaldo, Pies apoyados en el suelo, Buena luz. Nota en pantalla: Tocá cada cosa cuando esté lista.
   3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
-  4. Consigna 1 de 3: Sentarse cómodo. Sentate con la espalda cómoda.
-  5. Consigna 2 de 3: Estirar. Estirá una rodilla sin trabarla ni levantar el muslo.
-  6. Consigna 3 de 3: Bajar. Bajá despacio y cambiá de pierna.
-  7. 5 veces con cada pierna: de 5 a 5 repeticiones por lado. Tocá el círculo cada vez que estire y baje. Recordatorios: Sin trabar la rodilla., Bajá despacio., Respirá con normalidad., Si duele, paramos..
-  8. Un descanso corto: descanso de 45 segundos. Sentados, respirando tranquilos.
-  9. Contar cómo se siente después del ejercicio: bien, con cansancio o con molestia.
-  10. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Sentate con la espalda cómoda. 2. Estirá una rodilla sin trabarla ni levantar el muslo. 3. Bajá despacio y cambiá de pierna.
+  5. 5 veces con cada pierna: de 5 a 5 repeticiones por lado. Tocá el círculo cada vez que estire y baje. Recordatorios: Sin trabar la rodilla., Bajá despacio., Respirá con normalidad., Si duele, paramos..
+  6. Un descanso corto: descanso de 45 segundos. Sentados, respirando tranquilos.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
 - **Cuidado antes de empezar:** Si la rodilla duele o tuvo una cirugía, sigan lo que les indicaron.
 - **La actividad, según la ficha:** Prepará Silla firme con respaldo; pies apoyados. Mostrale un movimiento a la vez y permití que pare cuando lo prefiera.
 Podés ver el video o demostrarle estas consignas:
@@ -736,13 +733,10 @@ Podés ver el video o demostrarle estas consignas:
   1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
   2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Silla firme, Los dos pies en el suelo, Buena luz. Nota en pantalla: Tocá cada cosa cuando esté lista.
   3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
-  4. Consigna 1 de 3: Tronco firme. Mantené el tronco firme.
-  5. Consigna 2 de 3: Levantar. Levantá un poco una rodilla, sin echarte hacia atrás.
-  6. Consigna 3 de 3: Cambiar. Apoyá el pie y cambiá de lado.
-  7. 5 veces de cada lado: de 5 a 5 repeticiones por lado. Tocá el círculo cada vez que suba y apoye. Recordatorios: El tronco derecho., Solo un poco hacia arriba., Respirá con normalidad., Sin apuro..
-  8. Un descanso corto: descanso de 45 segundos. Sentados, respirando tranquilos.
-  9. Contar cómo se siente después del ejercicio: bien, con cansancio o con molestia.
-  10. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Mantené el tronco firme. 2. Levantá un poco una rodilla, sin echarte hacia atrás. 3. Apoyá el pie y cambiá de lado.
+  5. 5 veces de cada lado: de 5 a 5 repeticiones por lado. Tocá el círculo cada vez que suba y apoye. Recordatorios: El tronco derecho., Solo un poco hacia arriba., Respirá con normalidad., Sin apuro..
+  6. Un descanso corto: descanso de 45 segundos. Sentados, respirando tranquilos.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
 - **Cuidado antes de empezar:** Si siente dolor en la ingle o tiene cuidados de cadera, no lo hagan.
 - **La actividad, según la ficha:** Prepará Silla firme; ambos pies en el suelo. Mostrale un movimiento a la vez y permití que pare cuando lo prefiera.
 Podés ver el video o demostrarle estas consignas:
@@ -763,13 +757,10 @@ Podés ver el video o demostrarle estas consignas:
   1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
   2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Silla firme, sin ruedas, Apoyo fijo delante, si se lo indicaron, Calzado firme, Suelo despejado, Buena luz, Su bastón o andador cerca. Nota en pantalla: Tocá cada cosa cuando esté lista.
   3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
-  4. Consigna 1 de 3: Sentarse bien. Sentate con los pies apoyados y un poco separados.
-  5. Consigna 2 de 3: Levantarse. Inclinate un poco hacia adelante y levantate con tus apoyos.
-  6. Consigna 3 de 3: Volver a sentarse. Sentate despacio hasta tocar el asiento, sin dejarte caer.
-  7. Ahora, de 3 a 5 veces: de 3 a 5 repeticiones. Tocá el círculo cada vez que se levante y se siente. Recordatorios: Despacio al sentarse., Los pies bien apoyados., Respirá con normalidad., Usá el apoyo cuando lo necesités., Si duele o marea, paramos..
-  8. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
-  9. Contar cómo se siente después del ejercicio: bien, con cansancio o con molestia.
-  10. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Sentate con los pies apoyados y un poco separados. 2. Inclinate un poco hacia adelante y levantate con tus apoyos. 3. Sentate despacio hasta tocar el asiento, sin dejarte caer.
+  5. Ahora, de 3 a 5 veces: de 3 a 5 repeticiones. Tocá el círculo cada vez que se levante y se siente. Recordatorios: Despacio al sentarse., Los pies bien apoyados., Respirá con normalidad., Usá el apoyo cuando lo necesités., Si duele o marea, paramos..
+  6. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
 - **Cuidado antes de empezar:** Si hoy hay mareo o no se siente firme, déjenlo para otro día.
 - **La actividad, según la ficha:** Prepará Silla estable detrás; apoyo fijo delante si está indicado. Mostrale un movimiento a la vez y permití que pare cuando lo prefiera.
 Podés ver el video o demostrarle estas consignas:
@@ -790,13 +781,10 @@ Podés ver el video o demostrarle estas consignas:
   1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
   2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Escalón fijo y antideslizante, Pasamanos firme, Calzado firme, Suelo despejado. Nota en pantalla: Tocá cada cosa cuando esté lista.
   3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
-  4. Consigna 1 de 3: Acercarse. Acercá los pies al escalón y tomá el pasamanos.
-  5. Consigna 2 de 3: Subir. Subí un pie y después el otro.
-  6. Consigna 3 de 3: Bajar. Bajá como te enseñaron en fisioterapia.
-  7. De 2 a 3 subidas: de 2 a 3 repeticiones. Tocá el círculo en cada subida. Descansen después de cada una. Recordatorios: Primero, la estabilidad., Bien agarrado del pasamanos., Despacio al bajar., Descansen antes de la siguiente..
-  8. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
-  9. Contar cómo se siente después del ejercicio: bien, con cansancio o con molestia.
-  10. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Acercá los pies al escalón y tomá el pasamanos. 2. Subí un pie y después el otro. 3. Bajá como te enseñaron en fisioterapia.
+  5. De 2 a 3 subidas: de 2 a 3 repeticiones. Tocá el círculo en cada subida. Descansen después de cada una. Recordatorios: Primero, la estabilidad., Bien agarrado del pasamanos., Despacio al bajar., Descansen antes de la siguiente..
+  6. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
 - **Cuidado antes de empezar:** Solo con un escalón fijo y pasamanos. Nunca un banquito suelto.
 - **La actividad, según la ficha:** Prepará Escalón fijo antideslizante, altura indicada; pasamanos firme. Mostrale un movimiento a la vez y permití que pare cuando lo prefiera.
 Podés ver el video o demostrarle estas consignas:
@@ -817,13 +805,10 @@ Podés ver el video o demostrarle estas consignas:
   1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
   2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Baranda fija, Una silla para descansar, Calzado firme, Suelo despejado. Nota en pantalla: Tocá cada cosa cuando esté lista.
   3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
-  4. Consigna 1 de 3: Agarrarse. Sostenete con las dos manos del apoyo.
-  5. Consigna 2 de 3: Despegar. Despegá un pie apenas del suelo.
-  6. Consigna 3 de 3: Cambiar. Apoyalo y cambiá de lado.
-  7. Dos veces de cada lado: sostener la posición unos 5 segundos, 2 intentos por lado. Sostengan de 3 a 5 segundos. Puede bajar el pie antes. Recordatorios: Bien agarrado., Mirá al frente., Respirá con normalidad..
-  8. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
-  9. Contar cómo se siente después del ejercicio: bien, con cansancio o con molestia.
-  10. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Sostenete con las dos manos del apoyo. 2. Despegá un pie apenas del suelo. 3. Apoyalo y cambiá de lado.
+  5. Dos veces de cada lado: sostener la posición unos 5 segundos, 2 intentos por lado. Sostengan de 3 a 5 segundos. Puede bajar el pie antes. Recordatorios: Bien agarrado., Mirá al frente., Respirá con normalidad..
+  6. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
 - **Cuidado antes de empezar:** Con los ojos abiertos, sin distracciones y con un apoyo firme.
 - **La actividad, según la ficha:** Prepará una baranda fija; silla para descansar. Mostrale un movimiento a la vez y permití que pare cuando lo prefiera.
 Podés ver el video o demostrarle estas consignas:
@@ -844,13 +829,10 @@ Podés ver el video o demostrarle estas consignas:
   1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
   2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Baranda fija, Espacio despejado, Calzado firme, Una silla para descansar. Nota en pantalla: Tocá cada cosa cuando esté lista.
   3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
-  4. Consigna 1 de 3: Agarrarse. Sujetá el apoyo con las dos manos.
-  5. Consigna 2 de 3: Adelantar. Adelantá un pie, con los pies un poco separados.
-  6. Consigna 3 de 3: Volver. Sostené la posición y volvé a abrir los pies.
-  7. Dos veces con cada pie adelante: sostener la posición unos 5 segundos, 2 intentos por lado. Sostengan 5 segundos. Pueden volver antes. Recordatorios: Bien agarrado., Los pies no tienen que tocarse., Respirá con normalidad..
-  8. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
-  9. Contar cómo se siente después del ejercicio: bien, con cansancio o con molestia.
-  10. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Sujetá el apoyo con las dos manos. 2. Adelantá un pie, con los pies un poco separados. 3. Sostené la posición y volvé a abrir los pies.
+  5. Dos veces con cada pie adelante: sostener la posición unos 5 segundos, 2 intentos por lado. Sostengan 5 segundos. Pueden volver antes. Recordatorios: Bien agarrado., Los pies no tienen que tocarse., Respirá con normalidad..
+  6. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
 - **Cuidado antes de empezar:** No caminen ni suelten el apoyo, aunque salga fácil.
 - **La actividad, según la ficha:** Prepará Baranda fija; espacio despejado. Mostrale un movimiento a la vez y permití que pare cuando lo prefiera.
 Podés ver el video o demostrarle estas consignas:
@@ -871,13 +853,10 @@ Podés ver el video o demostrarle estas consignas:
   1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
   2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Marcas visibles, fuera del camino, Recorrido amplio y plano, Calzado firme, Su bastón o andador, si lo usa. Nota en pantalla: Tocá cada cosa cuando esté lista.
   3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
-  4. Consigna 1 de 3: Mirar el camino. Miren juntos dónde empieza y dónde termina.
-  5. Consigna 2 de 3: Caminar. Caminá rodeando las marcas, con giros amplios.
-  6. Consigna 3 de 3: Descansar. Al terminar, descansá antes de repetir.
-  7. Un recorrido: hacer el recorrido unos 60 segundos, 1 intento. De 30 a 60 segundos. Tocá el círculo al llegar. Recordatorios: Giros amplios., Sin apuro., Mirá el camino..
-  8. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
-  9. Contar cómo se siente después del ejercicio: bien, con cansancio o con molestia.
-  10. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Miren juntos dónde empieza y dónde termina. 2. Caminá rodeando las marcas, con giros amplios. 3. Al terminar, descansá antes de repetir.
+  5. Un recorrido: hacer el recorrido unos 60 segundos, 1 intento. De 30 a 60 segundos. Tocá el círculo al llegar. Recordatorios: Giros amplios., Sin apuro., Mirá el camino..
+  6. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
 - **Cuidado antes de empezar:** Las marcas van fuera del camino, nunca debajo de los pies.
 - **La actividad, según la ficha:** Prepará Marcas visibles fuera de la trayectoria; recorrido amplio y plano. Mostrale un movimiento a la vez y permití que pare cuando lo prefiera.
 Podés ver el video o demostrarle estas consignas:
@@ -898,13 +877,10 @@ Podés ver el video o demostrarle estas consignas:
   1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
   2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Apoyo fijo, Banda, solo si se la indicaron, Calzado firme, Suelo despejado. Nota en pantalla: Tocá cada cosa cuando esté lista.
   3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
-  4. Consigna 1 de 3: Agarrarse. Sujetá el apoyo y mantené el tronco derecho.
-  5. Consigna 2 de 3: Separar. Separá un poco una pierna, sin inclinarte.
-  6. Consigna 3 de 3: Volver. Volvé despacio y cambiá de lado.
-  7. 5 veces de cada lado: de 5 a 5 repeticiones por lado. Tocá el círculo cada vez que separe y vuelva. Recordatorios: El tronco derecho., Solo un poco hacia el lado., Volvé despacio., Respirá con normalidad..
-  8. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
-  9. Contar cómo se siente después del ejercicio: bien, con cansancio o con molestia.
-  10. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Sujetá el apoyo y mantené el tronco derecho. 2. Separá un poco una pierna, sin inclinarte. 3. Volvé despacio y cambiá de lado.
+  5. 5 veces de cada lado: de 5 a 5 repeticiones por lado. Tocá el círculo cada vez que separe y vuelva. Recordatorios: El tronco derecho., Solo un poco hacia el lado., Volvé despacio., Respirá con normalidad..
+  6. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
 - **Cuidado antes de empezar:** Usen la banda solo si se la indicaron. Si le quita equilibrio, sin banda.
 - **La actividad, según la ficha:** Prepará Apoyo fijo; banda sobre rodillas solo prescrita. Mostrale un movimiento a la vez y permití que pare cuando lo prefiera.
 Podés ver el video o demostrarle estas consignas:
@@ -926,13 +902,10 @@ Podés ver el video o demostrarle estas consignas:
   2. Antes de este ejercicio: Se aprende en persona y se hace con alguien entrenado al lado., No se apoya peso sobre la pelota ni se hace rodar., Nunca una silla con ruedas como soporte., Si el material se mueve, paren.. Nota en pantalla: Este ejercicio no se hace por cuenta propia.
   3. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Soporte fijo revisado por fisioterapia, Pelota sujeta por el profesional, Suelo antideslizante. Nota en pantalla: Tocá cada cosa cuando esté lista.
   4. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
-  5. Consigna 1 de 3: El montaje. Usá el soporte fijo y la pelota que preparó el profesional.
-  6. Consigna 2 de 3: Tocar. Un pie firme; con el otro, tocá la pelota suavemente.
-  7. Consigna 3 de 3: Cambiar. Apoyá los dos pies antes de cambiar. Sin hacer círculos.
-  8. 3 toques con cada pie: de 3 a 3 repeticiones por lado. Tocá el círculo en cada toque. Paren antes si hace falta. Recordatorios: Sin cargar peso en la pelota., Despacio., Los dos pies antes de cambiar..
-  9. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
-  10. Contar cómo se siente después del ejercicio: bien, con cansancio o con molestia.
-  11. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+  5. Así se hace. Las consignas del ejercicio, juntas: 1. Usá el soporte fijo y la pelota que preparó el profesional. 2. Un pie firme; con el otro, tocá la pelota suavemente. 3. Apoyá los dos pies antes de cambiar. Sin hacer círculos.
+  6. 3 toques con cada pie: de 3 a 3 repeticiones por lado. Tocá el círculo en cada toque. Paren antes si hace falta. Recordatorios: Sin cargar peso en la pelota., Despacio., Los dos pies antes de cambiar..
+  7. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
+  8. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
 - **Cuidado antes de empezar:** Solo con el montaje del profesional y alguien entrenado al lado.
 - **La actividad, según la ficha:** Prepará Soporte fijo validado por fisioterapia; pelota y sistema de inmovilización preparados por el profesional; suelo antideslizante. No improvisar montaje doméstico. Mostrale un movimiento a la vez y permití que pare cuando lo prefiera.
 Podés ver el video o demostrarle estas consignas:
@@ -944,9 +917,9 @@ Podés ver el video o demostrarle estas consignas:
 - **Tené en cuenta:** No iniciar como actividad autoguiada. Requiere enseñanza presencial y acompañamiento entrenado. No descargar peso sobre pelota o conos, ni usar una silla móvil como soporte. Si el material se mueve, parar. Detener ante dolor, mareo, inestabilidad, fatiga, confusión o rechazo.
 - **Para cerrar:** La superficie y el apoyo se revisan antes de empezar.
 
-### GER-010 · Introducción
-- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso
-- **De qué se trata:** Conozcan qué es la gerontogimnasia antes de empezar los ejercicios.
+### GER-010 · Conocé el ejercicio físico
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 2 min
+- **De qué se trata:** Conozcan de qué se trata el ejercicio físico antes de empezar.
 - **Por qué sirve:** Para levantarnos de una silla, caminar o alcanzar un objeto, nuestro cerebro y nuestros músculos trabajan juntos. La gerontogimnasia nos permite trabajar movimientos que usamos todos los días, con actividades adaptadas a las capacidades de cada persona.
 - **Para tener a mano:** Un lugar cómodo, Buena luz, Volumen para escuchar bien.
 - **Cómo es la sesión guiada, pantalla por pantalla:**
@@ -964,6 +937,573 @@ Podés ver el video de introducción junto a tu familiar:
 - **Si necesita ayuda:** Pausá el video y explicá una idea a la vez. Podés verlo vos primero y contarle lo principal, sin pedirle que lo recuerde.
 - **Tené en cuenta:** Este video presenta el propósito del programa. Para realizar los ejercicios, seguí las indicaciones de cada actividad y los apoyos establecidos para la persona. Las tareas de movimiento y los retos mentales se combinan únicamente cuando esté indicado.
 - **Para cerrar:** Cada persona tiene su propio ritmo. Empezamos conociendo las actividades y avanzamos paso a paso.
+
+### GER-011 · Marcha coordinada con globo
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Caminar dando toques suaves a un globo, sin perder el equilibrio.
+- **Por qué sirve:** ¿Sabías que caminar mientras realizamos otra actividad requiere que nuestro cerebro coordine simultáneamente el movimiento y la atención? Una revisión científica de 14 estudios, con 691 personas adultas mayores sanas, encontró que el entrenamiento de doble tarea puede favorecer el equilibrio. Con este ejercicio practicamos habilidades que utilizamos diariamente, como caminar mientras transportamos objetos o conversamos con otra persona.
+- **Para tener a mano:** Silla firme, sin ruedas, Un globo inflado, Espacio libre de obstáculos, Calzado firme y antideslizante.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Silla firme, sin ruedas, Un globo inflado, Espacio libre de obstáculos, Calzado firme y antideslizante. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Levantate con el globo en las dos manos y quedate firme. 2. Caminá despacio dando toques suaves al globo, alternando las manos. 3. Sujetá el globo y sentate con calma.
+  5. 3 series caminando: hacer el recorrido unos 30 segundos, 3 intentos. De 20 a 30 segundos cada una. Tocá el círculo al terminar. Recordatorios: Ritmo cómodo., La estabilidad antes que la velocidad., Si el globo se aleja, dejalo ir..
+  6. Sumale un reto. Reto cognitivo opcional mientras se mueve: nombrar cosas de una categoría (frutas, animales), una mientras camina. Si le quita estabilidad, se deja el reto.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** No persigan el globo si se aleja ni dejen sus ayudas para caminar.
+- **La actividad, según la ficha:** • Realizá 3 series de 20 a 30 segundos.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Mantené un ritmo cómodo y priorizá la estabilidad sobre la velocidad.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Puede caminar con el globo en las dos manos, sin darle toques. Si necesita las manos para levantarse, que se apoye antes de tomar el globo.
+- **Tené en cuenta:** Si necesitás apoyar tus manos para levantarte, hacelo antes de tomar el globo. No persigás el globo si se aleja ni prescindás de tus ayudas para caminar. Suspendé el ejercicio si sentís mareos, dolor o inestabilidad.
+
+### GER-012 · Pasos de precisión
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Tocar marcas de colores con la punta del pie, con un apoyo firme.
+- **Por qué sirve:** ¿Sabías que la capacidad de colocar nuestros pies con precisión es fundamental para caminar con seguridad y evitar obstáculos? Una revisión científica publicada en el British Journal of Sports Medicine encontró que los programas de entrenamiento de pasos pueden mejorar el equilibrio, la marcha y el tiempo de reacción, contribuyendo a reducir el riesgo de caídas en personas adultas mayores. Con este ejercicio practicamos habilidades que utilizamos diariamente al esquivar objetos, desplazarnos por espacios pequeños o caminar sobre diferentes superficies.
+- **Para tener a mano:** Barra, mostrador o pared firme, Marcas de colores bien pegadas al suelo, Calzado firme y antideslizante.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Barra, mostrador o pared firme, Marcas de colores bien pegadas al suelo, Calzado firme y antideslizante. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Una mano en el apoyo y los dos pies firmes. 2. Llevá un pie hacia una marca y tocala suavemente. 3. Volvé al centro despacio antes del siguiente toque.
+  5. 6 a 8 toques con cada pie: de 6 a 8 repeticiones por lado. Tocá el círculo en cada toque y vuelta al centro. Recordatorios: Lento y preciso., Volvé al centro cada vez., Bien agarrado., Respirá con normalidad..
+  6. Desafío: una secuencia de colores. Secuencia de colores en pantalla (verde, rojo, naranja, negro): Tocá cada marca con el pie y volvé al centro. Nota en pantalla: Si ya lo dominan: toquen las marcas en este orden, volviendo al centro cada vez.
+  7. Sumale un reto. Reto cognitivo opcional mientras se mueve: nombrar cosas de una categoría (cosas de la cocina, cosas de la casa), una con cada toque. Si le quita estabilidad, se deja el reto.
+  8. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Siempre al menos una mano en un apoyo firme. Marcas bien pegadas al suelo.
+- **La actividad, según la ficha:** • Realizá 2 series de 6 a 8 repeticiones con cada pie.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo 3 veces por semana, según tu tolerancia.
+• Alterná ambos pies y procurá que cada movimiento sea lento, preciso y controlado.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Usen solo dos marcas, más cerca de los pies, con las dos manos apoyadas.
+- **Tené en cuenta:** Mantené al menos una mano sobre un apoyo firme durante el ejercicio. Asegurate de que las marcas estén bien adheridas al suelo. Si perdés estabilidad al incorporar el reto cognitivo, suspendelo. Detené el ejercicio si experimentás dolor, mareos o inestabilidad.
+
+### GER-013 · Giros de tronco con control postural
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Girar el tronco despacio, con los pies firmes, para ganar estabilidad.
+- **Por qué sirve:** ¿Sabías que los músculos del abdomen y la espalda son fundamentales para mantener el equilibrio y la estabilidad de nuestro cuerpo? Un estudio publicado en la revista científica Gerontology encontró que un programa de entrenamiento de la musculatura del tronco durante nueve semanas favoreció la fuerza muscular, el equilibrio y la movilidad funcional en personas adultas mayores. Con este ejercicio practicamos movimientos que utilizamos diariamente al alcanzar objetos a nuestro alrededor, vestirnos o girar para conversar con alguien.
+- **Para tener a mano:** Silla firme, sin ruedas, Mancuerna liviana o botella pequeña de agua, Balón grande, solo si ya lo usan con experiencia.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Silla firme, sin ruedas, Mancuerna liviana o botella pequeña de agua, Balón grande, solo si ya lo usan con experiencia. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Sentate con los pies apoyados y un poco separados. 2. Con el peso al frente, girá el tronco despacio hacia un lado. 3. Volvé al centro y girá hacia el otro lado.
+  5. 6 a 8 giros por lado: de 6 a 8 repeticiones por lado. Tocá el círculo en cada giro y vuelta al centro. Recordatorios: Los pies siempre apoyados., Despacio, sin forzar., Respirá con normalidad., Empezá sin peso o con poco..
+  6. Sumale un reto: los días. Reto cognitivo opcional mientras se mueve: decir en orden Lunes, Martes, Miércoles, Jueves…, uno con cada giro. Si le quita estabilidad, se deja el reto.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Con osteoporosis o problemas de columna, consulten antes de girar con peso.
+- **La actividad, según la ficha:** • Realizá 2 series de 6 a 8 giros hacia cada lado.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Mantené ambos pies apoyados en el suelo, realizá los giros lentamente y evitá forzar el movimiento. Comenzá sin peso o con una carga liviana.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. En una silla firme, sin peso y con los brazos cerca del cuerpo. El balón grande, solo con experiencia y alguien al lado.
+- **Tené en cuenta:** Utilizá el balón únicamente si tenés experiencia previa y contás con acompañamiento. Mantené ambos pies apoyados, respirá normalmente y evitá los movimientos bruscos. Si tenés osteoporosis, antecedentes de fracturas vertebrales o problemas de columna, consultá con un profesional antes de realizar giros con peso. Detené el ejercicio si sentís dolor, mareos o inestabilidad.
+
+### GER-014 · Caminata guiada por colores
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Caminar pisando referencias de colores, una por paso.
+- **Por qué sirve:** ¿Sabías que tu cerebro utiliza la información visual para calcular dónde colocar los pies y adaptar tus pasos a las diferentes superficies del entorno? Una revisión científica publicada en el British Journal of Sports Medicine encontró que los programas de entrenamiento de pasos pueden mejorar el equilibrio, la marcha y el tiempo de reacción, contribuyendo a reducir el riesgo de caídas en personas adultas mayores. Con este ejercicio practicamos habilidades necesarias para esquivar obstáculos, superar pequeños desniveles y desplazarnos con mayor seguridad.
+- **Para tener a mano:** Seis hojas o plataformas de colores, bien fijas, Espacio amplio y despejado, Un apoyo firme, si lo necesita, Calzado firme y antideslizante.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Seis hojas o plataformas de colores, bien fijas, Espacio amplio y despejado, Un apoyo firme, si lo necesita, Calzado firme y antideslizante. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Miren juntos el recorrido de colores antes de empezar. 2. Poné un pie sobre cada color, a un ritmo cómodo. 3. Al final, los dos pies firmes antes de volver.
+  5. El camino de colores. Secuencia de colores en pantalla (rojo, celeste, azul, verde, naranja, amarillo): Pisá cada color en este orden. Nota en pantalla: Descansen cada dos recorridos. Reto: que diga cada color antes de pisarlo.
+  6. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Nada que se deslice. Plataformas altas, solo con acompañamiento capacitado.
+- **La actividad, según la ficha:** • Realizá entre 4 y 6 recorridos completos.
+• Descansá entre 30 y 60 segundos cada dos recorridos.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Avanzá colocando un pie sobre cada referencia de color, siguiendo el recorrido a un ritmo cómodo y controlado.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Usen hojas de colores pegadas al suelo, sin desniveles y a una distancia cómoda.
+- **Tené en cuenta:** Asegurate de que las hojas o plataformas no se deslicen. Utilizá calzado antideslizante y conservá tus apoyos habituales para caminar. Realizá la variante con plataformas elevadas únicamente con acompañamiento capacitado y si tu capacidad de equilibrio lo permite. Detené el ejercicio si experimentás dolor, mareos o inestabilidad.
+
+### GER-015 · Control del pie con balón
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Rodar una pelota con un pie, con el peso firme en la otra pierna.
+- **Por qué sirve:** ¿Sabías que cada vez que damos un paso, nuestro cuerpo debe mantener el equilibrio sobre una pierna mientras la otra se mueve? Una revisión científica de 23 ensayos clínicos, publicada en la revista Sports Medicine, encontró que el entrenamiento del equilibrio favorece el control postural tanto en posiciones estáticas como durante el movimiento en personas adultas mayores sanas. Con este ejercicio practicamos habilidades necesarias para caminar, subir escalones y realizar actividades cotidianas como vestirnos.
+- **Para tener a mano:** Barra o mostrador firme al alcance, Pelota pequeña, liviana y fácil de controlar, Silla firme, para la versión sentada.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Barra o mostrador firme al alcance, Pelota pequeña, liviana y fácil de controlar, Silla firme, para la versión sentada. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Una mano en el apoyo y el peso en una pierna. 2. Con el otro pie, rodá la pelota adelante y atrás, despacio. 3. Apoyá los dos pies antes de cambiar de pierna.
+  5. 2 series con cada pie: hacer el recorrido unos 30 segundos, 2 intentos por lado. De 20 a 30 segundos rodando la pelota. Tocá el círculo al terminar. Recordatorios: Despacio., Sin cargar peso en la pelota., Bien agarrado., Respirá con normalidad..
+  6. Sumale un reto. Reto cognitivo opcional mientras se mueve: nombrar cosas de una categoría (ropa, frutas), una mientras rueda la pelota. Si le quita estabilidad, se deja el reto.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** No carguen peso sobre la pelota. Si se aleja, no la persigan en un pie.
+- **La actividad, según la ficha:** • Realizá 2 series de 20 a 30 segundos con cada pie.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Mové el balón lentamente hacia adelante y hacia atrás, manteniendo el peso corporal sobre la pierna de apoyo.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Puede hacerlo sentado en una silla firme, rodando la pelota con cada pie.
+- **Tené en cuenta:** Mantené al menos una mano sobre un apoyo firme. No descargués el peso corporal sobre el balón. Si este se aleja, no intentés alcanzarlo mientras estás de pie sobre una sola pierna. Suspendé el reto cognitivo si afecta tu estabilidad. Detené el ejercicio si experimentás dolor, mareos o inestabilidad.
+
+### GER-016 · Toques de precisión con los pies
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Tocar conos con el pie, del mismo lado y del contrario, bien agarrado.
+- **Por qué sirve:** ¿Sabías que levantar los pies con precisión y controlar el equilibrio sobre una pierna son habilidades fundamentales para evitar tropiezos? Una revisión científica publicada en el British Journal of Sports Medicine encontró que los programas de entrenamiento de pasos pueden favorecer el equilibrio sobre una pierna, la movilidad y el tiempo de reacción, contribuyendo a reducir el riesgo de caídas. Con este ejercicio practicamos habilidades necesarias para superar pequeños obstáculos, pasar sobre el umbral de una puerta o subir escalones.
+- **Para tener a mano:** Barra o mostrador firme al alcance, Dos conos bajos o marcas de colores, Calzado firme y antideslizante.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Barra o mostrador firme al alcance, Dos conos bajos o marcas de colores, Calzado firme y antideslizante. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Las dos manos en el apoyo, un cono a cada lado. 2. Tocá con el pie el cono de su mismo lado y volvé. 3. Ahora tocá el cono del otro lado y volvé al centro.
+  5. 4 a 6 secuencias por pie: de 4 a 6 repeticiones por lado. Una secuencia es un toque del mismo lado y uno del contrario. Tocá el círculo en cada una. Recordatorios: Levantá y bajá el pie despacio., Volvé al centro cada vez., Las dos manos en el apoyo., Respirá con normalidad..
+  6. Sumale un reto. Reto cognitivo opcional mientras se mueve: nombrar cosas de una categoría (medios de transporte, animales), una con cada toque. Si le quita estabilidad, se deja el reto.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Conos bajos y flexibles. Sin cruzar de más las piernas ni apoyarse en los conos.
+- **La actividad, según la ficha:** • Realizá 2 series de 4 a 6 secuencias con cada pie. Cada secuencia incluye un toque del mismo lado y otro del lado contrario.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Levantá y bajá el pie lentamente, regresando a la posición inicial después de cada toque y manteniendo el apoyo de ambas manos.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Usen marcas planas y toquen solo hacia el mismo lado, sin cruzar.
+- **Tené en cuenta:** Mantené ambas manos sobre un apoyo firme. Utilizá conos bajos y flexibles, evitá cruzar excesivamente las piernas y no descargués el peso corporal sobre los conos. Realizá los movimientos sin prisa y suspendé el reto cognitivo si afecta tu estabilidad. Detené el ejercicio si experimentás dolor, mareos o inestabilidad.
+
+### GER-017 · Equilibrio sobre superficie inestable
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Mantenerse firme sobre una superficie que se mueve un poco, bien agarrado.
+- **Por qué sirve:** ¿Sabías que para mantener el equilibrio tu cerebro integra información de la vista, el oído interno, los músculos y las articulaciones? Una revisión científica de 23 ensayos clínicos, publicada en la revista Sports Medicine, encontró que los programas de entrenamiento del equilibrio favorecen el control postural y la capacidad de responder ante cambios en la estabilidad. Con este ejercicio practicamos habilidades necesarias para mantenernos de pie, vestirnos y adaptarnos a diferentes superficies al caminar.
+- **Para tener a mano:** Barra o superficie fija y resistente, Cojín firme y delgado o balancín, que no se deslice, Calzado firme y antideslizante.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Elegir: ¿Sobre qué lo hacen hoy? Opciones: En el suelo, Cojín firme o balancín. Nota en pantalla: Con caídas previas o poco equilibrio, en el suelo.
+  3. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Barra o superficie fija y resistente, Cojín firme y delgado o balancín, que no se deslice, Calzado firme y antideslizante. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  4. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  5. Así se hace. Las consignas del ejercicio, juntas: 1. Las dos manos en el apoyo, pies al ancho de la cadera. 2. Subí al cojín un pie a la vez, con alguien al lado. 3. Rodillas un poco flojas y la mirada al frente.
+  6. 3 series de 15 a 20 segundos: sostener la posición unos 20 segundos, 3 intentos. Sostengan hasta 20 segundos. Pueden bajar antes. Recordatorios: Bien agarrado., Mirá al frente., Respirá con normalidad..
+  7. Sumale un reto: del 10 al 1. Reto cognitivo opcional mientras se mueve: decir en orden 10, 9, 8, 7…, uno mientras se sostiene. Si le quita estabilidad, se deja el reto. Nota en pantalla: Primero en el suelo firme. Si le quita estabilidad, dejen el reto.
+  8. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Las dos manos siempre en el apoyo, sin cerrar los ojos. Con cojín, alguien al lado.
+- **La actividad, según la ficha:** • Realizá 3 series de 15 a 20 segundos.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Con acompañamiento, subí a la superficie de equilibrio colocando un pie a la vez. Mantené ambas manos sobre el apoyo, las rodillas ligeramente flexionadas y una postura cómoda. Bajá lentamente al finalizar.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Háganlo en el suelo, con los pies al ancho de la cadera.
+- **Tené en cuenta:** Mantené ambas manos sobre un apoyo firme durante todo el ejercicio. Si utilizás un cojín o balancín, realizá la actividad con una persona que pueda acompañarte y ayudarte de forma segura. Evitá las superficies demasiado blandas o resbaladizas y no cierres los ojos durante el ejercicio.
+Si tenés antecedentes de caídas o dificultades de equilibrio, priorizá la versión sobre el suelo y consultá con un profesional antes de incorporar superficies inestables. Detené el ejercicio si experimentás dolor, mareos o inestabilidad.
+
+### GER-018 · Coordinación de manos con pelota
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Pasar una pelota de una mano a la otra, sentado y con calma.
+- **Por qué sirve:** ¿Sabías que coordinar ambas manos requiere que diferentes áreas de tu cerebro trabajen en conjunto? Un estudio publicado en la revista científica Scientific Reports encontró que el entrenamiento de movimientos coordinados con ambas manos durante dos meses favoreció la destreza manual en personas adultas mayores y produjo cambios en el funcionamiento de las áreas cerebrales relacionadas con el control del movimiento. Con este ejercicio practicamos habilidades que utilizamos diariamente al vestirnos, manipular utensilios, doblar ropa o realizar actividades de higiene personal.
+- **Para tener a mano:** Silla firme, sin ruedas, Pelota liviana o medias enrolladas.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Silla firme, sin ruedas, Pelota liviana o medias enrolladas. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Sentate cómodo, con los dos pies apoyados. 2. Pasá la pelota de una mano a la otra, frente al cuerpo. 3. Si sale fácil, un lanzamiento corto de mano a mano.
+  5. 3 series pasando la pelota: hacer el recorrido unos 45 segundos, 3 intentos. De 30 a 45 segundos cada una. Tocá el círculo al terminar. Recordatorios: Movimiento fluido., Sin subir mucho los brazos., Respirá con normalidad..
+  6. Sumale un reto: de dos en dos. Reto cognitivo opcional mientras se mueve: decir en orden 2, 4, 6, 8…, uno con cada pase. Si le quita estabilidad, se deja el reto.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Si la pelota cae, no se agache de golpe: pidan ayuda para recogerla.
+- **La actividad, según la ficha:** • Realizá 3 series de 30 a 45 segundos.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 3 a 5 veces por semana, según tu tolerancia.
+• Sentate cómodamente, con ambos pies apoyados en el suelo. Pasá la pelota de una mano a otra frente a tu cuerpo, procurando mantener un movimiento fluido y controlado.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Una pelota suave y un poco más grande, pasándola lento y cerca del cuerpo.
+- **Tené en cuenta:** Utilizá una silla firme y mantené ambos pies apoyados en el suelo. Elegí una pelota liviana y realizá lanzamientos cortos, sin elevar excesivamente los brazos. Si la pelota cae al suelo, evitá inclinarte bruscamente para recogerla y solicitá ayuda si la necesitás.
+Detené el ejercicio si experimentás dolor, fatiga excesiva o molestias en las manos, muñecas u hombros.
+
+### GER-019 · Coordinación de brazos y piernas con pelota
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Pasar la pelota por debajo de las piernas, dibujando un ocho.
+- **Por qué sirve:** ¿Sabías que actividades como vestirte requieren que tus brazos, piernas y tronco trabajen de manera coordinada? Un estudio publicado en la revista científica Journal of Physical Therapy Science encontró que un programa de ocho semanas de ejercicios de alcance realizados en posición sentada favoreció el equilibrio y la movilidad funcional en mujeres adultas mayores. Con este ejercicio practicamos habilidades que utilizamos diariamente al ponernos un pantalón, colocarnos las medias o manipular objetos cerca de nuestras piernas mientras permanecemos sentados.
+- **Para tener a mano:** Silla firme con respaldo, contra la pared, Pelota liviana o medias enrolladas.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Silla firme con respaldo, contra la pared, Pelota liviana o medias enrolladas. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Sentate con los dos pies apoyados. 2. Levantá un poco una pierna y pasá la pelota por debajo. 3. Alterná las piernas, como dibujando un ocho.
+  5. 6 a 8 pases por pierna: de 6 a 8 repeticiones por lado. Tocá el círculo en cada pase por debajo. Recordatorios: Despacio, sin lanzar., Sin despegarse del asiento., Un pie siempre en el suelo., Respirá con normalidad..
+  6. Sumale un reto: los meses. Reto cognitivo opcional mientras se mueve: decir en orden Enero, Febrero, Marzo, Abril…, uno con cada pase. Si le quita estabilidad, se deja el reto.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Siempre un pie en el suelo, sin inclinarse de más hacia adelante.
+- **La actividad, según la ficha:** • Realizá 2 series de 6 a 8 pases por debajo de cada pierna.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Sentate cómodamente con ambos pies apoyados en el suelo. Levantá ligeramente una pierna y pasá la pelota por debajo, de una mano a otra. Alterná las piernas formando un ocho con la trayectoria de la pelota.
+• Realizá los movimientos lentamente, sin despegarte del asiento ni lanzar la pelota.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Pasen la pelota por encima de los muslos, de un lado al otro.
+- **Tené en cuenta:** Utilizá una silla firme, preferiblemente colocada contra una pared. Mantené siempre un pie apoyado en el suelo y evitá inclinar excesivamente el tronco hacia adelante.
+No forcés la elevación de las piernas ni la movilidad de las articulaciones. Si la pelota cae al suelo, evitá inclinarte bruscamente para recogerla.
+Si tenés dificultades para mantener el equilibrio mientras estás sentado, realizá la versión más sencilla con acompañamiento. Detené el ejercicio si experimentás dolor, mareos, fatiga excesiva o inestabilidad.
+
+### GER-020 · Marcha con escalerilla
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Caminar por una escalerilla en el suelo, con los dos pies en cada cuadro.
+- **Por qué sirve:** ¿Sabías que al caminar tu cerebro utiliza la información visual para calcular la distancia de los pasos y decidir dónde colocar los pies? Una revisión científica publicada en el British Journal of Sports Medicine encontró que los programas de entrenamiento de pasos pueden mejorar el equilibrio, la marcha y el tiempo de reacción, contribuyendo a reducir el riesgo de caídas en personas adultas mayores. Con este ejercicio practicamos habilidades necesarias para desplazarnos por espacios reducidos, esquivar obstáculos y adaptar nuestros pasos a diferentes situaciones de la vida cotidiana.
+- **Para tener a mano:** Escalerilla, o 4 a 6 cuadros de cinta bien pegada, Espacio amplio y despejado, Calzado firme y antideslizante, Sus apoyos para caminar, si los usa.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Escalerilla, o 4 a 6 cuadros de cinta bien pegada, Espacio amplio y despejado, Calzado firme y antideslizante, Sus apoyos para caminar, si los usa. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Miren el recorrido y dónde termina. 2. Poné los dos pies dentro de cada cuadro antes de seguir. 3. Al final, girá con calma para volver.
+  5. De 4 a 6 recorridos: de 4 a 6 repeticiones. Tocá el círculo en cada recorrido completo. Descansen cada dos. Recordatorios: Despacio., Los dos pies en cada cuadro., Sin saltar., Girá con calma..
+  6. Sumale un reto. Reto cognitivo opcional mientras se mueve: nombrar cosas de una categoría (cosas de la casa, frutas), una en cada cuadro. Si le quita estabilidad, se deja el reto.
+  7. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
+  8. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** La escalerilla bien extendida y fija. Sin saltar ni alargar los pasos.
+- **La actividad, según la ficha:** • Realizá entre 4 y 6 recorridos completos.
+• Descansá entre 30 y 60 segundos cada dos recorridos.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Avanzá lentamente, colocando ambos pies dentro de cada cuadro antes de pasar al siguiente. Mantené un ritmo cómodo, sin saltar ni alargar excesivamente los pasos.
+• Al finalizar cada recorrido, girá con calma sobre una superficie libre de obstáculos para regresar en sentido contrario.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Cuatro cuadros amplios con cinta, junto a un apoyo firme.
+- **Tené en cuenta:** Asegurate de que la escalerilla esté completamente extendida y no se deslice. Si utilizás cinta adhesiva, verificá que sus bordes estén bien adheridos al suelo.
+Utilizá calzado antideslizante, evitá los movimientos bruscos y conservá tus apoyos habituales para caminar. Si tenés dificultades de equilibrio, priorizá la versión con cinta adhesiva y realizá el ejercicio con acompañamiento.
+Suspendé el reto cognitivo si afecta tu estabilidad o la precisión de tus pasos. Detené el ejercicio si experimentás dolor, mareos o inestabilidad.
+
+### GER-021 · Coordinación visoespacial con step
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Subir y bajar un step pasando de un color a otro, con apoyo.
+- **Por qué sirve:** ¿Sabías que al subir o bajar un escalón tu cerebro utiliza la información visual para calcular su altura, la distancia y el lugar donde debés colocar los pies? Una revisión científica publicada en el British Journal of Sports Medicine encontró que los programas de entrenamiento de pasos pueden favorecer el equilibrio, la marcha y el tiempo de reacción, contribuyendo a reducir el riesgo de caídas en personas adultas mayores. Con este ejercicio practicamos habilidades necesarias para subir y bajar escalones, superar pequeños desniveles y desplazarnos con mayor seguridad en diferentes espacios.
+- **Para tener a mano:** Step bajo, firme y antideslizante, Dos aros o marcas de colores que no se deslicen, Barra lateral o superficie fija, Calzado firme y antideslizante.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Step bajo, firme y antideslizante, Dos aros o marcas de colores que no se deslicen, Barra lateral o superficie fija, Calzado firme y antideslizante. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Poné los dos pies dentro del primer color. 2. Agarrado del apoyo, subí al step un pie a la vez. 3. Una pausa, mirá el otro color y bajá un pie a la vez.
+  5. De 4 a 6 recorridos: de 4 a 6 repeticiones. Tocá el círculo en cada recorrido. Al terminar, giren con calma y vuelvan. Recordatorios: Bien agarrado al subir y al bajar., Una pausa arriba., Un pie a la vez., Sin apuro..
+  6. Sumale un reto: contar los pasos. Reto cognitivo opcional mientras se mueve: decir en orden 1, 2, 3, 4…, uno con cada paso. Si le quita estabilidad, se deja el reto. Nota en pantalla: Primero en el suelo firme y después con el step.
+  7. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
+  8. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Nunca cajas, libros ni bancos como step. Con alguien al lado.
+- **La actividad, según la ficha:** • Realizá entre 4 y 6 recorridos completos.
+• Descansá entre 30 y 60 segundos cada dos recorridos.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Colocá ambos pies dentro de la primera referencia de color. Sujetándote del apoyo, subí un pie y luego el otro al step. Hacé una breve pausa, observá la siguiente referencia y bajá hacia adelante, un pie a la vez.
+• Al finalizar, girá lentamente sobre el suelo firme y repetí el recorrido en sentido contrario.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Sin step: tres marcas de colores en el suelo, con una pausa en cada una.
+- **Tené en cuenta:** Asegurate de que el step sea firme, bajo y antideslizante. Utilizá calzado adecuado y mantené un apoyo firme durante la subida y el descenso.
+Si utilizás aros, verificá que no se deslicen. Si no podés asegurarlos correctamente, sustituílos por marcas de cinta adhesiva.
+Realizá la variante con step con el acompañamiento de una persona que pueda ayudarte de forma segura. No utilicés cajas, libros, bancos domésticos u otros objetos inestables como sustitutos.
+Si tenés dificultades de equilibrio o antecedentes de caídas, priorizá la versión sobre el suelo y consultá con un profesional antes de incorporar desniveles.
+Detené el ejercicio si experimentás dolor, mareos o inestabilidad.
+
+### GER-022 · Marcha lateral con banda elástica
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Caminar de lado con una banda en los muslos, sin cruzar las piernas.
+- **Por qué sirve:** ¿Sabías que los músculos ubicados a los lados de tus caderas ayudan a mantener la pelvis estable cada vez que caminás? Una revisión científica de 59 estudios, publicada en la revista Archives of Physical Medicine and Rehabilitation, encontró que una mayor fuerza de estos músculos se relaciona con un mejor desempeño en actividades de equilibrio y movilidad. Con este ejercicio practicamos habilidades necesarias para desplazarnos por espacios estrechos, movernos alrededor de los muebles y cambiar de dirección con mayor estabilidad.
+- **Para tener a mano:** Banda circular ligera, si la usan, Barra o mostrador firme al alcance, Espacio libre para caminar de lado, Calzado firme y antideslizante.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Banda circular ligera, si la usan, Barra o mostrador firme al alcance, Espacio libre para caminar de lado, Calzado firme y antideslizante. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Poné la banda sobre las rodillas y aflojá un poco las rodillas. 2. Dá un paso hacia un lado y acercá el otro pie. 3. Repetí hacia el otro lado, lento y sin cruzar.
+  5. 6 a 8 pasos hacia cada lado: de 6 a 8 repeticiones por lado. Tocá el círculo en cada paso. Recordatorios: Pies hacia adelante., Rodillas sin irse hacia adentro., Sin cruzar las piernas., Respirá con normalidad..
+  6. Sumale un reto. Reto cognitivo opcional mientras se mueve: nombrar cosas de una categoría (animales, frutas), una con cada paso al lado. Si le quita estabilidad, se deja el reto. Nota en pantalla: Primero sin banda. Si le quita estabilidad, dejen el reto.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Banda en buen estado y sobre las rodillas. Sin cruzar los pies.
+- **La actividad, según la ficha:** • Realizá 2 series de 6 a 8 pasos hacia cada lado.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Colocá la banda elástica alrededor de los muslos, por encima de las rodillas. Mantené una postura cómoda, con las rodillas ligeramente flexionadas.
+• Dá un paso hacia un lado y acercá el otro pie, sin cruzar las piernas. Repetí el movimiento hacia el lado contrario, manteniendo un ritmo lento y controlado.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Sin banda, con pasos cortos y las dos manos en el apoyo.
+- **Tené en cuenta:** Asegurate de que la banda elástica esté en buen estado y no presente roturas. Colocala por encima de las rodillas y evitá utilizar una resistencia excesiva.
+Mantené los pies orientados hacia adelante, evitá cruzar las piernas y procurá que las rodillas no se desplacen hacia adentro.
+Utilizá calzado antideslizante y mantené una superficie de apoyo firme al alcance durante todo el recorrido. Si tenés dificultades de equilibrio, realizá la variante sin banda elástica y con acompañamiento.
+Suspendé el reto cognitivo si afecta tu estabilidad. Detené el ejercicio si experimentás dolor, mareos, fatiga excesiva o inestabilidad.
+
+### GER-023 · Un paso adelante y regreso
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Dar un paso adelante y volver, sintiendo cada momento del paso.
+- **Por qué sirve:** ¿Sabías que caminar requiere una secuencia coordinada de movimientos que tu cerebro organiza habitualmente de manera automática? Desde el momento en que levantás el talón hasta que volvés a apoyar el pie, tu cerebro integra información sensorial y motora para controlar el movimiento y mantener el equilibrio.
+Una revisión científica publicada en el British Journal of Sports Medicine encontró que los programas de entrenamiento de pasos pueden favorecer el equilibrio, la marcha y el tiempo de reacción en personas adultas mayores.
+Practicar estos movimientos de manera consciente nos permite trabajar la precisión del paso, la coordinación y el control corporal necesarios para desplazarnos en nuestra vida cotidiana.
+- **Para tener a mano:** Barras paralelas o mostrador firme, Espacio libre de obstáculos, Calzado firme y antideslizante.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Barras paralelas o mostrador firme, Espacio libre de obstáculos, Calzado firme y antideslizante. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Elevá un poco el talón y despegá la punta del pie. 2. Llevá el pie adelante y apoyá primero el talón. 3. Volvé despacio al inicio, sin cruzar los pies.
+  5. 6 a 8 pasos con cada pierna: de 6 a 8 repeticiones por lado. Tocá el círculo en cada ida y vuelta. Recordatorios: Talón, punta, adelante, talón., Las manos en el apoyo., Sin apuro., Respirá con normalidad..
+  6. Sumale un reto. Reto cognitivo opcional mientras se mueve: nombrar cosas de una categoría (frutas, animales), una con cada ida y vuelta. Si le quita estabilidad, se deja el reto. Nota en pantalla: Lo más importante es la calidad del movimiento. Si le quita estabilidad, dejen el reto.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Las dos manos siempre en el apoyo. Pasos cortos, sin movimientos bruscos.
+- **La actividad, según la ficha:** • Realizá 2 series de 6 a 8 repeticiones con cada pierna.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Colocate de pie, con ambos pies apoyados en el suelo y las manos sujetas a la superficie de apoyo.
+• Dá un paso hacia adelante, prestando atención a cada momento del movimiento:
+• Elevá ligeramente el talón.
+• Despegá la punta del pie del suelo.
+• Llevá el pie hacia adelante de manera controlada.
+• Apoyá primero el talón y luego, progresivamente, el resto del pie.
+• Regresá lentamente a la posición inicial y repetí el movimiento, manteniendo siempre el apoyo de las manos.
+• Una vez que completés las repeticiones, realizá el ejercicio con la otra pierna.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Pasos más cortos, sin forzar el tobillo ni el largo del paso.
+- **Tené en cuenta:** Mantené ambas manos sobre la superficie de apoyo durante todo el ejercicio. Utilizá calzado antideslizante y asegurate de que el espacio esté libre de obstáculos.
+Evitá los pasos demasiado largos y los movimientos bruscos. Regresá a la posición inicial sin cruzar los pies ni desplazar excesivamente el cuerpo hacia atrás.
+No forcés la elevación del talón, el movimiento del tobillo ni la forma de apoyar el pie si experimentás molestias o tenés alguna limitación física.
+Si tenés dificultades de equilibrio, realizá el ejercicio con el acompañamiento de una persona que pueda ayudarte de forma segura.
+Suspendé el reto cognitivo si afecta la estabilidad o la coordinación del movimiento. Detené el ejercicio si experimentás dolor, mareos, fatiga excesiva o inestabilidad.
+
+### GER-024 · Memoria de objetos y movimiento con peso
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 5 a 7 min
+- **De qué se trata:** Recordar los objetos de la mesa mientras se trabajan los brazos.
+- **Por qué sirve:** ¿Sabías que tu cerebro necesita registrar, almacenar y recuperar información incluso cuando estás realizando otras actividades? Una revisión científica publicada en la revista Ageing Research Reviews encontró que los programas que combinan el ejercicio físico con el entrenamiento cognitivo pueden generar beneficios tanto en el funcionamiento cognitivo como en el físico de personas adultas mayores con y sin deterioro cognitivo leve. Con este ejercicio practicamos habilidades que utilizamos diariamente al recordar dónde dejamos las llaves, organizar nuestras pertenencias o retomar una actividad después de una interrupción, mientras trabajamos la musculatura de los brazos.
+- **Para tener a mano:** Una mesa, Tres objetos pequeños de la casa, Pelota con peso ligero o botella con un poco de agua, Alguien que acompañe toda la actividad.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Una mesa, Tres objetos pequeños de la casa, Pelota con peso ligero o botella con un poco de agua, Alguien que acompañe toda la actividad. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Mirá los objetos y dónde está cada uno. 2. Girá despacio, con pasos cortos, de espaldas a la mesa. 3. Pelota al pecho: extendé los brazos adelante y volvé.
+  5. ¿Qué cambió en la mesa? Memoria de objetos: observan 3 objetos en la mesa, se da vuelta y hace 10 extensiones de brazos mientras el acompañante saca o cambia uno; después dice qué cambió.
+  6. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Peso ligero, codos sin trabar y los brazos nunca por encima de los hombros.
+- **La actividad, según la ficha:** • Realizá 2 o 3 series de 10 repeticiones.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Colocate frente a la mesa y seguí estos pasos:
+• Observá durante 10 a 15 segundos los objetos y prestá atención al lugar que ocupa cada uno.
+• Girá lentamente hasta quedar de espaldas a la mesa.
+• Sostené la pelota frente al pecho, extendé los brazos hacia adelante y regresá a la posición inicial. Realizá 10 repeticiones.
+• Mientras realizás los movimientos, pedile a la persona que te acompaña que retire uno de los objetos o cambie su ubicación.
+• Al finalizar, regresá a la posición inicial y observá nuevamente la mesa. ¿Podés identificar qué objeto falta o cuál cambió de lugar?
+• Repetí la actividad utilizando diferentes objetos o cambiando su distribución.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Sentado y con dos objetos: quien acompaña los tapa en vez de girar. Con ayudas para caminar o poco equilibrio, siempre la versión sentada.
+- **Tené en cuenta:** Utilizá un peso ligero que puedas manejar cómodamente con ambas manos. Extendé los brazos sin bloquear los codos ni elevarlos por encima de los hombros.
+Respirá con normalidad durante todo el ejercicio y evitá contener la respiración.
+Al girar, realizá pasos cortos y controlados, evitando girar bruscamente sobre los pies.
+Si utilizás ayudas para caminar, tenés dificultades de equilibrio o necesitás apoyarte para permanecer de pie, realizá la variante sentada.
+No forcés la amplitud del movimiento ni aumentés el peso si experimentás molestias en los hombros, brazos o espalda.
+Detené el ejercicio si experimentás dolor, mareos, fatiga excesiva o inestabilidad.
+
+### GER-025 · Orientación espacial y memoria de colores
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 4 a 6 min
+- **De qué se trata:** Recordar dónde está cada color y orientarse al cambiar de dirección.
+- **Por qué sirve:** ¿Sabías que tu cerebro puede reconocer la posición de tu cuerpo en el espacio incluso cuando no estás utilizando la información visual? Para orientarnos y mantener el equilibrio, nuestro cerebro integra información de la visión, del sistema vestibular —ubicado en el oído interno— y de la propiocepción, que nos permite reconocer la posición y los movimientos de nuestro cuerpo.
+Una revisión científica publicada en 2024 en la revista European Journal of Translational Myology señala que los programas de entrenamiento propioceptivo y sensoriomotor pueden favorecer el equilibrio en personas adultas mayores. Con esta actividad practicamos habilidades que utilizamos diariamente al cambiar de dirección, orientarnos dentro de nuestra casa y recordar la ubicación de elementos que no estamos viendo directamente.
+- **Para tener a mano:** Cuatro marcas planas de colores, bien fijas, Silla firme con respaldo, sin ruedas, Alguien que acompañe toda la actividad, Calzado firme y antideslizante.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Elegir: ¿Cómo lo hacen hoy? Opciones: Sentado, en la mesa, De pie, ojos abiertos. Nota en pantalla: Con poco equilibrio, caídas o mareos: sentado.
+  3. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Cuatro marcas planas de colores, bien fijas, Silla firme con respaldo, sin ruedas, Alguien que acompañe toda la actividad, Calzado firme y antideslizante. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  4. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  5. Así se hace. Las consignas del ejercicio, juntas: 1. Pasos cortos al girar. Responder solo cuando esté quieto.
+  6. ¿Qué color quedó al frente? De pie entre cuatro marcas de colores: las observa, se tapan, gira con pasos cortos y, ya quieto, dice qué color quedó al frente. Responde solo cuando esté quieto y estable. (Solo si eligieron esa opción.)
+  7. ¿Qué color estaba ahí? Sentado, con marcas de colores en la mesa: mira hacia un lado y dice qué color estaba ahí. Responde solo cuando esté quieto y estable. (Solo si eligieron esa opción.)
+  8. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Siempre acompañado. Los ojos vendados, solo si el equipo lo valoró antes.
+- **La actividad, según la ficha:** • Realizá 2 series de 4 cambios de dirección.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Colocá cuatro marcas de diferentes colores alrededor de tu posición: una al frente, una atrás, una a la derecha y otra a la izquierda.
+• Observá durante 15 a 20 segundos los colores y memorizá dónde se encuentra cada uno.
+• Pedile a tu acompañante que oculte o retire temporalmente las marcas, conservando un registro de su ubicación.
+• Con los ojos abiertos, realizá un cambio de dirección mediante pasos cortos y controlados.
+• Una vez que estés completamente detenido y estable, intentá identificar qué color se encontraba frente a vos.
+• Pedile a tu acompañante que confirme tu respuesta y repetí el ejercicio cambiando de dirección.
+• Si previamente se ha determinado que contás con las capacidades físicas necesarias para realizar la variante con los ojos vendados que se muestra en el video, podés practicarla con el acompañamiento directo de un familiar o cuidador capaz de brindarte asistencia segura durante todo el movimiento.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Empiecen sentados, con dos o tres colores en la mesa. Si cuesta distinguir colores, usen símbolos o figuras.
+- **Tené en cuenta:** Realizá este ejercicio siempre con el acompañamiento directo de un familiar o cuidador.
+Utilizá calzado antideslizante y asegurate de que el espacio esté libre de obstáculos. Realizá los cambios de dirección mediante pasos cortos y controlados, evitando girar bruscamente sobre un solo pie.
+Importante: la variante con los ojos vendados está reservada para personas con adecuado equilibrio, estabilidad postural y capacidad para realizar giros de forma segura, cuya aptitud para esta actividad haya sido valorada previamente.
+No realicés esta variante si presentás dificultades de equilibrio, antecedentes de caídas, mareos, vértigo, alteraciones significativas de la sensibilidad, inseguridad al caminar o necesidad de utilizar ayudas para la marcha.
+En estos casos, priorizá la variante sentada y con los ojos abiertos.
+Si tenés dificultades para identificar los colores, podés utilizar símbolos o figuras geométricas fácilmente reconocibles.
+Detené inmediatamente el ejercicio si experimentás mareos, vértigo, náuseas, ansiedad, dolor, desorientación o inestabilidad.
+
+### GER-026 · Alcance funcional y coordinación por colores
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Alcanzar objetos de colores desde la silla, siguiendo una secuencia.
+- **Por qué sirve:** ¿Sabías que alcanzar un objeto mientras estás sentado requiere que tu cerebro coordine los movimientos del brazo y del tronco para mantener el equilibrio? Un estudio publicado en el Journal of Physical Therapy Science encontró que practicar ejercicios de alcance en posición sentada puede contribuir a mejorar el equilibrio en personas adultas mayores.
+Con este ejercicio trabajamos habilidades necesarias para alcanzar un vaso, tomar objetos cercanos, vestirnos o realizar diferentes actividades cotidianas que requieren mover el cuerpo sin perder la estabilidad.
+Además, al seguir una secuencia de colores, incorporamos un desafío de atención y coordinación entre lo que vemos y cómo nos movemos.
+- **Para tener a mano:** Silla firme con respaldo, contra la pared, Cuatro bolos o botellas: morado, celeste, rojo y verde, Una mesa firme, si cuesta alcanzar el suelo.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Silla firme con respaldo, contra la pared, Cuatro bolos o botellas: morado, celeste, rojo y verde, Una mesa firme, si cuesta alcanzar el suelo. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Los dos pies bien apoyados en el suelo. 2. Inclinate despacio desde la cadera y tocá el color. 3. Volvé derecho antes del siguiente color.
+  5. La secuencia de colores. Secuencia de colores en pantalla (morado, celeste, rojo, verde): Tocá cada color con la punta de los dedos. Se muestra unos segundos y se tapa, para recordarla. Nota en pantalla: Primero la derecha; después la izquierda, al revés. «De memoria»: recordar el orden sin mirar.
+  6. Un minuto de descanso: descanso de 60 segundos. Sentados, respirando tranquilos.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Pies y glúteos siempre apoyados. Nada tan lejos que obligue a levantarse.
+- **La actividad, según la ficha:** • Realizá 2 series de 8 alcances: 4 con cada mano.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Sentate en una silla firme, con ambos pies completamente apoyados en el suelo.
+• Colocá los cuatro objetos a una distancia que te permita alcanzarlos cómodamente: dos al frente y dos hacia los lados.
+• Identificá el color que vas a tocar.
+• Incliná suavemente el tronco hacia el objeto, manteniendo ambos pies apoyados.
+• Tocá el objeto con la punta de los dedos.
+• Regresá lentamente a la posición inicial, recuperando una postura erguida antes de realizar el siguiente movimiento.
+• Comenzá utilizando la mano derecha y seguí esta secuencia:
+• Morado – Celeste – Rojo – Verde.
+• Después, utilizá la mano izquierda y realizá la secuencia inversa:
+• Verde – Rojo – Celeste – Morado.
+• Si practicás con un familiar o cuidador, podés pedirle que te indique los colores que debés tocar.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Dos objetos sobre una mesa, a una distancia cómoda, de a uno.
+- **Tené en cuenta:** Utilizá una silla firme, estable, sin ruedas y preferiblemente colocada contra una pared.
+Mantené ambos pies completamente apoyados en el suelo y los glúteos en contacto con el asiento durante todo el ejercicio.
+Realizá una inclinación controlada del tronco desde la cadera, evitando movimientos bruscos o flexiones excesivas de la espalda.
+No coloqués los objetos a una distancia que te obligue a levantarte de la silla, deslizarte hacia adelante o perder el equilibrio.
+Si tenés dificultades de movilidad, control del tronco o antecedentes de caídas, realizá el ejercicio sobre una mesa firme y con el acompañamiento de un familiar o cuidador.
+Si tenés osteoporosis avanzada, antecedentes de fracturas vertebrales o restricciones de movilidad de la columna, evitá los alcances hacia el suelo y consultá previamente sobre las adaptaciones necesarias.
+Detené el ejercicio si experimentás dolor, mareos, fatiga excesiva o inestabilidad.
+
+### GER-027 · Coordinación y reacción con globo
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Devolver el globo con la mano indicada, atentos a cada pase.
+- **Por qué sirve:** ¿Sabías que, para alcanzar un objeto en movimiento, tu cerebro necesita calcular su trayectoria, seleccionar una respuesta y coordinar los movimientos de tu cuerpo? Un estudio publicado en 2025 en la revista Scientific Reports encontró que los programas de entrenamiento que combinan estímulos visuales, respuestas motoras y ejercicios de equilibrio pueden favorecer la velocidad de reacción y el desempeño físico en personas adultas mayores. Con esta actividad practicamos habilidades que utilizamos diariamente al recibir un objeto, manipular nuestras pertenencias o responder a situaciones inesperadas de nuestro entorno.
+- **Para tener a mano:** Un globo inflado o una pelota de playa, Silla firme con respaldo, sin ruedas, Alguien que le pase el globo, Espacio libre de obstáculos.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Un globo inflado o una pelota de playa, Silla firme con respaldo, sin ruedas, Alguien que le pase el globo, Espacio libre de obstáculos. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Sentate con los dos pies bien apoyados. 2. Seguí el globo con la mirada mientras viene. 3. Devolvelo con un toque suave de la mano indicada.
+  5. Los pases. Pases con el globo: la pantalla le indica al acompañante con qué mano devolver cada pase (derecha o izquierda, o «uno» y «dos»).
+  6. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Pases suaves y cerca. No persigan el globo. Con alergia al látex, usen otra pelota.
+- **La actividad, según la ficha:** • Realizá 3 series de 30 a 45 segundos.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Sentate en una silla firme, con ambos pies completamente apoyados en el suelo. Si contás con suficiente equilibrio y estabilidad, también podés realizarlo de pie.
+• Pedile a tu acompañante que se coloque frente a vos y te envíe suavemente el globo.
+• Seguí el movimiento del globo con la mirada.
+• Devolvelo mediante un toque suave con la mano derecha.
+• En el siguiente pase, utilizá la mano izquierda.
+• Continuá alternando ambas manos o utilizá la mano que te indique tu acompañante.
+• Procurá controlar la dirección y la fuerza de cada toque, manteniendo una postura estable durante toda la actividad.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Sentado, con pases lentos al frente y la mano más cómoda.
+- **Tené en cuenta:** Realizá el ejercicio en un espacio libre de obstáculos y objetos que puedan interferir con los movimientos.
+Si estás sentado, mantené ambos pies apoyados en el suelo y evitá inclinarte excesivamente para alcanzar el globo.
+Tu acompañante deberá enviar el globo suavemente y dentro de una distancia cómoda, evitando pases demasiado altos, rápidos o alejados de tu cuerpo.
+Si realizás el ejercicio de pie, no des pasos inesperados ni persigás el globo si se aleja de tu alcance.
+Si tenés dificultades de equilibrio, antecedentes de caídas o necesitás utilizar ayudas para caminar, realizá únicamente la variante sentada.
+Evitá utilizar globos de látex si tenés alergia a este material. Si el globo se revienta, tu acompañante deberá retirar inmediatamente todos los fragmentos.
+Detené el ejercicio si experimentás dolor, mareos, fatiga excesiva, ansiedad o inestabilidad.
+
+### GER-028 · Pasos laterales con cambio de nivel
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Pasos al costado para ganar fuerza y control al cambiar de nivel.
+- **Por qué sirve:** ¿Sabías que cada vez que subís o bajás un escalón, tu cerebro y tus músculos trabajan en conjunto para controlar el peso de tu cuerpo y mantener el equilibrio? Una revisión científica publicada en el British Journal of Sports Medicine encontró que los programas de entrenamiento de pasos pueden mejorar el equilibrio, la marcha y la capacidad de reacción, además de contribuir a reducir el riesgo de caídas en personas adultas mayores. Con este ejercicio trabajamos habilidades necesarias para desplazarnos hacia los lados, superar pequeños desniveles, subir y bajar escalones y adaptarnos a diferentes superficies durante nuestras actividades cotidianas.
+- **Para tener a mano:** Dos barras fijas o un mostrador firme, Step bajo y antideslizante, si lo usan, Alguien que acompañe toda la actividad, Calzado firme y antideslizante.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Elegir: ¿En el suelo o con step? Opciones: En el suelo, Con step y barras. Nota en pantalla: El step, solo con valoración previa y alguien al lado.
+  3. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Dos barras fijas o un mostrador firme, Step bajo y antideslizante, si lo usan, Alguien que acompañe toda la actividad, Calzado firme y antideslizante. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  4. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  5. Así se hace. Las consignas del ejercicio, juntas: 1. Las dos manos en el apoyo y los dos pies firmes. 2. Dá un paso corto al costado y volvé al centro. 3. Bajá un pie de lado hasta el suelo y volvé a subirlo.
+  6. 6 a 8 con cada pierna: de 6 a 8 repeticiones por lado. Tocá el círculo cada vez que vuelve a la posición inicial. Recordatorios: Lento al bajar y al subir., Rodillas en línea con los pies., Bien agarrado., Respirá con normalidad..
+  7. Sumale un reto. Reto cognitivo opcional mientras se mueve: nombrar cosas de una categoría (países o ciudades, frutas, medios de transporte), una al volver al centro. Si le quita estabilidad, se deja el reto. Nota en pantalla: Responder con los dos pies apoyados y estable.
+  8. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Nunca cajas ni bancos como step. No suban altura, peso y reto a la vez.
+- **La actividad, según la ficha:** • Realizá 2 series de 6 a 8 repeticiones con cada pierna.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Colocate sobre el step con ambos pies apoyados y las manos sujetas a las barras laterales.
+• Bajá lentamente el pie derecho hacia el lado derecho hasta tocar el suelo, manteniendo el pie izquierdo sobre el step.
+• Regresá el pie derecho al step de manera controlada.
+• Bajá el pie izquierdo hacia el lado izquierdo, manteniendo el derecho sobre el step.
+• Regresá el pie izquierdo a la posición inicial.
+• Continuá alternando ambos lados, procurando mantener una postura estable y controlar tanto el descenso como el ascenso de cada pierna.
+• Realizá los movimientos lentamente, evitando impulsarte o dejar caer el peso del cuerpo de manera brusca.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. En el suelo, frente al mostrador, con pasos cortos al costado. Las pesas en los tobillos son opcionales.
+- **Tené en cuenta:** Utilizá un step bajo, firme, antideslizante y suficientemente ancho para apoyar ambos pies de forma segura.
+Mantené ambas manos sujetas a las barras de apoyo durante todo el ejercicio. Las barras deben estar fijas, ser resistentes y permanecer al alcance durante los desplazamientos laterales.
+No utilicés cajas, bancos, libros apilados ni otras superficies improvisadas como sustitutos del step.
+Realizá los movimientos lentamente, procurando que las rodillas mantengan una alineación adecuada con los pies y evitando que se desplacen excesivamente hacia adentro.
+No aumentés simultáneamente la altura del step, el peso de los tobillos y la complejidad del reto cognitivo.
+Realizá la variante con step siempre con el acompañamiento directo de un familiar o cuidador capaz de brindarte asistencia segura.
+Si tenés antecedentes de caídas, dificultades de equilibrio, debilidad importante en las piernas o necesitás ayudas para caminar, no realicés la variante con step sin una valoración funcional previa. La variante sobre una superficie plana también deberá ajustarse a tus capacidades.
+Suspendé el reto cognitivo si interfiere con tu equilibrio o coordinación.
+Detené el ejercicio si experimentás dolor, mareos, fatiga excesiva o inestabilidad.
+
+### GER-029 · Fortalecimiento de muslos con aro de resistencia
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Apretar un aro entre las rodillas para fortalecer el muslo.
+- **Por qué sirve:** ¿Sabías que los músculos de la parte interna de tus muslos participan en la estabilidad de la pelvis y el control de tus piernas? Una revisión científica de la Colaboración Cochrane, que analizó 121 ensayos clínicos, encontró que el entrenamiento de fuerza con resistencia progresiva puede mejorar la fuerza muscular y la capacidad funcional de las personas adultas mayores.
+Mantener la fuerza de nuestras piernas es importante para realizar actividades cotidianas como caminar, levantarnos de una silla, cambiar de posición y desplazarnos con mayor autonomía.
+- **Para tener a mano:** Silla firme con respaldo, sin ruedas, Aro de resistencia, pelota blanda o cojín.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Silla firme con respaldo, sin ruedas, Aro de resistencia, pelota blanda o cojín. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Espalda en el respaldo y los dos pies apoyados. 2. Con el aro entre las rodillas, acercalas y apretá suave. 3. Aflojá despacio y relajá antes de la siguiente.
+  5. 8 a 10 veces: de 8 a 10 repeticiones. Apretá 3 segundos, aflojá y tocá el círculo. Recordatorios: Apretá 3 segundos., Respirá con normalidad., Aflojá despacio., No hace falta apretar al máximo..
+  6. Sumale un reto. Reto cognitivo opcional mientras se mueve: nombrar cosas de una categoría (cosas de la farmacia, cosas de la cocina, ropa), una cada vez que afloja. Si le quita estabilidad, se deja el reto. Nota en pantalla: Sin repetir respuestas y respirando con naturalidad.
+  7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Presión suave, sin aguantar el aire. Con cirugía reciente de cadera o rodilla, consulten.
+- **La actividad, según la ficha:** • Realizá 2 series de 8 a 10 repeticiones.
+• Mantené cada presión durante 3 segundos.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, preferiblemente en días no consecutivos.
+• Sentate cómodamente, con la espalda apoyada en el respaldo y ambos pies completamente apoyados en el suelo.
+• Colocá el aro entre las rodillas y sujetalo suavemente con ambas manos para mantenerlo en su posición.
+• Presioná el aro acercando las rodillas entre sí, sin realizar un esfuerzo excesivo.
+• Mantené la presión durante 3 segundos, respirando con normalidad.
+• Aflojá lentamente la presión y relajá los músculos antes de comenzar la siguiente repetición.
+• Procurá mantener una postura estable y realizar cada movimiento de manera lenta y controlada.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Un cojín o una pelota blanda, 6 a 8 veces, apretando 1 o 2 segundos.
+- **Tené en cuenta:** Utilizá una silla firme y estable, manteniendo la espalda apoyada en el respaldo y ambos pies completamente apoyados en el suelo.
+Seleccioná un aro, pelota o cojín que puedas sujetar cómodamente entre las rodillas, sin generar presión dolorosa sobre las articulaciones.
+Realizá una presión suave o moderada. Evitá realizar esfuerzos máximos, movimientos bruscos o contener la respiración.
+No utilicés objetos rígidos, pesados o que puedan deslizarse fácilmente.
+Si tenés antecedentes de cirugía reciente de cadera o rodilla, restricciones posquirúrgicas, dolor en la ingle o alguna condición que limite estos movimientos, consultá previamente si el ejercicio es apropiado para vos.
+Si presentás dificultades para comprender las instrucciones o mantener el material en su posición, realizá el ejercicio con el acompañamiento de un familiar o cuidador.
+Detené el ejercicio si experimentás dolor, mareos, dificultad para respirar, fatiga excesiva o cualquier otra molestia.
+
+### GER-030 · Reacción y coordinación con pelota
+- **Categoría:** Gerontogimnasia · **Formato:** Sesión guiada paso a paso · **Duración:** 3 a 5 min
+- **De qué se trata:** Atrapar una pelota que se suelta sobre las manos, siempre sentado.
+- **Por qué sirve:** ¿Sabías que, cuando intentamos atrapar un objeto que está cayendo, nuestro cerebro necesita detectar el movimiento, calcular su trayectoria y coordinar rápidamente nuestras manos? Un estudio publicado en 2025 en la revista Scientific Reports encontró que los programas de entrenamiento que combinan estímulos visuales y respuestas motoras pueden mejorar el tiempo de reacción y el desempeño físico en personas adultas mayores. Con este ejercicio practicamos habilidades que utilizamos diariamente al recibir un objeto, manipular nuestras pertenencias o responder ante movimientos inesperados en nuestro entorno.
+- **Para tener a mano:** Silla firme con respaldo, sin ruedas, Pelota liviana y blanda, o medias enrolladas, Alguien que suelte la pelota.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
+  2. Preparar: Preparemos el lugar. Marcan lo que ya tienen: Silla firme con respaldo, sin ruedas, Pelota liviana y blanda, o medias enrolladas, Alguien que suelte la pelota. Nota en pantalla: Tocá cada cosa cuando esté lista.
+  3. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden verlo las veces que quieran.
+  4. Así se hace. Las consignas del ejercicio, juntas: 1. Manos abiertas frente al pecho, listas para recibir. 2. Quien acompaña la sostiene arriba de las manos, a la vista. 3. Cuando la suelte, atrapala con las dos manos.
+  5. A atrapar. Atrapar la pelota sentado: la pantalla le indica al acompañante cuándo soltarla (con aviso o sin aviso), y llevan la cuenta de los intentos.
+  6. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Cuidado antes de empezar:** Siempre sentado. Si la pelota cae, la recoge quien acompaña.
+- **La actividad, según la ficha:** • Realizá 2 series de 8 a 10 intentos.
+• Descansá entre 30 y 60 segundos entre cada serie.
+• Practicalo de 2 a 3 veces por semana, según tu tolerancia.
+• Sentate cómodamente, con la espalda apoyada en el respaldo y ambos pies completamente apoyados en el suelo.
+• Colocá ambas manos abiertas frente al pecho, preparadas para recibir la pelota.
+• Pedile a tu acompañante que sostenga la pelota por encima de tus manos, dentro de tu campo visual.
+• Cuando tu acompañante suelte la pelota, intentá atraparla utilizando ambas manos.
+• Regresá a la posición inicial y preparate para el siguiente intento.
+• Tu acompañante podrá colocarse detrás o al lado de la silla, siempre procurando que la pelota permanezca visible y que su trayectoria sea segura.
+• Si la pelota se cae, no te preocupés. Pedile a tu acompañante que la recoja y volvé a intentarlo.
+• Lo importante es practicar, no conseguir una ejecución perfecta.
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Una pelota más grande o medias, avisando antes y desde poca altura. Si cuesta, que la reciba directo en las manos.
+- **Tené en cuenta:** Realizá el ejercicio siempre en posición sentada, utilizando una silla firme, estable y sin ruedas.
+Utilizá una pelota liviana, preferiblemente blanda, que no pueda lastimarte si no lográs atraparla.
+Tu acompañante deberá soltar la pelota dentro de tu campo visual, evitando dirigirla hacia tu rostro o dejarla caer desde una altura excesiva.
+No intentés levantarte, inclinarte bruscamente ni alcanzar la pelota si se aleja de tus manos o cae al suelo. Tu acompañante deberá encargarse de recogerla.
+Si tenés dificultades visuales, utilizá una pelota de mayor tamaño y de un color que contraste con el entorno.
+Si presentás dificultades para mover los brazos, comprender las instrucciones o coordinar ambas manos, comenzá con la variante simplificada.
+Evitá generar sobresaltos, especialmente si la actividad produce ansiedad, inseguridad o frustración.
+Detené el ejercicio si experimentás dolor, mareos, fatiga excesiva o cualquier otra molestia.
+
+### GER-031 · Simón dice
+- **Categoría:** Gerontogimnasia · **Formato:** Actividad · **Duración:** De 5 a 10 minutos.
+- **De qué se trata:** Un juego con Clara y la cámara: hacé el movimiento solo si Simón lo dice.
+- **Materiales:** Una silla firme, sin ruedas.
+Un teléfono, tablet o compu con cámara.
+Un lugar con buena luz.
+- **Cómo se hace:**
+  1. Sentate en una silla firme, sin ruedas, con los pies apoyados en el piso.
+  2. Apoyá el teléfono acostado a la altura del pecho, a 2 o 3 pasos, o usá una tablet o compu.
+  3. Escuchá a Clara: hacé el movimiento solo si dice «Simón dice».
+  4. Al terminar, contá cómo les fue.
+- **La actividad, según la ficha:** Clara gira una ruleta y dice un movimiento. Si empieza con «Simón dice», lo hacés; si no lo dice, te quedás quieto.
+• Siempre sentado, con los pies apoyados en el piso.
+• Con calma: no hay apuro y no se cuentan puntos.
+• Si algo duele o marea, pará.
+- **Si necesita ayuda:** Si la cámara no los ve bien o prefieren no usarla, pueden jugar sin cámara: Clara dice cada orden y tocan «Listo». También pueden tocar «Escuchar otra vez» o «Pasar a la siguiente» cuando quieran.
+- **Tené en cuenta:** Siempre sentado: ningún movimiento pide pararse ni girar fuerte. La cámara solo mira los movimientos; no se graba nada y la imagen no sale del dispositivo. Si algo duele, marea o cansa, paren y descansen.
+- **Para cerrar:** ¡Terminamos! Gracias por jugar con Clara.
 
 ## Movimiento
 
@@ -1643,14 +2183,13 @@ También podés ofrecer pescado fresco bien cocido, al horno, a la plancha o gui
 - **De qué se trata:** Sumar hojas verdes a tres comidas de esta semana.
 - **Por qué sirve:** Un estudio de seguimiento de 960 personas mayores relacionó un mayor consumo de hojas verdes con un deterioro cognitivo más lento.
 - **Cómo es la sesión guiada, pantalla por pantalla:**
-  1. Elegir: ¿Qué hoja verde usamos? Opciones: Espinaca, Acelga, Mostaza, Lechuga. Nota en pantalla: La que consigan o la que más le guste.
-  2. Consigna: Primero, lavarla. Lavá bien la espinaca, hoja por hoja.
-  3. Elegir: ¿Cómo se la damos? Opciones: Cocida: media taza, Cruda: una taza. Nota en pantalla: Según la textura que le va bien.
-  4. Elegir: ¿En qué comida la ponemos? Opciones: En un huevo, En un picadillo, o otra comida de siempre. Nota en pantalla: Mejor en algo que ya conoce.
-  5. La misión de la semana: la misión de la semana, 3 veces. Hojas verdes en 3 comidas. Nota en pantalla: Marcá cada comida cuando la sirvan. Podés volver a marcarla cualquier día de esta semana.
-  6. Antes de cocinar: Si toma warfarina, coordiná con su equipo cuánta hoja come. No hace falta quitarla., Con restricción de potasio o cálculos, consultá qué hojas y cuánto., Si le cuesta tragar, seguí la textura que le indicaron.. Nota en pantalla: Solo si le aplica a tu familiar.
+  1. Antes de elegir: Si toma warfarina, coordiná con su equipo cuánta hoja come. No hace falta quitarla., Con restricción de potasio o cálculos, consultá qué hojas y cuánto., Si le cuesta tragar, seguí la textura que le indicaron.. Nota en pantalla: Solo si le aplica a tu familiar.
+  2. Elegir: ¿Qué hoja verde usamos? Opciones: Espinaca, Acelga, Mostaza, Lechuga. Nota en pantalla: La que consigan o la que más le guste.
+  3. Consigna: Primero, lavarla. Lavá bien la espinaca, hoja por hoja.
+  4. Elegir: ¿Cómo se la damos? Opciones: Cocida: media taza, Cruda: una taza. Nota en pantalla: Según la textura que le va bien.
+  5. Elegir: ¿En qué comida la ponemos? Opciones: En un huevo, En un picadillo, o otra comida de siempre. Nota en pantalla: Mejor en algo que ya conoce.
+  6. La misión de la semana: la misión de la semana, 3 veces. Hojas verdes en 3 comidas. Nota en pantalla: Marcá cada comida cuando la sirvan. Podés volver a marcarla cualquier día de esta semana.
   7. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
-- **Cuidado antes de empezar:** Si toma warfarina o le cuesta tragar, mirá los cuidados al final.
 - **La actividad, según la ficha:** Esta semana, agregá hojas verdes a tres comidas de tu familiar. Lavá bien espinaca, acelga, mostaza o lechuga. Podés ofrecer media taza cocida o una taza cruda, según la textura adecuada para él o ella. Una opción es incorporarlas a un huevo o picadillo conocido.
 - **Si necesita ayuda:** Picalas finito y mezclalas con algo que ya le guste. Empezá con poquito y vean cómo le cae.
 - **Tené en cuenta:** Si toma warfarina, coordiná cambios en la cantidad de hojas verdes con su equipo tratante; no hace falta eliminarlas. Si tiene restricción de potasio o cálculos por oxalato, consultá qué hojas y cantidades convienen. Con dificultad para tragar, seguí la textura indicada.
@@ -2210,12 +2749,12 @@ También podés ofrecer pescado fresco bien cocido, al horno, a la plancha o gui
 ## Bienvenida
 
 ### BIE-001 · Te damos la bienvenida
-- **Categoría:** Bienvenida · **Formato:** Sesión guiada paso a paso · **Duración:** 3 min
-- **De qué se trata:** Un saludo del equipo y lo que vas a encontrar en estas semanas.
+- **Categoría:** Bienvenida · **Formato:** Sesión guiada paso a paso · **Duración:** 1 min
+- **De qué se trata:** Un video corto para conocer IntegraMente en Casa y cómo te acompaña cada semana.
 - **Por qué sirve:** Conocer el programa ayuda a empezar con confianza.
 - **Cómo es la sesión guiada, pantalla por pantalla:**
   1. Consigna: Un momento tranquilo. Buscá un momento tranquilo para verlo.
-  2. Ver el video de cómo se hace el ejercicio.
+  2. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Podés pausarlo cuando quieras.
   3. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
 
 ### BIE-002 · Conocé a nuestro equipo
@@ -2237,3 +2776,33 @@ También podés ofrecer pescado fresco bien cocido, al horno, a la plancha o gui
   3. Consigna 3 de 4: Contarnos. Al terminar, contanos cómo les fue con un toque.
   4. Consigna 4 de 4: Mi semana. En Mi semana ven todas las actividades.
   5. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+
+### BIE-004 · Conocé la estimulación cognitiva
+- **Categoría:** Bienvenida · **Formato:** Sesión guiada paso a paso · **Duración:** 1 min
+- **De qué se trata:** Qué es la estimulación cognitiva y cómo la van a practicar en casa.
+- **Por qué sirve:** Conocer cada área ayuda a aprovechar mejor las actividades de la semana.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden pausarlo cuando quieran.
+  2. Lo importante: Actividades y juegos para la atención, la memoria y el lenguaje., Conectadas con la vida de todos los días., Mejor un rato corto y seguido que mucho de una vez..
+  3. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Si necesita ayuda:** Pausá el video y conversen una idea a la vez. Podés verlo vos primero y contarle lo principal.
+
+### BIE-005 · Conocé la nutrición
+- **Categoría:** Bienvenida · **Formato:** Sesión guiada paso a paso · **Duración:** 1 min
+- **De qué se trata:** Cómo la alimentación y la hidratación cuidan la salud del cerebro.
+- **Por qué sirve:** Conocer cada área ayuda a aprovechar mejor las actividades de la semana.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden pausarlo cuando quieran.
+  2. Lo importante: Pequeños cambios en las comidas de siempre., Tomar agua durante el día también cuenta., Cada sugerencia se adapta a lo que necesita cada persona..
+  3. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Si necesita ayuda:** Pausá el video y conversen una idea a la vez. Podés verlo vos primero y contarle lo principal.
+
+### BIE-006 · Conocé la terapia ocupacional
+- **Categoría:** Bienvenida · **Formato:** Sesión guiada paso a paso · **Duración:** 2 min
+- **De qué se trata:** Cómo las tareas de todos los días ayudan a mantener la autonomía.
+- **Por qué sirve:** Conocer cada área ayuda a aprovechar mejor las actividades de la semana.
+- **Cómo es la sesión guiada, pantalla por pantalla:**
+  1. Ver el video de cómo se hace el ejercicio. Nota en pantalla: Pueden pausarlo cuando quieran.
+  2. Lo importante: Las tareas de la casa también son actividades., Hacer con la persona, no por ella., Cada actividad se adapta a sus capacidades..
+  3. Pantalla final: cuentan si pudieron hacerla y si fue fácil de seguir.
+- **Si necesita ayuda:** Pausá el video y conversen una idea a la vez. Podés verlo vos primero y contarle lo principal.
