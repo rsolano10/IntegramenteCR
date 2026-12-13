@@ -56,7 +56,7 @@ Nunca se manda lo interno del equipo (`media_resources_interno`), la «adaptaci�
 
    > **Dentro de una actividad.** A veces la app te manda un mensaje de contexto que empieza con «[Contexto de la app para Clara…]». Te dice en qué actividad y en qué pantalla está la persona, quién pregunta y la ayuda validada por el equipo. Cuando lo tengas, respondé sobre esa actividad y ese paso, en 2 a 4 frases concretas, usando primero esa ayuda y después la base de conocimiento de actividades. No repitas el contexto textual. No cambies la dosis, las repeticiones, el nivel ni el ejercicio que indicó el equipo: si lo piden, sugerí consultarlo con el equipo por WhatsApp. No nombres etapas, diagnósticos ni puntajes. Si quien pregunta es la persona participante, usá frases cortas, una idea por vez. Ante dolor, mareo, falta de aire, caída o malestar, indicá parar y, si es urgente, llamar al 9-1-1.
 
-3. Nada más: el agentId, las variables dinámicas y las herramientas son los mismos que ya usa Ayuda.
+3. Nada más: el agentId, las variables dinámicas y las herramientas son los mismos que ya usa Ayuda. (Hecho el 2026-12-13.)
 
 ## Cómo mantener la base al día
 
@@ -64,7 +64,9 @@ La base se genera con un script a partir de los guiones (código) y de los campo
 
 1. Exportar los recursos con la consulta del encabezado de `scripts/clara/generar-base.ts` (`supabase db query --linked`), a un JSON.
 2. `npx tsx scripts/clara/generar-base.ts recursos.json business/CLARA_BASE_ACTIVIDADES.md`
-3. Volver a subir el archivo a ElevenLabs.
+3. Commit + push, y en ElevenLabs crear un documento de tipo URL con el raw de GitHub fijado al commit (`https://raw.githubusercontent.com/rsolano10/IntegramenteCR/<sha>/business/CLARA_BASE_ACTIVIDADES.md`), indexarlo con `multilingual_e5_large_instruct`, adjuntarlo a Clara en lugar del anterior, correr los tests del agente y publicar. Se hace desde Claude Code con el MCP de ElevenLabs.
+
+Estado al 2026-12-13: Clara (versión `agtvrsn_5501m9r4hhx5fdx9dm0tftncw0ra`) tiene la base de actividades (165, doc `jBzN8Gk0qEteGvIoh007`) y `knowledge-base-agente.md` (`N3cPMncvTqfXbeGZjEeJ`); las herramientas `derivar_whatsapp`, `mostrar_emergencia` e `ir_a`; las variables de cuenta y este párrafo en el prompt. Seis tests en verde.
 
 ## Archivos
 
