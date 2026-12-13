@@ -9,12 +9,15 @@ export interface CategoriaCuestionario {
   tinta: string; // color del ícono sobre ese fondo
   linea: string;
   titulo?: string; // título más claro que el nombre corto del módulo
+  // Sin pantalla de presentación: la parte abre directo con su primera
+  // pregunta (la de Diagnóstico ya es una pregunta Sí / No / No lo sé).
+  sinIntro?: boolean;
 }
 
 export const categorias: Record<string, CategoriaCuestionario> = {
   "Conozcamos a la persona": { icono: "persona", color: "#6a969c", tinta: "#ffffff", linea: "Quién es y cómo es su día a día." },
   "Salud general": { icono: "corazon", color: "#e8b5a1", tinta: "#1f3338", linea: "Antecedentes de salud y cambios recientes." },
-  Diagnóstico: { icono: "estetoscopio", color: "#3f6a70", tinta: "#ffffff", titulo: "Diagnóstico y seguimiento", linea: "Si ya hay un diagnóstico, desde cuándo y quién da seguimiento." },
+  Diagnóstico: { icono: "estetoscopio", color: "#3f6a70", tinta: "#ffffff", titulo: "Diagnóstico y seguimiento", linea: "Si ya hay un diagnóstico, desde cuándo y quién da seguimiento.", sinIntro: true },
   "Cognición y comunicación": { icono: "cerebro", color: "#6a969c", tinta: "#ffffff", linea: "Memoria, atención y comunicación en lo cotidiano." },
   "Ánimo y descanso": { icono: "luna", color: "#ebe6ce", tinta: "#3f6a70", linea: "Cómo se ha sentido y cómo descansa." },
   "Cambios en la conducta": { icono: "brujula", color: "#f4d096", tinta: "#1f3338", linea: "Cambios de conducta que hayan notado." },

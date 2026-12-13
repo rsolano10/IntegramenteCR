@@ -273,7 +273,7 @@ export function OnboardingStep() {
   const entraACategoria =
     !!question && question.type !== "info" && !!modulo && modulo !== moduloAnterior && applicable[idx - 1]?.type !== "info" && !editando && !assistedPatientId;
   const [introCerrada, setIntroCerrada] = useState<string | null>(null);
-  const mostrarIntro = entraACategoria && introCerrada !== stepId && !introsVistas().has(modulo!);
+  const mostrarIntro = entraACategoria && !categoriaDe(modulo).sinIntro && introCerrada !== stepId && !introsVistas().has(modulo!);
 
   // Guardado automático en el servidor (onboarding_borradores): retoma en
   // otro dispositivo o si el navegador borró los datos.
