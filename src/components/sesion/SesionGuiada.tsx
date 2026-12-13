@@ -46,6 +46,7 @@ function SesionGuiadaInterna({
   rutaEmergencia,
   inicio = -1,
   conClara = true,
+  guardaProgreso = true,
 }: {
   guion: Guion;
   datos: DatosSesion;
@@ -66,6 +67,9 @@ function SesionGuiadaInterna({
   inicio?: number;
   // Sin cuenta (el ejemplo del home) no hay Clara: necesita la sesión.
   conClara?: boolean;
+  // Una actividad suelta (extra) no tiene dónde guardar el avance: al salir
+  // a mitad de camino se pide confirmación.
+  guardaProgreso?: boolean;
 }) {
   const large = size === "large";
   const [idx, setIdx] = useState(inicio); // -1: portada
@@ -75,12 +79,12 @@ function SesionGuiadaInterna({
   const [preguntarFacil] = useState(() => Math.random() < 0.25);
   const veces = escenaMision?.tipo === "mision" ? escenaMision.veces : 0;
   const [marcas, setMarcas] = useState<boolean[]>(() => Array.from({ length: veces }, (_, i) => !!progreso?.mision?.marcas[i]));
-  const [panel, setPanelEstado] = useState<null | "ayuda" | "parar">(null);
+  const [panel, setPanelEstado] = useState<null | "ayuda" | "parar" | "salir">(null);
   const [paradaAntes, setParadaAntes] = useState(false);
   // Medición: hasta dónde llegó, cuántas veces pidió ayuda o paró, y el tiempo.
   const medida = useRef({ desde: Date.now(), maxIdx: inicio, ayuda: 0, parar: 0 });
-  const setPanel = (p: null | "ayuda" | "parar") => {
-    if (p) medida.current[p]++;
+  const setPanel = (p: null | "ayuda" | "parar" | "salir") => {
+    if (p === "ayuda" || p === "parar") medida.current[p]++;
     setPanelEstado(p);
   };
   // Leer cada pantalla en voz alta (preferencia de este dispositivo).
@@ -176,10 +180,15 @@ function SesionGuiadaInterna({
     };
   };
 
-  // Al salir a mitad de camino, queda guardado hasta dónde llegaron.
-  const salir = () => {
+  // Al salir a mitad de camino, queda guardado hasta dónde llegaron. Si no
+  // se puede guardar (una actividad extra) y ya avanzaron, se confirma antes.
+  const salirYa = () => {
     if (idx >= 0) onProgreso?.(armarProgreso(respuestas, marcas, { uso: usoActual(false) }));
     onSalir();
+  };
+  const salir = () => {
+    if (!guardaProgreso && idx >= 1) setPanel("salir");
+    else salirYa();
   };
 
   // «Ayuda»: los consejos cortos del guion y la ayuda validada de la ficha.
@@ -209,10 +218,6 @@ function SesionGuiadaInterna({
     abrirParar: () => setPanel("parar"),
     repetida,
     saltarAlTrabajo: repetida && guion.ejercicio && primerTrabajo > idx ? () => setIdx(primerTrabajo) : null,
-    irAlCierre: () => {
-      setParadaAntes(true);
-      setIdx(escenas.length - 1);
-    },
     terminar: async (reg) => {
       try {
         if (!paradaAntes) localStorage.setItem(claveHecha, new Date().toISOString());
@@ -392,7 +397,7 @@ function SesionGuiadaInterna({
               }}
               className="min-h-[54px] rounded-full border-0 bg-verde-profundo text-white font-semibold text-[17px] cursor-pointer hover:bg-tinta"
             >
-              Terminar por hoy
+              Terminar la actividad
             </button>
             <button
               type="button"
@@ -400,6 +405,30 @@ function SesionGuiadaInterna({
               className="min-h-[54px] rounded-full border-[1.5px] border-borde bg-white text-tinta font-semibold text-[17px] cursor-pointer hover:border-verde-serenidad"
             >
               Ya pasó, seguir
+            </button>
+          </div>
+        </Hoja>
+      )}
+      {panel === "salir" && (
+        <Hoja titulo="¿Salir de la actividad?" onClose={() => setPanel(null)}>
+          <p className="m-0 text-[17px] leading-relaxed text-tinta">Esta actividad no guarda el avance: si salís ahora, la próxima vez empieza desde el principio.</p>
+          <div className="mt-5 grid gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setPanel(null);
+                salirYa();
+              }}
+              className="min-h-[54px] rounded-full border-0 bg-verde-profundo text-white font-semibold text-[17px] cursor-pointer hover:bg-tinta"
+            >
+              Salir de la actividad
+            </button>
+            <button
+              type="button"
+              onClick={() => setPanel(null)}
+              className="min-h-[54px] rounded-full border-[1.5px] border-borde bg-white text-tinta font-semibold text-[17px] cursor-pointer hover:border-verde-serenidad"
+            >
+              Seguir con la actividad
             </button>
           </div>
         </Hoja>

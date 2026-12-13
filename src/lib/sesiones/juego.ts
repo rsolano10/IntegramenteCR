@@ -10,7 +10,7 @@ export function guionDeJuego(t: { codigo?: string | null; intro?: string | null;
     frase: t.intro ?? t.detalle ?? "Un juego en pantalla, ejercicio por ejercicio.",
     icono: "estrella",
     etiquetas: [],
-    ayuda: ["Lean juntos la consigna. Después de dos intentos aparece «Pista».", "No hay apuro: se puede terminar por hoy cuando quieran."],
+    ayuda: ["Lean juntos la consigna. Después de dos intentos aparece «Pista».", "No hay apuro: se puede parar en cualquier momento."],
     escenas: [{ tipo: "juego" }, { tipo: "cierre", texto: "Jugar también es pensar." }],
   };
 }

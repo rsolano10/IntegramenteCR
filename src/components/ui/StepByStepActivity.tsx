@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { avisoBreve } from "../../lib/avisoBreve";
 import { esMovimiento } from "../../lib/movimiento/simon/def";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { useVolver } from "../../lib/useVolver";
+import { tableroDe } from "../../lib/useVolver";
 import { useParaMi } from "../../lib/useParaMi";
 import { usePlanActual, useMarkRegistro, useGuardarProgreso } from "../../lib/usePlan";
 import { ErrorDeCarga } from "./ErrorDeCarga";
@@ -51,10 +51,16 @@ export function StepByStepActivity({
   tarea?: PlanTask | null;
 }) {
   const navigate = useNavigate();
-  const desdeTablero = !!(useLocation().state as { desdeTablero?: boolean } | null)?.desdeTablero;
-  // Cerrar (×) vuelve a la pantalla de la que se vino: la actividad, Hoy o
-  // Mi semana. Al terminar de registrar, a la lista (backTo).
-  const volver = useVolver(backTo);
+  const { pathname, state } = useLocation();
+  const desdeTablero = !!(state as { desdeTablero?: boolean } | null)?.desdeTablero;
+  // Al terminar de registrar, a la lista (backTo).
+  // La X vuelve siempre a la pantalla desde la que se abrió la actividad
+  // (su tablero o la tarjeta de Hoy: esas entradas marcan `desdeTablero`).
+  // Si se llegó directo (un aviso, WhatsApp), va al tablero de la actividad.
+  const volver = () => {
+    if (desdeTablero && ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0) navigate(-1);
+    else navigate(tableroDe(pathname, backTo), { replace: true });
+  };
   const { days, estado: estadoPlan, reintentar, paciente: myPatient } = usePlanActual();
   const { data: perfil } = usePerfilRecursos();
   const markRegistro = useMarkRegistro(myPatient?.id);
@@ -89,8 +95,8 @@ export function StepByStepActivity({
         <button
           type="button"
           onClick={volver}
-          aria-label="Cerrar"
-          className="w-10 h-10 inline-flex items-center justify-center rounded-full text-tinta-tenue hover:bg-campo cursor-pointer border-none bg-transparent"
+          aria-label="Salir de la actividad"
+          className="w-11 h-11 inline-flex items-center justify-center rounded-full text-tinta-tenue hover:bg-campo cursor-pointer border-none bg-transparent"
         >
           <svg width="20" height="20" viewBox="0 0 18 18" fill="none" aria-hidden="true">
             <path d="M3.5 3.5l11 11M14.5 3.5l-11 11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -146,6 +152,7 @@ export function StepByStepActivity({
         singular={paraMi}
         progreso={task.progreso}
         onProgreso={guardar}
+        guardaProgreso={!tarea}
         onSalir={volver}
         registro={registra}
         onTerminar={async (p, reg) => {

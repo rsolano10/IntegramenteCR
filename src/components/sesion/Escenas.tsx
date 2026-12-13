@@ -1683,7 +1683,7 @@ export function VistaEscena({ e }: { e: Escena }) {
 const JuegoInteractivo = lazy(() => import("../actividades/interactivas/Marco"));
 
 function EscenaJuego() {
-  const { datos, large, responder, irAlCierre } = useSesion();
+  const { datos, large, responder } = useSesion();
   const [terminado, setTerminado] = useState(false);
   const extras = datos.extras?.modo === "interactiva" ? (datos.extras as unknown as ExtrasInteractiva) : null;
   return (
@@ -1698,7 +1698,6 @@ function EscenaJuego() {
                 onTerminado: () => setTerminado(true),
                 onReiniciar: () => setTerminado(false),
                 onDificultad: (d) => responder("_dificultad", d ?? ""),
-                onTerminarPorHoy: irAlCierre,
               }}
             />
           </Suspense>

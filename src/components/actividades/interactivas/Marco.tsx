@@ -15,8 +15,9 @@ import { Letrero, Rotulo, RuedaProgreso } from "../pueblo/Ornamento";
 // (para lectores: «Ejercicio 2 de 5»); la consigna en un letrero de
 // madera dentro de la escena, donde también se escriben los mensajes un
 // rato (y en una región aria-live para lectores);
-// «Ver una pista» tras 2 intentos en el mismo paso; «Terminar por hoy»
-// siempre a mano; cierre con el momento final del lugar, sin resumen de
+// «Ver una pista» tras 2 intentos en el mismo paso; suelto (fuera de una
+// sesión), «Terminar el juego» siempre a mano; en la sesión, la única
+// salida es la X de arriba; cierre con el momento final del lugar, sin resumen de
 // desempeño. Si la pantalla da un registro (actividad de hoy sin
 // registrar), el cierre pregunta «¿Cómo le resultó?» y «¿Lo pudieron
 // hacer?» y lo guarda; si no, no guarda nada.
@@ -80,12 +81,11 @@ const Cargando = () => <div className="min-h-[280px] rounded-[20px] bg-beige-ser
 
 // Dentro de la sesión guiada: el juego arranca directo (la portada y
 // «Empezar» son los de la sesión), avisa cuando terminó para habilitar
-// «Siguiente», y «Terminar por hoy» lleva al cierre de la sesión.
+// «Siguiente». Para salir, la X de la sesión (un solo control de salida).
 export interface EnSesion {
   onTerminado: () => void;
   onReiniciar: () => void;
   onDificultad: (d: Dificultad | null) => void;
-  onTerminarPorHoy: () => void;
 }
 
 export default function ActividadInteractiva({ extras, size = "compact", enSesion }: { extras: ExtrasInteractiva; size?: "compact" | "large"; enSesion?: EnSesion }) {
@@ -175,10 +175,6 @@ export default function ActividadInteractiva({ extras, size = "compact", enSesio
   function terminarJuego() {
     setFase("cierre");
     enSesion?.onTerminado();
-  }
-  function terminarPorHoy() {
-    if (enSesion) enSesion.onTerminarPorHoy();
-    else setFase("cierre");
   }
   function siguiente() {
     if (ultimo) return terminarJuego();
@@ -339,11 +335,12 @@ export default function ActividadInteractiva({ extras, size = "compact", enSesio
           )}
         </div>
 
-        {/* Fuera del cuadro, solo «Terminar por hoy» y la pantalla completa. */}
+        {/* Fuera del cuadro, la pantalla completa y, suelto, «Terminar el
+            juego». En la sesión no: la X de arriba es la única salida. */}
         <div className="flex items-center justify-between gap-2 px-1">
-          {fase === "juego" ? (
-            <Boton variante="texto" large={large} onClick={terminarPorHoy} icono={<IconoSalir />} className="-ml-3">
-              Terminar por hoy
+          {fase === "juego" && !enSesion ? (
+            <Boton variante="texto" large={large} onClick={terminarJuego} icono={<IconoSalir />} className="-ml-3">
+              Terminar el juego
             </Boton>
           ) : (
             <span />

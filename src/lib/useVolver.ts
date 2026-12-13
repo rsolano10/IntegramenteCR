@@ -18,3 +18,11 @@ export function useVolver(respaldo: string) {
 export function origenDeActividad(pathname: string): { ruta: string; nombre: string } {
   return pathname.startsWith("/app/plan") ? { ruta: "/app/plan", nombre: "Mi semana" } : { ruta: "/app/hoy", nombre: "Hoy" };
 }
+
+// El tablero de una actividad a partir de la ruta de su sesión
+// (…/actividad/:id/pasos o …/extras/:id/pasos → sin «/pasos»). Si la ruta
+// no es de una sesión, `respaldo`.
+export function tableroDe(pathname: string, respaldo: string): string {
+  const m = pathname.match(/^(.*\/(?:actividad|extras)\/[^/]+)\/pasos\/?$/);
+  return m ? m[1] : respaldo;
+}

@@ -54,8 +54,6 @@ export interface CtxSesion {
   anterior: (() => void) | null;
   abrirAyuda: (() => void) | null;
   abrirParar: () => void;
-  // Terminar por hoy: directo al cierre (como «Parar»).
-  irAlCierre: () => void;
   // Ya la hicieron antes: saltar preparar, video y consignas.
   repetida: boolean;
   saltarAlTrabajo: (() => void) | null;

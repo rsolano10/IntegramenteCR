@@ -7,7 +7,7 @@ import { foco, type Control } from "./comun";
 // - primario: la acción que avanza (Listo, Siguiente, Empezar). Sólido, con
 //   sombra corta de papel; ocupa el ancho disponible en la barra.
 // - secundario: una acción de apoyo (Vaciar, Ver una pista). Contorno.
-// - texto: salidas y opciones (Terminar por hoy, Pantalla completa). Sin
+// - texto: salidas y opciones (Terminar el juego, Pantalla completa). Sin
 //   caja, con ícono; no compite con la acción principal.
 export function Boton({
   children,
