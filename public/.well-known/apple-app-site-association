@@ -4,7 +4,9 @@
       {
         "appIDs": ["49ZS3YHPTR.com.integramentecr.app"],
         "components": [
-          { "/": "/app/*", "comment": "La app: Hoy, Mi semana, actividades. El resumen para el médico (/resumen) y los enlaces de contraseña siguen en el navegador." }
+          { "/": "/app/*", "comment": "La app: Hoy, Mi semana, actividades. El resumen para el médico (/resumen) y la nueva contraseña siguen en el navegador." },
+          { "/": "/confirmar-correo*", "comment": "Confirmar el correo: quien se registró sigue en la app." },
+          { "/": "/completar-cuenta", "comment": "Invitación: crear la cuenta en la app." }
         ]
       }
     ]

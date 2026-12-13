@@ -1,4 +1,4 @@
-import { origenPublico } from "./plataforma";
+import { esNativa, origenPublico } from "./plataforma";
 // Supabase returns the same shape (an AuthError with a message, and on
 // recent versions a `code`) for "wrong password" and "email not confirmed" —
 // callers need to tell them apart to show the right recovery action.
@@ -19,8 +19,12 @@ export function emailIssue(email: string): string | null {
 
 // Where the signup confirmation link lands — ConfirmarCorreo.tsx verifies
 // the token and signs the person in directly, no second login form.
+// Desde la app instalable, el enlace lleva «/app» al final: si el teléfono lo
+// abre en el navegador en vez de en la app, la página ofrece volver a ella
+// (ver ConfirmarCorreo). Con la app instalada, Android y iPhone lo abren
+// directo en la app (App Links / enlaces universales).
 export function confirmEmailRedirect(): string {
-  return `${origenPublico()}/confirmar-correo`;
+  return `${origenPublico()}/confirmar-correo${esNativa ? "/app" : ""}`;
 }
 
 // Remembered so the "enlace vencido" screen can resend without asking for

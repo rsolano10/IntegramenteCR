@@ -18,13 +18,18 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Enlaces del sitio que abren la app (correos, WhatsApp): solo
-                 /app/...; Android lo verifica con /.well-known/assetlinks.json. -->
+            <!-- Enlaces del sitio que abren la app (correos, WhatsApp): /app/...,
+                 la confirmación del correo y la invitación (así quien se
+                 registra en la app sigue en la app); Android lo verifica con
+                 /.well-known/assetlinks.json. La nueva contraseña sigue en el
+                 navegador. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="test.integramentecr.com" android:pathPrefix="/app/" />
+                <data android:pathPrefix="/confirmar-correo" />
+                <data android:path="/completar-cuenta" />
             </intent-filter>
         </activity>
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useSession } from "../lib/useSession";
+import { esNativa } from "../lib/plataforma";
 import { useEmailLinkVerification } from "../lib/useEmailLinkVerification";
 import { authErrorMessage, confirmEmailRedirect, emailIssue, PENDING_SIGNUP_EMAIL_KEY } from "../lib/authErrors";
 import { AuthCard } from "../components/auth/AuthCard";
@@ -15,7 +16,44 @@ import { FormField } from "../components/ui/FormField";
 // sends a brand-new account straight into the questionnaire (Fase 1.6: sin
 // pantallas intermedias; el consentimiento está en la primera pantalla del
 // cuestionario).
-export function ConfirmarCorreo() {
+// La cuenta se creó en la app, pero el teléfono abrió el enlace en el
+// navegador (por ejemplo, el navegador interno del correo). En Android se
+// ofrece volver a la app con el mismo enlace, sin gastarlo acá: el enlace
+// sirve una sola vez. Si la app no está, Android vuelve a esta página y
+// sigue en el navegador.
+const ANDROID_APP = "integramente.en.casa";
+function enlaceALaApp(): string {
+  const { host, pathname, search } = window.location;
+  const volver = new URL(window.location.href);
+  volver.searchParams.set("navegador", "1");
+  return `intent://${host}${pathname}${search}#Intent;scheme=https;package=${ANDROID_APP};S.browser_fallback_url=${encodeURIComponent(volver.toString())};end`;
+}
+
+export function ConfirmarCorreo({ desdeApp = false }: { desdeApp?: boolean }) {
+  const [enNavegador, setEnNavegador] = useState(() => new URLSearchParams(window.location.search).has("navegador"));
+  const enAndroidWeb = !esNativa && /Android/i.test(navigator.userAgent);
+  if (desdeApp && enAndroidWeb && !enNavegador && new URLSearchParams(window.location.search).has("token_hash")) {
+    return (
+      <AuthCard>
+        <h1 className="font-serif font-normal text-[28px] leading-tight m-0 mb-3">Seguí en la app</h1>
+        <p className="text-base leading-relaxed text-tinta-suave m-0 mb-6">
+          Creaste tu cuenta en la app IntegraMente. Abrila para confirmar tu correo y seguir donde quedaste.
+        </p>
+        <div className="grid gap-3">
+          <Button variant="principal" fullWidth onClick={() => window.location.assign(enlaceALaApp())}>
+            Abrir la app
+          </Button>
+          <Button variant="secondary" fullWidth onClick={() => setEnNavegador(true)}>
+            Seguir en el navegador
+          </Button>
+        </div>
+      </AuthCard>
+    );
+  }
+  return <Confirmando />;
+}
+
+function Confirmando() {
   const navigate = useNavigate();
   const link = useEmailLinkVerification();
   const session = useSession();

@@ -76,6 +76,7 @@ export function App() {
       <Route path="/restablecer-contrasena" element={<ResetPassword />} />
       <Route path="/completar-cuenta" element={<CompletarCuenta />} />
       <Route path="/confirmar-correo" element={<ConfirmarCorreo />} />
+      <Route path="/confirmar-correo/app" element={<ConfirmarCorreo desdeApp />} />
       {/* La vieja pantalla de "checkout" por plan era un registro falso —
           los programas se eligen dentro de la app, al final del cuestionario. */}
       <Route path="/planes/*" element={<Navigate to="/ingresar?mode=register" replace />} />
