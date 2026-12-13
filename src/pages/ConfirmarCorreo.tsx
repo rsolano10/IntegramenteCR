@@ -120,7 +120,7 @@ function EnlaceInvalido({ expired }: { expired: boolean }) {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          onBlur={() => setTouched(true)}
+          onBlur={() => email.trim() && setTouched(true)}
           error={touched ? (emailError ?? undefined) : undefined}
           placeholder="nombre@correo.com"
         />

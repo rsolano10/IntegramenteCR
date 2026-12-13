@@ -215,7 +215,9 @@ export function AccountMenu({
           {initials}
         </span>
         {etiqueta ? (
-          <span className="hidden md:block text-base font-semibold text-tinta">{etiqueta}</span>
+          // El primer nombre siempre a la vista, también en el celular: el
+          // recorrido lo presenta como «el menú con tu nombre».
+          <span className="block max-w-[7.5rem] truncate text-base font-semibold text-tinta">{etiqueta}</span>
         ) : (
           <span className="hidden sm:block text-left leading-tight">
             <span className="block text-base font-semibold text-tinta">{name}</span>

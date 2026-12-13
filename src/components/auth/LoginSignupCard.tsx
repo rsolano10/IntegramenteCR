@@ -55,14 +55,17 @@ export function LoginSignupCard({
   function switchMode(next: "login" | "register") {
     setMode(next);
     onModo?.(next);
+    // Al cambiar de pestaña, los campos vuelven a estar sin tocar.
+    setTouched({});
     setAuthError("");
     setSignupSent(false);
     setUnconfirmed(false);
     setResendMsg("");
   }
 
-  // Errors only show once a field has been left (or on submit) — nobody
-  // wants to be told their email is invalid while still typing it. The
+  // Errors only show once a field has been left with something written in
+  // it (or on submit) — nobody wants to be told their email is invalid while
+  // still typing it, nor that it's missing before writing anything. The
   // password checklist is the exception: it's guidance, not an error, so it
   // updates live from the first keystroke.
   const [touched, setTouched] = useState<{ nombre?: boolean; email?: boolean; password?: boolean }>({});
@@ -235,7 +238,7 @@ export function LoginSignupCard({
                 autoComplete="name"
                 value={nombre}
                 onChange={setNombre}
-                onBlur={() => setTouched((t) => ({ ...t, nombre: true }))}
+                onBlur={() => nombre.trim() && setTouched((t) => ({ ...t, nombre: true }))}
                 error={touched.nombre ? nombreError : null}
                 placeholder="Nombre y apellido"
               />
@@ -247,7 +250,7 @@ export function LoginSignupCard({
               autoComplete="email"
               value={email}
               onChange={setEmail}
-              onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+              onBlur={() => email.trim() && setTouched((t) => ({ ...t, email: true }))}
               error={touched.email ? emailError : null}
               placeholder="nombre@correo.com"
             />
@@ -258,7 +261,7 @@ export function LoginSignupCard({
                 <PasswordInput
                   value={password}
                   onChange={setPassword}
-                  onBlur={() => setTouched((t) => ({ ...t, password: true }))}
+                  onBlur={() => password.trim() && setTouched((t) => ({ ...t, password: true }))}
                   onEnter={submit}
                   autoComplete={isRegister ? "new-password" : "current-password"}
                   invalid={!isRegister && !!touched.password && !!passwordError}
