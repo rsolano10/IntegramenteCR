@@ -13,7 +13,7 @@ import { moduloLabelFamilia, moduloTheme, type ResourceModulo } from "../../lib/
 import { calcularResumen, titularSemana, DIAS_SEMANA, type TareaResumen } from "../../lib/resumenSemana";
 import { BotonVolver } from "../../components/ui/BotonVolver";
 import { Cargando } from "../../components/ui/Cargando";
-import { actividadesHechas, rangoSemana } from "../../lib/planWeek";
+import { actividadesHechas, rangoSemana, semanaTerminada } from "../../lib/planWeek";
 
 const animo: Record<string, { texto: string; frase: string; fondo: string; tinta: string }> = {
   better: { texto: "Mejor", frase: "El ánimo estuvo mejor esta semana. ¡Qué lindo!", fondo: "#e3efe3", tinta: "#4c7a4c" },
@@ -64,7 +64,9 @@ export function Resumen() {
   if (isLoading) return <Cargando />;
 
   const r = calcularResumen(tareas ?? []);
-  const { titulo, frase } = titularSemana(r.pct);
+  // La semana en curso también tiene su resumen (lo hecho hasta hoy).
+  const enCurso = !!planMeta?.publish_at && !semanaTerminada(planMeta.publish_at);
+  const { titulo, frase } = titularSemana(r.logradas, r.total, enCurso);
   const favorita = planMeta?.review_favorita ?? routerState.favorita;
   const preocupacion = planMeta?.review_preocupacion ?? routerState.preocupacion;
   const mood = planMeta?.week_mood ? animo[planMeta.week_mood] : null;
@@ -87,12 +89,14 @@ export function Resumen() {
         <img src="/marca/isotipo.png" alt="" aria-hidden="true" className="absolute -left-12 -bottom-12 w-40 opacity-[0.08] -rotate-12 select-none" />
         {r.pct >= 0.3 && <Petalos />}
         <p className="relative m-0 text-[14px] tracking-[0.16em] uppercase font-semibold text-[#e6f0f0]">
-          {semana ? `Tu semana · ${semana}` : "Tu semana"}
+          {enCurso ? "Tu semana hasta hoy" : semana ? `Tu semana · ${semana}` : "Tu semana"}
         </p>
         <AnilloLogro logradas={r.logradas} total={r.total} />
         <h1 className="relative m-0 mt-5 font-serif font-normal text-[32px] sm:text-[38px] leading-tight text-white">{titulo}</h1>
         <p className="relative m-0 mt-2 mx-auto max-w-[24em] text-[16px] leading-relaxed text-white/85">
-          {r.total
+          {r.total && r.logradas === 0
+            ? frase
+            : r.total
             ? `${esPropia ? "Hiciste" : nombre ? `${nombre} hizo` : "Hicieron"} ${r.logradas} de ${r.total} ${r.total === 1 ? "actividad" : "actividades"}. ${frase}`
             : "Esta semana no tuvo actividades registradas."}
         </p>
@@ -108,10 +112,9 @@ export function Resumen() {
               ))}
             </span>
           </Dato>
-          <Dato valor={`${r.racha}`} etiqueta={r.racha === 1 ? "día de racha" : "días seguidos"} fondo="#fbf1dc" tinta="#8a6a2a">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="mx-auto mt-1.5">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" />
+          <Dato valor={`${r.hechas}`} etiqueta={r.hechas === 1 ? "completa" : "completas"} fondo="#fbf1dc" tinta="#8a6a2a">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mx-auto mt-1.5">
+              <path d="M5 12.5l4.2 4.2L19 7" />
             </svg>
           </Dato>
           <Dato valor={`${r.conAyuda}`} etiqueta="en parte" fondo="#f5f9f9" tinta="#3f6a70">
@@ -185,7 +188,11 @@ export function Resumen() {
       ) : (
         <p className="m-0 flex items-center gap-3 rounded-[20px] bg-verde-tenue border border-borde-suave px-4 py-3.5 text-base leading-relaxed text-tinta-suave">
           <img src="/marca/isotipo.png" alt="" aria-hidden="true" className="w-7 h-auto shrink-0" />
-          {planMeta?.reviewed_at ? "Tu equipo ya revisó esta semana." : "Tu equipo está mirando esta semana para preparar la próxima. Pronto vas a tener su mensaje acá."}
+          {planMeta?.reviewed_at
+            ? "Tu equipo ya revisó esta semana."
+            : enCurso
+              ? "Cuando termine la semana, tu equipo la revisa y te deja su mensaje acá."
+              : "Tu equipo está mirando esta semana para preparar la próxima. Pronto vas a tener su mensaje acá."}
         </p>
       )}
 

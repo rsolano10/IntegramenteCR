@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { usePendingReviews, usePlanActual } from "../../lib/usePlan";
 import { weekDays } from "../../lib/planWeek";
 import type { PlanDay } from "../../lib/mockData";
@@ -39,15 +39,19 @@ export function Plan() {
       {/* Primero siempre la semana actual (o el mensaje de que se está
           preparando); el aviso de evaluar la anterior va después. */}
       {sinSemanaActual ? (
-        <p className="m-0 rounded-[22px] border border-borde bg-white px-5 py-4 text-base leading-relaxed text-tinta">
-          <strong className="font-semibold">Estamos preparando la próxima semana.</strong> El equipo está armando las actividades{nombre ? ` de ${nombre}` : ""}. Te avisamos cuando estén listas.
-        </p>
+        <div className="grid gap-3">
+          <p className="m-0 rounded-[22px] border border-borde bg-white px-5 py-4 text-base leading-relaxed text-tinta">
+            <strong className="font-semibold">Estamos preparando la próxima semana.</strong> El equipo está armando las actividades{nombre ? ` de ${nombre}` : ""}. Te avisamos cuando estén listas.
+          </p>
+          {/* Mientras tanto, la semana que terminó sigue a mano. */}
+          {planMeta?.id && <EnlaceResumen planId={planMeta.id} texto="Ver el resumen de la semana pasada" />}
+        </div>
       ) : !plan || plan.length === 0 ? (
         <p className="m-0 text-base text-tinta-tenue">Todavía no hay un plan asignado.</p>
       ) : (
         // Toda actividad se abre en su pantalla (la misma que desde Hoy);
         // «Volver» regresa a Mi semana.
-        <EstaSemana plan={plan} publishAt={planMeta?.publish_at ?? null} />
+        <EstaSemana plan={plan} publishAt={planMeta?.publish_at ?? null} planId={planMeta?.id ?? null} />
       )}
 
       {aviso}
@@ -62,7 +66,7 @@ export function Plan() {
 // La semana como línea de tiempo: encabezado con el avance, y cada día con
 // su fecha "de calendario" a la izquierda — hoy resaltado, días pasados más
 // tenues — y sus actividades a la derecha.
-function EstaSemana({ plan, publishAt }: { plan: PlanDay[]; publishAt: string | null }) {
+function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: string | null; planId: string | null }) {
   const fechas = new Map((publishAt ? weekDays(new Date(publishAt)) : []).map((d) => [d.dia, d.date]));
   const todas = plan.flatMap((d) => d.tasks);
   const hechas = contarHechas(todas);
@@ -85,6 +89,8 @@ function EstaSemana({ plan, publishAt }: { plan: PlanDay[]; publishAt: string | 
           titulo={rango}
           detalle={`${todas.length} ${todas.length === 1 ? "actividad" : "actividades"} · ${dias.length} ${dias.length === 1 ? "día" : "días"}`}
         />
+        {/* El resumen de la semana, siempre a mano (no solo tras evaluarla). */}
+        {planId && <EnlaceResumen planId={planId} texto="Ver el resumen de la semana" className="mt-3" />}
       </div>
 
       {/* Celular: los días de la semana en una tira, para saltar a uno. */}
@@ -154,6 +160,17 @@ function EstaSemana({ plan, publishAt }: { plan: PlanDay[]; publishAt: string | 
         })}
       </ol>
     </section>
+  );
+}
+
+function EnlaceResumen({ planId, texto, className = "" }: { planId: string; texto: string; className?: string }) {
+  return (
+    <Link
+      to={`/app/resumen?plan=${planId}`}
+      className={`flex items-center justify-between gap-2 min-h-12 rounded-2xl border-[1.5px] border-borde bg-white px-4 text-base font-semibold text-verde-profundo no-underline hover:border-verde-serenidad focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo ${className}`}
+    >
+      {texto} <span aria-hidden="true">→</span>
+    </Link>
   );
 }
 

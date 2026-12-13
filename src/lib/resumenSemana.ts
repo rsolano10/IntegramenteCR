@@ -20,15 +20,10 @@ export function calcularResumen(tareas: TareaResumen[]) {
   const logradas = hechas + conAyuda;
   const pct = total ? logradas / total : 0;
 
-  // Días con al menos una actividad hecha, en orden de la semana.
+  // Días con al menos una actividad hecha, en orden de la semana. Sin
+  // rachas (días seguidos): a la familia no se le muestran (regla 2.2).
   const diasConPlan = DIAS_SEMANA.filter((d) => tareas.some((t) => t.dia === d));
   const activos = DIAS_SEMANA.map((d) => tareas.some((t) => t.dia === d && registrada(t)));
-  let racha = 0;
-  let actual = 0;
-  for (const a of activos) {
-    actual = a ? actual + 1 : 0;
-    racha = Math.max(racha, actual);
-  }
 
   const porArea = new Map<string, { hechas: number; total: number }>();
   for (const t of tareas) {
@@ -48,16 +43,44 @@ export function calcularResumen(tareas: TareaResumen[]) {
     diasActivos: activos.filter(Boolean).length,
     diasConPlan: diasConPlan.length,
     activosPorDia: activos,
-    racha,
     porArea: [...porArea.entries()].map(([modulo, v]) => ({ modulo, ...v })).sort((a, b) => b.total - a.total),
   };
 }
 
+// Cuánto de la semana quedó hecho, en palabras, desde los números reales:
+// «todas» solo si son todas; «casi todas» desde el 75 %; «la mitad o más»
+// desde el 50 %; «algunas» si hay al menos una. Conteos de actividades, nunca
+// puntajes.
+export const UMBRAL_CASI_TODAS = 0.75;
+export const UMBRAL_MITAD = 0.5;
+export type CuantoSemana = "todas" | "casi-todas" | "mitad" | "algunas" | "ninguna";
+
+export function cuantoSemana(logradas: number, total: number): CuantoSemana {
+  if (total <= 0 || logradas <= 0) return "ninguna";
+  if (logradas >= total) return "todas";
+  const pct = logradas / total;
+  if (pct >= UMBRAL_CASI_TODAS) return "casi-todas";
+  if (pct >= UMBRAL_MITAD) return "mitad";
+  return "algunas";
+}
+
 // El titular celebra lo logrado; nunca pinta una semana floja como fracaso.
-export function titularSemana(pct: number): { titulo: string; frase: string } {
-  if (pct >= 0.9) return { titulo: "¡Semana redonda!", frase: "Hicieron casi todo lo del plan. ¡Qué constancia!" };
-  if (pct >= 0.6) return { titulo: "¡Qué buena semana!", frase: "La mayoría de las actividades quedaron hechas." };
-  if (pct >= 0.3) return { titulo: "Cada paso cuenta", frase: "Lo que hicieron esta semana suma, y mucho." };
-  if (pct > 0) return { titulo: "Un buen comienzo", frase: "Toda rutina empieza así. La próxima semana seguimos." };
-  return { titulo: "Una semana para retomar", frase: "No pasa nada: la próxima semana es una nueva oportunidad." };
+// `enCurso`: la semana todavía no terminó (cuenta lo de los días que pasaron).
+export function titularSemana(logradas: number, total: number, enCurso = false): { titulo: string; frase: string } {
+  switch (cuantoSemana(logradas, total)) {
+    case "todas":
+      return enCurso
+        ? { titulo: "¡Al día con todo!", frase: "Todo lo de estos días quedó hecho." }
+        : { titulo: "¡Semana redonda!", frase: "Todo lo del plan quedó hecho. ¡Qué constancia!" };
+    case "casi-todas":
+      return { titulo: "¡Qué buena semana!", frase: "Quedaron hechas casi todas." };
+    case "mitad":
+      return { titulo: "Cada paso cuenta", frase: "Quedó hecha la mitad o más, y eso suma." };
+    case "algunas":
+      return { titulo: "Un buen comienzo", frase: "Toda rutina empieza así." };
+    default:
+      return enCurso
+        ? { titulo: "La semana recién empieza", frase: "Hay tiempo para las actividades de los próximos días." }
+        : { titulo: "Una semana para retomar", frase: "No pasa nada: la próxima semana es una nueva oportunidad." };
+  }
 }
