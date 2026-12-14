@@ -57,7 +57,7 @@ Fuentes: `general_rules.md`, `ACTIVIDADES_INTERACTIVAS.md` (sección 2), `REVIEW
 4. **Paleta oficial:** verde serenidad, verde profundo y mostaza, con los tokens del repo. Sin colores nuevos.
 5. **La selección y la confirmación no dependen solo del color:** se agrega borde, ícono o texto.
 6. **Acción principal de familia y participante** en `verde-profundo` con texto blanco.
-7. **Una cosa se ve igual en todos lados.** Se reutilizan las piezas compartidas: `TarjetaActividad`, `estadoActividad`, `CajaAvance`, `VentanaMarca`, `ResourceDetailView`.
+7. **Una cosa se ve igual en todos lados.** Se reutilizan las piezas compartidas: `TarjetaActividad`, `estadoActividad`, `CajaAvance`, `CajaMarca`, `ResourceDetailView`, y para las pantallas de la cuenta y de ajustes, `PaginaAjustes` con sus `Seccion`, `Grupo` y `Fila` (`components/pagina/Ajustes.tsx`).
 8. **Las pantallas de la clínica usan el estándar `Caja`** (`Caja.tsx`). Excepción: el contenido de las pestañas de la ficha va debajo de la caja.
 9. **Las ventanas mantienen su tamaño** y solo cambia el contenido.
 10. **Leer en voz alta viene apagado por defecto.**
