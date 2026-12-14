@@ -79,9 +79,11 @@ const WHATSAPP_TEMPLATE_LANG = Deno.env.get("WHATSAPP_TEMPLATE_LANG") ?? "es";
 // libre, im_programa_listo, Meta la clasificó como Marketing).
 const TEMPLATE_PROGRAMA_LISTO = Deno.env.get("WHATSAPP_TEMPLATE_PROGRAMA_LISTO") ?? "im_semana_publicada";
 const TEMPLATE_SOLICITUD_REVISADA = Deno.env.get("WHATSAPP_TEMPLATE_SOLICITUD_REVISADA") ?? "im_solicitud_revisada";
-// im_cuenta_aprobada (Utilidad): «Hola {{1}}, ya aprobamos tu cuenta de
-// IntegraMente en Casa. Desde hoy empieza tu semana gratis…» + botón a la app.
-const TEMPLATE_CUENTA_APROBADA = Deno.env.get("WHATSAPP_TEMPLATE_CUENTA_APROBADA") ?? "im_cuenta_aprobada";
+// im_cuenta_activa (Utilidad): «Hola {{1}}, tu cuenta de IntegraMente en Casa
+// ya está activa. Las actividades de tu plan ya están disponibles en la app.» +
+// botón a la app. Reemplaza a im_cuenta_aprobada, que Meta pasó a Marketing por
+// mencionar la semana gratis: en WhatsApp, nada promocional.
+const TEMPLATE_CUENTA_APROBADA = Deno.env.get("WHATSAPP_TEMPLATE_CUENTA_APROBADA") ?? "im_cuenta_activa";
 
 async function sendWhatsappTemplate(to: string, templateName: string, bodyParams: string[]): Promise<{ ok: boolean; messageId?: string; error?: string }> {
   const ctl = await controlServicios();
