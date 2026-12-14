@@ -59,7 +59,6 @@ export function Juego({ ejercicio: ej, ctl }: { ejercicio: EjercicioClasificar; 
             {/* Canastos y cajones */}
             <div className={`grid gap-3 ${ej.grupos.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
               {ej.grupos.map((g, k) => {
-                const dentro = ej.elementos.map((e, i) => ({ e, i })).filter(({ i }) => ubicados[i] === g.id);
                 // Lugar reservado desde el principio para lo que va en este
                 // canasto: al llenarse no crece (ni empuja la escena).
                 const enSuLugar = ej.elementos
@@ -73,7 +72,6 @@ export function Juego({ ejercicio: ej, ctl }: { ejercicio: EjercicioClasificar; 
                     key={g.id}
                     type="button"
                     onClick={() => tocarGrupo(g.id)}
-                    aria-label={`${g.nombre}, ${dentro.length} ${dentro.length === 1 ? "producto" : "productos"}${elegido !== null ? `. Tocá para poner «${ej.elementos[elegido].texto}» acá` : ""}${marcado ? ". Va aquí" : ""}`}
                     className={`${clasePieza} text-left rounded-t-[10px] rounded-b-[18px] overflow-visible`}
                     style={{
                       background: "transparent",
@@ -111,6 +109,7 @@ export function Juego({ ejercicio: ej, ctl }: { ejercicio: EjercicioClasificar; 
                         </span>
                       )}
                     </span>
+                    {elegido !== null && <span className="sr-only">. Tocá para poner «{ej.elementos[elegido].texto}» acá</span>}
                   </button>
                 );
               })}
@@ -186,7 +185,7 @@ function Producto({ texto, dibujo, chico = false, large = false }: { texto: stri
   return (
     <span className={`flex items-center gap-1.5 ${chico ? "px-1.5 py-1 rounded-[10px]" : "px-3 py-2 min-h-14"}`} style={chico ? { background: P.cal } : undefined}>
       {dibujo && <DibujoP d={dibujo} size={chico ? 22 : 34} />}
-      <span className={`font-bold leading-tight ${chico ? "text-[14px]" : large ? "text-[22px]" : "text-[20px]"}`} style={{ color: P.tierra }}>
+      <span className={`font-bold leading-tight ${chico ? "text-[15px]" : large ? "text-[22px]" : "text-[20px]"}`} style={{ color: P.tierra }}>
         {texto}
       </span>
     </span>

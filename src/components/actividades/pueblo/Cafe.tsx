@@ -102,7 +102,7 @@ export function Portada({ final = false }: { final?: boolean }) {
 function Tarjeta({ numero, children, large }: { numero: number; children: ReactNode; large: boolean }) {
   return (
     <span className={`flex items-start gap-3 rounded-[6px] px-3 py-2.5 ${large ? "text-[22px]" : "text-[20px]"}`} style={{ background: P.cal, color: P.tierra, boxShadow: "0 3px 0 rgba(51,36,28,0.3)" }}>
-      <span aria-hidden="true" className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center font-rotulo text-[19px]" style={{ background: P.naranja, color: P.cal }}>
+      <span aria-hidden="true" className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center font-rotulo text-[19px]" style={{ background: P.naranjaTexto, color: P.cal }}>
         {numero}
       </span>
       <span className="pt-0.5">{children}</span>
@@ -154,7 +154,7 @@ function ObjetoRutina({ titulo, listo }: { titulo: string; listo: boolean }) {
   const t = titulo.toLowerCase();
   if (t.includes("café")) return <Chorreador listo={listo} />;
   const listoSello = listo && (
-    <span className="absolute -top-3 -right-4 rounded-[4px] px-2 py-0.5 font-rotulo text-[15px] -rotate-6 motion-safe:animate-[pueblo-aparece_380ms_ease-out_both]" style={{ ["--giro" as string]: "-6deg", background: P.naranja, color: P.cal }}>
+    <span className="absolute -top-3 -right-4 rounded-[4px] px-2 py-0.5 font-rotulo text-[15px] -rotate-6 motion-safe:animate-[pueblo-aparece_380ms_ease-out_both]" style={{ ["--giro" as string]: "-6deg", background: P.naranjaTexto, color: P.cal }}>
       ¡Listo!
     </span>
   );

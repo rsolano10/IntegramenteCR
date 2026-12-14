@@ -109,7 +109,7 @@ export function BotonEscuchar({ texto, etiqueta = "Escuchar la consigna" }: { te
           leerEnVoz(texto, () => setLeyendo(false));
         }
       }}
-      className="inline-flex items-center gap-2 min-h-11 px-4 rounded-full border-[1.5px] border-verde-serenidad/60 bg-verde-tenue text-verde-profundo text-[15px] font-semibold cursor-pointer hover:bg-[#e6f0f0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+      className="inline-flex items-center gap-2 min-h-14 px-4 rounded-full border-[1.5px] border-verde-serenidad/60 bg-verde-tenue text-verde-profundo text-[16px] font-semibold cursor-pointer hover:bg-[#e6f0f0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" />

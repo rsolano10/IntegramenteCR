@@ -10,7 +10,7 @@ import { P } from "./paleta";
 export type EstadoPieza = "reposo" | "elegida" | "pista" | "regreso" | "asentada" | "quieta";
 
 export const clasePieza =
-  "relative select-none cursor-pointer p-0 font-sans transition-[transform,box-shadow] duration-200 motion-reduce:transition-none disabled:cursor-default focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-verde-profundo";
+  "relative min-h-14 select-none cursor-pointer p-0 font-sans transition-[transform,box-shadow] duration-200 motion-reduce:transition-none disabled:cursor-default focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-verde-profundo";
 
 export function estiloPieza(estado: EstadoPieza, sombra = "rgba(51,36,28,0.38)"): { className: string; style: CSSProperties } {
   switch (estado) {

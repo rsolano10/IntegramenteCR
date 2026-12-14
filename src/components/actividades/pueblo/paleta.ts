@@ -12,6 +12,7 @@ export const P = {
   tinta: "#1f3338",
   // Extendida (ilustración)
   naranja: "#E2582A", // carreta
+  naranjaTexto: "#B8441D", // fondo de rótulos con letra cal: 4,8:1
   grano: "#A8232B", // cereza de café madura
   guaria: "#8A4B9A", // guaria morada
   rosa: "#F2B8A0", // cielo de tarde

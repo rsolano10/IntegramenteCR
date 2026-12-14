@@ -68,7 +68,6 @@ export function Juego({ ejercicio: ej, config, ctl }: { ejercicio: EjercicioIntr
                     type="button"
                     onClick={() => tocar(i)}
                     disabled={hallado}
-                    aria-label={esEl ? `${c.texto}: este no va` : c.texto}
                     className={`${clasePieza} ${est.className} w-full rounded-[14px]`}
                     style={{ ...est.style, background: P.cal }}
                   >

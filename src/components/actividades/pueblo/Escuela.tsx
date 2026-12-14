@@ -113,7 +113,7 @@ export function Juego({ ejercicio: ej, config, ctl }: { ejercicio: EjercicioPiza
                   role="radio"
                   aria-checked={modo === m.id}
                   onClick={() => setModo(m.id)}
-                  className={`min-h-11 px-4 rounded-full border-[1.5px] text-[15px] font-semibold cursor-pointer ${modo === m.id ? "border-verde-profundo bg-verde-tenue text-verde-profundo" : "border-borde bg-white text-tinta-suave"}`}
+                  className={`min-h-14 px-4 rounded-full border-[1.5px] text-[16px] font-semibold cursor-pointer ${modo === m.id ? "border-verde-profundo bg-verde-tenue text-verde-profundo" : "border-borde bg-white text-tinta-suave"}`}
                 >
                   {m.texto}
                 </button>

@@ -72,11 +72,11 @@ export function Juego({ ejercicio: ej, ctl }: { ejercicio: EjercicioAgenda; ctl:
         onClick={() => tocarTarea(id)}
         disabled={hecho}
         aria-pressed={elegida === id}
-        aria-label={`${t.texto}${t.hora !== null ? `, a las ${etiquetaHora(t.hora)}` : ""}${enPizarra ? ". Tocá para moverla" : ""}`}
+        aria-label={`${t.texto}${t.hora !== null ? ` ${etiquetaHora(t.hora)}` : ""}${enPizarra ? ". Tocá para moverla" : ""}`}
         className={`${clasePieza} ${est.className} rounded-[8px] text-left px-3 py-2 leading-tight font-bold ${L ? "text-[18px]" : "text-[15.5px]"}`}
         style={{ ...est.style, background: "#fffdf6", color: P.tierra }}
       >
-        {t.texto}
+        {t.texto}{" "}
         {t.hora !== null && (
           <span className="ml-1.5 inline-block rounded-full px-2 py-0.5 text-[13px] font-bold align-middle" style={{ background: P.mostaza, color: P.tierra }}>
             {etiquetaHora(t.hora)}

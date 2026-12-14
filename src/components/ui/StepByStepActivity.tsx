@@ -87,7 +87,7 @@ export function StepByStepActivity({
     <div className="min-h-screen flex flex-col bg-fondo-papel px-5 py-6 sm:px-8">
       <div className="flex items-center gap-4 max-w-xl w-full mx-auto mb-2">
         {progreso !== undefined ? (
-          <div className="flex-1 h-1.5 rounded-full bg-borde-suave overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progreso * 100)}>
+          <div className="flex-1 h-1.5 rounded-full bg-borde-suave overflow-hidden" role="progressbar" aria-label="Avance de la actividad" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progreso * 100)}>
             <div className="h-full rounded-full bg-verde-serenidad transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${Math.max(4, progreso * 100)}%` }} />
           </div>
         ) : (

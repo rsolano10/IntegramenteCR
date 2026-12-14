@@ -162,6 +162,7 @@ export default function ActividadInteractiva({ extras, size = "compact", enSesio
     );
 
   const { def, config, ejercicios } = sesion;
+  const TituloJuego = enSesion ? "h1" : "h3";
   const { Juego, Portada } = lugar;
   const consigna = def.consigna(config);
   const ultimo = indice + 1 >= total;
@@ -195,7 +196,7 @@ export default function ActividadInteractiva({ extras, size = "compact", enSesio
       onClick={cine.alternar}
       aria-label={cine.activo ? "Salir de pantalla completa" : "Pantalla completa"}
       title={cine.activo ? "Salir de pantalla completa" : "Pantalla completa"}
-      className="-mr-2 inline-flex items-center justify-center w-12 h-12 rounded-2xl border-0 bg-transparent text-tinta-suave cursor-pointer hover:bg-black/[0.04] hover:text-tinta focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+      className="-mr-2 inline-flex items-center justify-center w-14 h-14 rounded-2xl border-0 bg-transparent text-tinta-suave cursor-pointer hover:bg-black/[0.04] hover:text-tinta focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
     >
       {cine.activo ? <IconoReducir /> : <IconoAmpliar />}
     </button>
@@ -232,9 +233,10 @@ export default function ActividadInteractiva({ extras, size = "compact", enSesio
           {fase === "juego" && (
             <div className={`grid ${enSesion ? "gap-3" : "gap-4"}`}>
               <div ref={zona} tabIndex={-1} className="outline-none flex items-center justify-between gap-3">
-                <h3 className="m-0 min-w-0">
+                {/* En la sesión, el juego es la pantalla entera: su nombre es el h1. */}
+                <TituloJuego className="m-0 min-w-0">
                   <Rotulo texto={def.nombre} />
-                </h3>
+                </TituloJuego>
                 <RuedaProgreso total={total} completados={hechos} actual={indice + 1} size={enSesion ? 50 : 60} />
               </div>
 
@@ -462,10 +464,10 @@ function SinEncoger({ reinicio, children }: { reinicio: unknown; children: React
 
 // En la sesión, el juego entra entero en la pantalla, sin scroll: si no
 // cabe entre su borde de arriba y la barra de abajo de la sesión
-// (data-pie), se achica parejo (como mucho al 70 %). En el celular además
+// (data-pie), se achica parejo (como mucho al 80 %, para que los botones de 56 px no bajen de 44). En el celular además
 // gana ancho, para que el contenido se acomode mejor; en pantallas anchas se
 // centra (ahí, más ancho haría más altas las escenas). No mide desempeño ni cambia el juego.
-const ESCALA_MINIMA = 0.7;
+const ESCALA_MINIMA = 0.8;
 function useAjusteAPantalla(activo: boolean) {
   const ref = useRef<HTMLDivElement>(null);
   const [escala, setEscala] = useState(1);

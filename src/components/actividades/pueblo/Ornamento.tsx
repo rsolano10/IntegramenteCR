@@ -84,7 +84,7 @@ export function RuedaProgreso({ total, completados, actual, size = 60 }: { total
 }
 
 // Rótulo pintado a mano: tabla de color con letras de rótulo y remate de puntos.
-export function Rotulo({ texto, size = "md", color = P.naranja, className = "" }: { texto: string; size?: "md" | "lg"; color?: string; className?: string }) {
+export function Rotulo({ texto, size = "md", color = P.naranjaTexto, className = "" }: { texto: string; size?: "md" | "lg"; color?: string; className?: string }) {
   return (
     <span
       className={`relative inline-flex items-center gap-2.5 font-rotulo leading-none whitespace-nowrap text-[#F6F1E4] ${
