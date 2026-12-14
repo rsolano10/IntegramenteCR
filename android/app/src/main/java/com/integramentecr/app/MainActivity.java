@@ -9,6 +9,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // El widget «Hoy» recibe los datos de la app por este complemento.
         registerPlugin(WidgetHoyPlugin.class);
+        // Colores detrás de las barras del sistema (BarrasSistemaPlugin).
+        registerPlugin(BarrasSistemaPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

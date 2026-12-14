@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { Link } from "react-router-dom";
 import { Logo } from "../ui/Logo";
 import { GotasMarca } from "./GotasMarca";
-import { esNativa } from "../../lib/plataforma";
+import { esNativa, plataforma } from "../../lib/plataforma";
 
 // La pantalla de acceso (ingreso, registro, contraseña): un panel de marca
 // en verde profundo con las tres gotas del isotipo que se juntan (la
@@ -25,7 +25,8 @@ export function PantallaAcceso({
   // App: la hora y la batería en blanco sobre el panel oscuro; al salir,
   // vuelven a oscuras (el resto de la app es claro).
   useEffect(() => {
-    if (!esNativa) return;
+    // En Android lo decide la app según el color de arriba (lib/barrasSistema).
+    if (plataforma !== "ios") return;
     let activo = true;
     import("@capacitor/status-bar")
       .then(({ StatusBar, Style }) => {

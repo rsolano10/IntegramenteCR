@@ -27,7 +27,8 @@ export async function iniciarNativo() {
       // siempre de borde a borde y esto no alcanza: las zonas de las barras
       // las deja el CSS (html.app-nativa, src/index.css).
       await StatusBar.setOverlaysWebView({ overlay: false });
-      await StatusBar.setBackgroundColor({ color: "#ffffff" });
+      // Los colores detrás de las barras los pone la app según la pantalla.
+      import("./barrasSistema").then((m) => m.seguirColoresDeBarras());
     }
   } catch {
     // Sin barra de estado configurable (no es grave).
