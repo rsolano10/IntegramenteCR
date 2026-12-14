@@ -84,6 +84,11 @@ const TEMPLATE_SOLICITUD_REVISADA = Deno.env.get("WHATSAPP_TEMPLATE_SOLICITUD_RE
 // botón a la app. Reemplaza a im_cuenta_aprobada, que Meta pasó a Marketing por
 // mencionar la semana gratis: en WhatsApp, nada promocional.
 const TEMPLATE_CUENTA_APROBADA = Deno.env.get("WHATSAPP_TEMPLATE_CUENTA_APROBADA") ?? "im_cuenta_activa";
+// im_cuenta_activada (enviada como Utilidad el 2026-12-14, porque Meta pasó
+// im_cuenta_activa a Marketing): «Hola {{1}}, aprobamos tu solicitud en
+// IntegraMente en Casa. Desde el {{2}}, tu cuenta está activa.» + botón a la
+// app. Se prueba primero; mientras Meta no la apruebe, va la anterior.
+const TEMPLATE_CUENTA_ACTIVADA = Deno.env.get("WHATSAPP_TEMPLATE_CUENTA_ACTIVADA") ?? "im_cuenta_activada";
 
 async function sendWhatsappTemplate(to: string, templateName: string, bodyParams: string[]): Promise<{ ok: boolean; messageId?: string; error?: string }> {
   const ctl = await controlServicios();
@@ -862,7 +867,9 @@ async function handleNotifyCuentaAprobada(admin: ReturnType<typeof createClient>
     }
     const phone = prof?.whatsapp_notifications_enabled && (await conWhatsapp(admin, profileId)) ? prof?.whatsapp_phone : null;
     if (!phone) continue;
-    const wa = await sendWhatsappTemplate(phone, TEMPLATE_CUENTA_APROBADA, [waParam(nombre || "familia")]);
+    const hoy = new Date().toLocaleDateString("es-CR", { day: "numeric", month: "long", timeZone: "America/Costa_Rica" });
+    let wa = await sendWhatsappTemplate(phone, TEMPLATE_CUENTA_ACTIVADA, [waParam(nombre || "familia"), hoy]);
+    if (!wa.ok && wa.error !== "apagado" && wa.error !== "not_configured") wa = await sendWhatsappTemplate(phone, TEMPLATE_CUENTA_APROBADA, [waParam(nombre || "familia")]);
     if (wa.ok) canales.add("WhatsApp");
     if (wa.error !== "apagado") await admin.from("notifications_log").insert({
       patient_id: patientId,
