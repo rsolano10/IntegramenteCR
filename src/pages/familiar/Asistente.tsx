@@ -618,34 +618,6 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
         {/* Mismo contenedor y márgenes que el resto de las secciones. El
             relleno de abajo deja lugar a la barra flotante. */}
         <div ref={contenido} className="max-w-3xl mx-auto px-5 sm:px-8 lg:px-12 pt-6" style={{ paddingBottom: altoBarra + 16 }}>
-          {/* Una línea discreta: hablar con una persona por WhatsApp y,
-              siempre a mano, la guía de qué hacer en una urgencia. */}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-            <a
-              href={waEquipo(undefined, paciente)}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 min-h-11 text-base font-semibold text-[#1a7f43] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo rounded-full"
-            >
-              <span aria-hidden="true" className="w-8 h-8 rounded-full bg-[#1a7f43] text-white flex items-center justify-center">
-                <WhatsAppIcon size={16} />
-              </span>
-              <span>
-                <span className="sm:hidden underline decoration-[#25d366]/50 underline-offset-4">Hablar con una persona</span>
-                <span className="hidden sm:inline">
-                  ¿Preferís una persona? <span className="underline decoration-[#25d366]/50 underline-offset-4">Escribinos por WhatsApp</span>
-                </span>
-                <span className="sr-only"> por WhatsApp (se abre en otra pestaña)</span>
-              </span>
-            </a>
-            <Link
-              to={SOS.to}
-              className="inline-flex items-center gap-2 min-h-11 text-base font-semibold text-semaforo-rojo-texto no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo rounded-full"
-            >
-              <span aria-hidden="true" className="w-8 h-8 rounded-full border-2 border-semaforo-rojo flex items-center justify-center text-base font-bold">!</span>
-              <span className="underline decoration-semaforo-rojo/40 underline-offset-4">¿Es una urgencia?</span>
-            </Link>
-          </div>
           <p className="m-0 mb-4 flex justify-center">
             <span className="rounded-full bg-white/90 border border-borde-suave px-3 py-1 text-base font-semibold text-tinta-suave shadow-sm">Hoy</span>
           </p>
@@ -780,7 +752,7 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
                   hayTexto ? "" : "whitespace-nowrap overflow-hidden"
                 }`}
               />
-              <MasOpciones grande={grande} onGrande={setGrande} />
+              <MasOpciones grande={grande} onGrande={setGrande} whatsapp={waEquipo(undefined, paciente)} urgencia={SOS.to} />
               {hayTexto ? (
                 <button
                   type="submit"
@@ -865,11 +837,12 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
   );
 }
 
-// «Más opciones» junto al micrófono: un menú para ajustes de la
-// conversación. Hoy, el tamaño de la letra; queda listo para sumar otras
-// (adjuntar archivos, etc.). Accesible: menú con opciones de radio, se
-// navega con flechas, Escape cierra y el foco vuelve al botón.
-function MasOpciones({ grande, onGrande }: { grande: boolean; onGrande: (g: boolean) => void }) {
+// «Más opciones» junto al micrófono: hablar con una persona (WhatsApp), qué
+// hacer en una urgencia y el tamaño de la letra. Accesible: menú, se navega
+// con flechas, Escape cierra y el foco vuelve al botón. La línea de abajo
+// («Ante una urgencia, llamá al 9‑1‑1») y las respuestas de Clara ante una
+// urgencia siguen a la vista.
+function MasOpciones({ grande, onGrande, whatsapp, urgencia }: { grande: boolean; onGrande: (g: boolean) => void; whatsapp: string; urgencia: string }) {
   const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
@@ -877,7 +850,7 @@ function MasOpciones({ grande, onGrande }: { grande: boolean; onGrande: (g: bool
 
   useEffect(() => {
     if (!abierto) return;
-    menu.current?.querySelector<HTMLElement>("[aria-checked=true]")?.focus();
+    menu.current?.querySelector<HTMLElement>("[role^=menuitem]")?.focus();
     const fuera = (e: PointerEvent) => {
       if (!caja.current?.contains(e.target as Node)) setAbierto(false);
     };
@@ -937,7 +910,39 @@ function MasOpciones({ grande, onGrande }: { grande: boolean; onGrande: (g: bool
           onKeyDown={teclas}
           className="clara-entra absolute right-0 bottom-full mb-3 w-[min(17rem,calc(100vw-2.5rem))] rounded-[22px] bg-white border border-borde shadow-elevada p-2"
         >
-          <p className="m-0 px-3 pt-2 pb-1.5 text-[14px] tracking-[0.12em] uppercase font-semibold text-tinta-suave">Tamaño de la letra</p>
+          <a
+            role="menuitem"
+            href={whatsapp}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => setAbierto(false)}
+            className="w-full flex items-center gap-3 min-h-12 px-3 rounded-2xl no-underline font-sans text-left hover:bg-campo focus-visible:outline-2 focus-visible:outline-verde-profundo"
+          >
+            <span aria-hidden="true" className="w-9 h-9 shrink-0 rounded-full bg-[#1a7f43] text-white flex items-center justify-center">
+              <WhatsAppIcon size={17} />
+            </span>
+            <span className="flex-1 text-base font-semibold text-tinta">
+              Hablar con una persona
+              <span className="block text-[14px] font-normal text-tinta-suave">Por WhatsApp, con el equipo</span>
+              <span className="sr-only"> (se abre en otra pestaña)</span>
+            </span>
+          </a>
+          <Link
+            role="menuitem"
+            to={urgencia}
+            onClick={() => setAbierto(false)}
+            className="w-full flex items-center gap-3 min-h-12 px-3 rounded-2xl no-underline font-sans text-left hover:bg-campo focus-visible:outline-2 focus-visible:outline-verde-profundo"
+          >
+            <span aria-hidden="true" className="w-9 h-9 shrink-0 rounded-full border-2 border-semaforo-rojo text-semaforo-rojo-texto flex items-center justify-center text-base font-bold">
+              !
+            </span>
+            <span className="flex-1 text-base font-semibold text-semaforo-rojo-texto">
+              ¿Es una urgencia?
+              <span className="block text-[14px] font-normal text-tinta-suave">Qué hacer ahora</span>
+            </span>
+          </Link>
+          <div aria-hidden="true" className="my-1.5 mx-3 h-px bg-borde-suave" />
+          <p className="m-0 px-3 pt-1 pb-1.5 text-[14px] tracking-[0.12em] uppercase font-semibold text-tinta-suave">Tamaño de la letra</p>
           {opciones.map((o) => {
             const activo = grande === o.g;
             return (

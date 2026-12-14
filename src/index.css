@@ -577,6 +577,11 @@ html.app-nativa body:not(:has(header.sticky.top-0))::before {
   background: var(--color-fondo-papel);
   z-index: 60;
 }
+/* Escribiendo en Ayuda (Clara): el menú inferior se esconde para dejarle
+   lugar al teclado, como en WhatsApp (ver useAlturaChat). */
+html.app-android body:has(:is(textarea, input):focus) nav[data-menu-inferior] {
+  display: none;
+}
 html.app-nativa .fixed.bottom-0 {
   padding-bottom: env(safe-area-inset-bottom);
 }

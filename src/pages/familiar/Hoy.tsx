@@ -1,5 +1,6 @@
 import { usePlanActual, useActividadesSugeridas, RUTA_EXTRAS } from "../../lib/usePlan";
 import { CierreDelDia, DiaLibre, EnlaceExtras, LineaDelDia, ResumenDelDia } from "../../components/hoy/HoyDelDia";
+import { CajaProximaSemana } from "../../components/hoy/CajaProximaSemana";
 import { siguienteDia } from "../../lib/siguienteDia";
 import { AvisoPedidoAyuda } from "../../components/familiar/AvisoPedidoAyuda";
 import { AvisoEvaluarSemana, AvisoSemanaEnRevision } from "../../components/familiar/AvisoEvaluarSemana";
@@ -34,11 +35,12 @@ export function Hoy() {
     return (
       <div className="grid gap-6">
         <AvisoPedidoAyuda patientId={myPatient?.id} nombre={quien ?? "Tu familiar"} />
-        <DiaLibre
-          titulo="Estamos preparando la próxima semana"
-          mensaje={`El equipo está armando las actividades${quien ? ` de ${quien}` : ""}. Te avisamos cuando estén listas.`}
-          extras={extras}
-        />
+        <CajaProximaSemana detalle={`El equipo está armando las actividades${quien ? ` de ${quien}` : ""}. Te avisamos cuando estén listas.`} />
+        {extras && (
+          <div className="text-center -mt-2">
+            <EnlaceExtras to={extras} />
+          </div>
+        )}
         <AvisoReferidor />
         {!planMeta.family_reviewed_at && <AvisoEvaluarSemana completa={weekComplete} publishAt={planMeta.publish_at} to={`/app/revision?plan=${planMeta.id}`} />}
       </div>

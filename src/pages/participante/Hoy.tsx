@@ -1,4 +1,5 @@
 import { usePlanActual } from "../../lib/usePlan";
+import { CajaProximaSemana } from "../../components/hoy/CajaProximaSemana";
 import { CierreDelDia, DiaLibre, LineaDelDia, ResumenDelDia } from "../../components/hoy/HoyDelDia";
 import { siguienteDia } from "../../lib/siguienteDia";
 import { AvisoEvaluarSemana, AvisoSemanaEnRevision } from "../../components/familiar/AvisoEvaluarSemana";
@@ -23,7 +24,7 @@ export function ParticipanteHoy() {
   if (planMeta && semanaTerminada(planMeta.publish_at)) {
     return (
       <>
-        <DiaLibre size="large" titulo="Estamos preparando la próxima semana" mensaje="El equipo está armando tus actividades. Pronto las vas a ver acá." />
+        <CajaProximaSemana large detalle="El equipo está armando tus actividades. Pronto las vas a ver acá." />
         {!planMeta.family_reviewed_at && <AvisoEvaluarSemana large completa={weekComplete} publishAt={planMeta.publish_at} to={`/app/participante/revision?plan=${planMeta.id}`} />}
       </>
     );

@@ -30,7 +30,12 @@ export function useFocoAtrapado(ref: RefObject<HTMLElement | null>, activo = tru
     // Si un campo ya pidió el foco (autoFocus), se respeta; si no, el primer
     // control que no sea «Cerrar», y si no hay, la ventana misma.
     if (!panel.contains(document.activeElement)) {
-      const lista = enfocables(panel);
+      // En pantallas táctiles nunca un campo de texto: enfocarlo abre el
+      // teclado sin que la persona lo haya pedido (por ejemplo, Clara en la
+      // Ayuda de una actividad). Se escribe al tocar el campo.
+      const tactil = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+      const esCampo = (el: HTMLElement) => el.tagName === "TEXTAREA" || el.isContentEditable || (el.tagName === "INPUT" && !["button", "submit", "checkbox", "radio", "range", "reset"].includes((el as HTMLInputElement).type));
+      const lista = enfocables(panel).filter((el) => !(tactil && esCampo(el)));
       const primero = lista.find((el) => el.getAttribute("aria-label") !== "Cerrar") ?? lista[0];
       if (primero) primero.focus({ preventScroll: true });
       else {

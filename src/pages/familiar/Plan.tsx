@@ -1,10 +1,11 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { usePendingReviews, usePlanActual } from "../../lib/usePlan";
 import { weekDays } from "../../lib/planWeek";
 import type { PlanDay } from "../../lib/mockData";
 import { useSemanasAnteriores } from "../../lib/semanasAnteriores";
 import { Cargando } from "../../components/ui/Cargando";
 import { ErrorDeCarga } from "../../components/ui/ErrorDeCarga";
+import { CajaProximaSemana } from "../../components/hoy/CajaProximaSemana";
 import { CajaAvance } from "../../components/ui/CajaAvance";
 import { TarjetaActividad } from "../../components/actividad/TarjetaActividad";
 import { GrupoRepetida } from "../../components/actividad/GrupoRepetida";
@@ -40,9 +41,7 @@ export function Plan() {
           preparando); el aviso de evaluar la anterior va después. */}
       {sinSemanaActual ? (
         <div className="grid gap-3">
-          <p className="m-0 rounded-[22px] border border-borde bg-white px-5 py-4 text-base leading-relaxed text-tinta">
-            <strong className="font-semibold">Estamos preparando la próxima semana.</strong> El equipo está armando las actividades{nombre ? ` de ${nombre}` : ""}. Te avisamos cuando estén listas.
-          </p>
+          <CajaProximaSemana detalle={`El equipo está armando las actividades${nombre ? ` de ${nombre}` : ""}. Te avisamos cuando estén listas.`} />
           {/* Mientras tanto, la semana que terminó sigue a mano. */}
           {planMeta?.id && <EnlaceResumen planId={planMeta.id} texto="Ver el resumen de la semana pasada" />}
         </div>
@@ -177,18 +176,15 @@ function EnlaceResumen({ planId, texto, className = "" }: { planId: string; text
 // Las semanas anteriores no se despliegan acá: al final, un enlace lleva
 // al historial completo (/app/historial), solo si hay alguna.
 function SemanasAnteriores({ patientId }: { patientId: string }) {
-  const navigate = useNavigate();
   const { data } = useSemanasAnteriores(patientId, 1);
   if (!data || data.totalAnteriores === 0) return null;
+  // A todo el ancho, igual que «Ver el resumen de la semana».
   return (
-    <section className="flex justify-center">
-      <button
-        type="button"
-        onClick={() => navigate("/app/historial")}
-        className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full border-[1.5px] border-borde bg-white text-base font-semibold text-verde-profundo cursor-pointer hover:border-verde-serenidad focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
-      >
-        Ver semanas anteriores <span aria-hidden="true">→</span>
-      </button>
-    </section>
+    <Link
+      to="/app/historial"
+      className="flex items-center justify-between gap-2 min-h-12 rounded-2xl border-[1.5px] border-borde bg-white px-4 text-base font-semibold text-verde-profundo no-underline hover:border-verde-serenidad focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+    >
+      Ver semanas anteriores <span aria-hidden="true">→</span>
+    </Link>
   );
 }
