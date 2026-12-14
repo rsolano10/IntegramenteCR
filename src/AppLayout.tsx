@@ -49,6 +49,7 @@ import { Usuarios } from "./pages/profesional/Usuarios";
 import { Administracion } from "./pages/profesional/Administracion";
 import { Consentimiento } from "./pages/Consentimiento";
 import { MisDatos } from "./pages/MisDatos";
+import { AcompanantesPagina, AuditoriaPagina, CalendarioPagina, ContactoPagina, CuentaPagina, PerfilPersonaPagina, ProgramaPagina } from "./pages/cuenta/PaginasCuenta";
 import { InformeDatosPage } from "./pages/InformeDatos";
 import { faltaAceptar, useMisConsentimientos } from "./lib/consentimientos";
 import { Biblioteca } from "./pages/profesional/Biblioteca";
@@ -245,7 +246,9 @@ function RouteGuard({ children }: { children: ReactNode }) {
   // Cada rol nuevo, solo en lo suyo.
   if (pathname.startsWith("/app/equipo") && role !== "equipo") return <Navigate to="/app/login" replace />;
   if (pathname.startsWith("/app/referidor") && role !== "referidor") return <Navigate to="/app/login" replace />;
-  if ((role === "equipo" || role === "referidor") && !pathname.startsWith(`/app/${role}`) && !["/app/consentimiento", "/app/cambiar-password", "/app/login"].includes(pathname)) {
+  // Mi cuenta, Contactanos y Mis datos y permisos son de todas las cuentas.
+  const deLaCuenta = pathname === "/app/cuenta" || pathname === "/app/contacto" || pathname.startsWith("/app/mis-datos");
+  if ((role === "equipo" || role === "referidor") && !pathname.startsWith(`/app/${role}`) && !deLaCuenta && !["/app/consentimiento", "/app/cambiar-password", "/app/login"].includes(pathname)) {
     return <Navigate to={roleHome(role)} replace />;
   }
   return <>{children}</>;
@@ -284,6 +287,14 @@ export default function AppLayout() {
         <Route path="consentimiento" element={<Consentimiento />} />
         <Route path="mis-datos" element={<MisDatos />} />
         <Route path="mis-datos/informe" element={<InformeDatosPage />} />
+        {/* El menú de la cuenta: páginas con «Atrás» (antes, ventanas). */}
+        <Route path="cuenta" element={<CuentaPagina />} />
+        <Route path="cuenta/persona" element={<PerfilPersonaPagina />} />
+        <Route path="cuenta/programa" element={<ProgramaPagina />} />
+        <Route path="cuenta/acompanantes" element={<AcompanantesPagina />} />
+        <Route path="cuenta/calendario" element={<CalendarioPagina />} />
+        <Route path="cuenta/auditoria" element={<AuditoriaPagina />} />
+        <Route path="contacto" element={<ContactoPagina />} />
         <Route path="perfil/resumen" element={<PerfilResumen />} />
         <Route path="perfil/final" element={<ResumenFinal />} />
         <Route path="perfil/invitar" element={<InvitarContraparte />} />

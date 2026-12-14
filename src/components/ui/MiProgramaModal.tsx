@@ -91,7 +91,7 @@ export function ContenidoPrograma({ patient, nombreCuenta, onClose, sinEncabezad
       </div>
       )}
 
-      <div className="px-6 sm:px-8 py-7 grid gap-8">
+      <div className="px-6 sm:px-8 py-7 grid grid-cols-[minmax(0,1fr)] gap-8">
         {/* Los dos programas, uno al lado del otro, para ver cuál les queda mejor */}
         <section className="grid gap-4 min-w-0">
           <div>

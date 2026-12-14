@@ -5,7 +5,8 @@ import { supabase } from "../lib/supabase";
 import { useSession } from "../lib/useSession";
 import { useMyPatient } from "../lib/useMyPatient";
 import { CheckRow } from "../components/ui/CheckRow";
-import { BotonVolver } from "../components/ui/BotonVolver";
+import { PaginaCuenta } from "./cuenta/PaginasCuenta";
+import { EncabezadoMarca } from "../components/ui/VentanaMarca";
 import { useMiReferidor } from "../lib/referidos";
 import { abrirVentanaCuenta } from "../lib/abrirCuenta";
 import { waEquipo } from "../lib/whatsapp";
@@ -78,25 +79,17 @@ export function MisDatos() {
   const primer = persona?.nombre.split(" ")[0];
 
   return (
-    <div className="im-in max-w-[760px] mx-auto px-4 py-8 pb-20 sm:px-8 grid grid-cols-[minmax(0,1fr)] gap-8">
-      <BotonVolver respaldo="/app/login" />
-
-      {/* Encabezado de marca */}
-      <header className="relative overflow-hidden rounded-[28px] bg-verde-profundo text-white px-6 sm:px-8 pt-7 pb-7 -mt-3">
-        <div aria-hidden="true" className="absolute -right-16 -top-24 w-60 h-60 rounded-full bg-verde-serenidad/45" />
-        <div aria-hidden="true" className="absolute right-20 -bottom-36 w-52 h-52 rounded-full bg-mostaza-vital/20" />
-        <div className="relative">
-          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-[#e6f0f0]">Tu privacidad</p>
-          <h1 className="m-0 mt-1.5 font-serif font-normal text-[30px] sm:text-[36px] leading-tight">Mis datos y permisos</h1>
-          <p className="m-0 mt-2 max-w-[520px] text-base leading-relaxed text-[#e1ecec]">
-            Todo se hace acá, al instante: ver tus datos, corregirlos, decidir qué usos permitís o eliminarlos. Más detalle en la{" "}
-            <Link to="/legal/privacidad" className="text-mostaza-vital font-semibold">
-              Política de privacidad
-            </Link>
-            .
-          </p>
-        </div>
-      </header>
+    <PaginaCuenta>
+      <div className="bg-white rounded-[28px] border border-borde overflow-hidden">
+      <EncabezadoMarca ceja="Tu privacidad" titulo="Mis datos y permisos" />
+      <div className="px-5 sm:px-8 py-7 grid grid-cols-[minmax(0,1fr)] gap-8">
+      <p className="m-0 -mb-2 text-base leading-relaxed text-tinta-suave">
+        Todo se hace acá, al instante: ver tus datos, corregirlos, decidir qué usos permitís o eliminarlos. Más detalle en la{" "}
+        <Link to="/legal/privacidad" className="font-semibold text-verde-profundo">
+          Política de privacidad
+        </Link>
+        .
+      </p>
 
       {aviso && (
         <p role="status" className="m-0 -my-3 rounded-2xl bg-verde-tenue border border-verde-serenidad px-4 py-3 text-base text-tinta">
@@ -201,7 +194,9 @@ export function MisDatos() {
           </details>
         )}
       </section>
-    </div>
+      </div>
+      </div>
+    </PaginaCuenta>
   );
 }
 
