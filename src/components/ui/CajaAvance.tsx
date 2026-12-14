@@ -43,6 +43,7 @@ export function CajaAvance({
   detalle,
   antetitulo,
   large = false,
+  children,
 }: {
   hechas: number;
   total: number;
@@ -50,6 +51,8 @@ export function CajaAvance({
   detalle: string;
   antetitulo?: string;
   large?: boolean;
+  /** Un enlace discreto debajo del detalle (p. ej. «Ver el resumen»). */
+  children?: React.ReactNode;
 }) {
   return (
     <section
@@ -64,6 +67,7 @@ export function CajaAvance({
         {antetitulo && <p className="m-0 mb-1 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#e6f0f0]">{antetitulo}</p>}
         <p className={`m-0 font-serif leading-tight ${large ? "text-[26px]" : "text-[22px]"}`}>{titulo}</p>
         <p className={`m-0 mt-1 text-white/85 ${large ? "text-[18px]" : "text-base"}`}>{detalle}</p>
+        {children}
       </div>
     </section>
   );

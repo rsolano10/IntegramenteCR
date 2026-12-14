@@ -87,9 +87,17 @@ function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: s
           total={todas.length}
           titulo={rango}
           detalle={`${todas.length} ${todas.length === 1 ? "actividad" : "actividades"} · ${dias.length} ${dias.length === 1 ? "día" : "días"}`}
-        />
-        {/* El resumen de la semana, siempre a mano (no solo tras evaluarla). */}
-        {planId && <EnlaceResumen planId={planId} texto="Ver el resumen de la semana" className="mt-3" />}
+        >
+          {/* El resumen de la semana, siempre a mano, discreto dentro de la caja. */}
+          {planId && (
+            <Link
+              to={`/app/resumen?plan=${planId}`}
+              className="mt-1 -ml-1 inline-flex items-center gap-1.5 min-h-11 px-1 rounded-lg text-base font-semibold text-white underline decoration-white/45 underline-offset-4 hover:decoration-white focus-visible:outline-2 focus-visible:outline-white"
+            >
+              Ver el resumen <span aria-hidden="true">→</span>
+            </Link>
+          )}
+        </CajaAvance>
       </div>
 
       {/* Celular: los días de la semana en una tira, para saltar a uno. */}
@@ -174,18 +182,63 @@ function EnlaceResumen({ planId, texto, className = "" }: { planId: string; text
   );
 }
 
-// Las semanas anteriores no se despliegan acá: al final, un enlace lleva
-// al historial completo (/app/historial), solo si hay alguna.
+// Las semanas anteriores no se despliegan acá: al final, una tarjeta invita
+// a recorrerlas (/app/historial), solo si hay alguna. Cálida (crema y
+// mostaza, para no competir con la caja verde de esta semana), con un
+// pequeño montón de semanas dibujadas.
 function SemanasAnteriores({ patientId }: { patientId: string }) {
   const { data } = useSemanasAnteriores(patientId, 1);
   if (!data || data.totalAnteriores === 0) return null;
-  // A todo el ancho, igual que «Ver el resumen de la semana».
+  const n = data.totalAnteriores;
   return (
     <Link
       to="/app/historial"
-      className="flex items-center justify-between gap-2 min-h-12 rounded-2xl border-[1.5px] border-borde bg-white px-4 text-base font-semibold text-verde-profundo no-underline hover:border-verde-serenidad focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+      className="group relative overflow-hidden flex items-center gap-4.5 rounded-[26px] border border-riesgo-borde px-5 py-5 sm:px-6 no-underline text-tinta hover:border-mostaza-vital focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+      style={{ backgroundImage: "linear-gradient(140deg, #fbf7ea 0%, #f6efd6 60%, #ebe6ce 100%)" }}
     >
-      Ver semanas anteriores <span aria-hidden="true">→</span>
+      <span aria-hidden="true" className="absolute -right-8 -top-10 w-32 h-32 rounded-[22%_50%_50%_50%] bg-mostaza-vital/20" />
+      <span aria-hidden="true" className="absolute right-16 -bottom-12 w-24 h-24 rounded-full bg-verde-serenidad/10" />
+      <PilaSemanas />
+      <span className="relative min-w-0 flex-1">
+        <span className="block mb-1 text-[14px] tracking-[0.14em] uppercase font-semibold text-aviso-texto">Semanas anteriores</span>
+        <span className="block font-serif text-[22px] leading-tight">Todo lo hecho, semana a semana</span>
+        <span className="block mt-1 text-base text-tinta-suave">
+          {n === 1 ? "1 semana guardada" : `${n} semanas guardadas`}, con sus actividades y su resumen.
+        </span>
+        <span className="mt-2.5 inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-verde-profundo text-white text-base font-semibold group-hover:bg-tinta">
+          Ver semanas <span aria-hidden="true">→</span>
+        </span>
+      </span>
     </Link>
+  );
+}
+
+// Tres semanas apiladas, como hojas de un calendario.
+function PilaSemanas() {
+  return (
+    <span aria-hidden="true" className="relative shrink-0 w-[84px] h-[88px]">
+      <svg viewBox="0 0 84 88" width="84" height="88" fill="none">
+        <g transform="rotate(-10 30 50)">
+          <rect x="6" y="20" width="50" height="56" rx="10" fill="#fff" stroke="#ead9af" strokeWidth="1.5" />
+          <path d="M6 30a10 10 0 0 1 10-10h30a10 10 0 0 1 10 10v2H6z" fill="#dfeceb" />
+        </g>
+        <g transform="rotate(5 50 50)">
+          <rect x="22" y="14" width="50" height="56" rx="10" fill="#fff" stroke="#ead9af" strokeWidth="1.5" />
+          <path d="M22 24a10 10 0 0 1 10-10h30a10 10 0 0 1 10 10v2H22z" fill="#ebe6ce" />
+        </g>
+        <rect x="16" y="26" width="52" height="58" rx="11" fill="#fff" stroke="#e0b45f" strokeWidth="1.5" />
+        <path d="M16 37a11 11 0 0 1 11-11h30a11 11 0 0 1 11 11v3H16z" fill="#f4d096" />
+        <rect x="27" y="20" width="4" height="10" rx="2" fill="#3f6a70" />
+        <rect x="53" y="20" width="4" height="10" rx="2" fill="#3f6a70" />
+        {[0, 1, 2].map((c) => (
+          <rect key={`a${c}`} x={24 + c * 13} y="48" width="9" height="8" rx="2.5" fill="#dfeceb" />
+        ))}
+        {[0, 1].map((c) => (
+          <rect key={`b${c}`} x={24 + c * 13} y="62" width="9" height="8" rx="2.5" fill="#dfeceb" />
+        ))}
+        <circle cx="54.5" cy="66" r="5.5" fill="#3f6a70" />
+        <path d="m52 66 1.8 1.8 3.2-3.4" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
   );
 }
