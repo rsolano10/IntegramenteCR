@@ -180,9 +180,8 @@ export function FamiliarShell() {
   }, [onboardingRow, hydrateOnboarding]);
 
   const nombreFamiliar = session.status === "authed" ? session.profile.nombre.split(" ")[0] : "";
-  // El aviso de la semana gratis, solo donde se mira el plan: nunca en una
-  // emergencia ni en medio de una actividad.
-  const conAvisoCuenta = pathname === "/app/hoy" || pathname === "/app/plan";
+  // Hoy y Mi semana se actualizan deslizando hacia abajo.
+  const conDeslizar = pathname === "/app/hoy" || pathname === "/app/plan";
   // Ayuda es una pantalla de chat (como WhatsApp): encabezado y barra para
   // escribir fijos, solo la conversación se desplaza.
   const modoChat = pathname === "/app/ayuda" && !pendiente && !isLoading;
@@ -226,10 +225,11 @@ export function FamiliarShell() {
         ) : (
           <>
             {pathname === "/app/hoy" && <SaludoDelDia nombre={nombreFamiliar} paciente={paraMi ? null : myPatient?.nombre?.split(" ")[0] ?? null} />}
-            {/* «Estamos revisando tu cuenta», solo en Hoy; los demás, en Hoy y Mi semana. */}
-            {myPatient && conAvisoCuenta && (pathname === "/app/hoy" || myPatient.estado_cuenta !== "pendiente_aprobacion") && <AvisoEstadoCuenta patient={myPatient} nombreCuenta={session.status === "authed" ? session.profile.nombre : ""} />}
+            {/* Regla: los avisos de la cuenta (semana gratis, revisión, fin de la
+                prueba) van solo en Hoy, y siempre se pueden cerrar con la ✕. */}
+            {myPatient && pathname === "/app/hoy" && <AvisoEstadoCuenta patient={myPatient} nombreCuenta={session.status === "authed" ? session.profile.nombre : ""} />}
             {/* Hoy y Mi semana: deslizar hacia abajo para actualizar. */}
-            {conAvisoCuenta ? (
+            {conDeslizar ? (
               <RecargarAlDeslizar>
                 <Outlet />
               </RecargarAlDeslizar>

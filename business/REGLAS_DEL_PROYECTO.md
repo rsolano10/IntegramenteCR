@@ -62,6 +62,7 @@ Fuentes: `general_rules.md`, `ACTIVIDADES_INTERACTIVAS.md` (sección 2), `REVIEW
 9. **Las ventanas mantienen su tamaño** y solo cambia el contenido.
 10. **Leer en voz alta viene apagado por defecto.**
 11. **Una sola voz a la vez.**
+12. **Los avisos de la cuenta van solo en Hoy y se pueden cerrar con una ✕** (semana gratis, cuenta en revisión, fin de la prueba y cualquiera de ese tipo). Nunca en Mi semana ni en otras pantallas. Lo cerrado no vuelve, salvo una cuenta regresiva, que reaparece cuando cambia el número.
 
 ## 5. Comunicación con las familias
 
