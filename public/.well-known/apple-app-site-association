@@ -2,11 +2,24 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["49ZS3YHPTR.com.integramentecr.app"],
+        "appIDs": [
+          "49ZS3YHPTR.com.integramentecr.app"
+        ],
         "components": [
-          { "/": "/app/*", "comment": "La app: Hoy, Mi semana, actividades. El resumen para el médico (/resumen) y la nueva contraseña siguen en el navegador." },
-          { "/": "/confirmar-correo*", "comment": "Confirmar el correo: quien se registró sigue en la app." },
-          { "/": "/completar-cuenta", "comment": "Invitación: crear la cuenta en la app." }
+          {
+            "/": "/.well-known/*",
+            "exclude": true,
+            "comment": "Archivos de verificación: siempre en el navegador."
+          },
+          {
+            "/": "/email/*",
+            "exclude": true,
+            "comment": "Imágenes de los correos."
+          },
+          {
+            "/": "/*",
+            "comment": "Todo enlace al sitio (correos, WhatsApp, avisos) abre la app si está instalada; si no, la web."
+          }
         ]
       }
     ]
