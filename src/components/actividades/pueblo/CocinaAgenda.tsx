@@ -78,7 +78,7 @@ export function Juego({ ejercicio: ej, ctl }: { ejercicio: EjercicioAgenda; ctl:
       >
         {t.texto}{" "}
         {t.hora !== null && (
-          <span className="ml-1.5 inline-block rounded-full px-2 py-0.5 text-[13px] font-bold align-middle" style={{ background: P.mostaza, color: P.tierra }}>
+          <span className="ml-1.5 inline-block rounded-full px-2 py-0.5 text-[15px] font-bold align-middle" style={{ background: P.mostaza, color: P.tierra }}>
             {etiquetaHora(t.hora)}
           </span>
         )}

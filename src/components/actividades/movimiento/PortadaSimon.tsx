@@ -37,7 +37,7 @@ export function PortadaSimon({ className = "", conEtiqueta = true }: { className
         </g>
       </svg>
       {conEtiqueta && (
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[13px] font-semibold text-tinta shadow-sm">
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[15px] font-semibold text-tinta shadow-sm">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
             <circle cx="12" cy="12.5" r="3.5" />
@@ -45,7 +45,7 @@ export function PortadaSimon({ className = "", conEtiqueta = true }: { className
           Con cámara
         </span>
       )}
-      {conEtiqueta && <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[13px] font-medium text-tinta-suave shadow-sm">La imagen no sale de tu dispositivo</span>}
+      {conEtiqueta && <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[15px] font-medium text-tinta-suave shadow-sm">La imagen no sale de tu dispositivo</span>}
     </div>
   );
 }
