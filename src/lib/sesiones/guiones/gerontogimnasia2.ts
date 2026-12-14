@@ -573,7 +573,7 @@ export const ger025 = ejercicio({
   frase: "Recordar dónde está cada color y orientarse al cambiar de dirección.",
   icono: "marcas",
   etiquetas: ["2 series", "4 cambios", "Con acompañante"],
-  cuidado: "Siempre acompañado. Los ojos vendados, solo si el equipo lo valoró antes.",
+  cuidado: "Siempre acompañado. Sin ojos vendados.",
   ayuda: ["Empiecen sentados, con dos o tres colores en la mesa.", "Si cuesta distinguir colores, usen símbolos o figuras."],
   antes: [
     {
@@ -666,7 +666,7 @@ export const ger028 = ejercicio({
       tipo: "elegir",
       clave: "nivel",
       titulo: "¿En el suelo o con step?",
-      nota: "El step, solo con valoración previa y alguien al lado.",
+      nota: "El step, solo si ya sube gradas sin ayuda y con alguien al lado.",
       opciones: [
         { id: "plano", texto: "En el suelo", icono: "suelo" },
         { id: "step", texto: "Con step y barras", icono: "escalon" },

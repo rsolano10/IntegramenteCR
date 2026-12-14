@@ -60,7 +60,7 @@ function receta(r: Receta): Guion {
 }
 
 // Cuidados que se repiten en muchas fichas.
-const tragar: Item = { icono: "cuchara", texto: "Si le cuesta masticar o tragar, la textura que indicó su equipo." };
+const tragar: Item = { icono: "cuchara", texto: "Si le cuesta masticar o tragar, con la textura que ya usan en casa." };
 const alergiaPescado: Item = { icono: "pescado", texto: "Con alergia al pescado, no lo ofrezcás." };
 const renalPescado: Item = { icono: "rinon", texto: "Con gota, enfermedad renal o disfagia, adaptá tipo, cantidad y textura." };
 const lavarFruta = (texto = "Lavá bien la fruta antes de cortarla."): Escena => paso("Primero, lavar", texto, "lavar");
@@ -90,7 +90,7 @@ export const pre002 = receta({
     elegir("fruta", "¿Moras o fresas?", [o("moras", "Moras", "fruta"), o("fresas", "Fresas", "fresa")], "La que consigan o la que más le guste."),
     elegir("forma", "¿Cómo se la damos?", [o("sola", "Sola", "fresa"), o("yogur", "Con yogur natural sin azúcar", "yogur")], "El yogur, solo si lo tolera."),
   ],
-  cuidados: [{ icono: "cuchara", texto: "Si le cuesta tragar, solo la textura que indicó su equipo." }],
+  cuidados: [{ icono: "cuchara", texto: "Si le cuesta tragar, solo con la textura que ya usan en casa." }],
   pasos: [
     lavarFruta("Lavá bien la fruta."),
     paso("La porción", "Serví media taza, entera o picada, como le quede mejor.", "taza"),
@@ -105,7 +105,7 @@ export const pre003 = receta({
   frase: "Agua con un toque de sabor, para que tome un poco más.",
   icono: "jarra",
   etiquetas: ["Todos los días", "Sin azúcar", "Una jarra"],
-  cuidado: "Si tiene restricción de líquidos o le cuesta tragar, seguí lo que indicó su equipo.",
+  cuidado: "Si tiene que tomar pocos líquidos o le cuesta tragar, respetá eso primero.",
   elegir: [
     elegir(
       "sabor",
@@ -135,7 +135,7 @@ export const pre004 = receta({
     paso("Escurrir", "Escurrí el líquido y revisá que no queden espinas.", "lata", { si: { clave: "tipo", es: ["lata"] } }),
     paso("Cocinar", "Cocinalo bien: al horno, a la plancha o guisado.", "sarten", { si: { clave: "tipo", es: ["fresco"] } }),
     paso("Las espinas", "Revisá con cuidado que no queden espinas.", "lupa", { si: { clave: "tipo", es: ["fresco"] } }),
-    paso("Acompañar", "Acompañalo con vegetales y arroz, papa o lo de siempre.", "plato", { nota: "Respetá las porciones de su plan." }),
+    paso("Acompañar", "Acompañalo con vegetales y arroz, papa o lo de siempre.", "plato", { nota: "La porción de siempre." }),
   ],
   mision: { texto: "Pescado en un almuerzo o una cena.", veces: 1 },
   cierre: "Una comida conocida puede sumar variedad a la semana.",
@@ -169,7 +169,7 @@ export const pre007 = receta({
   elegir: [elegir("opcion", "¿Qué probamos?", [o("pan", "Pan integral", "pan"), o("avena", "Avena sin azúcar", "taza")])],
   cuidados: [
     { icono: "pan", texto: "Con celiaquía, productos aptos: el trigo integral tiene gluten." },
-    { icono: "lista", texto: "Con diabetes, respetá los carbohidratos de su plan." },
+    { icono: "lista", texto: "Con diabetes, en lugar del pan o cereal de siempre, no además." },
     { icono: "cuchara", texto: "Adaptá la textura si hace falta." },
   ],
   pasos: [
@@ -196,7 +196,7 @@ export const pre008 = receta({
   ],
   cuidados: [
     { icono: "etiqueta", texto: "Miligramos y porcentaje del valor diario no son lo mismo." },
-    { icono: "lista", texto: "Si tiene una indicación de sodio o líquidos, seguí ese plan." },
+    { icono: "lista", texto: "Si tiene que comer con poco sodio o tomar pocos líquidos, respetá eso primero." },
     { icono: "rechazo", texto: "El sodio bajo en sangre no se trata cambiando la sal por cuenta propia." },
   ],
   pasos: [
@@ -216,7 +216,7 @@ export const pre009 = receta({
   cuidados: [
     { icono: "rechazo", texto: "Respetá sus gustos: no impongás el cambio." },
     { icono: "plato", texto: "Con bajo peso o poco apetito, consultá antes de reducir." },
-    { icono: "pastillas", texto: "Con diabetes, mantené su plan y no cambiés medicamentos." },
+    { icono: "pastillas", texto: "Con diabetes, no cambiés sus medicamentos." },
   ],
   pasos: [
     paso("¡Qué bien!", "No hace falta cambiar nada.", "estrella", { si: { clave: "hoy", es: ["no"] } }),
@@ -277,7 +277,7 @@ export const pre012 = receta({
   pasos: [
     paso("El aceite", "Aderezá los vegetales con aceite de oliva extra virgen.", "aceite", { nota: "En lugar del aderezo de siempre." }),
     paso("El limón", "Unas gotas de limón, si le gusta y le cae bien.", "limon"),
-    paso("La cantidad", "La de su plan, sin sumarla a otra grasa ya servida.", "cuchara"),
+    paso("La cantidad", "Una cucharadita por persona, sin sumarla a otra grasa ya servida.", "cuchara"),
   ],
   mision: { texto: "Aderezo casero en 2 comidas.", veces: 2 },
   cierre: "Una preparación sencilla también puede dar buen sabor.",
@@ -329,7 +329,7 @@ export const pre014 = receta({
   ],
   pasos: [
     paso("La ensalada", "Una ensalada sola no reemplaza la proteína.", "lechuga"),
-    paso("Otros días", "Podés variar con huevo o leguminosas, según su plan.", "huevo"),
+    paso("Otros días", "Podés variar con huevo, frijoles o lentejas.", "huevo"),
   ],
   mision: { texto: "Pollo o pescado en 3 comidas.", veces: 3 },
   cierre: "Una comida variada también debe aportar lo que necesita.",
@@ -357,7 +357,7 @@ export const pre016 = receta({
   etiquetas: ["2 desayunos", "Avena", "Esta semana"],
   elegir: [elegir("toque", "¿Con qué la acompañamos?", [o("canela", "Canela", "frasco"), o("fruta", "Fruta", "fruta"), o("sola", "Sola", "taza")], "Lo que le guste.")],
   cuidados: [
-    { icono: "pan", texto: "Con celiaquía, solo avena certificada sin gluten, si lo autorizan." },
+    { icono: "pan", texto: "Con celiaquía, solo avena certificada sin gluten." },
     { icono: "vaso", texto: "Revisá alergias, tolerancia a la leche, textura y porción." },
     { icono: "pastillas", texto: "No reemplaza el tratamiento del colesterol." },
   ],
@@ -427,18 +427,18 @@ export const pre019 = receta({
 
 export const pre021 = receta({
   codigo: "PRE-021",
-  frase: "Sumar la linaza molida que le indicaron a una preparación húmeda.",
+  frase: "Sumar linaza molida a una preparación húmeda.",
   icono: "frasco",
-  etiquetas: ["Solo si se la indicaron", "En yogur", "Con cuidado"],
-  cuidado: "Si le cuesta tragar, no empiecen sin una valoración.",
+  etiquetas: ["Molida", "En yogur", "Poco a poco"],
+  cuidado: "Si le cuesta tragar, mejor no.",
   cuidados: [
-    { icono: "cuchara", texto: "Con problemas para tragar, estrechez del esófago o del intestino, primero una valoración." },
+    { icono: "cuchara", texto: "Con problemas para tragar, estrechez del esófago o del intestino, mejor no." },
     { icono: "vaso", texto: "Subí la fibra poco a poco y respetá su límite de líquidos." },
   ],
   pasos: [
-    paso("Primero", "Solo si ya le indicaron linaza molida.", "lista"),
-    paso("En algo húmedo", "Agregá la cantidad de su plan a algo húmedo, como yogur.", "yogur"),
-    paso("Nunca chía seca", "Nunca chía seca, ni con un sorbo de agua.", "rechazo", { nota: "Para chía o chan, pidan a nutrición una receta con cantidades." }),
+    paso("Primero", "Usá linaza ya molida, nunca la semilla entera.", "lista"),
+    paso("En algo húmedo", "Agregá una cucharadita a algo húmedo, como yogur.", "yogur"),
+    paso("Nunca chía seca", "Nunca chía seca, ni con un sorbo de agua.", "rechazo", { nota: "Chía o chan, solo en una receta con cantidades." }),
   ],
   cierre: "La forma de preparar un alimento también importa.",
 });
@@ -540,7 +540,7 @@ export const pre026 = receta({
   pasos: [
     paso("Majar", "Majá el aguacate y untalo en lugar de mantequilla.", "aguacate"),
     paso("Un toque", "Si le gusta, un poco de limón u orégano.", "limon"),
-    paso("La cantidad", "La de su plan: los aguacates varían mucho.", "cuchara"),
+    paso("La cantidad", "Un cuarto de aguacate mediano: varían mucho de tamaño.", "cuchara"),
   ],
   mision: { texto: "Aguacate 2 veces esta semana.", veces: 2 },
   cierre: "Una sustitución pequeña puede conservar un sabor que disfruta.",
@@ -551,11 +551,11 @@ export const pre027 = receta({
   frase: "Un vaso de agua para empezar el día, cinco mañanas.",
   icono: "vaso",
   etiquetas: ["5 mañanas", "Un vaso", "A su ritmo"],
-  cuidado: "Solo si su plan de líquidos lo permite.",
+  cuidado: "Si tiene que tomar pocos líquidos, respetá eso primero.",
   elegir: [elegir("momento", "¿Cuándo se lo ofrecemos?", [o("levantarse", "Al levantarse", "sol"), o("desayuno", "Al empezar el desayuno", "taza")])],
   cuidados: [
     { icono: "vaso", texto: "Cuenta dentro de todo lo que toma en el día." },
-    { icono: "cuchara", texto: "Con restricción de líquidos, sodio bajo o problemas para tragar, lo que indicó su equipo." },
+    { icono: "cuchara", texto: "Si le cuesta tragar, con la textura que ya usan en casa." },
   ],
   pasos: [
     paso("El vaso", "Usá un vaso fácil de sostener.", "vaso"),
@@ -571,7 +571,7 @@ export const pre028 = receta({
   frase: "Vegetales al vapor en una comida de la semana.",
   icono: "zanahoria",
   etiquetas: ["1 comida", "Al vapor", "Esta semana"],
-  cuidado: "Solo si no le indicaron otra forma de cocinarlos.",
+  cuidado: "Bien suaves si le cuesta masticar.",
   elegir: [
     {
       tipo: "lista",
@@ -627,7 +627,7 @@ export const pre030 = receta({
   pasos: [
     paso("La mitad", "Vegetales sin almidón.", "lechuga"),
     paso("Un cuarto", "Proteína.", "pollo"),
-    paso("El otro cuarto", "Arroz, pasta, tortilla o tubérculo.", "tuberculo", { nota: "Las leguminosas, según su plan: aportan proteína y carbohidratos." }),
+    paso("El otro cuarto", "Arroz, pasta, tortilla o tubérculo.", "tuberculo", { nota: "Los frijoles y las lentejas cuentan como proteína y como carbohidrato." }),
   ],
   mision: { texto: "Un almuerzo con el plato organizado.", veces: 1 },
   cierre: "Usá el plato como una guía flexible, no como una regla rígida.",
@@ -722,7 +722,7 @@ export const pre038 = receta({
   pasos: [
     paso("Abrirla", "Lavá la cáscara y abrí la granadilla.", "lavar"),
     paso("Con cuchara", "Ofrecé la pulpa con cuchara.", "cuchara"),
-    paso("Agua", "Ofrecé agua, si su plan lo permite.", "vaso"),
+    paso("Agua", "Ofrecé agua, salvo que tenga que tomar pocos líquidos.", "vaso"),
   ],
   mision: { texto: "Granadilla en 2 meriendas, si le gusta.", veces: 2 },
   cierre: "Variar la fruta puede empezar por una opción sencilla.",
@@ -740,7 +740,7 @@ export const pre039 = receta({
   ],
   pasos: [
     paso("El cambio", "Usá aceite de oliva extra virgen en lugar de otra grasa.", "aceite"),
-    paso("Medir", "Medí la cantidad de su plan antes de servir.", "cuchara"),
+    paso("Medir", "Medí una cucharadita por persona antes de servir.", "cuchara"),
     paso("Dónde", "Podés ponerlo sobre los vegetales ya listos.", "lechuga"),
   ],
   mision: { texto: "Aceite de oliva en una comida.", veces: 1 },

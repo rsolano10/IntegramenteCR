@@ -62,7 +62,7 @@ export const ger001 = ejercicio({
   frase: "Fuerza en los muslos, sentado y con calma.",
   icono: "figura-rodilla",
   etiquetas: ["5 por pierna", "Sentado", "Silla con respaldo"],
-  cuidado: "Si la rodilla duele o tuvo una cirugía, sigan lo que les indicaron.",
+  cuidado: "Si la rodilla duele, hagan un movimiento más corto. Si duele igual, paren.",
   ayuda: ["Puede hacer un movimiento más corto, sin peso."],
   preparar: [
     { icono: "silla", texto: "Silla firme con respaldo" },
@@ -124,7 +124,7 @@ export const ger004 = ejercicio({
   icono: "figura-escalon",
   etiquetas: ["2 a 3 subidas", "Con pasamanos", "De pie"],
   cuidado: "Solo con un escalón fijo y pasamanos. Nunca un banquito suelto.",
-  ayuda: ["Si así lo autorizaron, pueden practicar junto al escalón sin subir."],
+  ayuda: ["Si hoy no se siente firme, practiquen junto al escalón, sin subir."],
   preparar: [
     { icono: "escalon", texto: "Escalón fijo y antideslizante" },
     { icono: "apoyo", texto: "Pasamanos firme" },
@@ -134,7 +134,7 @@ export const ger004 = ejercicio({
   consignas: [
     { titulo: "Acercarse", texto: "Acercá los pies al escalón y tomá el pasamanos.", icono: "figura-de-pie" },
     { titulo: "Subir", texto: "Subí un pie y después el otro.", icono: "figura-escalon" },
-    { titulo: "Bajar", texto: "Bajá como te enseñaron en fisioterapia.", icono: "figura-de-pie" },
+    { titulo: "Bajar", texto: "Bajá despacio, primero la pierna que más cuesta.", icono: "figura-de-pie" },
   ],
   trabajo: {
     tipo: "repeticiones",
@@ -238,10 +238,10 @@ export const ger008 = ejercicio({
   codigo: "GER-008",
   frase: "Fuerza a los lados de la cadera, para caminar más firme.",
   icono: "figura-lado",
-  etiquetas: ["5 por lado", "Con apoyo", "Banda si se la indicaron"],
-  cuidado: "Usen la banda solo si se la indicaron. Si le quita equilibrio, sin banda.",
+  etiquetas: ["5 por lado", "Con apoyo", "Banda opcional"],
+  cuidado: "La banda es opcional. Si le quita equilibrio, sin banda.",
   ayuda: ["Pueden hacerlo sin banda y con un movimiento corto."],
-  preparar: [{ icono: "apoyo", texto: "Apoyo fijo" }, { icono: "banda", texto: "Banda, solo si se la indicaron" }, calzado, suelo],
+  preparar: [{ icono: "apoyo", texto: "Apoyo fijo" }, { icono: "banda", texto: "Banda elástica suave, si la tienen" }, calzado, suelo],
   consignas: [
     { titulo: "Agarrarse", texto: "Sujetá el apoyo y mantené el tronco derecho.", icono: "figura-de-pie" },
     { titulo: "Separar", texto: "Separá un poco una pierna, sin inclinarte.", icono: "figura-lado" },
@@ -264,16 +264,16 @@ export const ger009 = ejercicio({
   codigo: "GER-009",
   frase: "Tocar la pelota con un pie, coordinando la vista y el equilibrio.",
   icono: "figura-pelota",
-  etiquetas: ["3 por pie", "Soporte fijo", "Con alguien entrenado"],
-  cuidado: "Solo con el montaje del profesional y alguien entrenado al lado.",
-  ayuda: ["Acerquen la pelota y hagan menos toques.", "Mostrale un pie a la vez.", "Si no controla la pelota, usen una marca plana, según su plan."],
+  etiquetas: ["3 por pie", "Apoyo fijo", "Con alguien al lado"],
+  cuidado: "Siempre con alguien al lado y la pelota quieta contra la pared.",
+  ayuda: ["Acerquen la pelota y hagan menos toques.", "Mostrale un pie a la vez.", "Si no controla la pelota, usen una marca plana en el suelo."],
   antes: [
     {
       tipo: "cuidados",
       titulo: "Antes de este ejercicio",
-      nota: "Este ejercicio no se hace por cuenta propia.",
+      nota: "Este ejercicio no se hace a solas.",
       items: [
-        { icono: "apoyo", texto: "Se aprende en persona y se hace con alguien entrenado al lado." },
+        { icono: "apoyo", texto: "Alguien al lado todo el tiempo, listo para sostener." },
         { icono: "pelota", texto: "No se apoya peso sobre la pelota ni se hace rodar." },
         { icono: "silla", texto: "Nunca una silla con ruedas como soporte." },
         { icono: "rechazo", texto: "Si el material se mueve, paren." },
@@ -281,12 +281,12 @@ export const ger009 = ejercicio({
     },
   ],
   preparar: [
-    { icono: "apoyo", texto: "Soporte fijo revisado por fisioterapia" },
-    { icono: "pelota", texto: "Pelota sujeta por el profesional" },
+    { icono: "apoyo", texto: "Apoyo fijo: una mesa pesada o el mostrador" },
+    { icono: "pelota", texto: "Pelota blanda, quieta contra la pared" },
     { icono: "suelo", texto: "Suelo antideslizante" },
   ],
   consignas: [
-    { titulo: "El montaje", texto: "Usá el soporte fijo y la pelota que preparó el profesional.", icono: "figura-de-pie" },
+    { titulo: "Agarrarse", texto: "Sujetate del apoyo fijo, con la pelota quieta contra la pared.", icono: "figura-de-pie" },
     { titulo: "Tocar", texto: "Un pie firme; con el otro, tocá la pelota suavemente.", icono: "figura-pelota" },
     { titulo: "Cambiar", texto: "Apoyá los dos pies antes de cambiar. Sin hacer círculos.", icono: "figura-de-pie" },
   ],
@@ -329,7 +329,7 @@ export const ger010: Guion = {
       items: [
         { icono: "corazon", texto: "El cuerpo y la mente trabajan juntos." },
         { icono: "figura-sentada", texto: "Cada ejercicio se adapta a cada persona." },
-        { icono: "apoyo", texto: "Siempre con los apoyos que les indicaron." },
+        { icono: "apoyo", texto: "Siempre con los apoyos de todos los días: bastón, andador o una silla firme." },
       ],
     },
     { tipo: "cierre", texto: "Cada persona tiene su ritmo. Avanzamos paso a paso.", dato: true },

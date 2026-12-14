@@ -30,7 +30,7 @@ export const ger003: Guion = {
       nota: "Tocá cada cosa cuando esté lista.",
       items: [
         { icono: "silla", texto: "Silla firme, sin ruedas" },
-        { icono: "apoyo", texto: "Apoyo fijo delante, si se lo indicaron" },
+        { icono: "apoyo", texto: "Apoyo fijo delante, si le da más seguridad" },
         { icono: "zapato", texto: "Calzado firme" },
         { icono: "suelo", texto: "Suelo despejado" },
         { icono: "luz", texto: "Buena luz" },

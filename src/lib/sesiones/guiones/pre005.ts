@@ -18,9 +18,9 @@ export const pre005: Guion = {
       titulo: "Antes de elegir",
       nota: "Solo si le aplica a tu familiar.",
       items: [
-        { icono: "pastillas", texto: "Si toma warfarina, coordiná con su equipo cuánta hoja come. No hace falta quitarla." },
+        { icono: "pastillas", texto: "Si toma warfarina, que coma una cantidad parecida cada semana. No hace falta quitarla." },
         { icono: "rinon", texto: "Con restricción de potasio o cálculos, consultá qué hojas y cuánto." },
-        { icono: "cuchara", texto: "Si le cuesta tragar, seguí la textura que le indicaron." },
+        { icono: "cuchara", texto: "Si le cuesta tragar, con la textura que ya usan en casa." },
       ],
     },
     {
