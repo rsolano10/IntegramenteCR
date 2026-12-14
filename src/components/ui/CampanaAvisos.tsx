@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import type { MyPatient } from "../../lib/useMyPatient";
 import { useAvisosCuenta, type AvisoCuenta } from "../../lib/avisosCuenta";
+import { usePendingReviews } from "../../lib/usePlan";
 import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 import { iniciarCompra } from "../../lib/pagos";
 import { waEquipo } from "../../lib/whatsapp";
@@ -18,7 +20,8 @@ import { FORMA_GOTA } from "../pagina/Ajustes";
 //     al alcance del pulgar (como el menú de la cuenta).
 //   - Ventana accesible: foco adentro, Esc cierra y el foco vuelve a la campana.
 export function CampanaAvisos({ patient, nombreCuenta }: { patient: MyPatient | null | undefined; nombreCuenta: string }) {
-  const { activos, nuevos, marcarVistos, quitar } = useAvisosCuenta(patient);
+  const { data: porEvaluar } = usePendingReviews(patient?.id);
+  const { activos, nuevos, marcarVistos, quitar } = useAvisosCuenta(patient, porEvaluar ?? []);
   const [open, setOpen] = useState(false);
   const [ancho, setAncho] = useState(false);
   // Los que eran nuevos al abrir: conservan su marca mientras el panel está abierto.
@@ -39,7 +42,7 @@ export function CampanaAvisos({ patient, nombreCuenta }: { patient: MyPatient | 
   const abrir = () => {
     if (open) return setOpen(false);
     setAncho(window.matchMedia("(min-width: 640px)").matches);
-    setNuevosAlAbrir(nuevos.map((a) => a.clave));
+    setNuevosAlAbrir(nuevos.map((a) => a.id));
     setOpen(true);
     marcarVistos();
   };
@@ -66,8 +69,8 @@ export function CampanaAvisos({ patient, nombreCuenta }: { patient: MyPatient | 
       ) : (
         <ul className={`list-none m-0 grid gap-3 ${enHoja ? "px-4" : "px-3"} pb-4 max-h-[min(70vh,520px)] overflow-y-auto overscroll-contain`}>
           {activos.map((a) => (
-            <li key={a.clave}>
-              <TarjetaAviso aviso={a} nuevo={nuevosAlAbrir.includes(a.clave)} patient={patient!} nombreCuenta={nombreCuenta} onQuitar={() => quitar(a.clave)} />
+            <li key={a.id}>
+              <TarjetaAviso aviso={a} nuevo={nuevosAlAbrir.includes(a.id)} patient={patient!} nombreCuenta={nombreCuenta} onQuitar={() => quitar(a)} onIr={() => setOpen(false)} />
             </li>
           ))}
         </ul>
@@ -146,6 +149,33 @@ const ICONO: Record<AvisoCuenta["tipo"], { fondo: string; trazo: React.ReactNode
       </>
     ),
   },
+  demo_ultimo: {
+    fondo: "bg-mostaza-vital text-tinta",
+    trazo: (
+      <>
+        <circle cx="12" cy="13" r="7" />
+        <path d="M12 9.5V13l2.2 1.6M9.5 3.5h5" />
+      </>
+    ),
+  },
+  evaluar: {
+    fondo: "bg-seccion-fria text-verde-profundo",
+    trazo: (
+      <>
+        <rect x="5.5" y="4.5" width="13" height="16" rx="2.5" />
+        <path d="M9 4.5V3.5h6v1M8.8 11.5l1.6 1.6 3-3.2M9 16.5h6" />
+      </>
+    ),
+  },
+  pausa: {
+    fondo: "bg-pastilla-fondo text-tinta-suave",
+    trazo: (
+      <>
+        <circle cx="12" cy="12" r="8" />
+        <path d="M10 9v6M14 9v6" />
+      </>
+    ),
+  },
   demo_fin: {
     fondo: "bg-aviso text-aviso-texto",
     trazo: (
@@ -158,7 +188,7 @@ const ICONO: Record<AvisoCuenta["tipo"], { fondo: string; trazo: React.ReactNode
   },
 };
 
-function TarjetaAviso({ aviso, nuevo, patient, nombreCuenta, onQuitar }: { aviso: AvisoCuenta; nuevo: boolean; patient: MyPatient; nombreCuenta: string; onQuitar: () => void }) {
+function TarjetaAviso({ aviso, nuevo, patient, nombreCuenta, onQuitar, onIr }: { aviso: AvisoCuenta; nuevo: boolean; patient: MyPatient; nombreCuenta: string; onQuitar: () => void; onIr: () => void }) {
   const [abriendo, setAbriendo] = useState(false);
   const comprar = async () => {
     setAbriendo(true);
@@ -169,8 +199,9 @@ function TarjetaAviso({ aviso, nuevo, patient, nombreCuenta, onQuitar }: { aviso
     }
   };
   const icono = ICONO[aviso.tipo];
+  const claseBoton = "inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-verde-profundo text-white font-semibold text-base border-0 cursor-pointer hover:bg-tinta disabled:opacity-60 font-sans";
   return (
-    <article className={`relative rounded-[20px] border pl-4 pr-12 py-4 flex gap-3.5 ${nuevo ? "bg-fila-calida border-riesgo-borde" : "bg-white border-borde"}`}>
+    <article className={`relative rounded-[20px] border pl-4 ${aviso.claveQuitar ? "pr-12" : "pr-4"} py-4 flex gap-3.5 ${nuevo ? "bg-fila-calida border-riesgo-borde" : "bg-white border-borde"}`}>
       <span aria-hidden="true" className={`w-11 h-11 shrink-0 ${FORMA_GOTA} ${icono.fondo} inline-flex items-center justify-center`}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           {icono.trazo}
@@ -180,20 +211,29 @@ function TarjetaAviso({ aviso, nuevo, patient, nombreCuenta, onQuitar }: { aviso
         {nuevo && <span className="justify-self-start rounded-full bg-mostaza-vital px-2.5 py-0.5 text-[14px] font-bold text-tinta">Nuevo</span>}
         <h3 className="m-0 text-[17px] font-semibold leading-snug text-tinta">{aviso.titulo}</h3>
         <p className="m-0 text-base leading-relaxed text-tinta-suave">{aviso.detalle}</p>
-        {aviso.tipo !== "revision" && (
+        {(aviso.tipo === "demo" || aviso.tipo === "demo_ultimo" || aviso.tipo === "demo_fin") && (
           <div className="mt-2 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={comprar}
-              disabled={abriendo}
-              className="inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-verde-profundo text-white font-semibold text-base border-0 cursor-pointer hover:bg-tinta disabled:opacity-60 font-sans"
-            >
-              {aviso.tipo === "demo" ? "Activar" : "Activar mi programa"}
+            <button type="button" onClick={comprar} disabled={abriendo} className={claseBoton}>
+              {aviso.tipo === "demo_fin" ? "Activar mi programa" : "Activar"}
             </button>
             {aviso.tipo === "demo_fin" && <BotonWhatsApp variant="outline" href={waEquipo("Terminó mi semana gratis y tengo una consulta.", patient.nombre)} />}
           </div>
         )}
+        {aviso.tipo === "evaluar" && aviso.planId && (
+          <div className="mt-2">
+            <Link to={`/app/revision?plan=${aviso.planId}`} onClick={onIr} className={`${claseBoton} no-underline`}>
+              Evaluar la semana
+            </Link>
+          </div>
+        )}
+        {aviso.tipo === "pausa" && (
+          <div className="mt-2">
+            <BotonWhatsApp href={waEquipo("Queremos retomar el programa.", patient.nombre)}>Retomar por WhatsApp</BotonWhatsApp>
+          </div>
+        )}
+        {aviso.nota && <p className="m-0 mt-1.5 text-[14px] leading-snug text-tinta-tenue">{aviso.nota}</p>}
       </div>
+      {aviso.claveQuitar && (
       <button
         type="button"
         onClick={onQuitar}
@@ -204,6 +244,7 @@ function TarjetaAviso({ aviso, nuevo, patient, nombreCuenta, onQuitar }: { aviso
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
+      )}
     </article>
   );
 }

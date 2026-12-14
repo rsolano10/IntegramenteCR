@@ -3,28 +3,59 @@ import assert from "node:assert/strict";
 import { avisosDe } from "./avisosCuenta";
 import type { MyPatient } from "./useMyPatient";
 
+const DIA = 86_400_000;
+const ahora = Date.parse("2026-12-14T15:00:00Z");
 const base = { id: "p1", tiene_plan_visible: true, demo_fin: null } as unknown as MyPatient;
 const con = (o: Partial<MyPatient>) => ({ ...base, ...o }) as MyPatient;
-const enDias = (n: number) => new Date(Date.now() + n * 86_400_000 - 60_000).toISOString();
+const enDias = (n: number) => new Date(ahora + n * DIA - 60_000).toISOString();
 
-test("sin persona o con la cuenta activa, no hay avisos", () => {
+test("sin persona o con la cuenta activa y todo evaluado, no hay avisos", () => {
   assert.deepEqual(avisosDe(null), []);
-  assert.deepEqual(avisosDe(con({ estado_cuenta: "activa" })), []);
+  assert.deepEqual(avisosDe(con({ estado_cuenta: "activa" }), [], ahora), []);
 });
 
-test("la revisión solo avisa con el plan de bienvenida a la vista", () => {
-  assert.equal(avisosDe(con({ estado_cuenta: "pendiente_aprobacion" }))[0].tipo, "revision");
-  assert.deepEqual(avisosDe(con({ estado_cuenta: "pendiente_aprobacion", tiene_plan_visible: false })), []);
-});
-
-test("la semana gratis cuenta los días y cambia de clave con el número", () => {
-  const siete = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(7) }))[0];
-  const seis = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(6) }))[0];
+test("la semana gratis no se puede quitar y vuelve a ser nueva cada día", () => {
+  const siete = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(7) }), [], ahora)[0];
+  const seis = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(6) }), [], ahora)[0];
   assert.equal(siete.titulo, "Semana gratis: te quedan 7 días");
-  assert.notEqual(siete.clave, seis.clave);
-  assert.equal(avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(1) }))[0].titulo, "Semana gratis: último día");
+  assert.equal(siete.claveQuitar, undefined);
+  assert.ok(siete.nota);
+  assert.equal(siete.id, seis.id);
+  assert.notEqual(siete.version, seis.version);
+  const ultimo = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(1) }), [], ahora)[0];
+  assert.equal(ultimo.tipo, "demo_ultimo");
 });
 
-test("fin de la prueba", () => {
-  assert.equal(avisosDe(con({ estado_cuenta: "demo_finalizada" }))[0].titulo, "Terminó tu semana gratis");
+test("las semanas por evaluar: una por semana, fijas, antes de la prueba en curso", () => {
+  const lista = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(5) }), [{ id: "s1", publishAt: new Date(ahora - 9 * DIA).toISOString() }], ahora);
+  assert.deepEqual(lista.map((a) => a.tipo), ["evaluar", "demo"]);
+  assert.equal(lista[0].planId, "s1");
+  assert.equal(lista[0].claveQuitar, undefined);
+  assert.match(lista[0].titulo, /^Falta evaluar la semana del /);
+});
+
+test("el último día va antes que las evaluaciones", () => {
+  const lista = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(1) }), [{ id: "s1", publishAt: new Date(ahora - 9 * DIA).toISOString() }], ahora);
+  assert.deepEqual(lista.map((a) => a.tipo), ["demo_ultimo", "evaluar"]);
+});
+
+test("fin de la prueba: fijo, y se vuelve a recordar cada 3 días", () => {
+  const d1 = avisosDe(con({ estado_cuenta: "demo_finalizada", demo_fin: new Date(ahora - 1 * DIA).toISOString() }), [], ahora)[0];
+  const d4 = avisosDe(con({ estado_cuenta: "demo_finalizada", demo_fin: new Date(ahora - 4 * DIA).toISOString() }), [], ahora)[0];
+  assert.equal(d1.titulo, "Terminó tu semana gratis");
+  assert.equal(d1.claveQuitar, undefined);
+  assert.notEqual(d1.version, d4.version);
+});
+
+test("la revisión es la única que se puede quitar, y solo con la bienvenida a la vista", () => {
+  const r = avisosDe(con({ estado_cuenta: "pendiente_aprobacion" }), [], ahora)[0];
+  assert.equal(r.tipo, "revision");
+  assert.ok(r.claveQuitar);
+  assert.deepEqual(avisosDe(con({ estado_cuenta: "pendiente_aprobacion", tiene_plan_visible: false }), [], ahora), []);
+});
+
+test("programa en pausa", () => {
+  const p = avisosDe(con({ estado_cuenta: "inactiva" }), [], ahora)[0];
+  assert.equal(p.tipo, "pausa");
+  assert.equal(p.claveQuitar, undefined);
 });
