@@ -260,7 +260,7 @@ export function ParticipantShell() {
   const conBotonAyuda = pathname === "/app/participante/hoy" && !pendiente;
 
   return (
-    <div className="im-in min-h-full flex flex-col">
+    <div className="im-in flex flex-col">
       {/* El mismo encabezado que la app de la familia (fijo arriba, color
           papel, «en casa» junto al logo): una sola app para todos. */}
       <header className="sticky top-0 z-20 bg-fondo-papel/95 backdrop-blur-sm border-b border-borde px-5 sm:px-8">

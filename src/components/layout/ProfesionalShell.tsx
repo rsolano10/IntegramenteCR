@@ -8,7 +8,7 @@ export function ProfesionalShell() {
   const tour = useProductTour();
 
   return (
-    <div className="im-in flex flex-1 flex-col lg:flex-row min-h-full">
+    <div className="im-in flex flex-1 flex-col lg:flex-row">
       <ProfesionalNav />
       <main id="contenido" tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
         <Outlet />
