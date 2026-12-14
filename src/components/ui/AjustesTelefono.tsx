@@ -18,12 +18,9 @@ export function AjustesTelefono() {
   }
 
   return (
-    <section className="grid gap-4" aria-labelledby="ajustes-telefono">
-      <h3 id="ajustes-telefono" className="m-0 font-serif font-normal text-[22px] text-tinta">
-        En este teléfono
-      </h3>
+    <div className="grid gap-5">
       <div className="grid gap-2">
-        <p className="m-0 text-base font-semibold text-tinta" id="tamano-letra">
+        <p className="m-0 text-[17px] font-semibold text-tinta" id="tamano-letra">
           Tamaño de la letra
         </p>
         <div role="radiogroup" aria-labelledby="tamano-letra" className="grid grid-cols-2 gap-2">
@@ -47,9 +44,9 @@ export function AjustesTelefono() {
           {tamano === "telefono" ? "Usa el tamaño que elegiste en los ajustes del teléfono." : "Se aplica solo en esta app, en este teléfono."}
         </p>
       </div>
-      <label className="flex items-start justify-between gap-4 rounded-2xl border border-borde p-4.5 cursor-pointer">
+      <label className="flex items-start justify-between gap-4 pt-5 border-t border-borde-suave cursor-pointer">
         <span>
-          <span className="block text-base font-semibold text-tinta">Vibración</span>
+          <span className="block text-[17px] font-semibold text-tinta">Vibración</span>
           <span className="block mt-0.5 text-base leading-relaxed text-tinta-tenue">Un toque suave al registrar una actividad o acertar en un juego.</span>
         </span>
         <span className="relative shrink-0 mt-0.5">
@@ -68,6 +65,6 @@ export function AjustesTelefono() {
           <span className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
         </span>
       </label>
-    </section>
+    </div>
   );
 }

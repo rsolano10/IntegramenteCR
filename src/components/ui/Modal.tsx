@@ -3,34 +3,10 @@ import type { ReactNode } from "react";
 import { useBodyScrollLock } from "../../lib/useBodyScrollLock";
 import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 import { BotonCerrar } from "./BotonCerrar";
-import { AspectoPagina, EnPagina, useEnPagina } from "./enPagina";
 
 const EXIT_MS = 150;
 
-type PropsModal = {
-  onClose: () => void;
-  children: ReactNode;
-  className?: string;
-  tone?: "default" | "danger";
-  size?: "md" | "lg" | "xl";
-  bare?: boolean;
-};
-
-// Dentro de una página (EnPagina): el mismo contenido, en una tarjeta de la
-// página, sin velo ni ✕ (se sale con «Atrás»).
-export function Modal(props: PropsModal) {
-  const enPagina = useEnPagina();
-  if (enPagina) {
-    return (
-      <div className={`min-w-0 bg-white rounded-[28px] border border-borde overflow-hidden ${props.bare ? "p-0" : "p-6 sm:p-7"}`}>
-        <EnPagina.Provider value={false}>{props.children}</EnPagina.Provider>
-      </div>
-    );
-  }
-  return <ModalFlotante {...props} />;
-}
-
-function ModalFlotante({
+export function Modal({
   onClose,
   children,
   className = "",
@@ -51,7 +27,7 @@ function ModalFlotante({
   // every modal's internal layout already wraps responsively.
   size?: "md" | "lg" | "xl";
   // No inner padding — for modals that draw their own full-bleed header
-  // (MiPerfilModal). The × floats over the corner instead of in the flow.
+  // (a full-bleed header). The × floats over the corner instead of in the flow.
   bare?: boolean;
 }) {
   useBodyScrollLock();
@@ -107,9 +83,7 @@ function ModalFlotante({
             BOTON
           );
         })()}
-        <AspectoPagina.Provider value={false}>
-          <EnPagina.Provider value={false}>{children}</EnPagina.Provider>
-        </AspectoPagina.Provider>
+        {children}
       </div>
     </div>
   );

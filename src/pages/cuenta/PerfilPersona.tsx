@@ -1,0 +1,189 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "../../lib/supabase";
+import { useMyPatient, type MyPatient } from "../../lib/useMyPatient";
+import { useAppStore } from "../../lib/store";
+import { planTiers } from "../../lib/mockData";
+import { describeAnswer, groupAnswerableByModule, resolveText, type Answers } from "../../lib/onboardingSchema";
+import { AcompanantesContenido } from "../../components/familiar/SumarAcompanante";
+import { BarraGuardar, Bloque, Campo, Fila, Grupo, PaginaAjustes, Seccion } from "../../components/pagina/Ajustes";
+import { claseCampo } from "../../lib/cuenta";
+
+// «Perfil de Rosa»: todo lo de la persona que acompaña la familia, en una
+// sola página por secciones. El programa y el resumen para el médico tienen
+// su propia pantalla: acá van como filas que llevan a ellas.
+const ESTADO: Record<string, string> = {
+  en_demo: "Semana gratis",
+  demo_finalizada: "Terminó la semana gratis",
+  inactiva: "En pausa",
+  pendiente_aprobacion: "En preparación",
+  activa: "Activo",
+};
+
+export function PerfilPersona() {
+  const { data: persona } = useMyPatient();
+  if (!persona) {
+    return (
+      <PaginaAjustes titulo="Perfil">
+        <p className="m-0 text-base text-tinta-suave">Cargando…</p>
+      </PaginaAjustes>
+    );
+  }
+  return <Contenido persona={persona} />;
+}
+
+function Contenido({ persona }: { persona: MyPatient }) {
+  const primer = persona.nombre.split(" ")[0];
+  const programa = planTiers.find((t) => t.id === persona.modalidad)?.nombre ?? persona.modalidad;
+  const estado = ESTADO[persona.estado_cuenta ?? ""] ?? (persona.plan_status === "pendiente" ? ESTADO.pendiente_aprobacion : ESTADO.activa);
+
+  return (
+    <PaginaAjustes titulo={`Perfil de ${primer}`} bajada={`Sus datos, su programa y quiénes acompañan a ${primer}. Lo que cambies acá lo ve el equipo.`}>
+      <Seccion titulo="Sus datos">
+        <DatosBasicos persona={persona} />
+      </Seccion>
+
+      <Seccion titulo="Su programa">
+        <Grupo>
+          <Fila
+            titulo={programa}
+            detalle={estado}
+            to="/app/cuenta/programa"
+            icono={
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="4" y="5" width="16" height="15" rx="3" />
+                <path d="M4 10h16M9 3v4M15 3v4" />
+              </svg>
+            }
+          />
+          <Fila
+            titulo="Resumen para el médico"
+            detalle={`Lo que hicieron en casa, en una página para la consulta de ${primer}.`}
+            to="/app/resumen-medico"
+            icono={
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                <path d="M14 3v5h5M9 13h6M9 17h4" />
+              </svg>
+            }
+          />
+        </Grupo>
+      </Seccion>
+
+      <Seccion titulo={`Quiénes acompañan a ${primer}`}>
+        <AcompanantesContenido />
+      </Seccion>
+
+      <LoQueContaron persona={persona} />
+    </PaginaAjustes>
+  );
+}
+
+function DatosBasicos({ persona }: { persona: MyPatient }) {
+  const qc = useQueryClient();
+  const [nombre, setNombre] = useState(persona.nombre);
+  const [edad, setEdad] = useState(persona.edad ?? "");
+  const [guardando, setGuardando] = useState(false);
+  const [guardado, setGuardado] = useState(false);
+  const [error, setError] = useState("");
+  const cambio = nombre.trim() !== persona.nombre || (edad.trim() || null) !== (persona.edad ?? null);
+
+  async function guardar() {
+    setError("");
+    setGuardado(false);
+    if (!nombre.trim()) return setError("El nombre no puede quedar vacío.");
+    setGuardando(true);
+    const { error: e } = await supabase.from("patients").update({ nombre: nombre.trim(), edad: edad.trim() || null }).eq("id", persona.id);
+    setGuardando(false);
+    if (e) return setError("No pudimos guardar. Probá de nuevo.");
+    setGuardado(true);
+    qc.invalidateQueries({ queryKey: ["my-patient"] });
+    qc.invalidateQueries({ queryKey: ["my-patients"] });
+  }
+
+  return (
+    <>
+      <Grupo>
+        <Bloque className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3">
+          <Campo label="Nombre">
+            <input value={nombre} onChange={(e) => setNombre(e.target.value)} className={claseCampo} />
+          </Campo>
+          <Campo label="Edad">
+            <input value={edad} onChange={(e) => setEdad(e.target.value.replace(/\D/g, "").slice(0, 3))} inputMode="numeric" className={claseCampo} />
+          </Campo>
+        </Bloque>
+      </Grupo>
+      <BarraGuardar estado={{ cambios: cambio, guardando, guardado: guardado && !cambio, error }} onGuardar={guardar} />
+    </>
+  );
+}
+
+// Lo que contaron al inscribirla, por tema, con «Editar» en cada respuesta.
+function LoQueContaron({ persona }: { persona: MyPatient }) {
+  const navigate = useNavigate();
+  const hydrateOnboarding = useAppStore((s) => s.hydrateOnboarding);
+  const startQuestionEdit = useAppStore((s) => s.startQuestionEdit);
+  const primer = persona.nombre.split(" ")[0];
+  const { data: answers, isLoading } = useQuery({
+    queryKey: ["onboarding-answers", persona.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("onboarding_answers").select("answers").eq("patient_id", persona.id).single();
+      if (error) throw error;
+      return data.answers as Answers;
+    },
+  });
+  const grupos = answers ? groupAnswerableByModule(answers) : [];
+
+  function editar(questionId: string) {
+    if (answers) hydrateOnboarding(answers);
+    startQuestionEdit(questionId);
+    navigate(`/app/perfil/${questionId}`);
+  }
+
+  return (
+    <Seccion titulo={`Lo que nos contaron de ${primer}`} descripcion="Con esto el equipo arma su plan. Abrí cada tema para ver las respuestas; si algo cambió, tocá «Editar».">
+      {isLoading ? (
+        <p className="m-0 text-base text-tinta-suave">Cargando…</p>
+      ) : grupos.length === 0 ? (
+        <p className="m-0 text-base text-tinta-suave">Todavía no hay respuestas guardadas.</p>
+      ) : (
+        <Grupo>
+          {grupos.map((g) => (
+            <details key={g.module} className="group">
+              <summary className="flex min-h-[68px] cursor-pointer list-none items-center gap-4 px-5 sm:px-6 py-4 [&::-webkit-details-marker]:hidden hover:bg-verde-tenue">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[17px] font-semibold leading-snug text-tinta">{capitalizar(g.module)}</span>
+                  <span className="block text-base text-tinta-suave">{g.questions.length === 1 ? "1 respuesta" : `${g.questions.length} respuestas`}</span>
+                </span>
+                <span aria-hidden className="shrink-0 text-xl text-tinta-suave transition-transform group-open:rotate-90">›</span>
+              </summary>
+              <div className="divide-y divide-borde-suave border-t border-borde-suave bg-fila-calida">
+                {g.questions.map((q) => (
+                  <div key={q.id} className="flex items-start gap-4 px-5 sm:px-6 py-4">
+                    <div className="min-w-0 flex-1">
+                      <p className="m-0 text-base leading-snug text-tinta-suave">{answers ? resolveText(q.title, answers) : ""}</p>
+                      <p className="m-0 mt-1 text-[17px] font-semibold leading-snug text-tinta">{answers ? describeAnswer(q, answers) : ""}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => editar(q.id)}
+                      className="shrink-0 min-h-11 px-3 -mr-2 border-0 bg-transparent font-sans text-base font-semibold text-verde-profundo cursor-pointer rounded-xl hover:bg-verde-tenue"
+                    >
+                      Editar
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </details>
+          ))}
+        </Grupo>
+      )}
+    </Seccion>
+  );
+}
+
+function capitalizar(t: string): string {
+  const m = t.toLowerCase();
+  return m.charAt(0).toUpperCase() + m.slice(1);
+}

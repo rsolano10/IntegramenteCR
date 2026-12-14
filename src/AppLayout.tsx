@@ -49,7 +49,9 @@ import { Usuarios } from "./pages/profesional/Usuarios";
 import { Administracion } from "./pages/profesional/Administracion";
 import { Consentimiento } from "./pages/Consentimiento";
 import { MisDatos } from "./pages/MisDatos";
-import { AcompanantesPagina, AuditoriaPagina, CalendarioPagina, ContactoPagina, CuentaPagina, PerfilPersonaPagina, ProgramaPagina } from "./pages/cuenta/PaginasCuenta";
+import { AcompanantesPagina, AuditoriaPagina, CalendarioPagina, ContactoPagina, ProgramaPagina } from "./pages/cuenta/PaginasCuenta";
+import { MiCuenta } from "./pages/cuenta/MiCuenta";
+import { PerfilPersona } from "./pages/cuenta/PerfilPersona";
 import { InformeDatosPage } from "./pages/InformeDatos";
 import { faltaAceptar, useMisConsentimientos } from "./lib/consentimientos";
 import { Biblioteca } from "./pages/profesional/Biblioteca";
@@ -287,9 +289,9 @@ export default function AppLayout() {
         <Route path="consentimiento" element={<Consentimiento />} />
         <Route path="mis-datos" element={<MisDatos />} />
         <Route path="mis-datos/informe" element={<InformeDatosPage />} />
-        {/* El menú de la cuenta: páginas con «Atrás» (antes, ventanas). */}
-        <Route path="cuenta" element={<CuentaPagina />} />
-        <Route path="cuenta/persona" element={<PerfilPersonaPagina />} />
+        {/* El menú de la cuenta: páginas con «Atrás» (src/pages/cuenta). */}
+        <Route path="cuenta" element={<MiCuenta />} />
+        <Route path="cuenta/persona" element={<PerfilPersona />} />
         <Route path="cuenta/programa" element={<ProgramaPagina />} />
         <Route path="cuenta/acompanantes" element={<AcompanantesPagina />} />
         <Route path="cuenta/calendario" element={<CalendarioPagina />} />

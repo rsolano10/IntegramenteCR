@@ -4,11 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import { useSession } from "../lib/useSession";
 import { useMyPatient } from "../lib/useMyPatient";
-import { CheckRow } from "../components/ui/CheckRow";
-import { PaginaCuenta } from "./cuenta/PaginasCuenta";
-import { EncabezadoMarca } from "../components/ui/VentanaMarca";
+import { Fila, FilaInterruptor, Grupo, PaginaAjustes, Seccion } from "../components/pagina/Ajustes";
+import { WhatsAppIcon } from "../components/ui/WhatsAppIcon";
 import { useMiReferidor } from "../lib/referidos";
-import { abrirVentanaCuenta } from "../lib/abrirCuenta";
+import { RUTA_CUENTA } from "../lib/abrirCuenta";
 import { waEquipo } from "../lib/whatsapp";
 import { useAccionEliminacion, useEliminacionProgramada } from "../lib/misDatos";
 import { puedeImprimir } from "../lib/plataforma";
@@ -79,93 +78,81 @@ export function MisDatos() {
   const primer = persona?.nombre.split(" ")[0];
 
   return (
-    <PaginaCuenta>
-      <div className="bg-white rounded-[28px] border border-borde overflow-hidden">
-      <EncabezadoMarca ceja="Tu privacidad" titulo="Mis datos y permisos" />
-      <div className="px-5 sm:px-8 py-7 grid grid-cols-[minmax(0,1fr)] gap-8">
-      <p className="m-0 -mb-2 text-base leading-relaxed text-tinta-suave">
-        Todo se hace acá, al instante: ver tus datos, corregirlos, decidir qué usos permitís o eliminarlos. Más detalle en la{" "}
-        <Link to="/legal/privacidad" className="font-semibold text-verde-profundo">
-          Política de privacidad
-        </Link>
-        .
-      </p>
-
+    <PaginaAjustes
+      titulo="Mis datos y permisos"
+      bajada={
+        <>
+          Todo se hace acá, al instante: ver tus datos, corregirlos, decidir qué usos permitís o eliminarlos. Más detalle en la{" "}
+          <Link to="/legal/privacidad" className="font-semibold text-verde-profundo">
+            Política de privacidad
+          </Link>
+          .
+        </>
+      }
+    >
       {aviso && (
-        <p role="status" className="m-0 -my-3 rounded-2xl bg-verde-tenue border border-verde-serenidad px-4 py-3 text-base text-tinta">
+        <p role="status" className="m-0 -my-4 rounded-2xl bg-verde-tenue border border-verde-serenidad px-4 py-3 text-base text-tinta">
           {aviso}
         </p>
       )}
 
-      {/* Ver y corregir */}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Tarjeta
-          icono={<IconoDoc />}
-          titulo="Ver todo lo que tenemos"
-          texto={`Un informe para leer, ${puedeImprimir ? "imprimir o guardar como PDF" : "guardar o compartir"}. Incluye las notas del equipo.`}
-        >
-          <Link
+      <Seccion titulo="Tus datos" descripcion="Verlos y corregirlos cuando quieras.">
+        <Grupo>
+          <Fila
+            titulo="Ver todo lo que tenemos"
+            detalle={`Un informe para leer, ${puedeImprimir ? "imprimir o guardar como PDF" : "guardar o compartir"}. Incluye las notas del equipo.`}
+            icono={<IconoDoc />}
             to="/app/mis-datos/informe"
-            className="inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-verde-profundo text-white text-base font-semibold no-underline hover:bg-tinta"
-          >
-            Ver mis datos
-          </Link>
-        </Tarjeta>
-        <Tarjeta icono={<IconoLapiz />} titulo="Corregir un dato" texto="Lo cambiás desde acá y se guarda al momento.">
-          <div className="flex flex-wrap gap-2">
-            <BotonSuave onClick={() => abrirVentanaCuenta("mi-perfil")}>Mis datos</BotonSuave>
-            {rol === "familiar" && persona && <BotonSuave onClick={() => abrirVentanaCuenta("perfil-persona")}>Datos de {primer}</BotonSuave>}
-          </div>
-          <a href={waEquipo("Quiero corregir un dato que no puedo cambiar en la app.")} target="_blank" rel="noreferrer" className="text-base font-semibold text-verde-profundo">
-            ¿Algo que no podés cambiar? Escribinos
-          </a>
-        </Tarjeta>
-      </div>
+          />
+          <Fila titulo="Corregir mis datos" detalle="Se cambian en Mi cuenta y se guardan al momento." icono={<IconoLapiz />} to={RUTA_CUENTA["mi-perfil"]} />
+          {rol === "familiar" && persona && (
+            <Fila titulo={`Corregir los datos de ${primer}`} detalle={`En el perfil de ${primer}.`} icono={<IconoLapiz />} to={RUTA_CUENTA["perfil-persona"]} />
+          )}
+          <Fila
+            titulo="¿Algo que no podés cambiar?"
+            detalle="Escribinos por WhatsApp y lo corregimos."
+            icono={<WhatsAppIcon size={20} />}
+            href={waEquipo("Quiero corregir un dato que no puedo cambiar en la app.")}
+          />
+        </Grupo>
+      </Seccion>
 
-      {/* Permisos: oponerse a un uso */}
       {opcionales.length > 0 && (
-        <section>
-          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-profundo">Permisos</p>
-          <h2 className="m-0 mt-0.5 mb-1 font-serif font-normal text-[24px] leading-tight">Qué usos permitís</h2>
-          <p className="m-0 mb-4 text-base text-tinta-suave">Se aplican al tocar. El programa sigue funcionando aunque los desactives.</p>
-          <div className="grid gap-3">
+        <Seccion titulo="Qué usos permitís" descripcion="Se aplican al tocar. El programa sigue funcionando aunque los desactives.">
+          <Grupo>
             {opcionales.map((d) => {
               const activo = !!guardados?.find((g) => g.tipo === d.tipo)?.otorgado;
               return (
-                <CheckRow
+                <FilaInterruptor
                   key={d.tipo}
+                  titulo={d.titulo}
+                  detalle={d.texto(rol)}
                   checked={activo}
                   disabled={registrar.isPending}
-                  onToggle={() =>
-                    registrar.mutate({ rol, decisiones: { [d.tipo]: !activo } }, { onSuccess: () => setAviso(`${d.titulo}: ${activo ? "desactivado" : "activado"}.`) })
-                  }
-                >
-                  <strong className="block mb-1 text-tinta">{d.titulo}</strong>
-                  <span className="text-base text-tinta-suave">{d.texto(rol)}</span>
-                </CheckRow>
+                  onChange={() => registrar.mutate({ rol, decisiones: { [d.tipo]: !activo } }, { onSuccess: () => setAviso(`${d.titulo}: ${activo ? "desactivado" : "activado"}.`) })}
+                />
               );
             })}
-          </div>
-          {registrar.isError && <p className="m-0 mt-2 text-base text-alerta-texto">No se pudo guardar el cambio. Probá de nuevo.</p>}
-        </section>
+          </Grupo>
+          {registrar.isError && <p className="m-0 text-base text-alerta-texto">No se pudo guardar el cambio. Probá de nuevo.</p>}
+        </Seccion>
       )}
 
-      {esFamilia && <Eliminar uid={uid} />}
+      {esFamilia && (
+        <Seccion titulo="Eliminar mis datos y cerrar la cuenta" descripcion="Se hace 7 días después de pedirlo, así tenés tiempo de arrepentirte.">
+          <Eliminar uid={uid} />
+        </Seccion>
+      )}
 
-      {/* Historial */}
-      <section className="grid gap-3">
-        <div>
-          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-profundo">Constancias</p>
-          <h2 className="m-0 mt-0.5 font-serif font-normal text-[24px] leading-tight">Historial</h2>
-        </div>
-        <details className="rounded-[20px] border border-borde bg-white px-4 py-3 group">
-          <summary className="cursor-pointer text-base font-semibold text-tinta">Autorizaciones ({historial?.length ?? 0})</summary>
+      <Seccion titulo="Historial" descripcion="La constancia de lo que autorizaste y de lo que pediste.">
+        <details className="rounded-[22px] border border-borde bg-white px-5 sm:px-6 py-4 group">
+          <summary className="cursor-pointer min-h-8 text-[17px] font-semibold text-tinta">Autorizaciones ({historial?.length ?? 0})</summary>
           {(historial ?? []).length === 0 ? (
             <p className="m-0 mt-2 text-base text-tinta-suave">Todavía no hay registros.</p>
           ) : (
             <ul className="m-0 mt-2 p-0 list-none grid">
               {historial!.map((h) => (
-                <li key={h.id} className="flex flex-wrap justify-between gap-x-4 text-base text-tinta-suave border-t border-borde-suave py-2">
+                <li key={h.id} className="flex flex-wrap justify-between gap-x-4 text-base text-tinta-suave border-t border-borde-suave py-2.5">
                   <span>
                     <strong className="text-tinta font-semibold">{tituloDe(h.tipo)}</strong>: {h.otorgado ? "autorizado" : "no autorizado"}
                   </span>
@@ -176,11 +163,11 @@ export function MisDatos() {
           )}
         </details>
         {(solicitudes ?? []).length > 0 && (
-          <details className="rounded-[20px] border border-borde bg-white px-4 py-3">
-            <summary className="cursor-pointer text-base font-semibold text-tinta">Lo que pediste ({solicitudes!.length})</summary>
+          <details className="rounded-[22px] border border-borde bg-white px-5 sm:px-6 py-4">
+            <summary className="cursor-pointer min-h-8 text-[17px] font-semibold text-tinta">Lo que pediste ({solicitudes!.length})</summary>
             <ul className="m-0 mt-2 p-0 list-none grid">
               {solicitudes!.map((s) => (
-                <li key={s.id} className="border-t border-borde-suave py-2 text-base text-tinta-suave">
+                <li key={s.id} className="border-t border-borde-suave py-2.5 text-base text-tinta-suave">
                   <span className="flex flex-wrap justify-between gap-x-4">
                     <strong className="text-tinta font-semibold">
                       {SOLICITUD[s.tipo] ?? s.tipo} · {ESTADO[s.estado] ?? s.estado}
@@ -193,10 +180,8 @@ export function MisDatos() {
             </ul>
           </details>
         )}
-      </section>
-      </div>
-      </div>
-    </PaginaCuenta>
+      </Seccion>
+    </PaginaAjustes>
   );
 }
 
@@ -228,18 +213,7 @@ function Eliminar({ uid }: { uid: string | null }) {
   }
 
   return (
-    <section className="rounded-[24px] border border-borde bg-white px-5 sm:px-6 py-5 grid gap-3">
-      <div className="flex items-start gap-3">
-        <span aria-hidden="true" className="w-10 h-10 shrink-0 rounded-full bg-alerta text-alerta-texto inline-flex items-center justify-center">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
-          </svg>
-        </span>
-        <div className="min-w-0">
-          <p className="m-0 font-serif text-[21px] leading-tight text-tinta">Eliminar mis datos y cerrar la cuenta</p>
-          <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">Se hace 7 días después de pedirlo, así tenés tiempo de arrepentirte.</p>
-        </div>
-      </div>
+    <section className="rounded-[22px] border border-borde bg-white px-5 sm:px-6 py-5 grid gap-3">
       {!abierto ? (
         <div>
           <button
@@ -294,22 +268,6 @@ function Eliminar({ uid }: { uid: string | null }) {
           {accion.isError && <p className="m-0 text-base text-alerta-texto">{(accion.error as Error).message}</p>}
         </div>
       )}
-    </section>
-  );
-}
-
-function Tarjeta({ icono, titulo, texto, children }: { icono: ReactNode; titulo: string; texto: string; children: ReactNode }) {
-  return (
-    <section className="relative overflow-hidden rounded-[24px] bg-beige-serenidad/55 px-5 py-5 grid gap-3 content-start">
-      <div aria-hidden="true" className="absolute -right-10 -top-12 w-28 h-28 rounded-full bg-mostaza-vital/30" />
-      <span aria-hidden="true" className="relative w-10 h-10 rounded-full bg-verde-profundo text-mostaza-vital inline-flex items-center justify-center">
-        {icono}
-      </span>
-      <div className="relative">
-        <p className="m-0 font-serif text-[21px] leading-tight text-tinta">{titulo}</p>
-        <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">{texto}</p>
-      </div>
-      <div className="relative grid gap-2.5 justify-items-start">{children}</div>
     </section>
   );
 }

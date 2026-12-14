@@ -5,6 +5,7 @@ import { esNativa } from "../../lib/plataforma";
 import { pedirReprogramarAvisos } from "../../lib/avisosLocales";
 import { PREFERENCIAS_POR_DEFECTO, type Preferencias } from "../../lib/avisosPlan";
 import { PillToggle } from "./PillToggle";
+import { Bloque, FilaInterruptor, Grupo } from "../pagina/Ajustes";
 
 // Mi cuenta → Avisos: cómo avisa la app del teléfono. Se ve en la app, o en
 // la web si la cuenta ya tiene un teléfono con la app (para cambiarlo desde
@@ -82,29 +83,27 @@ export function PreferenciasAvisos() {
 
   const enApp = prefs.canal === "app";
   return (
-    <section className="grid gap-3">
-      <div className="grid gap-2">
-        <p className="m-0 text-base font-semibold text-tinta">Dónde recibís los recordatorios</p>
-        <PillToggle
-          value={prefs.canal}
-          onChange={(v) => guardar({ ...prefs, canal: v })}
-          options={[
-            { value: "app", label: "En la app" },
-            { value: "whatsapp", label: "Por WhatsApp" },
-          ]}
-        />
-        <p className="m-0 text-base leading-relaxed text-tinta-tenue">
-          {enApp
-            ? "Te llegan a este teléfono. Si en unos días no abrís la app, vuelven por WhatsApp."
-            : "Te llegan solo por WhatsApp; la app no avisa."}
-        </p>
-      </div>
-      {enApp && (
-        <div className="grid gap-2.5">
-          <Fila titulo="Resumen de la mañana" detalle="A las 7:30 a.m., las actividades del día en un vistazo." checked={prefs.resumen} onChange={(v) => guardar({ ...prefs, resumen: v })} />
-          <Fila titulo="A la hora de cada actividad" detalle="Con «Empezar» y «En 30 min» en el mismo aviso." checked={prefs.actividad} onChange={(v) => guardar({ ...prefs, actividad: v })}>
-            {prefs.actividad && (
-              <div className="mt-3">
+    <>
+      <Grupo>
+        <Bloque className="grid gap-2.5">
+          <p className="m-0 text-[17px] font-semibold text-tinta">Dónde recibís los recordatorios</p>
+          <PillToggle
+            value={prefs.canal}
+            onChange={(v) => guardar({ ...prefs, canal: v })}
+            options={[
+              { value: "app", label: "En la app" },
+              { value: "whatsapp", label: "Por WhatsApp" },
+            ]}
+          />
+          <p className="m-0 text-base leading-relaxed text-tinta-suave">
+            {enApp ? "Te llegan a este teléfono. Si en unos días no abrís la app, vuelven por WhatsApp." : "Te llegan solo por WhatsApp; la app no avisa."}
+          </p>
+        </Bloque>
+        {enApp && (
+          <>
+            <FilaInterruptor titulo="Resumen de la mañana" detalle="A las 7:30 a.m., las actividades del día en un vistazo." checked={prefs.resumen} onChange={(v) => guardar({ ...prefs, resumen: v })} />
+            <FilaInterruptor titulo="A la hora de cada actividad" detalle="Con «Empezar» y «En 30 min» en el mismo aviso." checked={prefs.actividad} onChange={(v) => guardar({ ...prefs, actividad: v })}>
+              {prefs.actividad && (
                 <PillToggle
                   value={String(prefs.anticipacion) as "0" | "15"}
                   onChange={(v) => guardar({ ...prefs, anticipacion: v === "15" ? 15 : 0 })}
@@ -113,41 +112,22 @@ export function PreferenciasAvisos() {
                     { value: "15", label: "15 minutos antes" },
                   ]}
                 />
-              </div>
-            )}
-          </Fila>
-          <Fila titulo="Cierre del día" detalle="A las 7:00 p.m., qué dejar a mano para mañana y lo que quedó por anotar." checked={prefs.cierre} onChange={(v) => guardar({ ...prefs, cierre: v })} />
-        </div>
-      )}
-      {participantes.map((p) => (
-        <Fila
-          key={p.patient_id}
-          titulo={`Avisos en el teléfono de ${p.nombre.split(" ")[0]}`}
-          detalle="Si usa la app en su teléfono: un aviso simple a la hora de cada actividad, y qué preparar."
-          checked={p.activo}
-          onChange={(v) => guardarParticipante(p.patient_id, v)}
-        />
-      ))}
+              )}
+            </FilaInterruptor>
+            <FilaInterruptor titulo="Cierre del día" detalle="A las 7:00 p.m., qué dejar a mano para mañana y lo que quedó por anotar." checked={prefs.cierre} onChange={(v) => guardar({ ...prefs, cierre: v })} />
+          </>
+        )}
+        {participantes.map((p) => (
+          <FilaInterruptor
+            key={p.patient_id}
+            titulo={`Avisos en el teléfono de ${p.nombre.split(" ")[0]}`}
+            detalle="Si usa la app en su teléfono: un aviso simple a la hora de cada actividad, y qué preparar."
+            checked={p.activo}
+            onChange={(v) => guardarParticipante(p.patient_id, v)}
+          />
+        ))}
+      </Grupo>
       {error && <p className="m-0 text-base text-alerta-texto">{error}</p>}
-    </section>
-  );
-}
-
-function Fila({ titulo, detalle, checked, onChange, children }: { titulo: string; detalle: string; checked: boolean; onChange: (v: boolean) => void; children?: React.ReactNode }) {
-  return (
-    <div className="rounded-2xl border border-borde p-4.5">
-      <label className="flex items-start justify-between gap-4 cursor-pointer">
-        <span>
-          <span className="block text-base font-semibold text-tinta">{titulo}</span>
-          <span className="block mt-0.5 text-base leading-relaxed text-tinta-tenue">{detalle}</span>
-        </span>
-        <span className="relative shrink-0 mt-0.5">
-          <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
-          <span className="block w-11 h-6 rounded-full bg-borde-campo peer-checked:bg-verde-serenidad transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-verde-serenidad/50" />
-          <span className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
-        </span>
-      </label>
-      {children}
-    </div>
+    </>
   );
 }

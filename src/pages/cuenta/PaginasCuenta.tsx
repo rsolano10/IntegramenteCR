@@ -1,120 +1,133 @@
-import type { ReactNode } from "react";
-import { BotonVolver } from "../../components/ui/BotonVolver";
-import { AspectoPagina, EnPagina } from "../../components/ui/enPagina";
-import { MiPerfilModal } from "../../components/ui/MiPerfilModal";
-import { MiProgramaModal } from "../../components/ui/MiProgramaModal";
-import { ContactanosModal } from "../../components/ui/ContactanosModal";
-import { CalendarModal } from "../../components/ui/CalendarSyncCard";
-import { PerfilPersonaModal } from "../../components/familiar/PerfilPersonaModal";
-import { SumarAcompanante } from "../../components/familiar/SumarAcompanante";
-import { useSession, roleHome } from "../../lib/useSession";
+import { ContenidoPrograma } from "../../components/ui/ContenidoPrograma";
+import { resumenPrograma } from "../../lib/estadoPrograma";
+import { CalendarSyncActions } from "../../components/ui/CalendarSyncCard";
+import { AcompanantesContenido } from "../../components/familiar/SumarAcompanante";
+import { BotonWhatsApp } from "../../components/ui/BotonWhatsApp";
+import { WhatsAppIcon } from "../../components/ui/WhatsAppIcon";
+import { Bloque, Fila, Grupo, PaginaAjustes, Seccion } from "../../components/pagina/Ajustes";
+import { useSession } from "../../lib/useSession";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { useAppStore } from "../../lib/store";
-import { useVolver } from "../../lib/useVolver";
-import { useCerrarSesion } from "../../lib/useCerrarSesion";
+import { waEquipo } from "../../lib/whatsapp";
+import { marcarCalendarioSuscrito } from "../../lib/calendarPrompt";
 
-// Las pantallas del menú de la cuenta, como páginas (antes eran ventanas).
-// Mismo contenido que las ventanas de siempre: dentro de EnPagina se dibujan
-// en la página, con el encabezado verde de la marca arriba, y se sale con
-// «Atrás» (en el celular, en el encabezado de la app, en lugar del logo).
-
-function useInicio(): string {
-  const session = useSession();
-  const { data: persona } = useMyPatient();
-  if (session.status !== "authed") return "/app/login";
-  const rol = session.profile.role;
-  if (rol === "paciente" && persona?.vista_completa) return "/app/hoy";
-  return roleHome(rol);
-}
-
-// Cuando el contenido pide cerrarse (por ejemplo «Listo»), se vuelve a la
-// pantalla anterior; pero si en el mismo toque navegó a otra (editar una
-// respuesta del cuestionario), no se vuelve atrás.
-function useCerrar(respaldo: string) {
-  const volver = useVolver(respaldo);
-  return () => {
-    const antes = window.location.pathname;
-    setTimeout(() => {
-      if (window.location.pathname === antes) volver();
-    }, 0);
-  };
-}
-
-// La columna de la página: «Atrás» (en escritorio) y el contenido. `titulo`:
-// para las pantallas sin el encabezado verde, el título para el lector de
-// pantalla.
-export function PaginaCuenta({ children, titulo }: { children: ReactNode; titulo?: string }) {
-  const inicio = useInicio();
-  return (
-    <AspectoPagina.Provider value={true}>
-      <EnPagina.Provider value={true}>
-        <div className="im-in max-w-[760px] mx-auto px-4 pt-4 pb-20 sm:px-8 sm:pt-6 grid grid-cols-[minmax(0,1fr)] gap-4">
-          <BotonVolver respaldo={inicio} />
-          {titulo && <h1 className="sr-only">{titulo}</h1>}
-          {children}
-        </div>
-      </EnPagina.Provider>
-    </AspectoPagina.Provider>
-  );
-}
-
-export function CuentaPagina() {
-  const session = useSession();
-  const cerrar = useCerrar(useInicio());
-  const cerrarSesion = useCerrarSesion();
-  const rol = session.status === "authed" ? session.profile.role : null;
-  return (
-    <PaginaCuenta>
-      <MiPerfilModal onClose={cerrar} isSelf={rol === "paciente"} onLogoutAll={() => cerrarSesion("global")} />
-    </PaginaCuenta>
-  );
-}
-
-export function PerfilPersonaPagina() {
-  const cerrar = useCerrar(useInicio());
-  return (
-    <PaginaCuenta>
-      <PerfilPersonaModal onClose={cerrar} />
-    </PaginaCuenta>
-  );
-}
+// Las pantallas más cortas del menú de la cuenta. Mi cuenta y Perfil de …
+// tienen su propio archivo (MiCuenta.tsx, PerfilPersona.tsx).
 
 export function ProgramaPagina() {
   const session = useSession();
-  const cerrar = useCerrar(useInicio());
+  const { data: persona } = useMyPatient();
+  if (!persona) {
+    return (
+      <PaginaAjustes titulo="El programa">
+        <p className="m-0 text-base text-tinta-suave">Cargando…</p>
+      </PaginaAjustes>
+    );
+  }
+  const { nombre, estado } = resumenPrograma(persona);
   return (
-    <PaginaCuenta titulo="Mi programa">
-      <MiProgramaModal onClose={cerrar} nombreCuenta={session.status === "authed" ? session.profile.nombre : ""} />
-    </PaginaCuenta>
+    <PaginaAjustes titulo={`El programa de ${persona.nombre.split(" ")[0]}`} bajada={`${nombre} · ${estado}`}>
+      <ContenidoPrograma patient={persona} nombreCuenta={session.status === "authed" ? session.profile.nombre : ""} />
+    </PaginaAjustes>
   );
 }
 
 export function AcompanantesPagina() {
-  const cerrar = useCerrar(useInicio());
+  const { data: persona } = useMyPatient();
+  const quien = persona?.nombre.split(" ")[0];
   return (
-    <PaginaCuenta titulo="Quiénes acompañan">
-      <SumarAcompanante onClose={cerrar} />
-    </PaginaCuenta>
+    <PaginaAjustes titulo={quien ? `Quiénes acompañan a ${quien}` : "Quiénes acompañan"}>
+      <AcompanantesContenido />
+    </PaginaAjustes>
   );
 }
 
 export function CalendarioPagina() {
   const session = useSession();
   const { data: persona } = useMyPatient();
-  const cerrar = useCerrar(useInicio());
   return (
-    <PaginaCuenta titulo="Las actividades en tu calendario">
-      {persona && session.status === "authed" && <CalendarModal patientId={persona.id} userId={session.session.user.id} onClose={cerrar} />}
-    </PaginaCuenta>
+    <PaginaAjustes titulo="Las actividades en tu calendario" bajada="Agregalo una sola vez: cada semana nueva aparece sola, con un aviso en tu teléfono a la hora de cada actividad.">
+      {persona && session.status === "authed" && (
+        <Grupo>
+          <Bloque>
+            <CalendarSyncActions patientId={persona.id} onAdded={() => marcarCalendarioSuscrito(session.session.user.id)} />
+          </Bloque>
+        </Grupo>
+      )}
+    </PaginaAjustes>
   );
 }
 
+// WhatsApp es el único canal con el equipo (cuenta, programa, pagos y dudas
+// del cuidado). Correo y teléfono quedan como alternativa. Ante una
+// urgencia, el 9‑1‑1.
+const CORREO = "programas.integramente@gmail.com";
+const TELEFONO = "+506 8343 5772";
+const WHATSAPP = "+506 8346 4703";
+
 export function ContactoPagina() {
-  const cerrar = useCerrar(useInicio());
   return (
-    <PaginaCuenta>
-      <ContactanosModal onClose={cerrar} />
-    </PaginaCuenta>
+    <PaginaAjustes titulo="Contactanos" bajada="Estamos para acompañarte. Para dudas sobre el cuidado, tu cuenta, el programa o cómo funciona la app.">
+      <Seccion titulo="Escribinos por WhatsApp" descripcion="Es el canal principal con el equipo.">
+        <Grupo>
+          <Fila titulo={WHATSAPP} detalle="Equipo IntegraMente" icono={<WhatsAppIcon size={20} />} />
+          <Bloque>
+            <BotonWhatsApp href={waEquipo()} fullWidth />
+          </Bloque>
+        </Grupo>
+      </Seccion>
+
+      <Seccion titulo="También podés">
+        <Grupo>
+          <Fila
+            titulo="Correo"
+            detalle={
+              <>
+                <span className="text-tinta break-all">{CORREO}</span>
+                <br />
+                Para enviar documentos.
+              </>
+            }
+            icono={<IconoCorreo />}
+            href={`mailto:${CORREO}`}
+          />
+          <Fila
+            titulo="Teléfono"
+            detalle={
+              <>
+                <span className="text-tinta">{TELEFONO}</span>
+                <br />
+                Para llamadas, no WhatsApp.
+              </>
+            }
+            icono={<IconoTelefono />}
+            href={`tel:${TELEFONO.replace(/\s/g, "")}`}
+          />
+          <Fila titulo="Preguntale a Clara" detalle="¿Una duda rápida sobre la app? Responde al instante, en Ayuda." icono={<IconoClara />} to="/app/ayuda" />
+        </Grupo>
+      </Seccion>
+
+      <Seccion titulo="Urgencias" descripcion="El equipo no atiende emergencias por WhatsApp.">
+        <a href="tel:911" className="flex items-center gap-4 rounded-[22px] bg-alerta border-[1.5px] border-alerta-borde px-5 py-5 no-underline text-tinta hover:brightness-[0.98]">
+          <span aria-hidden="true" className="w-12 h-12 shrink-0 rounded-full bg-alerta-texto text-white inline-flex items-center justify-center">
+            <IconoTelefono />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[17px] font-semibold text-tinta">Ante una urgencia, llamá al</span>
+            <span className="block font-serif text-[32px] leading-none text-alerta-texto mt-1">9‑1‑1</span>
+          </span>
+        </a>
+        <Grupo>
+          <Bloque className="grid gap-3">
+            <div>
+              <p className="m-0 text-[17px] font-semibold text-tinta">Después, avisanos</p>
+              <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">Cuando pase la urgencia, contanos por WhatsApp qué ocurrió. Así el equipo ajusta el plan de la semana.</p>
+            </div>
+            <BotonWhatsApp variant="outline" href={waEquipo("Quiero contarles algo que pasó.")} />
+          </Bloque>
+        </Grupo>
+      </Seccion>
+    </PaginaAjustes>
   );
 }
 
@@ -122,27 +135,41 @@ export function ContactoPagina() {
 export function AuditoriaPagina() {
   const auditLog = useAppStore((s) => s.auditLog);
   return (
-    <PaginaCuenta>
-      <section className="bg-white rounded-[28px] border border-borde p-6 sm:p-7">
-        <h1 className="font-serif font-normal text-2xl m-0 mb-1.5">Historial de auditoría</h1>
-        <p className="m-0 mb-5 text-base text-tinta-tenue">Toda edición queda registrada con autor, fecha y acción.</p>
-        {auditLog.length === 0 ? (
-          <p className="m-0 text-base text-tinta-tenue">Todavía no hay actividad registrada en esta sesión.</p>
-        ) : (
-          <div className="grid grid-cols-1 gap-2.5">
-            {auditLog.map((entry) => (
-              <div key={entry.id} className="bg-campo border border-borde-suave rounded-xl px-3.5 py-3">
-                <p className="m-0 text-base text-tinta-tenue">
-                  {entry.creadoEn} · <strong className="text-tinta">{entry.autor}</strong>
-                </p>
-                <p className="m-0 mt-0.5 text-base text-tinta">
-                  {entry.entidad}: {entry.accion}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-    </PaginaCuenta>
+    <PaginaAjustes titulo="Historial de auditoría" bajada="Toda edición queda registrada con autor, fecha y acción.">
+      {auditLog.length === 0 ? (
+        <p className="m-0 text-base text-tinta-suave">Todavía no hay actividad registrada en esta sesión.</p>
+      ) : (
+        <Grupo>
+          {auditLog.map((entry) => (
+            <Fila key={entry.id} titulo={`${entry.entidad}: ${entry.accion}`} detalle={`${entry.creadoEn} · ${entry.autor}`} />
+          ))}
+        </Grupo>
+      )}
+    </PaginaAjustes>
+  );
+}
+
+function IconoCorreo() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="M3.5 6.5l8.5 6.5 8.5-6.5" />
+    </svg>
+  );
+}
+
+function IconoTelefono() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z" />
+    </svg>
+  );
+}
+
+function IconoClara() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 5h16v11H9l-5 4z" />
+    </svg>
   );
 }

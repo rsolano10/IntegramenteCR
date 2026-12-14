@@ -1,11 +1,11 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { useMyPatient, type MyPatient } from "../../lib/useMyPatient";
+import { type MyPatient } from "../../lib/useMyPatient";
 import { programas, type Programa } from "../../lib/programasData";
 import { planTiers } from "../../lib/mockData";
+import { estadoPrograma } from "../../lib/estadoPrograma";
 import { iniciarCompra } from "../../lib/pagos";
 import { waEquipo } from "../../lib/whatsapp";
-import { Modal } from "./Modal";
 import { BotonWhatsApp } from "./BotonWhatsApp";
 import { ClaraAvatar } from "../clara/ClaraAvatar";
 import { contextoParaProgramas } from "../../lib/claraActividad";
@@ -18,29 +18,10 @@ const ChatClara = lazy(() => import("../clara/ChatClaraActividad"));
 // al otro. Los textos salen de programasData.ts (los mismos del home): no
 // se promete nada que no esté definido.
 
-function diasRestantes(fin: string | null): number {
-  if (!fin) return 0;
-  return Math.max(0, Math.ceil((new Date(fin).getTime() - Date.now()) / 86_400_000));
-}
 
-export function MiProgramaModal({ onClose, nombreCuenta }: { onClose: () => void; nombreCuenta: string }) {
-  const { data: patient } = useMyPatient();
-  return (
-    <Modal onClose={onClose} bare size="lg">
-      {patient ? (
-        <ContenidoPrograma patient={patient} nombreCuenta={nombreCuenta} onClose={onClose} />
-      ) : (
-        <div className="p-10 flex justify-center">
-          <span className="inline-block w-7 h-7 rounded-full border-[3px] border-beige-serenidad border-t-verde-serenidad motion-safe:animate-spin" />
-        </div>
-      )}
-    </Modal>
-  );
-}
-
-// El contenido de «El programa de …». `sinEncabezado`: dentro de «Perfil de
-// …», que ya tiene el suyo (pestaña Programa).
-export function ContenidoPrograma({ patient, nombreCuenta, onClose, sinEncabezado = false }: { patient: MyPatient; nombreCuenta: string; onClose: () => void; sinEncabezado?: boolean }) {
+// El contenido de «El programa de …» (página /app/cuenta/programa): el
+// título y el estado los pone la página.
+export function ContenidoPrograma({ patient, nombreCuenta }: { patient: MyPatient; nombreCuenta: string }) {
   const navigate = useNavigate();
   const [abriendo, setAbriendo] = useState(false);
   const nombre = patient.nombre.split(" ")[0];
@@ -49,20 +30,7 @@ export function ContenidoPrograma({ patient, nombreCuenta, onClose, sinEncabezad
   const tierClinico = planTiers.find((t) => t.id === "clinico")!;
   const pendientePlan = patient.plan_status === "pendiente";
 
-  const estado = (() => {
-    switch (patient.estado_cuenta) {
-      case "en_demo": {
-        const n = diasRestantes(patient.demo_fin);
-        return { texto: `Semana gratis · ${n <= 1 ? "último día" : `quedan ${n} días`}`, activar: true };
-      }
-      case "demo_finalizada":
-        return { texto: "Terminó la semana gratis", activar: true };
-      case "inactiva":
-        return { texto: "En pausa", activar: false };
-      default:
-        return { texto: pendientePlan ? "En preparación" : "Activo", activar: false };
-    }
-  })();
+  const estado = estadoPrograma(patient);
 
   const activar = async () => {
     setAbriendo(true);
@@ -75,27 +43,11 @@ export function ContenidoPrograma({ patient, nombreCuenta, onClose, sinEncabezad
 
   return (
     <div>
-      {/* Encabezado: el programa de un vistazo */}
-      {!sinEncabezado && (
-      <div className="relative bg-verde-profundo text-white px-6 sm:px-8 pt-7 pb-7 overflow-hidden">
-        <div aria-hidden="true" className="absolute -right-16 -top-20 w-56 h-56 rounded-full bg-verde-serenidad/40" />
-        <div aria-hidden="true" className="absolute right-16 -bottom-28 w-44 h-44 rounded-full bg-mostaza-vital/25" />
-        <div className="relative pr-10">
-          <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#e6f0f0]">El programa de {nombre}</p>
-          <h2 className="m-0 mt-1.5 font-serif font-normal text-[30px] sm:text-[34px] leading-tight text-white">{clinico ? tierClinico.nombre : actual?.nombre}</h2>
-          <span className="inline-flex items-center gap-2 mt-4 text-base font-semibold bg-white/15 rounded-full px-3 py-1.5">
-            <span className={`w-2 h-2 rounded-full ${estado.activar ? "bg-mostaza-vital" : "bg-[#9fd3b8]"}`} />
-            {estado.texto}
-          </span>
-        </div>
-      </div>
-      )}
-
-      <div className="px-6 sm:px-8 py-7 grid grid-cols-[minmax(0,1fr)] gap-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-10">
         {/* Los dos programas, uno al lado del otro, para ver cuál les queda mejor */}
         <section className="grid gap-4 min-w-0">
           <div>
-            <p className="m-0 font-serif text-[24px] leading-tight text-tinta">¿Cuál es el programa ideal?</p>
+            <h2 className="m-0 font-serif font-normal text-[24px] leading-tight text-tinta">¿Cuál es el programa ideal?</h2>
             <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">Compará los dos y fijate cuál se ajusta mejor a lo que necesita {nombre}.</p>
           </div>
           <CarruselProgramas nombres={programas.map((p) => (p.id === "orientado" ? "Con sesiones" : p.nombre))} inicial={Math.max(0, programas.findIndex((p) => !clinico && p.id === actual?.id))}>
@@ -140,10 +92,7 @@ export function ContenidoPrograma({ patient, nombreCuenta, onClose, sinEncabezad
             <p className="m-0 text-base leading-relaxed text-tinta-suave">Mientras tanto, todavía podés cambiar de programa.</p>
             <button
               type="button"
-              onClick={() => {
-                onClose();
-                navigate("/app/perfil/programa");
-              }}
+              onClick={() => navigate("/app/perfil/programa")}
               className="justify-self-start inline-flex items-center justify-center min-h-12 px-6 rounded-full bg-verde-profundo text-white font-semibold text-[16px] border-0 cursor-pointer hover:bg-tinta"
             >
               Ver o cambiar programa
@@ -163,9 +112,19 @@ export function ContenidoPrograma({ patient, nombreCuenta, onClose, sinEncabezad
 function CarruselProgramas({ nombres, inicial, children }: { nombres: string[]; inicial: number; children: ReactNode[] }) {
   const pista = useRef<HTMLDivElement>(null);
   const [actual, setActual] = useState(inicial);
+  const actualRef = useRef(inicial);
+  actualRef.current = actual;
   useEffect(() => {
     const el = pista.current;
-    if (el) el.scrollLeft = inicial * el.clientWidth;
+    if (!el) return;
+    el.scrollLeft = inicial * el.clientWidth;
+    // Si cambia el ancho (fuentes que cargan, girar el teléfono), vuelve a
+    // alinear la tarjeta que se estaba viendo: si no, queda a medio camino.
+    const ro = new ResizeObserver(() => {
+      el.scrollLeft = actualRef.current * el.clientWidth;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
   }, [inicial]);
   const ir = (i: number) => {
     const el = pista.current;

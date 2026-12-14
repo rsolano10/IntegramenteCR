@@ -2,8 +2,6 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { Button } from "./Button";
-import { Modal } from "./Modal";
-import { marcarCalendarioSuscrito } from "../../lib/calendarPrompt";
 import { esNativa, plataforma } from "../../lib/plataforma";
 import { activarCalendario, calendarioActivo, desactivarCalendario, type ResultadoCalendario } from "../../lib/integracionesNativas";
 
@@ -134,20 +132,6 @@ function CalendarSyncActionsWeb({ patientId, onAdded }: AccionesProps) {
         {!esNativa && " En Google Calendar desde la computadora, pegá el enlace en «Otros calendarios → Desde URL»."}
       </p>
     </div>
-  );
-}
-
-// Desde el menú del nombre — para quien dijo "ahora no" o cambió de teléfono.
-export function CalendarModal({ patientId, userId, onClose }: { patientId: string; userId: string; onClose: () => void }) {
-  return (
-    <Modal onClose={onClose}>
-      <CalendarIllustration />
-      <h2 className="font-serif font-normal text-2xl m-0 mb-1.5">Las actividades en tu calendario</h2>
-      <p className="m-0 mb-5 text-base leading-relaxed text-tinta-suave">
-        Agregalo una sola vez: cada semana nueva aparece sola, con un aviso en tu teléfono a la hora de cada actividad.
-      </p>
-      <CalendarSyncActions patientId={patientId} onAdded={() => marcarCalendarioSuscrito(userId)} />
-    </Modal>
   );
 }
 
