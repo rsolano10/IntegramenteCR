@@ -241,7 +241,7 @@ export function Reto({ e }: { e: De<"reto"> }) {
                 setPaso(0);
                 setVerSiguiente(false);
               }}
-              className={`mt-3 border-0 bg-transparent p-0 text-tinta-tenue underline decoration-dotted cursor-pointer ${t.chico}`}
+              className={`mt-3 border-0 bg-transparent p-0 min-h-11 inline-flex items-center text-tinta-tenue underline decoration-dotted cursor-pointer ${t.chico}`}
             >
               Empezar de nuevo
             </button>

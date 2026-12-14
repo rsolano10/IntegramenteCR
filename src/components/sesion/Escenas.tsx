@@ -158,7 +158,7 @@ export function Seguridad() {
       {completo ? (
         <p className={`m-0 mt-4 leading-relaxed text-tinta-suave ${t.chico}`}>{cuandoParar}</p>
       ) : (
-        <button type="button" onClick={() => setCompleto(true)} className="mt-4 self-start border-0 bg-transparent p-0 font-semibold text-verde-profundo underline decoration-dotted cursor-pointer">
+        <button type="button" onClick={() => setCompleto(true)} className="mt-4 self-start border-0 bg-transparent p-0 min-h-11 inline-flex items-center font-semibold text-verde-profundo underline decoration-dotted cursor-pointer">
           Leer el texto completo
         </button>
       )}
@@ -292,7 +292,7 @@ export function Consigna({ e }: { e: De<"consigna"> }) {
           </div>
         )}
         {e.paso && (
-          <div className="mt-6 flex items-center gap-1.5" aria-label={`Paso ${e.paso.n} de ${e.paso.de}`}>
+          <div className="mt-6 flex items-center gap-1.5" role="img" aria-label={`Paso ${e.paso.n} de ${e.paso.de}`}>
             {Array.from({ length: e.paso.de }, (_, i) => (
               <span key={i} className={`h-2 rounded-full transition-all ${i + 1 === e.paso!.n ? "w-7 bg-tinta" : i + 1 < e.paso!.n ? "w-2 bg-tinta/50" : "w-2 bg-borde"}`} />
             ))}
@@ -484,7 +484,7 @@ export function Lista({ e }: { e: De<"lista"> }) {
                   type="button"
                   onClick={() => alternar(v)}
                   aria-label={`Quitar ${o?.texto ?? v}`}
-                  className={`ses-marca inline-flex items-center gap-1.5 rounded-full bg-white border border-borde pl-2 pr-3 py-1.5 font-semibold text-tinta cursor-pointer ${t.chico}`}
+                  className={`ses-marca inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white border border-borde pl-2 pr-3 py-1.5 font-semibold text-tinta cursor-pointer ${t.chico}`}
                 >
                   {o && <Icono nombre={o.icono} className="w-6 h-6" relleno={tema.relleno} />}
                   {o?.texto ?? v}
@@ -563,7 +563,7 @@ export function Ordenar({ e }: { e: De<"ordenar"> }) {
         <button
           type="button"
           onClick={() => responder(e.clave, [])}
-          className={`mt-3 self-start border-0 bg-transparent p-0 font-semibold text-verde-profundo underline decoration-dotted cursor-pointer ${t.chico}`}
+          className={`mt-3 self-start border-0 bg-transparent p-0 min-h-11 inline-flex items-center font-semibold text-verde-profundo underline decoration-dotted cursor-pointer ${t.chico}`}
         >
           Empezar de nuevo
         </button>
@@ -769,7 +769,6 @@ function Anillo({ hechas, min, max, onTocar }: { hechas: number; min: number; ma
     <button
       type="button"
       onClick={onTocar}
-      aria-label={`Sumar una. Van ${hechas}`}
       className="relative rounded-full border-0 bg-transparent p-0 cursor-pointer active:scale-[0.97] transition-transform"
       style={{ width: tam, height: tam }}
     >
@@ -796,6 +795,7 @@ function Anillo({ hechas, min, max, onTocar }: { hechas: number; min: number; ma
           {hechas}
         </span>
         <span className="mt-1 text-base font-semibold text-tinta-tenue">{hechas === 0 ? "tocá acá" : hechas === 1 ? "vez" : "veces"}</span>
+        <span className="sr-only">{hechas === 0 ? " para sumar una" : ". Tocá para sumar una"}</span>
       </span>
     </button>
   );
@@ -901,7 +901,7 @@ export function Repeticiones({ e }: { e: De<"repeticiones"> }) {
           </button>
         )}
         {hechas > 0 && !(falta && hechas >= e.min) && !(serieTerminada && serie < series) && (
-          <button type="button" onClick={() => setHechas((h) => h - 1)} className={`mt-1 border-0 bg-transparent p-0 text-tinta-tenue underline decoration-dotted cursor-pointer ${t.chico}`}>
+          <button type="button" onClick={() => setHechas((h) => h - 1)} className={`mt-1 border-0 bg-transparent p-0 min-h-11 inline-flex items-center text-tinta-tenue underline decoration-dotted cursor-pointer ${t.chico}`}>
             Me equivoqué, restar una
           </button>
         )}
@@ -1565,7 +1565,7 @@ export function GuiaMovimiento({ guia }: { guia?: PasoGuia[] }) {
           {video ? (
             <video src={datos.videoUrl} poster={datos.posterUrl} autoPlay loop muted playsInline className="w-full max-w-[280px] rounded-2xl bg-tinta" style={{ maxHeight: 220 }} />
           ) : null}
-          <button type="button" onClick={() => setVideo((v) => !v)} className={`mt-2 border-0 bg-transparent p-0 font-semibold text-verde-profundo underline decoration-dotted cursor-pointer ${t.chico}`}>
+          <button type="button" onClick={() => setVideo((v) => !v)} className={`mt-2 border-0 bg-transparent p-0 min-h-11 inline-flex items-center font-semibold text-verde-profundo underline decoration-dotted cursor-pointer ${t.chico}`}>
             {video ? "Ocultar el video" : "Ver el movimiento"}
           </button>
         </div>

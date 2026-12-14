@@ -525,7 +525,7 @@ export function StepByStepActivity({
             setScreen("guia");
             setFaseIdx(fases.length - 1);
           }}
-          className="mt-5 border-none bg-transparent p-0 font-sans text-base text-verde-profundo underline decoration-dotted cursor-pointer"
+          className="mt-5 border-none bg-transparent p-0 min-h-11 inline-flex items-center font-sans text-base text-verde-profundo underline decoration-dotted cursor-pointer"
         >
           Volver a los pasos
         </button>
