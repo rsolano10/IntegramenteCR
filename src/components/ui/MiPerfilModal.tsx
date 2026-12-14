@@ -1,6 +1,7 @@
 import { iniciales } from "../../lib/iniciales";
 import { useEstadoAvisos } from "../../lib/useEstadoAvisos";
 import { PreferenciasAvisos } from "./PreferenciasAvisos";
+import { AjustesTelefono } from "./AjustesTelefono";
 import { useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -255,6 +256,7 @@ function MiPerfilContent({
                   <input aria-label="Teléfono de WhatsApp"
                     type="tel"
                     inputMode="tel"
+                    autoComplete="tel-national"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="8888 8888"
@@ -264,6 +266,7 @@ function MiPerfilContent({
               </Field>
             )}
             <ReadOnlyRow label="Correo" value={email} note="Es tu usuario para entrar. Para cambiarlo, escribinos." />
+            <AjustesTelefono />
           </div>
         )}
 

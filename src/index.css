@@ -653,3 +653,28 @@ html {
 
 /* App: sin el rebote del borde de arriba (la recarga al deslizar la dibuja la app). */
 html.app-nativa, html.app-nativa body { overscroll-behavior-y: none; }
+
+/* App: sin marcas de navegador. Al tocar no aparece el recuadro gris, y
+   mantener apretado un botón o un enlace no abre el menú de copiar ni
+   selecciona su texto. El texto para leer (consignas, mensajes) se sigue
+   pudiendo seleccionar. La web no cambia. */
+html.app-nativa {
+  -webkit-tap-highlight-color: transparent;
+}
+html.app-nativa :is(button, a, nav, label, summary, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], img, svg) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* App, con «Aumentar contraste» del teléfono: el texto secundario y los
+   bordes se oscurecen (misma paleta, más contraste). La web no cambia. */
+@media (prefers-contrast: more) {
+  html.app-nativa {
+    --color-tinta-suave: #2f3f43;
+    --color-tinta-tenue: #34464a;
+    --color-borde: #b9b291;
+    --color-borde-campo: #948d76;
+    --color-borde-suave: #cfc8aa;
+  }
+}

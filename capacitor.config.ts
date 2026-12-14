@@ -16,6 +16,8 @@ const config: CapacitorConfig = {
     // de inicio lo pone el CSS solo dentro de la app (html.app-ios, ver
     // src/index.css). Con "always" la página quedaba con scroll de más.
     contentInset: "never",
+    // En el iPad, el tamaño de texto del sistema solo se aplica en modo móvil.
+    preferredContentMode: "mobile",
     backgroundColor: "#ffffff",
   },
   android: {
@@ -23,8 +25,9 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 1200,
-      launchAutoHide: true,
+      // La oculta la app cuando la primera pantalla ya está dibujada
+      // (src/lib/nativo.ts): sin destello en blanco.
+      launchAutoHide: false,
       backgroundColor: "#f7f4e9",
       showSpinner: false,
     },

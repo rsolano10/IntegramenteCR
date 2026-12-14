@@ -3,7 +3,7 @@ import { estadoDeCarga } from "./estadoCarga";
 import { supabase } from "./supabase";
 import { avisarRegistro } from "./avisosSync";
 import { pedirReprogramarAvisos } from "./avisosLocales";
-import { vibracionSuave } from "./nativo";
+import { vibrarHecho, vibrarToque } from "./nativo";
 import { useSession } from "./useSession";
 import type { PlanDay, PlanTask, PlanDayStatus } from "./mockData";
 import type { AdaptacionPorEtapa, MediaResource, ResourceExtras } from "./mediaResources";
@@ -373,8 +373,10 @@ export function useMarkRegistro(patientId: string | undefined) {
         autor_id: userId,
       });
     }
-    // App instalable: una vibración suave confirma que quedó registrada.
-    vibracionSuave();
+    // App instalable: una vibración confirma que quedó registrada («Sí», la
+    // de logro; «En parte» o «No», un toque suave, sin castigo).
+    if (v === "done") vibrarHecho();
+    else vibrarToque();
     await queryClient.invalidateQueries({ queryKey: ["plan", patientId] });
     // App instalable: el aviso de esta actividad ya no hace falta, ni en
     // este teléfono ni en los de las otras personas de la familia.

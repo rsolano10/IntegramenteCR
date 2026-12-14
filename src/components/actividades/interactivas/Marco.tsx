@@ -1,4 +1,5 @@
 import { Suspense, lazy, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { vibrarToque } from "../../../lib/nativo";
 import { RegistroJuegoContexto, type RegistroJuego, type ValorRegistro } from "../../../lib/actividades/registroJuego";
 import { type Dificultad } from "../../../lib/actividades/nivelSugerido";
 import { CalificacionFacil } from "../../ui/CalificacionFacil";
@@ -128,7 +129,10 @@ export default function ActividadInteractiva({ extras, size = "compact", enSesio
   const total = sesion.ok ? sesion.ejercicios.length : 0;
   const ctl: Control = useMemo(
     () => ({
+      // Acierto: en la app, un toque suave acompaña el mensaje. El reintento
+      // no vibra (sin castigo por error).
       acierto: (texto = "Muy bien.") => {
+        vibrarToque();
         setIntentos(0);
         setMensaje(avisar("ok", texto));
       },
@@ -138,6 +142,7 @@ export default function ActividadInteractiva({ extras, size = "compact", enSesio
       },
       aviso: (texto) => setMensaje(avisar("info", texto)),
       listo: () => {
+        vibrarToque();
         setResuelto(true);
         setHechos((n) => n + 1);
         setIntentos(0);
