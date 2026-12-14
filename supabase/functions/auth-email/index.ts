@@ -62,7 +62,7 @@ function textoConfirmacion(nombre: string, enlace: string): string {
     "",
     "El enlace funciona una vez y vence en una hora. Si no creaste una cuenta en IntegraMente en Casa, podés ignorar este correo.",
     "",
-    "IntegraMente en Casa · Costa Rica · programas.integramente@gmail.com · +506 8343 5772",
+    "IntegraMente en Casa · Costa Rica · programas.integramente@gmail.com · WhatsApp +506 8346 4703",
   ].join("\n");
 }
 

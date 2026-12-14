@@ -259,7 +259,7 @@ subject = "Creá una contraseña nueva · IntegraMente en Casa"
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.invite]
-subject = "Tu cuenta en IntegraMente en Casa está lista"
+subject = "Activá tu cuenta en IntegraMente en Casa"
 content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.email_change]

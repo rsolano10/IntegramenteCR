@@ -58,7 +58,7 @@ function brandedEmail(title: string, bodyHtml: string, cta?: { label: string; ur
 ${button}
 <tr><td style="height:28px;line-height:28px;font-size:0;">&nbsp;</td></tr>
 </table></td></tr>
-<tr><td style="padding:24px 16px 0 16px;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#7a8b8e;text-align:center;">¿Dudas? Escribinos a <a href="mailto:programas.integramente@gmail.com" style="color:#3f6a70;">programas.integramente@gmail.com</a> o llamanos al +506 8343 5772.<br>IntegraMente en Casa · Costa Rica</td></tr>
+<tr><td style="padding:24px 16px 0 16px;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#7a8b8e;text-align:center;">¿Dudas? Escribinos por WhatsApp al +506 8346 4703 o a <a href="mailto:programas.integramente@gmail.com" style="color:#3f6a70;">programas.integramente@gmail.com</a>.<br>IntegraMente en Casa · Costa Rica</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -465,7 +465,7 @@ async function handleUpdateEmail(admin: ReturnType<typeof createClient>, payload
   const { data: found, error: getError } = await admin.auth.admin.getUserById(userId);
   if (getError || !found.user) return json({ error: "No encontramos esa cuenta." }, 404);
   const target = found.user;
-  if (target.email_confirmed_at) return json({ error: "Esa cuenta ya confirmó su correo — no se puede corregir así." }, 400);
+  if (target.email_confirmed_at) return json({ error: "Esa cuenta ya confirmó su correo y no se puede corregir así." }, 400);
 
   const { error: updateError } = await admin.auth.admin.updateUserById(userId, { email: newEmail, email_confirm: false });
   if (updateError) return json({ error: updateError.message }, 400);
@@ -529,7 +529,7 @@ async function handleUpdateRole(admin: ReturnType<typeof createClient>, callerId
   // silently rewriting relationship data.
   const { data: links } = await admin.from("patient_links").select("patient_id").eq("profile_id", userId);
   if (links && links.length > 0) {
-    return json({ ok: true, warning: "Rol actualizado. Esta cuenta sigue vinculada a paciente(s) — revisá los vínculos en Pacientes si ya no corresponden." });
+    return json({ ok: true, warning: "Rol actualizado. Esta cuenta sigue vinculada a paciente(s). Revisá los vínculos en Pacientes si ya no corresponden." });
   }
   return json({ ok: true });
 }
@@ -669,7 +669,7 @@ async function handleRejectPatient(admin: ReturnType<typeof createClient>, paylo
       warning: `Solicitud rechazada. La familia verá tu mensaje al entrar a la app, pero no pudimos enviarle el correo${fallos[0] ? `: ${fallos[0]}` : "."}`,
     });
   }
-  return json({ ok: true, message: `Solicitud de ${patientNombre} rechazada — se le avisó a la familia por ${[...canales].join(", ")}.` });
+  return json({ ok: true, message: `Solicitud de ${patientNombre} rechazada. Se le avisó a la familia por ${[...canales].join(", ")}.` });
 }
 
 // Notifies every linked family/participant account by email once the clinic
@@ -941,7 +941,7 @@ async function handleNotifyRiskAlert(admin: ReturnType<typeof createClient>, cal
     const { data: found } = await admin.auth.admin.getUserById(s.id as string);
     const email = found?.user?.email;
     if (!email) continue;
-    const err = await sendMail(email, `⚠ Aviso de riesgo: ${etiqueta} — ${patientNombre}`, html, true);
+    const err = await sendMail(email, `⚠ Aviso de riesgo: ${etiqueta} · ${patientNombre}`, html, true);
     if (!err) sent++;
   }
   return json({ ok: true, sent });

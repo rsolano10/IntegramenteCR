@@ -164,7 +164,7 @@ Deno.serve(async (req) => {
     "PRODID:-//IntegraMente en Casa//Plan Semanal//ES",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    foldLine(`X-WR-CALNAME:Plan de ${icsEscape(patient.nombre)} — IntegraMente en Casa`),
+    foldLine(`X-WR-CALNAME:Plan de ${icsEscape(patient.nombre)} · IntegraMente en Casa`),
     "X-WR-TIMEZONE:America/Costa_Rica",
     "REFRESH-INTERVAL;VALUE=DURATION:PT1H",
     "X-PUBLISHED-TTL:PT1H",

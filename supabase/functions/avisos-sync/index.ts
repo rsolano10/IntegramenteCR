@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
         if (propia && pac?.avisos_participante === false) continue;
         enviados += await mandar([t], {
           titulo: propia ? "Cambió tu semana" : `Cambió la semana de ${primer}`,
-          cuerpo: `${que}. Tocá para verla.`,
+          cuerpo: `${que}. Tocá para ver la semana.`,
           ruta: propia ? "/app/participante/hoy" : "/app/hoy",
           tipo: "cambio",
           reprogramar: true,
