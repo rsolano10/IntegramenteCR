@@ -78,7 +78,7 @@ export function AcompanantesContenido({ onListo }: { onListo?: () => void }) {
             const etiqueta = a.soy_yo ? "Vos" : a.relation === "participante" ? "Su propia cuenta" : "Familia";
             return (
               <div key={a.profile_id} className="flex items-center gap-4 min-h-[68px] px-5 sm:px-6 py-3.5">
-                <span aria-hidden="true" className={`w-11 h-11 shrink-0 rounded-full font-serif text-[20px] inline-flex items-center justify-center ${tono}`}>
+                <span aria-hidden="true" className={`w-11 h-11 shrink-0 rounded-[22%_50%_50%_50%] font-serif text-[20px] inline-flex items-center justify-center ${tono}`}>
                   {a.nombre.charAt(0).toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -97,7 +97,7 @@ export function AcompanantesContenido({ onListo }: { onListo?: () => void }) {
       <Grupo>
         <Bloque className="grid gap-4">
           <div className="flex items-center gap-3">
-            <span aria-hidden="true" className="w-11 h-11 shrink-0 rounded-full bg-verde-tenue text-verde-profundo inline-flex items-center justify-center">
+            <span aria-hidden="true" className="w-11 h-11 shrink-0 rounded-[22%_50%_50%_50%] bg-aviso text-aviso-texto inline-flex items-center justify-center">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="9" cy="8" r="3.5" />
                 <path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5M19 8v6M16 11h6" />

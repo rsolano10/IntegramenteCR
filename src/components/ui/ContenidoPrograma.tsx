@@ -4,6 +4,7 @@ import { type MyPatient } from "../../lib/useMyPatient";
 import { programas, type Programa } from "../../lib/programasData";
 import { planTiers } from "../../lib/mockData";
 import { estadoPrograma } from "../../lib/estadoPrograma";
+import { FORMA_GOTA } from "../pagina/Ajustes";
 import { iniciarCompra } from "../../lib/pagos";
 import { waEquipo } from "../../lib/whatsapp";
 import { BotonWhatsApp } from "./BotonWhatsApp";
@@ -46,9 +47,12 @@ export function ContenidoPrograma({ patient, nombreCuenta }: { patient: MyPatien
       <div className="grid grid-cols-[minmax(0,1fr)] gap-10">
         {/* Los dos programas, uno al lado del otro, para ver cuál les queda mejor */}
         <section className="grid gap-4 min-w-0">
-          <div>
-            <h2 className="m-0 font-serif font-normal text-[24px] leading-tight text-tinta">¿Cuál es el programa ideal?</h2>
-            <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">Compará los dos y fijate cuál se ajusta mejor a lo que necesita {nombre}.</p>
+          <div className="flex items-start gap-3">
+            <span aria-hidden="true" className={`mt-[9px] w-3.5 h-3.5 shrink-0 ${FORMA_GOTA} bg-mostaza-vital`} />
+            <div className="min-w-0">
+              <h2 className="m-0 font-serif font-normal text-[24px] leading-tight text-tinta">¿Cuál es el programa ideal?</h2>
+              <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">Compará los dos y fijate cuál se ajusta mejor a lo que necesita {nombre}.</p>
+            </div>
           </div>
           <CarruselProgramas nombres={programas.map((p) => (p.id === "orientado" ? "Con sesiones" : p.nombre))} inicial={Math.max(0, programas.findIndex((p) => !clinico && p.id === actual?.id))}>
             {programas.map((p) => (

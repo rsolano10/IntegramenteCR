@@ -21,7 +21,7 @@ import { BotonWhatsApp } from "../../components/ui/BotonWhatsApp";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { PasswordRequirements } from "../../components/ui/PasswordRequirements";
 import { CalendarSyncActions } from "../../components/ui/CalendarSyncCard";
-import { BarraGuardar, Bloque, Campo, Fila, FilaInterruptor, Grupo, PaginaAjustes, Seccion } from "../../components/pagina/Ajustes";
+import { BarraGuardar, Bloque, Campo, Fila, FilaInterruptor, FORMA_GOTA, Grupo, PaginaAjustes, Seccion } from "../../components/pagina/Ajustes";
 import { claseCampo } from "../../lib/cuenta";
 
 type Authed = Extract<SessionState, { status: "authed" }>;
@@ -142,31 +142,37 @@ function Contenido({ session, myPatient }: { session: Authed; myPatient: MyPatie
   }
 
   return (
-    <PaginaAjustes titulo="Mi cuenta">
-      {/* Quién entra: foto (se toca para cambiarla), nombre y rol. */}
-      <input ref={fileRef} type="file" accept="image/*" onChange={onFileChange} className="hidden" />
-      <div className="-mt-4 flex items-center gap-4">
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          disabled={uploading}
-          aria-label="Cambiar foto de perfil"
-          className="group relative w-20 h-20 shrink-0 rounded-full overflow-hidden border-0 p-0 cursor-pointer disabled:opacity-60 ring-4 ring-white shadow-[0_10px_24px_-14px_rgba(31,51,56,0.6)]"
-        >
-          {fotoUrl ? (
-            <img src={fotoUrl} alt="" className="w-full h-full object-cover" />
-          ) : (
-            <span className="w-full h-full flex items-center justify-center bg-verde-profundo text-white font-serif text-[28px]">{iniciales(nombre) || "·"}</span>
-          )}
-          <span className="absolute inset-x-0 bottom-0 py-1 bg-tinta/60 text-[13px] font-semibold text-white">{uploading ? "Subiendo…" : "Cambiar"}</span>
-        </button>
-        <div className="min-w-0">
-          <p className="m-0 font-serif text-[24px] leading-tight text-tinta break-words">{nombre.trim() || profile.nombre}</p>
-          <p className="m-0 mt-1 text-base text-tinta-suave">{roleLabel}</p>
-        </div>
-      </div>
-
-      <Seccion titulo="Tus datos" descripcion={isProfesional ? "Así te ve el resto del equipo." : "Así te reconoce el equipo y por acá te llegan los recordatorios."}>
+    <PaginaAjustes
+      titulo="Mi cuenta"
+      bajada={`${nombre.trim() || profile.nombre} · ${roleLabel}`}
+      figura={
+        <>
+          <input ref={fileRef} type="file" accept="image/*" onChange={onFileChange} className="hidden" />
+          {/* La foto, en la gota de la marca: se toca para cambiarla. */}
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={uploading}
+            aria-label="Cambiar foto de perfil"
+            className={`relative block w-[76px] h-[76px] sm:w-[84px] sm:h-[84px] ${FORMA_GOTA} overflow-hidden border-0 p-0 cursor-pointer disabled:opacity-60 ring-4 ring-white/25`}
+          >
+            {fotoUrl ? (
+              <img src={fotoUrl} alt="" className="w-full h-full object-cover" />
+            ) : (
+              <span className="w-full h-full flex items-center justify-center bg-white text-verde-profundo font-serif text-[28px]">{iniciales(nombre) || "·"}</span>
+            )}
+            <span className="absolute inset-x-0 bottom-0 py-1 bg-tinta/65 text-[13px] font-semibold text-white">{uploading ? "Subiendo…" : "Cambiar"}</span>
+          </button>
+        </>
+      }
+      datos={[
+        !isProfesional && !isSelf && myPatient && { etiqueta: "Acompañás a", valor: myPatient.nombre.split(" ")[0] },
+        isSelf && myPatient && { etiqueta: "Tu programa", valor: planTiers.find((t) => t.id === myPatient.modalidad)?.nombre ?? "Sin elegir" },
+        !isProfesional && { etiqueta: "WhatsApp", valor: profile.whatsapp_phone ? formatCrPhone(profile.whatsapp_phone) : "Sin agregar" },
+        { etiqueta: "Cuenta desde", valor: new Date(user.created_at).toLocaleDateString("es-CR", { month: "short", year: "numeric" }) },
+      ]}
+    >
+      <Seccion tono="serenidad" titulo="Tus datos" descripcion={isProfesional ? "Así te ve el resto del equipo." : "Así te reconoce el equipo y por acá te llegan los recordatorios."}>
         <Grupo>
           <Bloque className="grid gap-5">
             <Campo label="Tu nombre">
@@ -210,13 +216,13 @@ function Contenido({ session, myPatient }: { session: Authed; myPatient: MyPatie
       </Seccion>
 
       {isSelf && myPatient && (
-        <Seccion titulo="Tu programa">
+        <Seccion tono="mostaza" titulo="Tu programa">
           <ProgramaParticipante patient={myPatient} onElegir={() => navigate("/app/perfil/programa")} />
         </Seccion>
       )}
 
       {esNativa && (
-        <Seccion titulo="En este teléfono" descripcion="Solo cambia en este teléfono.">
+        <Seccion tono="arena" titulo="En este teléfono" descripcion="Solo cambia en este teléfono.">
           <Grupo>
             <Bloque>
               <AjustesTelefono />
@@ -226,7 +232,7 @@ function Contenido({ session, myPatient }: { session: Authed; myPatient: MyPatie
       )}
 
       {!isProfesional && (
-        <Seccion titulo="Avisos" descripcion="Cómo y cuándo te avisamos de las actividades.">
+        <Seccion tono="mostaza" titulo="Avisos" descripcion="Cómo y cuándo te avisamos de las actividades.">
           <AvisosTelefono />
           {profile.role !== "paciente" && <PreferenciasAvisos />}
           <Avisos userId={user.id} hasPhone={!!profile.whatsapp_phone} initialWhatsapp={profile.whatsapp_notifications_enabled} initialRiesgoAuto={profile.avisar_riesgo_auto} />
@@ -244,7 +250,7 @@ function Contenido({ session, myPatient }: { session: Authed; myPatient: MyPatie
         </Seccion>
       )}
 
-      <Seccion titulo="Seguridad" descripcion="Tu acceso a la cuenta.">
+      <Seccion tono="arena" titulo="Seguridad" descripcion="Tu acceso a la cuenta.">
         <Seguridad email={email} lastSignIn={user.last_sign_in_at} createdAt={user.created_at} onLogoutAll={() => cerrarSesion("global")} />
       </Seccion>
 

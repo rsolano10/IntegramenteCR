@@ -9,6 +9,7 @@ import { describeAnswer, groupAnswerableByModule, resolveText, type Answers } fr
 import { AcompanantesContenido } from "../../components/familiar/SumarAcompanante";
 import { BarraGuardar, Bloque, Campo, Fila, Grupo, PaginaAjustes, Seccion } from "../../components/pagina/Ajustes";
 import { claseCampo } from "../../lib/cuenta";
+import { FiguraPersona } from "../../components/pagina/Figuras";
 
 // «Perfil de Rosa»: todo lo de la persona que acompaña la familia, en una
 // sola página por secciones. El programa y el resumen para el médico tienen
@@ -39,12 +40,21 @@ function Contenido({ persona }: { persona: MyPatient }) {
   const estado = ESTADO[persona.estado_cuenta ?? ""] ?? (persona.plan_status === "pendiente" ? ESTADO.pendiente_aprobacion : ESTADO.activa);
 
   return (
-    <PaginaAjustes titulo={`Perfil de ${primer}`} bajada={`Sus datos, su programa y quiénes acompañan a ${primer}. Lo que cambies acá lo ve el equipo.`}>
-      <Seccion titulo="Sus datos">
+    <PaginaAjustes
+      titulo={`Perfil de ${primer}`}
+      bajada="Lo que cambies acá lo ve el equipo."
+      figura={<FiguraPersona nombre={persona.nombre} />}
+      datos={[
+        { etiqueta: "Edad", valor: /^\d+$/.test(persona.edad ?? "") ? `${persona.edad} años` : "Sin dato" },
+        { etiqueta: "Programa", valor: programa },
+        { etiqueta: "Estado", valor: estado },
+      ]}
+    >
+      <Seccion tono="arena" titulo="Sus datos">
         <DatosBasicos persona={persona} />
       </Seccion>
 
-      <Seccion titulo="Su programa">
+      <Seccion tono="serenidad" titulo="Su programa">
         <Grupo>
           <Fila
             titulo={programa}
@@ -71,7 +81,7 @@ function Contenido({ persona }: { persona: MyPatient }) {
         </Grupo>
       </Seccion>
 
-      <Seccion titulo={`Quiénes acompañan a ${primer}`}>
+      <Seccion tono="mostaza" titulo={`Quiénes acompañan a ${primer}`}>
         <AcompanantesContenido />
       </Seccion>
 
@@ -142,7 +152,7 @@ function LoQueContaron({ persona }: { persona: MyPatient }) {
   }
 
   return (
-    <Seccion titulo={`Lo que nos contaron de ${primer}`} descripcion="Con esto el equipo arma su plan. Abrí cada tema para ver las respuestas; si algo cambió, tocá «Editar».">
+    <Seccion tono="arena" titulo={`Lo que nos contaron de ${primer}`} descripcion="Con esto el equipo arma su plan. Abrí cada tema para ver las respuestas; si algo cambió, tocá «Editar».">
       {isLoading ? (
         <p className="m-0 text-base text-tinta-suave">Cargando…</p>
       ) : grupos.length === 0 ? (

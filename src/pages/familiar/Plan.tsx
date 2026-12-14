@@ -103,13 +103,14 @@ function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: s
                 key={day.dia}
                 type="button"
                 onClick={() => document.getElementById(`dia-${day.dia}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                aria-label={`${day.dia}${fecha ? ` ${fecha.getDate()}` : ""}${day.isToday ? ", hoy" : ""}${listo ? ", todo registrado" : ""}`}
                 className={`shrink-0 w-[52px] rounded-2xl py-2 text-center border cursor-pointer ${
                   day.isToday ? "bg-verde-profundo border-verde-profundo text-white" : "bg-white border-borde text-tinta"
                 }`}
               >
-                <span className={`block text-[14px] font-semibold uppercase tracking-wide ${day.isToday ? "text-[#e6f0f0]" : "text-tinta-suave"}`}>{day.dia.slice(0, 3)}</span>
-                <span className="block font-serif text-[21px] leading-tight">{fecha ? fecha.getDate() : "·"}</span>
+                {/* Lo que lee el lector de pantalla: el día completo (la abreviatura es solo visual). */}
+                <span className="sr-only">{`${day.dia}${fecha ? ` ${fecha.getDate()}` : ""}${day.isToday ? ", hoy" : ""}${listo ? ", todo registrado" : ""}`}</span>
+                <span aria-hidden="true" className={`block text-[14px] font-semibold uppercase tracking-wide ${day.isToday ? "text-[#e6f0f0]" : "text-tinta-suave"}`}>{day.dia.slice(0, 3)}</span>
+                <span aria-hidden="true" className="block font-serif text-[21px] leading-tight">{fecha ? fecha.getDate() : "·"}</span>
                 <span aria-hidden="true" className={`mx-auto mt-1 block w-1.5 h-1.5 rounded-full ${listo ? (day.isToday ? "bg-mostaza-vital" : "bg-semaforo-verde-claro") : "bg-transparent"}`} />
               </button>
             );

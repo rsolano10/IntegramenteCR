@@ -6,6 +6,7 @@ import { useSession } from "../lib/useSession";
 import { useMyPatient } from "../lib/useMyPatient";
 import { Fila, FilaInterruptor, Grupo, PaginaAjustes, Seccion } from "../components/pagina/Ajustes";
 import { WhatsAppIcon } from "../components/ui/WhatsAppIcon";
+import { FiguraEscudo } from "../components/pagina/Figuras";
 import { useMiReferidor } from "../lib/referidos";
 import { RUTA_CUENTA } from "../lib/abrirCuenta";
 import { waEquipo } from "../lib/whatsapp";
@@ -76,19 +77,25 @@ export function MisDatos() {
   const opcionales = consentimientosDeRol(rol, { conReferidor: !!referidor }).filter((c) => !c.obligatorio);
   const tituloDe = (t: string) => CONSENTIMIENTOS.find((c) => c.tipo === t)?.titulo ?? t;
   const primer = persona?.nombre.split(" ")[0];
+  const activos = opcionales.filter((d) => !!guardados?.find((g) => g.tipo === d.tipo)?.otorgado).length;
 
   return (
     <PaginaAjustes
       titulo="Mis datos y permisos"
       bajada={
         <>
-          Todo se hace acá, al instante: ver tus datos, corregirlos, decidir qué usos permitís o eliminarlos. Más detalle en la{" "}
-          <Link to="/legal/privacidad" className="font-semibold text-verde-profundo">
+          Ver tus datos, corregirlos, decidir qué usos permitís o eliminarlos: todo acá, al instante. Más detalle en la{" "}
+          <Link to="/legal/privacidad" className="font-semibold text-white underline underline-offset-2">
             Política de privacidad
           </Link>
           .
         </>
       }
+      figura={<FiguraEscudo />}
+      datos={[
+        opcionales.length > 0 && { etiqueta: "Usos que permitís", valor: `${activos} de ${opcionales.length}` },
+        { etiqueta: "Protegidos por", valor: "Ley 8968" },
+      ]}
     >
       {aviso && (
         <p role="status" className="m-0 -my-4 rounded-2xl bg-verde-tenue border border-verde-serenidad px-4 py-3 text-base text-tinta">
@@ -96,7 +103,7 @@ export function MisDatos() {
         </p>
       )}
 
-      <Seccion titulo="Tus datos" descripcion="Verlos y corregirlos cuando quieras.">
+      <Seccion tono="serenidad" titulo="Tus datos" descripcion="Verlos y corregirlos cuando quieras.">
         <Grupo>
           <Fila
             titulo="Ver todo lo que tenemos"
@@ -118,7 +125,7 @@ export function MisDatos() {
       </Seccion>
 
       {opcionales.length > 0 && (
-        <Seccion titulo="Qué usos permitís" descripcion="Se aplican al tocar. El programa sigue funcionando aunque los desactives.">
+        <Seccion tono="mostaza" titulo="Qué usos permitís" descripcion="Se aplican al tocar. El programa sigue funcionando aunque los desactives.">
           <Grupo>
             {opcionales.map((d) => {
               const activo = !!guardados?.find((g) => g.tipo === d.tipo)?.otorgado;
@@ -139,12 +146,12 @@ export function MisDatos() {
       )}
 
       {esFamilia && (
-        <Seccion titulo="Eliminar mis datos y cerrar la cuenta" descripcion="Se hace 7 días después de pedirlo, así tenés tiempo de arrepentirte.">
+        <Seccion tono="arena" titulo="Eliminar mis datos y cerrar la cuenta" descripcion="Se hace 7 días después de pedirlo, así tenés tiempo de arrepentirte.">
           <Eliminar uid={uid} />
         </Seccion>
       )}
 
-      <Seccion titulo="Historial" descripcion="La constancia de lo que autorizaste y de lo que pediste.">
+      <Seccion tono="arena" titulo="Historial" descripcion="La constancia de lo que autorizaste y de lo que pediste.">
         <details className="rounded-[22px] border border-borde bg-white px-5 sm:px-6 py-4 group">
           <summary className="cursor-pointer min-h-8 text-[17px] font-semibold text-tinta">Autorizaciones ({historial?.length ?? 0})</summary>
           {(historial ?? []).length === 0 ? (

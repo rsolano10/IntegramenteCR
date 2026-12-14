@@ -3,8 +3,8 @@ import { resumenPrograma } from "../../lib/estadoPrograma";
 import { CalendarSyncActions } from "../../components/ui/CalendarSyncCard";
 import { AcompanantesContenido } from "../../components/familiar/SumarAcompanante";
 import { BotonWhatsApp } from "../../components/ui/BotonWhatsApp";
-import { WhatsAppIcon } from "../../components/ui/WhatsAppIcon";
 import { Bloque, Fila, Grupo, PaginaAjustes, Seccion } from "../../components/pagina/Ajustes";
+import { FiguraAcompanan, FiguraBrote, FiguraCalendario, FiguraConversacion, FiguraLista } from "../../components/pagina/Figuras";
 import { useSession } from "../../lib/useSession";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { useAppStore } from "../../lib/store";
@@ -25,8 +25,18 @@ export function ProgramaPagina() {
     );
   }
   const { nombre, estado } = resumenPrograma(persona);
+  // «Semana gratis · quedan 7 días» → dos datos: el estado y lo que falta.
+  const [estadoCorto, resto] = estado.split(" · ");
   return (
-    <PaginaAjustes titulo={`El programa de ${persona.nombre.split(" ")[0]}`} bajada={`${nombre} · ${estado}`}>
+    <PaginaAjustes
+      titulo={`El programa de ${persona.nombre.split(" ")[0]}`}
+      figura={<FiguraBrote />}
+      datos={[
+        { etiqueta: "Programa", valor: nombre },
+        { etiqueta: "Estado", valor: estadoCorto },
+        !!resto && (resto.startsWith("quedan ") ? { etiqueta: "Quedan", valor: resto.slice(7) } : { etiqueta: "Además", valor: resto }),
+      ]}
+    >
       <ContenidoPrograma patient={persona} nombreCuenta={session.status === "authed" ? session.profile.nombre : ""} />
     </PaginaAjustes>
   );
@@ -36,7 +46,10 @@ export function AcompanantesPagina() {
   const { data: persona } = useMyPatient();
   const quien = persona?.nombre.split(" ")[0];
   return (
-    <PaginaAjustes titulo={quien ? `Quiénes acompañan a ${quien}` : "Quiénes acompañan"}>
+    <PaginaAjustes
+      titulo={quien ? `Quiénes acompañan a ${quien}` : "Quiénes acompañan"}
+      figura={<FiguraAcompanan />}
+    >
       <AcompanantesContenido />
     </PaginaAjustes>
   );
@@ -46,7 +59,7 @@ export function CalendarioPagina() {
   const session = useSession();
   const { data: persona } = useMyPatient();
   return (
-    <PaginaAjustes titulo="Las actividades en tu calendario" bajada="Agregalo una sola vez: cada semana nueva aparece sola, con un aviso en tu teléfono a la hora de cada actividad.">
+    <PaginaAjustes titulo="Las actividades en tu calendario" bajada="Agregalo una sola vez: cada semana nueva aparece sola, con un aviso a la hora de cada actividad." figura={<FiguraCalendario />}>
       {persona && session.status === "authed" && (
         <Grupo>
           <Bloque>
@@ -67,17 +80,18 @@ const WHATSAPP = "+506 8346 4703";
 
 export function ContactoPagina() {
   return (
-    <PaginaAjustes titulo="Contactanos" bajada="Estamos para acompañarte. Para dudas sobre el cuidado, tu cuenta, el programa o cómo funciona la app.">
-      <Seccion titulo="Escribinos por WhatsApp" descripcion="Es el canal principal con el equipo.">
-        <Grupo>
-          <Fila titulo={WHATSAPP} detalle="Equipo IntegraMente" icono={<WhatsAppIcon size={20} />} />
-          <Bloque>
-            <BotonWhatsApp href={waEquipo()} fullWidth />
-          </Bloque>
-        </Grupo>
-      </Seccion>
-
-      <Seccion titulo="También podés">
+    <PaginaAjustes
+      titulo="Contactanos"
+      bajada="Estamos para acompañarte: dudas del cuidado, tu cuenta, el programa o la app."
+      figura={<FiguraConversacion />}
+      accion={
+        <div className="grid gap-2">
+          <BotonWhatsApp href={waEquipo()} fullWidth variant="outline" className="min-h-13 text-[17px]" />
+          <p className="m-0 text-center text-base text-white/85">WhatsApp del equipo: {WHATSAPP}</p>
+        </div>
+      }
+    >
+      <Seccion tono="serenidad" titulo="También podés">
         <Grupo>
           <Fila
             titulo="Correo"
@@ -107,7 +121,7 @@ export function ContactoPagina() {
         </Grupo>
       </Seccion>
 
-      <Seccion titulo="Urgencias" descripcion="El equipo no atiende emergencias por WhatsApp.">
+      <Seccion tono="mostaza" titulo="Urgencias" descripcion="El equipo no atiende emergencias por WhatsApp.">
         <a href="tel:911" className="flex items-center gap-4 rounded-[22px] bg-alerta border-[1.5px] border-alerta-borde px-5 py-5 no-underline text-tinta hover:brightness-[0.98]">
           <span aria-hidden="true" className="w-12 h-12 shrink-0 rounded-full bg-alerta-texto text-white inline-flex items-center justify-center">
             <IconoTelefono />
@@ -135,7 +149,7 @@ export function ContactoPagina() {
 export function AuditoriaPagina() {
   const auditLog = useAppStore((s) => s.auditLog);
   return (
-    <PaginaAjustes titulo="Historial de auditoría" bajada="Toda edición queda registrada con autor, fecha y acción.">
+    <PaginaAjustes titulo="Historial de auditoría" bajada="Toda edición queda registrada con autor, fecha y acción." figura={<FiguraLista />}>
       {auditLog.length === 0 ? (
         <p className="m-0 text-base text-tinta-suave">Todavía no hay actividad registrada en esta sesión.</p>
       ) : (
