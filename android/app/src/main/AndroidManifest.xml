@@ -28,7 +28,25 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="test.integramentecr.com" />
             </intent-filter>
+            <!-- integramente://app/... : el widget «Hoy», el calendario del
+                 teléfono y el atajo del ícono abren la app en esa pantalla. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="integramente" />
+            </intent-filter>
+            <!-- Mantener apretado el ícono: «¿Qué me toca hoy?». -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- Widget «Hoy» (HoyWidget.java). -->
+        <receiver android:name=".HoyWidget" android:exported="false" android:label="@string/widget_hoy_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_hoy_info" />
+        </receiver>
 
         <!-- Ícono y color de los avisos push (Firebase). -->
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_aviso" />
@@ -56,6 +74,11 @@
     <uses-feature android:name="android.hardware.camera.front" android:required="false" />
     <!-- Avisos de las actividades (Android 13+ pide permiso). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Las actividades con hora en un calendario «IntegraMente» del teléfono
+         (solo si la persona lo pide, desde Mi cuenta). -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
 
     <!-- Voz del teléfono para leer las actividades (Android 11+). -->
     <queries>

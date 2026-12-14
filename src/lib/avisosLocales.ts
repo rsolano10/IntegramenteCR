@@ -3,6 +3,7 @@ import { irARuta } from "./nativo";
 import { supabase } from "./supabase";
 import { HORIZONTE_DIAS, PREFERENCIAS_POR_DEFECTO, construirAvisos, pendientesDeHoy, type Aviso, type PersonaConPlanes, type Preferencias, type Servicios } from "./avisosPlan";
 import { elegirPacienteActivo } from "./pacienteActivo";
+import { actualizarWidget, limpiarFueraDeLaApp, sincronizarCalendario } from "./integracionesNativas";
 
 // Avisos del teléfono (app instalable): al abrir la app, al volver a ella y
 // al registrar una actividad, el teléfono programa sus propios avisos con
@@ -110,7 +111,7 @@ interface PreferenciasServidor extends Preferencias {
   avisos_participante: Record<string, boolean>;
 }
 
-async function calcular(): Promise<{ avisos: Aviso[] | null; pendientesHoy: number; hechas: Set<string> }> {
+async function calcular(): Promise<{ avisos: Aviso[] | null; pendientesHoy: number; hechas: Set<string>; personas: PersonaConPlanes[]; ahora: Date }> {
   const [{ data: serv }, { data: pref }, { data: personas }] = await Promise.all([
     supabase.rpc("servicios_activos"),
     supabase.rpc("preferencias_avisos"),
@@ -135,7 +136,7 @@ async function calcular(): Promise<{ avisos: Aviso[] | null; pendientesHoy: numb
   const hechas = new Set(
     conPlanes.flatMap((p) => p.planes.flatMap((pl) => (pl.plan_tasks ?? []).filter((t) => t.estado !== "pendiente" && t.estado !== "futuro").map((t) => t.id))),
   );
-  return { avisos: construirAvisos(s, prefs, conPlanes, ahora), pendientesHoy: pendientesDeHoy(conPlanes, ahora), hechas };
+  return { avisos: construirAvisos(s, prefs, conPlanes, ahora), pendientesHoy: pendientesDeHoy(conPlanes, ahora), hechas, personas: conPlanes, ahora };
 }
 
 // El número en el ícono de la app: lo que queda sin registrar hoy. Se
@@ -158,7 +159,11 @@ export async function reprogramarAvisos() {
     try {
       await iniciar();
       const { LocalNotifications: LN } = await modulo();
-      const { avisos, pendientesHoy, hechas } = await calcular();
+      const { avisos, pendientesHoy, hechas, personas, ahora } = await calcular();
+      // Fuera de la app, con lo mismo: el widget «Hoy» (y Siri) y, si la
+      // persona lo pidió, el calendario del teléfono.
+      actualizarWidget(personas, ahora).catch(() => {});
+      sincronizarCalendario(personas, ahora).catch(() => {});
       // El permiso se pide en el momento justo (la hoja de semana nueva o
       // Mi cuenta → Avisos), nunca de golpe al abrir la app.
       const permiso = await LN.checkPermissions();
@@ -204,6 +209,7 @@ export async function reprogramarAvisos() {
 export async function borrarAvisos() {
   if (!esNativa) return;
   await ponerNumeroIcono(0);
+  await limpiarFueraDeLaApp().catch(() => {});
   try {
     const { LocalNotifications: LN } = await modulo();
     const pendientes = await LN.getPending();

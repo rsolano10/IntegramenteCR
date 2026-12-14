@@ -51,10 +51,24 @@ export async function iniciarNativo() {
   });
 
   // https://test.integramentecr.com/app/hoy/... → /app/hoy/...
+  // integramente://app/hoy/...?paciente=… (el widget «Hoy», el calendario
+  // del teléfono y los atajos) → /app/hoy/..., con esa persona elegida.
   App.addListener("appUrlOpen", ({ url }) => {
     try {
       const u = new URL(url);
-      irARuta(`${u.pathname}${u.search}${u.hash}`);
+      const propio = u.protocol === "integramente:";
+      const ruta = propio ? `/${u.host}${u.pathname}` : u.pathname;
+      const paciente = propio ? u.searchParams.get("paciente") : null;
+      if (propio) u.searchParams.delete("paciente");
+      const destino = `${ruta}${u.search}${u.hash}`;
+      if (!paciente) return irARuta(destino);
+      Promise.all([import("./supabase"), import("./pacienteActivo")])
+        .then(async ([{ supabase }, { elegirPacienteActivo }]) => {
+          const uid = (await supabase.auth.getSession()).data.session?.user.id;
+          if (uid) elegirPacienteActivo(uid, paciente);
+        })
+        .catch(() => {})
+        .finally(() => irARuta(destino));
     } catch {
       // Enlace que no se puede leer: se queda donde está.
     }

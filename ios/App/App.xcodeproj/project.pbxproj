@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		109A9AEB95858479AF210C2D /* HoyWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2836C1D5983C88CA9EBF7742 /* HoyWidget.swift */; };
+		184CB9414686AA776D0DC4DA /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BB0A01BD8558D8F4837847EE /* WidgetKit.framework */; };
+		2CF2E2297DB6563C53D29789 /* WidgetHoyPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 427C1D7FE6E3CF4AE71FCBCE /* WidgetHoyPlugin.swift */; };
+		2E670E1FE33425B0D855055A /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3602487495ED47773876A365 /* SwiftUI.framework */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
@@ -15,12 +19,45 @@
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		579B5E03416E1D2B98C775FD /* HoyWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C1507F8D90FF734648091105 /* HoyWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		A1B2C3D42FF0000100000001 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D42FF0000100000002 /* ViewController.swift */; };
+		AAB5436D2C338F6DF4F68FC9 /* QueMeTocaHoy.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC4D0AD4113DD6CC1EACD4F6 /* QueMeTocaHoy.swift */; };
+		D0387DAE27827C5D3FD9C842 /* HoyCompartido.swift in Sources */ = {isa = PBXBuildFile; fileRef = 660A39B5B351E9CA17490D0D /* HoyCompartido.swift */; };
+		D341BB6009D7C37DAEEF8460 /* HoyCompartido.swift in Sources */ = {isa = PBXBuildFile; fileRef = 660A39B5B351E9CA17490D0D /* HoyCompartido.swift */; };
+		F67B88870622135351594716 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C50A6B01DA6EFA542C44AC26 /* Foundation.framework */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		BAC6A8301828B602B1EB4F72 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B14E8E34A67479255B0AA3B1;
+			remoteInfo = HoyWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		895C8853C8920377A2571060 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				579B5E03416E1D2B98C775FD /* HoyWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		2836C1D5983C88CA9EBF7742 /* HoyWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HoyWidget.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
+		3602487495ED47773876A365 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		427C1D7FE6E3CF4AE71FCBCE /* WidgetHoyPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetHoyPlugin.swift; sourceTree = "<group>"; };
+		4E9CD7CD1F8A9C862A06D63A /* HoyWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = HoyWidget.entitlements; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -29,12 +66,28 @@
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		660A39B5B351E9CA17490D0D /* HoyCompartido.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HoyCompartido.swift; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		A1B2C3D42FF0000100000002 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		A1B2C3D42FF0000100000002 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		B20F0016F5E1A23446511E7C /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		BB0A01BD8558D8F4837847EE /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		C1507F8D90FF734648091105 /* HoyWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HoyWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C50A6B01DA6EFA542C44AC26 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		EC4D0AD4113DD6CC1EACD4F6 /* QueMeTocaHoy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QueMeTocaHoy.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		349040C8DC3805A6CBB031B1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F67B88870622135351594716 /* Foundation.framework in Frameworks */,
+				184CB9414686AA776D0DC4DA /* WidgetKit.framework in Frameworks */,
+				2E670E1FE33425B0D855055A /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3011FED79650016851F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -52,6 +105,8 @@
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
+				7E4F54226B5F443A43484038 /* Frameworks */,
+				6FD972FBEB72DB834C4B0332 /* HoyWidget */,
 			);
 			sourceTree = "<group>";
 		};
@@ -59,6 +114,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				C1507F8D90FF734648091105 /* HoyWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -76,8 +132,40 @@
 				504EC3131FED79650016851F /* Info.plist */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
+				660A39B5B351E9CA17490D0D /* HoyCompartido.swift */,
+				427C1D7FE6E3CF4AE71FCBCE /* WidgetHoyPlugin.swift */,
+				EC4D0AD4113DD6CC1EACD4F6 /* QueMeTocaHoy.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		6FD972FBEB72DB834C4B0332 /* HoyWidget */ = {
+			isa = PBXGroup;
+			children = (
+				2836C1D5983C88CA9EBF7742 /* HoyWidget.swift */,
+				B20F0016F5E1A23446511E7C /* Info.plist */,
+				4E9CD7CD1F8A9C862A06D63A /* HoyWidget.entitlements */,
+			);
+			name = HoyWidget;
+			path = HoyWidget;
+			sourceTree = "<group>";
+		};
+		7E4F54226B5F443A43484038 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				E899891E977B2DDF67D42035 /* iOS */,
+				BB0A01BD8558D8F4837847EE /* WidgetKit.framework */,
+				3602487495ED47773876A365 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		E899891E977B2DDF67D42035 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				C50A6B01DA6EFA542C44AC26 /* Foundation.framework */,
+			);
+			name = iOS;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -90,10 +178,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				895C8853C8920377A2571060 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				94B5BA4854DEAA510DCFA79C /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -102,6 +192,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B14E8E34A67479255B0AA3B1 /* HoyWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F9D4EF3BAC3A42551FBC049D /* Build configuration list for PBXNativeTarget "HoyWidget" */;
+			buildPhases = (
+				BE099CC9F50D09A047B86107 /* Sources */,
+				349040C8DC3805A6CBB031B1 /* Frameworks */,
+				31AD2290D3AE3DD26535FC61 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HoyWidget;
+			productName = HoyWidget;
+			productReference = C1507F8D90FF734648091105 /* HoyWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -117,15 +224,20 @@
 						LastSwiftMigration = 1100;
 						ProvisioningStyle = Automatic;
 					};
+					B14E8E34A67479255B0AA3B1 = {
+						CreatedOnToolsVersion = 16.0;
+						ProvisioningStyle = Automatic;
+					};
 				};
 			};
 			buildConfigurationList = 504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */;
 			compatibilityVersion = "Xcode 8.0";
-			developmentRegion = en;
+			developmentRegion = es;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
+				es,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
@@ -136,11 +248,19 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				B14E8E34A67479255B0AA3B1 /* HoyWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		31AD2290D3AE3DD26535FC61 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3021FED79650016851F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -164,10 +284,31 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				A1B2C3D42FF0000100000001 /* ViewController.swift in Sources */,
+				D341BB6009D7C37DAEEF8460 /* HoyCompartido.swift in Sources */,
+				2CF2E2297DB6563C53D29789 /* WidgetHoyPlugin.swift in Sources */,
+				AAB5436D2C338F6DF4F68FC9 /* QueMeTocaHoy.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE099CC9F50D09A047B86107 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				109A9AEB95858479AF210C2D /* HoyWidget.swift in Sources */,
+				D0387DAE27827C5D3FD9C842 /* HoyCompartido.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		94B5BA4854DEAA510DCFA79C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = HoyWidget;
+			target = B14E8E34A67479255B0AA3B1 /* HoyWidget */;
+			targetProxy = BAC6A8301828B602B1EB4F72 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -189,6 +330,32 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		10C2DE4DE234D778C4CA9B27 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = HoyWidget/HoyWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 49ZS3YHPTR;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HoyWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.integramentecr.app.HoyWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		504EC3141FED79650016851F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
@@ -346,6 +513,33 @@
 			};
 			name = Release;
 		};
+		ADD1AFACF2D1EC358688DEF7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = HoyWidget/HoyWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 49ZS3YHPTR;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HoyWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.integramentecr.app.HoyWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -363,6 +557,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F9D4EF3BAC3A42551FBC049D /* Build configuration list for PBXNativeTarget "HoyWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ADD1AFACF2D1EC358688DEF7 /* Release */,
+				10C2DE4DE234D778C4CA9B27 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

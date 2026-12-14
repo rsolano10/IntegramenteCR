@@ -15,6 +15,8 @@ class ViewController: CAPBridgeViewController {
 
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
+        // El widget «Hoy» recibe los datos de la app por este complemento.
+        bridge?.registerPluginInstance(WidgetHoyPlugin())
         guard let webView = webView else { return }
         ajustarGesto(webView.url)
         observador = webView.observe(\.url, options: [.new]) { [weak self] vista, _ in

@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="aviso">#3F6A70</color>
+    <!-- Widget «Hoy» (colores de la marca). -->
+    <color name="widget_papel">#F7F4E9</color>
+    <color name="widget_verde">#3F6A70</color>
+    <color name="widget_mostaza">#F4D096</color>
+    <color name="widget_tinta">#1F3338</color>
+    <color name="widget_tinta_suave">#4A5B5F</color>
 </resources>

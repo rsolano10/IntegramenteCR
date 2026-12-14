@@ -4,7 +4,8 @@ import { supabase } from "../../lib/supabase";
 import { Button } from "./Button";
 import { Modal } from "./Modal";
 import { marcarCalendarioSuscrito } from "../../lib/calendarPrompt";
-import { esNativa } from "../../lib/plataforma";
+import { esNativa, plataforma } from "../../lib/plataforma";
+import { activarCalendario, calendarioActivo, desactivarCalendario, type ResultadoCalendario } from "../../lib/integracionesNativas";
 
 // The .ics feed itself lives in supabase/functions/calendar-feed — these
 // components just surface the subscribe link. `calendar_feed_token` is
@@ -25,7 +26,78 @@ function useCalendarUrls(patientId: string) {
   return { httpsUrl, webcalUrl: httpsUrl.replace(/^https:\/\//, "webcal://") };
 }
 
-export function CalendarSyncActions({ patientId, onAdded }: { patientId: string; onAdded?: () => void }) {
+interface AccionesProps {
+  patientId: string;
+  onAdded?: () => void;
+}
+
+// En la app instalable, el calendario del propio teléfono (sin suscripción
+// ni enlaces); en la web, la suscripción al calendario de la clínica.
+export const CalendarSyncActions: (props: AccionesProps) => React.ReactElement = esNativa ? CalendarioTelefono : CalendarSyncActionsWeb;
+
+function CalendarioTelefono({ onAdded }: AccionesProps) {
+  const [activo, setActivo] = useState(calendarioActivo);
+  const [resultado, setResultado] = useState<ResultadoCalendario | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+
+  async function agregar() {
+    setOcupado(true);
+    const r = await activarCalendario();
+    setOcupado(false);
+    setResultado(r);
+    if (r === "listo") {
+      setActivo(true);
+      onAdded?.();
+    }
+  }
+
+  async function quitar() {
+    setOcupado(true);
+    await desactivarCalendario();
+    setOcupado(false);
+    setResultado(null);
+    setActivo(false);
+  }
+
+  const rutaPermiso = plataforma === "ios" ? "Ajustes → IntegraMente → Calendarios" : "Ajustes → Aplicaciones → IntegraMente → Permisos → Calendario";
+  return (
+    <div className="grid gap-3">
+      {activo ? (
+        <>
+          <p className="m-0 text-base leading-relaxed text-tinta" role="status">
+            Están en el calendario «IntegraMente» de tu teléfono y se actualizan solas cuando cambia el plan.
+          </p>
+          <div>
+            <Button variant="secondary" dense onClick={quitar} disabled={ocupado}>
+              Quitar del calendario
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div>
+            <Button onClick={agregar} disabled={ocupado}>
+              {ocupado ? "Agregando…" : "Agregar a mi calendario"}
+            </Button>
+          </div>
+          {resultado === "sin-permiso" && (
+            <p className="m-0 text-base leading-relaxed text-tinta" role="alert">
+              El teléfono no dio permiso para usar el calendario. Si querés agregarlas, permitilo en {rutaPermiso} y volvé a tocar el botón.
+            </p>
+          )}
+          {resultado === "error" && (
+            <p className="m-0 text-base leading-relaxed text-tinta" role="alert">
+              No pudimos agregarlas. Probá de nuevo en un rato.
+            </p>
+          )}
+        </>
+      )}
+      <p className="m-0 text-base leading-relaxed text-tinta-tenue">Se agregan las actividades que tienen hora. Los avisos siguen llegando desde la app.</p>
+    </div>
+  );
+}
+
+function CalendarSyncActionsWeb({ patientId, onAdded }: AccionesProps) {
   const urls = useCalendarUrls(patientId);
   const [copied, setCopied] = useState(false);
   if (!urls) return <div className="min-h-12" />;

@@ -4,4 +4,8 @@
     <string name="title_activity_main">IntegraMente</string>
     <string name="package_name">integramente.en.casa</string>
     <string name="custom_url_scheme">integramente.en.casa</string>
+    <string name="widget_hoy_nombre">Hoy</string>
+    <string name="widget_hoy_descripcion">La próxima actividad del día. Tocala para abrirla.</string>
+    <string name="atajo_hoy_corto">Qué me toca hoy</string>
+    <string name="atajo_hoy_largo">¿Qué me toca hoy?</string>
 </resources>
