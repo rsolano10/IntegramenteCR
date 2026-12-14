@@ -19,6 +19,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { controlServicios } from "../_shared/control.ts";
 import { registrarUso, tokensGemini } from "../_shared/uso.ts";
 import { validarCambiosIA, maxCambiosPermitidos, type TareaIA } from "../_shared/validarCambiosIA.ts";
+import { fetchGemini, esSaturacion } from "../_shared/gemini.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -156,7 +157,7 @@ Deno.serve(async (req) => {
 
   let raw = "";
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`, {
+    const res = await fetchGemini(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -181,7 +182,10 @@ Deno.serve(async (req) => {
     if (fin && fin !== "STOP") throw new Error(`Respuesta incompleta de Gemini (${fin}).`);
   } catch (e) {
     const iaId = await registrar("error", raw || null, null, String(e));
-    return json({ estado: "error", cambios: [], aviso: "La IA no respondió. La semana quedó igual a la plantilla.", ia_id: iaId, max, pct });
+    const aviso = esSaturacion(e)
+      ? "La IA de Google está saturada en este momento. La semana quedó igual a la plantilla: probá de nuevo en unos minutos."
+      : "La IA no respondió. La semana quedó igual a la plantilla.";
+    return json({ estado: "error", cambios: [], aviso, ia_id: iaId, max, pct });
   }
 
   let parsed: unknown;
