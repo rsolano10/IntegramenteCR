@@ -1,3 +1,4 @@
+import { CajaProximaSemana } from "../hoy/CajaProximaSemana";
 import { Link } from "react-router-dom";
 import { rangoSemana, semanaTerminada } from "../../lib/planWeek";
 
@@ -28,11 +29,5 @@ export function AvisoEvaluarSemana({ to, large = false, completa = true, publish
 
 // Cuando ya la evaluaron y el equipo prepara la próxima.
 export function AvisoSemanaEnRevision({ large = false }: { large?: boolean }) {
-  return (
-    <section className="border border-borde bg-white rounded-[22px] p-5">
-      <p className={`m-0 leading-relaxed text-tinta-suave ${large ? "text-[18px]" : "text-[15px]"}`}>
-        El equipo está mirando la semana. Pronto vas a tener su mensaje y las actividades de la próxima.
-      </p>
-    </section>
-  );
+  return <CajaProximaSemana large={large} detalle="El equipo está mirando la semana. Pronto vas a tener su mensaje y las actividades de la próxima." />;
 }

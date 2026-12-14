@@ -5,6 +5,7 @@ import { contarHechas, estaRegistrada } from "../../lib/estadoActividad";
 import { cierreDelDia, mensajeDelDia } from "../../lib/textosDelDia";
 import type { SiguienteDia } from "../../lib/siguienteDia";
 import { CajaAvance } from "../ui/CajaAvance";
+import { CajaDiaLibre } from "./CajaProximaSemana";
 import { TarjetaActividad } from "../actividad/TarjetaActividad";
 
 // Pantalla "Hoy" (familia y participante). Pocas actividades por día (no más
@@ -97,9 +98,11 @@ export function LineaDelDia({ tasks, size = "compact", rutaActividad }: { tasks:
 // Cierre de la línea del día: un final tranquilo después de la última
 // actividad, que dice qué sigue (mañana o el cierre de la semana).
 // «¿Con ganas de más?»: un enlace discreto a las actividades extra.
-export function EnlaceExtras({ to }: { to: string }) {
+export function EnlaceExtras({ to, claro = false }: { to: string; claro?: boolean }) {
+  // claro: sobre la caja verde de la marca.
+  const color = claro ? "text-white decoration-white/50 hover:decoration-white" : "text-verde-profundo decoration-verde-serenidad/50 hover:decoration-verde-profundo";
   return (
-    <Link to={to} className="inline-flex items-center gap-1.5 min-h-11 text-[15px] font-semibold text-verde-profundo underline decoration-verde-serenidad/50 underline-offset-4 hover:decoration-verde-profundo">
+    <Link to={to} className={`inline-flex items-center gap-1.5 min-h-11 text-[15px] font-semibold underline underline-offset-4 ${color}`}>
       ¿Con ganas de más?
       <span aria-hidden="true">›</span>
     </Link>
@@ -148,18 +151,14 @@ export function CierreDelDia({ pendientes, siguiente, size = "compact", extras }
 
 // ─── Estado vacío ───
 
-export function DiaLibre({ size = "compact", titulo = "Hoy es un día libre", mensaje, extras }: { size?: HoySize; titulo?: string; mensaje: string; extras?: string }) {
-  const large = size === "large";
+export function DiaLibre({ size = "compact", titulo = "Un día libre", mensaje, extras }: { size?: HoySize; titulo?: string; mensaje: string; extras?: string }) {
   return (
-    <div className="rounded-[26px] bg-white border border-borde px-6 py-8 text-center grid justify-items-center gap-3">
-      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <circle cx="32" cy="32" r="30" fill="#f5f9f9" />
-        <circle cx="32" cy="28" r="9" fill="#f4d096" />
-        <path d="M14 44c5-6 11-9 18-9s13 3 18 9" stroke="#6a969c" strokeWidth="3" strokeLinecap="round" />
-      </svg>
-      <p className={`m-0 font-serif text-tinta ${large ? "text-[24px]" : "text-[20px]"}`}>{titulo}</p>
-      <p className={`m-0 text-tinta-suave max-w-[28em] ${large ? "text-[18px]" : "text-[15px]"}`}>{mensaje}</p>
-      {extras && <EnlaceExtras to={extras} />}
-    </div>
+    <CajaDiaLibre titulo={titulo} detalle={mensaje} large={size === "large"}>
+      {extras && (
+        <div className="mt-1 -mb-2">
+          <EnlaceExtras to={extras} claro />
+        </div>
+      )}
+    </CajaDiaLibre>
   );
 }
