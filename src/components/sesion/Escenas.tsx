@@ -690,7 +690,7 @@ export function Ritmo({ e }: { e: De<"ritmo"> }) {
       <Titulo>{e.titulo}</Titulo>
       {e.nota && <Nota className="mt-2">{e.nota}</Nota>}
       <div className="mt-6 rounded-[26px] bg-white border border-borde px-5 py-6 flex flex-col items-center gap-5">
-        <div className="flex items-center justify-center gap-3 min-h-[64px]" aria-label={e.pulso ? "Pulso" : `Ritmo: ${e.patrones[i]}`}>
+        <div className="flex items-center justify-center gap-3 min-h-[64px]" role="img" aria-label={e.pulso ? "Pulso" : `Ritmo: ${e.patrones[i]}`}>
           {fichas.map((g, k) =>
             g === "-" ? (
               <span key={k} className="w-6 h-1.5 rounded-full bg-borde" aria-hidden="true" />
@@ -973,7 +973,7 @@ export function Tiempo({ e }: { e: De<"tiempo"> }) {
         <div className="mb-3 flex items-center gap-3">
           {e.lados && <Lado key={lado} lado={lado} />}
           {e.intentos > 1 && (
-            <span className="flex gap-1.5" aria-label={`Intento ${Math.min(intento + 1, e.intentos)} de ${e.intentos}`}>
+            <span className="flex gap-1.5" role="img" aria-label={`Intento ${Math.min(intento + 1, e.intentos)} de ${e.intentos}`}>
               {Array.from({ length: e.intentos }, (_, i) => (
                 <span key={i} className="w-3 h-3 rounded-full" style={{ background: i < intento ? tema.fuerte : "#e4dfc7" }} />
               ))}

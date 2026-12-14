@@ -54,7 +54,7 @@ function Boton({ children, onClick, tono = "suave", disabled = false, className 
 function Puntos({ hechos, total, etiqueta }: { hechos: number; total: number; etiqueta: string }) {
   const { tema } = useSesion();
   return (
-    <span className="inline-flex gap-1.5" aria-label={etiqueta}>
+    <span className="inline-flex gap-1.5" role="img" aria-label={etiqueta}>
       {Array.from({ length: total }, (_, i) => (
         <span key={i} className="w-3 h-3 rounded-full transition-colors" style={{ background: i < hechos ? tema.fuerte : "#e4dfc7" }} />
       ))}
@@ -71,18 +71,19 @@ function Disco({ color, tam = 64, oculto = false, hecho = false, numero, onClick
         style={{ width: tam, height: tam, background: oculto ? "#d8d3c2" : c.hex }}
       >
         {oculto ? (
-          <span className="font-serif text-[28px] text-white">?</span>
+          <span aria-hidden="true" className="font-serif text-[28px] text-white">?</span>
         ) : hecho ? (
           <Marca className="w-9 h-9 [&_svg]:w-4 [&_svg]:h-4" />
         ) : numero !== undefined ? (
-          <span className="font-serif text-[24px] text-white drop-shadow">{numero}</span>
+          <span className="font-serif text-[24px] text-white drop-shadow">{numero} </span>
         ) : null}
       </span>
       <span className="mt-1.5 text-base font-semibold text-tinta">{oculto ? "?" : c.nombre}</span>
+      {oculto && <span className="sr-only"> Color tapado</span>}
     </>
   );
   return onClick ? (
-    <button type="button" onClick={onClick} aria-label={oculto ? "Color tapado" : c.nombre} className="flex flex-col items-center border-0 bg-transparent p-0 cursor-pointer">
+    <button type="button" onClick={onClick} className="flex flex-col items-center border-0 bg-transparent p-0 cursor-pointer">
       {contenido}
     </button>
   ) : (
