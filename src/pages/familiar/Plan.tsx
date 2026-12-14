@@ -35,7 +35,7 @@ export function Plan() {
     ) : null;
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
       <h1 className="sr-only">Mi semana</h1>
       {/* Primero siempre la semana actual (o el mensaje de que se está
           preparando); el aviso de evaluar la anterior va después. */}
@@ -79,7 +79,7 @@ function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: s
   const hoyIdx = dias.findIndex((d) => d.isToday);
 
   return (
-    <section>
+    <section className="min-w-0">
       <div className="mb-6">
         <CajaAvance
           antetitulo="Esta semana"
@@ -103,7 +103,7 @@ function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: s
                 key={day.dia}
                 type="button"
                 onClick={() => document.getElementById(`dia-${day.dia}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                className={`shrink-0 w-[52px] rounded-2xl py-2 text-center border cursor-pointer ${
+                className={`relative shrink-0 w-[52px] rounded-2xl py-2 text-center border cursor-pointer ${
                   day.isToday ? "bg-verde-profundo border-verde-profundo text-white" : "bg-white border-borde text-tinta"
                 }`}
               >
