@@ -62,7 +62,7 @@ Fuentes: `general_rules.md`, `ACTIVIDADES_INTERACTIVAS.md` (sección 2), `REVIEW
 9. **Las ventanas mantienen su tamaño** y solo cambia el contenido.
 10. **Leer en voz alta viene apagado por defecto.**
 11. **Una sola voz a la vez.**
-12. **Los avisos van en la campana del encabezado, nunca en las pantallas** (`CampanaAvisos`, `lib/avisosCuenta.ts`, donde está la tabla completa). Fijos, sin ✕, hasta que cambia la situación: la semana gratis (nueva cada día), su último día, el fin de la prueba (se recuerda cada 3 días), cada semana sin evaluar y el programa en pausa; cada uno dice con una nota cuándo se va. Solo lo informativo se puede quitar con la ✕ (cuenta en revisión). El numerito cuenta los no vistos y se apaga al abrir. Orden: lo que vence, lo que pide una acción, lo informativo.
+12. **Los avisos van en la campana del encabezado, nunca en las pantallas** (`CampanaAvisos`, `lib/avisosCuenta.ts`, donde está la tabla completa). Fijos, sin ✕, hasta que cambia la situación: la semana gratis (nueva cada día), su último día, el fin de la prueba (se recuerda cada 3 días), cada semana sin evaluar y el programa en pausa; cada uno dice con una nota cuándo se va. Lo informativo se puede quitar con la ✕ y además se va solo al hacerlo: cuenta en revisión, mensaje del equipo (al leerlo en el Resumen), semana nueva lista (al abrir Mi semana) y avisos del teléfono apagados (al activarlos; solo en la app y con el canal «en la app»). El numerito cuenta los no vistos y se apaga al abrir. Orden: lo que vence, lo que pide una acción, lo informativo.
 
 ## 5. Comunicación con las familias
 

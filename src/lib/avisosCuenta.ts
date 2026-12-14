@@ -10,6 +10,12 @@ import { rangoSemana, semanaTerminada } from "./planWeek";
 //   Semana gratis: X días      durante la prueba               no          cada día (cambia el número)
 //   Falta evaluar la semana    una por semana sin evaluar      no          al aparecer cada semana
 //   Programa en pausa          cuenta inactiva                 no          una vez
+//   Mensaje del equipo         semana revisada con mensaje     sí (✕)      una vez por mensaje
+//                              (14 días); se va al leerlo en el Resumen
+//   Semana nueva lista         semana en curso sin abrir       sí (✕)      una vez por semana
+//                              se va al abrir Mi semana
+//   Avisos del teléfono        app, canal «en la app», avisos  sí (✕)      una vez
+//   apagados                   sin pedir o bloqueados
 //   Estamos revisando…         en revisión con bienvenida      sí (✕)      una vez
 //
 // Los fijos se van solos cuando cambia la situación (se activa el programa,
@@ -17,7 +23,7 @@ import { rangoSemana, semanaTerminada } from "./planWeek";
 // no vistos: cada aviso tiene un `id` y una `version`; al abrir la campana
 // se marcan vistos (id + version) y una versión nueva vuelve a contar.
 
-export type TipoAviso = "demo_fin" | "demo_ultimo" | "demo" | "evaluar" | "pausa" | "revision";
+export type TipoAviso = "demo_fin" | "demo_ultimo" | "demo" | "evaluar" | "pausa" | "mensaje" | "semana_nueva" | "telefono" | "revision";
 
 export interface AvisoCuenta {
   id: string;
@@ -29,8 +35,29 @@ export interface AvisoCuenta {
   nota?: string;
   /** Clave con la que se guarda que se quitó (solo los que se pueden quitar). */
   claveQuitar?: string;
-  /** Para «evaluar»: la semana. */
+  /** Para «evaluar», «mensaje» y «semana_nueva»: la semana. */
   planId?: string;
+  /** Para «telefono»: si el teléfono los bloqueó (hay que ir a Ajustes). */
+  bloqueados?: boolean;
+}
+
+export interface FuentesAvisos {
+  porEvaluar?: SemanaPorEvaluar[];
+  /** Semanas revisadas por el equipo con mensaje (últimos 14 días). */
+  mensajes?: SemanaPorEvaluar[];
+  /** La semana en curso. */
+  semanaActual?: SemanaPorEvaluar | null;
+  /** Solo en la app, con el canal «en la app»: el estado de los avisos del teléfono. */
+  telefono?: "sin-pedir" | "bloqueados" | null;
+}
+
+// Lo que se hace en otras pantallas también quita el aviso (abrir Mi
+// semana, leer el mensaje en el Resumen).
+export const claveSemanaAbierta = (planId: string) => `im-semana-abierta:${planId}`;
+export const claveMensajeLeido = (planId: string) => `im-mensaje-leido:${planId}`;
+export function marcarHecho(clave: string) {
+  guardar(clave);
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(EVENTO));
 }
 
 export interface SemanaPorEvaluar {
@@ -45,8 +72,9 @@ function diasRestantes(fin: string | null, ahora: number): number {
 }
 
 // Los avisos que corresponden ahora, ya ordenados por prioridad.
-export function avisosDe(patient: MyPatient | null | undefined, porEvaluar: SemanaPorEvaluar[] = [], ahora = Date.now()): AvisoCuenta[] {
+export function avisosDe(patient: MyPatient | null | undefined, fuentes: FuentesAvisos = {}, ahora = Date.now()): AvisoCuenta[] {
   if (!patient) return [];
+  const { porEvaluar = [], mensajes = [], semanaActual = null, telefono = null } = fuentes;
   const pid = patient.id;
   const lista: AvisoCuenta[] = [];
 
@@ -99,6 +127,45 @@ export function avisosDe(patient: MyPatient | null | undefined, porEvaluar: Sema
     });
   }
 
+  for (const m of mensajes) {
+    lista.push({
+      id: `mensaje:${m.id}`,
+      version: "1",
+      tipo: "mensaje",
+      titulo: "El equipo te dejó un mensaje",
+      detalle: `Sobre la semana del ${rangoSemana(m.publishAt)}.`,
+      claveQuitar: claveMensajeLeido(m.id),
+      planId: m.id,
+    });
+  }
+
+  if (semanaActual && !semanaTerminada(semanaActual.publishAt) && patient.estado_cuenta !== "pendiente_aprobacion") {
+    lista.push({
+      id: `semana:${semanaActual.id}`,
+      version: "1",
+      tipo: "semana_nueva",
+      titulo: "Ya está lista la semana nueva",
+      detalle: `Las actividades del ${rangoSemana(semanaActual.publishAt)}, preparadas por el equipo.`,
+      claveQuitar: claveSemanaAbierta(semanaActual.id),
+      planId: semanaActual.id,
+    });
+  }
+
+  if (telefono) {
+    lista.push({
+      id: `telefono:${telefono}`,
+      version: "1",
+      tipo: "telefono",
+      titulo: "Los avisos de este teléfono están apagados",
+      detalle:
+        telefono === "bloqueados"
+          ? "Para que te avise a la hora de cada actividad, activalos en Ajustes del teléfono → IntegraMente → Notificaciones."
+          : "Activalos para que el teléfono te avise a la hora de cada actividad.",
+      claveQuitar: `im-aviso-telefono-quitado:${telefono}`,
+      bloqueados: telefono === "bloqueados",
+    });
+  }
+
   if (patient.estado_cuenta === "pendiente_aprobacion" && patient.tiene_plan_visible) {
     lista.push({
       id: `revision:${pid}`,
@@ -113,7 +180,7 @@ export function avisosDe(patient: MyPatient | null | undefined, porEvaluar: Sema
   }
 
   // Lo que vence primero, después lo que pide una acción, al final lo informativo.
-  const PRIORIDAD: Record<TipoAviso, number> = { demo_fin: 0, demo_ultimo: 1, evaluar: 2, demo: 3, pausa: 4, revision: 5 };
+  const PRIORIDAD: Record<TipoAviso, number> = { demo_fin: 0, demo_ultimo: 1, evaluar: 2, pausa: 3, mensaje: 4, semana_nueva: 5, demo: 6, telefono: 7, revision: 8 };
   return lista.sort((a, b) => PRIORIDAD[a.tipo] - PRIORIDAD[b.tipo]);
 }
 
@@ -135,7 +202,7 @@ function guardar(k: string) {
   }
 }
 
-export function useAvisosCuenta(patient: MyPatient | null | undefined, porEvaluar: SemanaPorEvaluar[] = []) {
+export function useAvisosCuenta(patient: MyPatient | null | undefined, fuentes: FuentesAvisos = {}) {
   const [, setVersion] = useState(0);
   useEffect(() => {
     const on = () => setVersion((v) => v + 1);
@@ -146,7 +213,7 @@ export function useAvisosCuenta(patient: MyPatient | null | undefined, porEvalua
   const [quitados, setQuitados] = useState<string[]>([]);
   const [vistos, setVistos] = useState<string[]>([]);
 
-  const activos = avisosDe(patient, porEvaluar).filter((a) => !(a.claveQuitar && (leer(a.claveQuitar) || quitados.includes(a.claveQuitar))));
+  const activos = avisosDe(patient, fuentes).filter((a) => !(a.claveQuitar && (leer(a.claveQuitar) || quitados.includes(a.claveQuitar))));
   const nuevos = activos.filter((a) => !leer(claveVisto(a)) && !vistos.includes(claveVisto(a)));
 
   const avisar = () => window.dispatchEvent(new Event(EVENTO));

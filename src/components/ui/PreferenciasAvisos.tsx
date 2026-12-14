@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { usePreferenciasAvisos, type Participante } from "../../lib/usePreferenciasAvisos";
 import { supabase } from "../../lib/supabase";
 import { esNativa } from "../../lib/plataforma";
 import { pedirReprogramarAvisos } from "../../lib/avisosLocales";
@@ -10,30 +11,6 @@ import { Bloque, FilaInterruptor, Grupo } from "../pagina/Ajustes";
 // Mi cuenta → Avisos: cómo avisa la app del teléfono. Se ve en la app, o en
 // la web si la cuenta ya tiene un teléfono con la app (para cambiarlo desde
 // la computadora). El participante no lo ve: su teléfono lo decide la familia.
-
-interface Participante {
-  patient_id: string;
-  nombre: string;
-  activo: boolean;
-}
-interface Respuesta extends Preferencias {
-  participantes: Participante[];
-}
-
-function usePreferenciasAvisos(habilitado: boolean) {
-  return useQuery({
-    queryKey: ["preferencias-avisos"],
-    enabled: habilitado,
-    queryFn: async () => {
-      const [{ data, error }, { count }] = await Promise.all([
-        supabase.rpc("preferencias_avisos"),
-        supabase.from("push_tokens").select("token", { count: "exact", head: true }),
-      ]);
-      if (error) throw error;
-      return { prefs: data as Respuesta, conTelefono: (count ?? 0) > 0 };
-    },
-  });
-}
 
 export function PreferenciasAvisos() {
   const { data } = usePreferenciasAvisos(true);

@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import type { MyPatient } from "../../lib/useMyPatient";
 import { useAvisosCuenta, type AvisoCuenta } from "../../lib/avisosCuenta";
-import { usePendingReviews } from "../../lib/usePlan";
+import { useFuentesAvisos } from "../../lib/useFuentesAvisos";
+import { useEstadoAvisos } from "../../lib/useEstadoAvisos";
 import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 import { iniciarCompra } from "../../lib/pagos";
 import { waEquipo } from "../../lib/whatsapp";
@@ -20,8 +21,8 @@ import { FORMA_GOTA } from "../pagina/Ajustes";
 //     al alcance del pulgar (como el menú de la cuenta).
 //   - Ventana accesible: foco adentro, Esc cierra y el foco vuelve a la campana.
 export function CampanaAvisos({ patient, nombreCuenta }: { patient: MyPatient | null | undefined; nombreCuenta: string }) {
-  const { data: porEvaluar } = usePendingReviews(patient?.id);
-  const { activos, nuevos, marcarVistos, quitar } = useAvisosCuenta(patient, porEvaluar ?? []);
+  const fuentes = useFuentesAvisos(patient);
+  const { activos, nuevos, marcarVistos, quitar } = useAvisosCuenta(patient, fuentes);
   const [open, setOpen] = useState(false);
   const [ancho, setAncho] = useState(false);
   // Los que eran nuevos al abrir: conservan su marca mientras el panel está abierto.
@@ -167,6 +168,34 @@ const ICONO: Record<AvisoCuenta["tipo"], { fondo: string; trazo: React.ReactNode
       </>
     ),
   },
+  mensaje: {
+    fondo: "bg-seccion-fria text-verde-profundo",
+    trazo: (
+      <>
+        <path d="M5 6h14v10H9l-4 3.5V6z" />
+        <path d="M9 10h6M9 13h4" />
+      </>
+    ),
+  },
+  semana_nueva: {
+    fondo: "bg-aviso text-aviso-texto",
+    trazo: (
+      <>
+        <rect x="4.5" y="5.5" width="15" height="14" rx="3" />
+        <path d="M4.5 10h15M9 3.5v4M15 3.5v4" />
+        <path d="M12 12.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" />
+      </>
+    ),
+  },
+  telefono: {
+    fondo: "bg-pastilla-fondo text-tinta-suave",
+    trazo: (
+      <>
+        <rect x="7" y="3" width="10" height="18" rx="2.5" />
+        <path d="M11 18h2M4 4l16 16" />
+      </>
+    ),
+  },
   pausa: {
     fondo: "bg-pastilla-fondo text-tinta-suave",
     trazo: (
@@ -231,6 +260,14 @@ function TarjetaAviso({ aviso, nuevo, patient, nombreCuenta, onQuitar, onIr }: {
             <BotonWhatsApp href={waEquipo("Queremos retomar el programa.", patient.nombre)}>Retomar por WhatsApp</BotonWhatsApp>
           </div>
         )}
+        {(aviso.tipo === "mensaje" || aviso.tipo === "semana_nueva") && aviso.planId && (
+          <div className="mt-2">
+            <Link to={aviso.tipo === "mensaje" ? `/app/resumen?plan=${aviso.planId}` : "/app/plan"} onClick={onIr} className={`${claseBoton} no-underline`}>
+              {aviso.tipo === "mensaje" ? "Leer el mensaje" : "Ver la semana"}
+            </Link>
+          </div>
+        )}
+        {aviso.tipo === "telefono" && !aviso.bloqueados && <ActivarTelefono clase={claseBoton} />}
         {aviso.nota && <p className="m-0 mt-1.5 text-[14px] leading-snug text-tinta-tenue">{aviso.nota}</p>}
       </div>
       {aviso.claveQuitar && (
@@ -263,6 +300,28 @@ function AlDia() {
       </svg>
       <p className="m-0 font-serif text-[22px] text-tinta">Estás al día</p>
       <p className="m-0 text-base leading-relaxed text-tinta-suave max-w-[26em]">Cuando haya algo de tu cuenta o del programa, te avisamos acá.</p>
+    </div>
+  );
+}
+
+// «Activar»: pide el permiso de avisos del teléfono (al activarse, el aviso se va solo).
+function ActivarTelefono({ clase }: { clase: string }) {
+  const { activar } = useEstadoAvisos();
+  const [pidiendo, setPidiendo] = useState(false);
+  return (
+    <div className="mt-2">
+      <button
+        type="button"
+        disabled={pidiendo}
+        onClick={async () => {
+          setPidiendo(true);
+          await activar();
+          setPidiendo(false);
+        }}
+        className={clase}
+      >
+        Activar avisos
+      </button>
     </div>
   );
 }

@@ -11,23 +11,23 @@ const enDias = (n: number) => new Date(ahora + n * DIA - 60_000).toISOString();
 
 test("sin persona o con la cuenta activa y todo evaluado, no hay avisos", () => {
   assert.deepEqual(avisosDe(null), []);
-  assert.deepEqual(avisosDe(con({ estado_cuenta: "activa" }), [], ahora), []);
+  assert.deepEqual(avisosDe(con({ estado_cuenta: "activa" }), {}, ahora), []);
 });
 
 test("la semana gratis no se puede quitar y vuelve a ser nueva cada día", () => {
-  const siete = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(7) }), [], ahora)[0];
-  const seis = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(6) }), [], ahora)[0];
+  const siete = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(7) }), {}, ahora)[0];
+  const seis = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(6) }), {}, ahora)[0];
   assert.equal(siete.titulo, "Semana gratis: te quedan 7 días");
   assert.equal(siete.claveQuitar, undefined);
   assert.ok(siete.nota);
   assert.equal(siete.id, seis.id);
   assert.notEqual(siete.version, seis.version);
-  const ultimo = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(1) }), [], ahora)[0];
+  const ultimo = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(1) }), {}, ahora)[0];
   assert.equal(ultimo.tipo, "demo_ultimo");
 });
 
 test("las semanas por evaluar: una por semana, fijas, antes de la prueba en curso", () => {
-  const lista = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(5) }), [{ id: "s1", publishAt: new Date(ahora - 9 * DIA).toISOString() }], ahora);
+  const lista = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(5) }), { porEvaluar: [{ id: "s1", publishAt: new Date(ahora - 9 * DIA).toISOString() }] }, ahora);
   assert.deepEqual(lista.map((a) => a.tipo), ["evaluar", "demo"]);
   assert.equal(lista[0].planId, "s1");
   assert.equal(lista[0].claveQuitar, undefined);
@@ -35,27 +35,52 @@ test("las semanas por evaluar: una por semana, fijas, antes de la prueba en curs
 });
 
 test("el último día va antes que las evaluaciones", () => {
-  const lista = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(1) }), [{ id: "s1", publishAt: new Date(ahora - 9 * DIA).toISOString() }], ahora);
+  const lista = avisosDe(con({ estado_cuenta: "en_demo", demo_fin: enDias(1) }), { porEvaluar: [{ id: "s1", publishAt: new Date(ahora - 9 * DIA).toISOString() }] }, ahora);
   assert.deepEqual(lista.map((a) => a.tipo), ["demo_ultimo", "evaluar"]);
 });
 
 test("fin de la prueba: fijo, y se vuelve a recordar cada 3 días", () => {
-  const d1 = avisosDe(con({ estado_cuenta: "demo_finalizada", demo_fin: new Date(ahora - 1 * DIA).toISOString() }), [], ahora)[0];
-  const d4 = avisosDe(con({ estado_cuenta: "demo_finalizada", demo_fin: new Date(ahora - 4 * DIA).toISOString() }), [], ahora)[0];
+  const d1 = avisosDe(con({ estado_cuenta: "demo_finalizada", demo_fin: new Date(ahora - 1 * DIA).toISOString() }), {}, ahora)[0];
+  const d4 = avisosDe(con({ estado_cuenta: "demo_finalizada", demo_fin: new Date(ahora - 4 * DIA).toISOString() }), {}, ahora)[0];
   assert.equal(d1.titulo, "Terminó tu semana gratis");
   assert.equal(d1.claveQuitar, undefined);
   assert.notEqual(d1.version, d4.version);
 });
 
 test("la revisión es la única que se puede quitar, y solo con la bienvenida a la vista", () => {
-  const r = avisosDe(con({ estado_cuenta: "pendiente_aprobacion" }), [], ahora)[0];
+  const r = avisosDe(con({ estado_cuenta: "pendiente_aprobacion" }), {}, ahora)[0];
   assert.equal(r.tipo, "revision");
   assert.ok(r.claveQuitar);
-  assert.deepEqual(avisosDe(con({ estado_cuenta: "pendiente_aprobacion", tiene_plan_visible: false }), [], ahora), []);
+  assert.deepEqual(avisosDe(con({ estado_cuenta: "pendiente_aprobacion", tiene_plan_visible: false }), {}, ahora), []);
 });
 
 test("programa en pausa", () => {
-  const p = avisosDe(con({ estado_cuenta: "inactiva" }), [], ahora)[0];
+  const p = avisosDe(con({ estado_cuenta: "inactiva" }), {}, ahora)[0];
   assert.equal(p.tipo, "pausa");
   assert.equal(p.claveQuitar, undefined);
+});
+
+test("mensaje del equipo y semana nueva: se pueden quitar y se van al hacerlo", () => {
+  const lista = avisosDe(
+    con({ estado_cuenta: "activa" }),
+    { mensajes: [{ id: "s0", publishAt: new Date(ahora - 9 * DIA).toISOString() }], semanaActual: { id: "s1", publishAt: new Date(ahora - 1 * DIA).toISOString() } },
+    ahora,
+  );
+  assert.deepEqual(lista.map((a) => a.tipo), ["mensaje", "semana_nueva"]);
+  assert.equal(lista[0].claveQuitar, "im-mensaje-leido:s0");
+  assert.equal(lista[1].claveQuitar, "im-semana-abierta:s1");
+});
+
+test("la semana nueva no se anuncia si ya terminó ni en la bienvenida", () => {
+  const vieja = { semanaActual: { id: "s1", publishAt: new Date(ahora - 9 * DIA).toISOString() } };
+  assert.deepEqual(avisosDe(con({ estado_cuenta: "activa" }), vieja, ahora), []);
+  const nueva = { semanaActual: { id: "s1", publishAt: new Date(ahora - DIA).toISOString() } };
+  assert.deepEqual(avisosDe(con({ estado_cuenta: "pendiente_aprobacion", tiene_plan_visible: false }), nueva, ahora), []);
+});
+
+test("avisos del teléfono apagados: quitables, con o sin bloqueo", () => {
+  const a = avisosDe(con({ estado_cuenta: "activa" }), { telefono: "bloqueados" }, ahora)[0];
+  assert.equal(a.tipo, "telefono");
+  assert.equal(a.bloqueados, true);
+  assert.ok(a.claveQuitar);
 });

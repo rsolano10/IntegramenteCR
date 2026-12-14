@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { claveSemanaAbierta, marcarHecho } from "../../lib/avisosCuenta";
 import { usePendingReviews, usePlanActual } from "../../lib/usePlan";
 import { weekDays } from "../../lib/planWeek";
 import type { PlanDay } from "../../lib/mockData";
@@ -66,6 +68,10 @@ export function Plan() {
 // su fecha "de calendario" a la izquierda — hoy resaltado, días pasados más
 // tenues — y sus actividades a la derecha.
 function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: string | null; planId: string | null }) {
+  // Abrir Mi semana quita el aviso «Ya está lista la semana nueva».
+  useEffect(() => {
+    if (planId) marcarHecho(claveSemanaAbierta(planId));
+  }, [planId]);
   const fechas = new Map((publishAt ? weekDays(new Date(publishAt)) : []).map((d) => [d.dia, d.date]));
   const todas = plan.flatMap((d) => d.tasks);
   const hechas = contarHechas(todas);

@@ -3,6 +3,7 @@ import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { usePlanMeta } from "../../lib/usePlan";
+import { claveMensajeLeido, marcarHecho } from "../../lib/avisosCuenta";
 import { BotonWhatsApp } from "../../components/ui/BotonWhatsApp";
 import { ModuloIcon } from "../../components/ui/ModuloIcon";
 import { useMyPatient } from "../../lib/useMyPatient";
@@ -45,6 +46,11 @@ export function Resumen() {
   const routerState = (location.state as { favorita?: string; preocupacion?: string } | null) ?? {};
 
   const { data: planMeta } = usePlanMeta(planId);
+  // Con el mensaje del equipo a la vista, el aviso de la campana se va.
+  const conMensaje = !!planMeta?.feedback_mensaje;
+  useEffect(() => {
+    if (conMensaje && planId) marcarHecho(claveMensajeLeido(planId));
+  }, [conMensaje, planId]);
   const { data: tareas, isLoading } = useQuery({
     queryKey: ["plan-tasks-resumen", planId],
     queryFn: async () => {
