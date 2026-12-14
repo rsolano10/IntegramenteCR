@@ -18,7 +18,7 @@ import { esNativa } from "../../lib/plataforma";
 import { useEstadoAvisos } from "../../lib/useEstadoAvisos";
 import { waEquipo } from "../../lib/whatsapp";
 import { BotonWhatsApp } from "../ui/BotonWhatsApp";
-import { AvisoEstadoCuenta, CuentaRechazada } from "./EstadoCuentaAviso";
+import { CuentaRechazada } from "./EstadoCuentaAviso";
 import { useAplicarReferido } from "../../lib/referidos";
 import { terminarNuevoFamiliar } from "../../lib/pacienteActivo";
 import { useAlturaChat } from "../../lib/useAlturaChat";
@@ -225,9 +225,9 @@ export function FamiliarShell() {
         ) : (
           <>
             {pathname === "/app/hoy" && <SaludoDelDia nombre={nombreFamiliar} paciente={paraMi ? null : myPatient?.nombre?.split(" ")[0] ?? null} />}
-            {/* Regla: los avisos de la cuenta (semana gratis, revisión, fin de la
-                prueba) van solo en Hoy, y siempre se pueden cerrar con la ✕. */}
-            {myPatient && pathname === "/app/hoy" && <AvisoEstadoCuenta patient={myPatient} nombreCuenta={session.status === "authed" ? session.profile.nombre : ""} />}
+            {/* Regla: los avisos de la cuenta (semana gratis, revisión, fin de
+                la prueba) no van en las pantallas: viven en la campana del
+                encabezado (CampanaAvisos). */}
             {/* Hoy y Mi semana: deslizar hacia abajo para actualizar. */}
             {conDeslizar ? (
               <RecargarAlDeslizar>

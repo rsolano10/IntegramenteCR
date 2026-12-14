@@ -30,8 +30,13 @@ export const familiarTourSteps = (paraMi = false): TourStep[] => [
     title: "Tu cuenta",
     destino: "cuenta",
     body: paraMi
-      ? "Arriba a la derecha, en el menú con tu nombre, están tu cuenta, tu perfil y los avisos en tu teléfono."
-      : "Arriba a la derecha, en el menú con tu nombre, están tu cuenta, el perfil de tu familiar y los avisos en tu teléfono.",
+      ? "Arriba a la derecha, en el círculo con tu foto o tus iniciales, están tu cuenta, tu perfil y los avisos en tu teléfono."
+      : "Arriba a la derecha, en el círculo con tu foto o tus iniciales, están tu cuenta, el perfil de tu familiar y los avisos en tu teléfono.",
+  },
+  {
+    title: "Avisos",
+    destino: "avisos",
+    body: "En la campana, al lado, te avisamos lo de tu cuenta: la semana gratis o cuando el equipo la está revisando. El numerito te dice si hay algo nuevo.",
   },
 ];
 

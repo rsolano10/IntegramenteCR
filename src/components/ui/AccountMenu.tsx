@@ -62,6 +62,7 @@ export interface AccountMenuItem {
 
 export function AccountMenu({
   initials,
+  foto,
   name,
   subtitle,
   badge,
@@ -70,6 +71,8 @@ export function AccountMenu({
   cambio,
 }: {
   initials: string;
+  /** La foto que subió la persona; sin foto, las iniciales. */
+  foto?: string | null;
   name: string;
   subtitle: string;
   /** Distintivo del rol (p. ej. «Administrador»): anillo mostaza en el avatar y etiqueta junto al nombre. */
@@ -212,19 +215,19 @@ export function AccountMenu({
           style={badge ? { boxShadow: "0 0 0 2px #fff, 0 0 0 4px var(--color-mostaza-vital)" } : undefined}
           title={badge}
         >
-          {initials}
+          {foto ? <img src={foto} alt="" className="w-full h-full rounded-full object-cover" /> : initials}
         </span>
         {etiqueta ? (
-          // El primer nombre siempre a la vista, también en el celular: el
-          // recorrido lo presenta como «el menú con tu nombre».
-          <span className="block max-w-[7.5rem] truncate text-base font-semibold text-tinta">{etiqueta}</span>
+          // El primer nombre en la computadora; en el celular, solo la foto
+          // o las iniciales (la pantalla es chica).
+          <span className="hidden sm:block max-w-[7.5rem] truncate text-base font-semibold text-tinta">{etiqueta}</span>
         ) : (
           <span className="hidden sm:block text-left leading-tight">
             <span className="block text-base font-semibold text-tinta">{name}</span>
             {badge ? <BadgeRol texto={badge} /> : <span className="block text-[14px] text-tinta-tenue">{subtitle}</span>}
           </span>
         )}
-        <span className="sr-only">, tu cuenta</span>
+        <span className="sr-only">{etiqueta ? `${etiqueta}, ` : ""}tu cuenta</span>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" className="shrink-0 text-tinta-tenue">
           <path d="M3.5 5.5 7 9l3.5-3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

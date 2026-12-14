@@ -1,4 +1,5 @@
 import { iniciales } from "../../lib/iniciales";
+import { CampanaAvisos } from "../ui/CampanaAvisos";
 import { useEffect, type ReactNode } from "react";
 import { EVENTO_ABRIR_CUENTA, RUTA_CUENTA, type VentanaCuenta } from "../../lib/abrirCuenta";
 import { useCerrarSesion } from "../../lib/useCerrarSesion";
@@ -67,6 +68,7 @@ export function AppHeader() {
   const session = useSession();
   const role = session.status === "authed" ? session.profile.role : null;
   const nombre = session.status === "authed" ? session.profile.nombre : "";
+  const foto = session.status === "authed" ? session.profile.foto_url : null;
   const especialidad = session.status === "authed" ? session.profile.especialidad : null;
   const { data: myPatient } = useMyPatient();
   const esAdmin = useEsAdmin();
@@ -98,6 +100,7 @@ export function AppHeader() {
         <AccountMenu
           etiqueta={etiqueta}
           initials={iniciales(nombre, "F")}
+          foto={foto}
           name={nombre}
           subtitle={
             // paraMi sigue a la persona activa: con varias, solo la propia dice «Tu cuenta».
@@ -163,8 +166,11 @@ export function AppHeader() {
   const inscripcionHecha = !!myPatient && myPatient.programa_elegido && !myPatient.needsReregistration;
   const enAppFamilia =
     role === "familiar" && (RUTAS_FAMILIA.some((r) => pathname === r || pathname.startsWith(`${r}/`)) || (inscripcionHecha && pathname.startsWith("/app/perfil/")));
+  // La campana de avisos de la cuenta (semana gratis, revisión…), a la
+  // izquierda de la cuenta: solo para la familia y la persona del programa.
+  const campana = <CampanaAvisos patient={myPatient} nombreCuenta={nombre} />;
   if (enAppFamilia) {
-    return <EncabezadoFamilia myPatient={myPatient} menuCuenta={menuCuenta(nombre.split(" ")[0] || "Mi cuenta")} />;
+    return <EncabezadoFamilia myPatient={myPatient} menuCuenta={menuCuenta(nombre.split(" ")[0] || "Mi cuenta")} campana={campana} />;
   }
   const isAuthed = session.status === "authed";
   // Logo del libro de marca (isotipo + logotipo), igual que en el home.
@@ -189,11 +195,12 @@ export function AppHeader() {
         )}
       </div>
 
-      {(role === "familiar" || (role === "paciente" && myPatient?.vista_completa)) && <div className="flex items-center gap-2 sm:gap-3 shrink-0">{menuCuenta()}</div>}
+      {(role === "familiar" || (role === "paciente" && myPatient?.vista_completa)) && <div className="flex items-center gap-2 sm:gap-3 shrink-0">{campana}{menuCuenta()}</div>}
 
       {role === "profesional" && (
         <AccountMenu
           initials={iniciales(nombre, "P")}
+          foto={foto}
           name={nombre}
           subtitle={esAdmin ? "Administrador del sistema" : (especialidad ?? "Equipo clínico")}
           badge={esAdmin ? "Administrador" : undefined}
@@ -209,6 +216,7 @@ export function AppHeader() {
       {(role === "equipo" || role === "referidor") && (
         <AccountMenu
           initials={iniciales(nombre, "P")}
+          foto={foto}
           name={nombre}
           subtitle={[ROL_ETIQUETA[role], especialidad].filter(Boolean).join(" · ")}
           items={[
@@ -236,7 +244,7 @@ export function AppHeader() {
 // El encabezado de la app de la familia (Hoy, Mi semana, Ayuda y sus
 // pantallas): logo, pestañas en escritorio y la cuenta. En el celular, en
 // una pantalla secundaria, el «‹ Atrás» reemplaza al logo.
-function EncabezadoFamilia({ myPatient, menuCuenta }: { myPatient: ReturnType<typeof useMyPatient>["data"]; menuCuenta: ReactNode }) {
+function EncabezadoFamilia({ myPatient, menuCuenta, campana }: { myPatient: ReturnType<typeof useMyPatient>["data"]; menuCuenta: ReactNode; campana: ReactNode }) {
   const pendiente = !!myPatient && (myPatient.estado_cuenta === "rechazada" || (myPatient.plan_status === "pendiente" && !myPatient.tiene_plan_visible));
   return (
     <header className="sticky top-0 z-20 bg-fondo-papel/95 backdrop-blur-sm border-b border-borde">
@@ -251,7 +259,10 @@ function EncabezadoFamilia({ myPatient, menuCuenta }: { myPatient: ReturnType<ty
         )}
         {/* Con varios familiares: a quién acompaña ahora, y cambiar.
             El botón de la cuenta dice quién entró. */}
-        <div className="shrink-0">{menuCuenta}</div>
+        <div className="shrink-0 flex items-center gap-2 sm:gap-3">
+          {campana}
+          {menuCuenta}
+        </div>
       </div>
     </header>
   );
