@@ -225,9 +225,20 @@ function groupIntoDays(rows: PlanTaskRow[], publishAt: string | null): PlanDay[]
 // the patient's published plan/plan_tasks so familiar/participante Hoy,
 // Actividad, and Plan pages (and the clinic's review of what help was
 // needed) all see the same real data.
+// Lo que se guarda (también en el teléfono, ver src/main.tsx) son las filas
+// tal como llegan; los días, con cuál es «hoy», se arman al leerlas. Antes se
+// guardaba el «hoy» del momento de la consulta: al abrir la app al día
+// siguiente, hasta que llegaba lo nuevo, hoy aparecía sin actividades.
+interface PlanCrudo {
+  rows: PlanTaskRow[];
+  publishAt: string | null;
+}
+const armarDias = (crudo: PlanCrudo) => groupIntoDays(crudo.rows, crudo.publishAt);
+
 export function usePlan(patientId: string | undefined) {
   return useQuery({
     queryKey: ["plan", patientId],
+    select: armarDias,
     queryFn: async () => {
       const { data: plan, error: planError } = await supabase
         .from("plans")
@@ -239,7 +250,7 @@ export function usePlan(patientId: string | undefined) {
         .limit(1)
         .maybeSingle();
       if (planError) throw planError;
-      if (!plan) return [] as PlanDay[];
+      if (!plan) return { rows: [], publishAt: null } as PlanCrudo;
 
       const { data: tasks, error: tasksError } = await supabase
         .from("plan_tasks")
@@ -250,7 +261,7 @@ export function usePlan(patientId: string | undefined) {
         .order("sort_order", { ascending: true });
       if (tasksError) throw tasksError;
 
-      return groupIntoDays((tasks ?? []) as PlanTaskRow[], plan.publish_at as string);
+      return { rows: (tasks ?? []) as PlanTaskRow[], publishAt: plan.publish_at as string } as PlanCrudo;
     },
     enabled: !!patientId,
     // supabase-js ya reintenta los cortes de red: un reintento más basta, y
@@ -425,13 +436,18 @@ export function usePlanActual() {
   const paciente = useMyPatient();
   const plan = usePlan(paciente.data?.id);
   const meta = useCurrentPlanMeta(paciente.data?.id);
+  // App instalable: lo guardado en el teléfono es de un día anterior y ya
+  // se está pidiendo lo nuevo → cargando (podría haber otra semana). Sin
+  // señal, la consulta queda en pausa y se muestra lo guardado.
+  const inicioDeHoy = new Date().setHours(0, 0, 0, 0);
+  const guardadoDeOtroDia = plan.isFetching && plan.dataUpdatedAt < inicioDeHoy;
   const estado = estadoDeCarga({
     pacientePendiente: paciente.isPending,
     pacienteError: paciente.isError,
     hayPaciente: !!paciente.data,
-    datosPendientes: plan.isPending || meta.isPending,
+    datosPendientes: plan.isPending || meta.isPending || guardadoDeOtroDia,
     datosError: plan.isError || meta.isError,
-    hayDatos: plan.data !== undefined && meta.data !== undefined,
+    hayDatos: plan.data !== undefined && meta.data !== undefined && !guardadoDeOtroDia,
   });
   const reintentar = () => {
     if (paciente.isError) void paciente.refetch();

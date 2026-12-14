@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="aviso">#3F6A70</color>
+    <!-- Fondo de la app (fondo papel). -->
+    <color name="fondo_app">#F7F4E9</color>
     <!-- Widget «Hoy» (colores de la marca). -->
     <color name="widget_papel">#F7F4E9</color>
     <color name="widget_verde">#3F6A70</color>

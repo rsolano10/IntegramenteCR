@@ -1,6 +1,4 @@
 import { iniciales } from "../../lib/iniciales";
-import { etiquetaAtras, useVolverEncabezado } from "../../lib/volverEncabezado";
-import { Atras } from "../ui/Atras";
 import { olvidarPush } from "../../lib/push";
 import { esNativa } from "../../lib/plataforma";
 import { borrarAvisos } from "../../lib/avisosLocales";
@@ -20,7 +18,8 @@ import { MiPerfilModal } from "../ui/MiPerfilModal";
 import { MiProgramaModal } from "../ui/MiProgramaModal";
 import { ContactanosModal } from "../ui/ContactanosModal";
 import { CalendarModal } from "../ui/CalendarSyncCard";
-import { Logo, LogoEnCasa } from "../ui/Logo";
+import { Logo } from "../ui/Logo";
+import { LogoOAtras } from "./LogoOAtras";
 import { ROL_ETIQUETA } from "../../lib/areasSalud";
 import { SumarAcompanante } from "../familiar/SumarAcompanante";
 import { PerfilPersonaModal } from "../familiar/PerfilPersonaModal";
@@ -253,7 +252,8 @@ export function AppHeader() {
             only ever "Cerrar sesión" so a stray tap can't drop someone out
             of their session without meaning to. */}
         {isAuthed ? (
-          <span className="flex items-center shrink-0">{logoContent}</span>
+          // En el celular, en una pantalla secundaria, «‹ Atrás» en lugar del logo.
+          <LogoOAtras logo={<span className="flex items-center">{logoContent}</span>} />
         ) : (
           <Link to="/" aria-label="IntegraMente en Casa, ir al inicio" className="flex items-center no-underline shrink-0">
             {logoContent}
@@ -313,30 +313,13 @@ export function AppHeader() {
 // pantallas): logo, pestañas en escritorio y la cuenta. En el celular, en
 // una pantalla secundaria, el «‹ Atrás» reemplaza al logo.
 function EncabezadoFamilia({ myPatient, menuCuenta, ventanas }: { myPatient: ReturnType<typeof useMyPatient>["data"]; menuCuenta: ReactNode; ventanas: ReactNode }) {
-  const volverEnc = useVolverEncabezado((s) => s.volver);
-  const montarEncabezado = useVolverEncabezado((s) => s.montarEncabezado);
-  useEffect(() => montarEncabezado(), [montarEncabezado]);
   const pendiente = !!myPatient && (myPatient.estado_cuenta === "rechazada" || (myPatient.plan_status === "pendiente" && !myPatient.tiene_plan_visible));
   return (
     <header className="sticky top-0 z-20 bg-fondo-papel/95 backdrop-blur-sm border-b border-borde">
       {/* A todo el ancho: logo a la izquierda y avatar a la derecha, con
           aire; las pestañas centradas sobre la columna del contenido. */}
       <div className="relative h-14 sm:h-16 lg:h-[76px] px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4">
-        {/* En el celular, en una pantalla secundaria: «‹ Atrás» en lugar del
-            logo, como en una app de iPhone. */}
-        {volverEnc && (
-          <button
-            type="button"
-            onClick={volverEnc.accion}
-            aria-label={etiquetaAtras(volverEnc.texto)}
-            className="lg:hidden min-w-0 inline-flex items-center gap-1 min-h-11 -ml-2 pl-1 pr-2 border-none bg-transparent font-sans text-[16px] font-semibold text-verde-profundo cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-verde-profundo"
-          >
-            <Atras />
-          </button>
-        )}
-        <span className={`shrink-0 ${volverEnc ? "hidden lg:inline" : ""}`}>
-          <LogoEnCasa />
-        </span>
+        <LogoOAtras />
         {!pendiente && (
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
             <PestanasFamilia />

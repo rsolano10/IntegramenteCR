@@ -20,7 +20,7 @@ import { useProductTour } from "../../lib/useProductTour";
 import { CalendarSyncCard } from "../ui/CalendarSyncCard";
 import { BigActionButton } from "../ui/BigActionButton";
 import { useAplicarReferido } from "../../lib/referidos";
-import { LogoEnCasa } from "../ui/Logo";
+import { LogoOAtras } from "./LogoOAtras";
 import { RecargarAlDeslizar } from "../ui/RecargarAlDeslizar";
 
 const bigInputClass = "w-full rounded-2xl border-[1.5px] border-borde-campo bg-campo px-5 py-4 font-sans text-[20px] text-tinta";
@@ -265,7 +265,7 @@ export function ParticipantShell() {
           papel, «en casa» junto al logo): una sola app para todos. */}
       <header className="sticky top-0 z-20 bg-fondo-papel/95 backdrop-blur-sm border-b border-borde px-5 sm:px-8">
         <div className="max-w-xl mx-auto h-14 sm:h-16 flex items-center">
-          <LogoEnCasa />
+          <LogoOAtras />
         </div>
       </header>
       {/* Compacto: el día y el saludo ayudan a orientarse, sin robarle

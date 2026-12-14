@@ -13,8 +13,28 @@ function diasRestantes(fin: string | null): number {
   return Math.max(0, Math.ceil((new Date(fin).getTime() - Date.now()) / 86_400_000));
 }
 
+// «Estamos revisando tu cuenta» es solo informativo: se puede cerrar y no
+// vuelve a aparecer para esa persona (queda guardado en este dispositivo).
+const claveRevisionCerrada = (patientId: string) => `im-aviso-revision-cerrado:${patientId}`;
+function revisionCerrada(patientId: string) {
+  try {
+    return localStorage.getItem(claveRevisionCerrada(patientId)) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function AvisoEstadoCuenta({ patient, nombreCuenta }: { patient: MyPatient; nombreCuenta: string }) {
   const [abriendo, setAbriendo] = useState(false);
+  const [cerrada, setCerrada] = useState(() => revisionCerrada(patient.id));
+  const cerrarRevision = () => {
+    setCerrada(true);
+    try {
+      localStorage.setItem(claveRevisionCerrada(patient.id), "1");
+    } catch {
+      // Sin almacenamiento: queda cerrado hasta recargar.
+    }
+  };
   const comprar = async () => {
     setAbriendo(true);
     try {
@@ -37,15 +57,23 @@ export function AvisoEstadoCuenta({ patient, nombreCuenta }: { patient: MyPatien
 
   switch (patient.estado_cuenta) {
     case "pendiente_aprobacion":
-      if (!patient.tiene_plan_visible) return null;
+      if (!patient.tiene_plan_visible || cerrada) return null;
       return (
-        <div className={`${caja} bg-verde-tenue border border-borde`}>
-          <div className="flex-1">
-            <p className="m-0 text-base font-semibold text-tinta">Estamos revisando tu cuenta</p>
-            <p className="m-0 mt-0.5 text-base leading-relaxed text-tinta-suave">
-              Normalmente tarda un día hábil. Cuando la aprobemos te avisamos por WhatsApp o por correo, y empieza tu semana gratis. Mientras tanto, conocé la app con estas actividades de bienvenida.
-            </p>
-          </div>
+        <div className="relative rounded-3xl pl-5 pr-12 py-4 mb-6 bg-verde-tenue border border-borde">
+          <p className="m-0 text-base font-semibold text-tinta">Estamos revisando tu cuenta</p>
+          <p className="m-0 mt-0.5 text-base leading-relaxed text-tinta-suave">
+            Normalmente tarda un día hábil. Cuando la aprobemos te avisamos por WhatsApp o por correo, y empieza tu semana gratis. Mientras tanto, conocé la app con estas actividades de bienvenida.
+          </p>
+          <button
+            type="button"
+            onClick={cerrarRevision}
+            aria-label="Cerrar este aviso"
+            className="absolute top-1.5 right-1.5 w-11 h-11 inline-flex items-center justify-center rounded-full border-0 bg-transparent text-tinta-suave cursor-pointer hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-verde-profundo"
+          >
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
         </div>
       );
     case "en_demo": {

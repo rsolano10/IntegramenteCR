@@ -13,6 +13,9 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Detrás de la barra de estado y de la de navegación: el color de
+             fondo de la app (Android deja la app entre las dos). -->
+        <item name="android:windowBackground">@color/fondo_app</item>
     </style>
 
 

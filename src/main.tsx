@@ -18,7 +18,8 @@ guardarReferidoDeUrl();
 // En la web no se guarda nada (un navegador puede ser compartido).
 const DIA = 86400_000;
 const queryClient = new QueryClient(esNativa ? { defaultOptions: { queries: { gcTime: DIA } } } : undefined);
-const CLAVE_CACHE = "im-cache-v1";
+// v2: el plan se guarda como filas (usePlan arma los días al leerlo).
+const CLAVE_CACHE = "im-cache-v2";
 const CONSULTAS_GUARDADAS = new Set(["plan", "plan-meta", "my-patient", "my-patients", "servicios-activos"]);
 const persister = esNativa ? createSyncStoragePersister({ storage: window.localStorage, key: CLAVE_CACHE }) : null;
 
@@ -38,10 +39,20 @@ async function bootstrap() {
     document.documentElement.classList.add("app-nativa", `app-${plataforma}`);
     // Sin zoom, como una app nativa: un doble toque en un juego o tocar un
     // campo con letra chica dejaba la pantalla agrandada al volver a «Hoy».
+    // De borde a borde solo en el iPhone (el CSS deja el lugar de la isla y
+    // de la barra de inicio). En Android, Android deja la app entre la barra
+    // de estado y la de navegación: con viewport-fit=cover el WebView de
+    // algunos teléfonos (Samsung, WebView 140+) dibujaba debajo de la hora
+    // sin informar el alto de la barra, y el encabezado quedaba tapado.
     document
       .querySelector('meta[name="viewport"]')
-      ?.setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover");
+      ?.setAttribute("content", `width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no${plataforma === "ios" ? ", viewport-fit=cover" : ""}`);
     if (window.location.pathname === "/") window.history.replaceState(null, "", "/app/login");
+    try {
+      window.localStorage.removeItem("im-cache-v1");
+    } catch {
+      // Sin almacenamiento.
+    }
     import("./lib/nativo").then((m) => m.iniciarNativo());
     // Al cerrar sesión, nada de esta cuenta queda guardado en el teléfono.
     import("./lib/supabase.ts").then(({ supabase }) =>

@@ -226,7 +226,8 @@ export function FamiliarShell() {
         ) : (
           <>
             {pathname === "/app/hoy" && <SaludoDelDia nombre={nombreFamiliar} paciente={paraMi ? null : myPatient?.nombre?.split(" ")[0] ?? null} />}
-            {myPatient && conAvisoCuenta && <AvisoEstadoCuenta patient={myPatient} nombreCuenta={session.status === "authed" ? session.profile.nombre : ""} />}
+            {/* «Estamos revisando tu cuenta», solo en Hoy; los demás, en Hoy y Mi semana. */}
+            {myPatient && conAvisoCuenta && (pathname === "/app/hoy" || myPatient.estado_cuenta !== "pendiente_aprobacion") && <AvisoEstadoCuenta patient={myPatient} nombreCuenta={session.status === "authed" ? session.profile.nombre : ""} />}
             {/* Hoy y Mi semana: deslizar hacia abajo para actualizar. */}
             {conAvisoCuenta ? (
               <RecargarAlDeslizar>
