@@ -2,6 +2,7 @@ import { createContext, useContext } from "react";
 import type { AdaptacionPorEtapa, NivelCognitivo, ResourceExtras } from "../../lib/mediaResources";
 import type { ResourceModulo } from "../../lib/modulos";
 import type { Guion, Respuestas } from "../../lib/sesiones";
+import type { EntradaMapa } from "../../lib/sesiones/partes";
 import type { NutricionFlags } from "../../lib/reglasRecursos";
 
 // Lo que la sesión necesita del recurso o de la tarea del plan.
@@ -46,6 +47,8 @@ export interface CtxSesion {
   large: boolean;
   participante: boolean;
   tema: Tema;
+  // Las tres partes de esta actividad (antes, durante, después).
+  mapa: EntradaMapa[];
   respuestas: Respuestas;
   responder: (clave: string, valor: string | string[]) => void;
   marcas: boolean[];

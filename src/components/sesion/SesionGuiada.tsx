@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import type { NivelCognitivo } from "../../lib/mediaResources";
 import { nivelCognitivoLabel } from "../../lib/mediaResources";
 import { moduloTheme } from "../../lib/modulos";
-import { aTenerAMano, agruparEscenas, ayudaDeEtapa, escenasVisibles, opcionDe, plantilla, textoDeVoz, valorUno, type Guion, type Progreso, type Respuestas, type UsoSesion } from "../../lib/sesiones";
+import { aTenerAMano, agruparEscenas, avanceDeParte, ayudaDeEtapa, conUmbral, escenasVisibles, mapaDe, opcionDe, plantilla, textoDeVoz, valorUno, type Guion, type Progreso, type Respuestas, type UsoSesion } from "../../lib/sesiones";
+import { BarraPartes, COLOR_PARTE, FilaParte } from "./Partes";
 import { detenerVoz, leerEnVoz } from "../../lib/voz";
 import { guionEnSingular } from "../../lib/sesiones/singular";
 import { BotonVoz, Hoja } from "./comun";
@@ -101,8 +102,9 @@ function SesionGuiadaInterna({
   // Los desafíos, solo con la doble tarea activada; los cuidados de
   // nutrición, solo los que le aplican a la persona.
   const escenas = useMemo(
-    // Las pantallas previas seguidas van juntas en una (agruparEscenas).
-    () => agruparEscenas(escenasVisibles(guion, respuestas, { dobleTarea: !!datos.dobleTarea, nutricion: datos.nutricion ?? null }).filter((e) => e.tipo !== "video" || !!datos.videoUrl)),
+    // Las pantallas previas seguidas van juntas en una (agruparEscenas) y
+    // entre «antes» y «durante» va el umbral (conUmbral).
+    () => conUmbral(agruparEscenas(escenasVisibles(guion, respuestas, { dobleTarea: !!datos.dobleTarea, nutricion: datos.nutricion ?? null }).filter((e) => e.tipo !== "video" || !!datos.videoUrl))),
     [guion, respuestas, datos.videoUrl, datos.dobleTarea, datos.nutricion],
   );
   // ¿Ya la hicieron antes en este dispositivo? Entonces se ofrece ir directo
@@ -132,6 +134,10 @@ function SesionGuiadaInterna({
     destino.focus({ preventScroll: true });
   }, [idx]);
   const numeroPantalla = Math.max(0, Math.min(idx, escenas.length - 1) + 1);
+  // Las tres partes: en cuál están y cuánto va de ella.
+  const avance = avanceDeParte(escenas, Math.min(idx, escenas.length - 1));
+  const mapa = useMemo(() => mapaDe(guion, escenas.filter((e) => e.tipo !== "umbral")), [guion, escenas]);
+  const momentoActual = escena ? (escena.tipo === "grupo" ? escena.partes.find((p) => p.momento)?.momento : escena.tipo === "umbral" ? mapa[1].momento : escena.momento) : undefined;
   const m = datos.modulo ? moduloTheme[datos.modulo] : moduloTheme.bienvenida;
   const tema = { claro: m.from, fuerte: m.to, tinta: m.ink, relleno: `${m.to}80` };
 
@@ -203,6 +209,7 @@ function SesionGuiadaInterna({
     // En el contexto, «participante» decide solo cómo se le habla.
     participante: deVos,
     tema,
+    mapa,
     respuestas,
     responder: (clave, valor) => setRespuestas((r) => ({ ...r, [clave]: valor })),
     marcas,
@@ -267,7 +274,8 @@ function SesionGuiadaInterna({
     <SesionContexto.Provider value={ctx}>
       <div
         className="min-h-dvh flex flex-col overflow-x-clip bg-fondo-papel"
-        style={{ backgroundImage: `radial-gradient(120% 60% at 50% -10%, ${tema.claro}55 0%, transparent 60%)` }}
+        // El fondo toma un tinte de la parte (antes, durante o después).
+        style={{ backgroundImage: `radial-gradient(120% 60% at 50% -10%, ${idx >= 0 ? COLOR_PARTE[avance.parte].suave : `${tema.claro}55`} 0%, transparent 60%)` }}
       >
         <header className="sticky top-0 z-20 px-4 pt-3 pb-2 bg-fondo-papel/85 backdrop-blur-sm">
           <div className="max-w-xl mx-auto flex items-center gap-3">
@@ -281,19 +289,7 @@ function SesionGuiadaInterna({
                 <path d="M3.5 3.5l11 11M14.5 3.5l-11 11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
             </button>
-            <div
-              className="flex-1 flex gap-1"
-              role="progressbar"
-              aria-label="Avance de la actividad"
-              aria-valuemin={0}
-              aria-valuemax={escenas.length}
-              aria-valuenow={Math.max(0, idx + 1)}
-              aria-valuetext={idx >= 0 ? `Pantalla ${numeroPantalla} de ${escenas.length}` : "Portada"}
-            >
-              {escenas.map((_, i) => (
-                <span key={i} className="flex-1 h-1.5 rounded-full transition-colors duration-300" style={{ background: i <= idx ? tema.fuerte : "#e4dfc7" }} />
-              ))}
-            </div>
+            <BarraPartes parte={avance.parte} n={avance.n} de={avance.de} />
             <BotonVoz texto={voz} />
             {guion.ejercicio && idx >= 0 && (
               <button
@@ -311,6 +307,7 @@ function SesionGuiadaInterna({
         </header>
 
         <div key={idx} ref={pasoRef} role="group" aria-label={idx >= 0 ? `Pantalla ${numeroPantalla} de ${escenas.length}` : "Portada"} className="im-paso flex-1 w-full max-w-xl mx-auto px-5 pt-3 sm:pt-8 flex flex-col sm:justify-center">
+          {escena && escena.tipo !== "umbral" && <FilaParte parte={avance.parte} momento={momentoActual} propia={deVos} large={large} />}
           {escena ? <VistaEscena e={escena} /> : <Portada />}
         </div>
       </div>

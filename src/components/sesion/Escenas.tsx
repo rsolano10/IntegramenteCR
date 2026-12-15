@@ -12,7 +12,8 @@ import { IconoActividad } from "../actividad/IconoActividad";
 import { BloqueoGrupo, EnGrupo, LEER_CADA_PANTALLA, useSesion, useTam } from "./contexto";
 import { Colores, DescansoEntre, Objetos, Orientacion, Reaccion, Reto } from "./EscenasGer";
 import { Antes, Cartas, ManosLibres, Musica, Recuerdo } from "./EscenasCasa";
-import { ChipMomento, MapaMomentos } from "./Momentos";
+import { DibujoMomento, MOMENTO } from "./Momentos";
+import { MapaPartes } from "./Partes";
 import { PistaSubtitulos, conSubtitulos } from "../ui/PistaSubtitulos";
 import { CalificacionFacil } from "../ui/CalificacionFacil";
 import { esOpcional } from "../../lib/sesiones/preparar";
@@ -71,7 +72,7 @@ function Grilla({ n, children, className = "mt-5" }: { n: number; children: Reac
 
 // ─── Portada ───
 export function Portada() {
-  const { guion, datos, tema, leerSiempre, alternarLeer, large, participante } = useSesion();
+  const { guion, datos, tema, leerSiempre, alternarLeer, large, participante, mapa } = useSesion();
   const t = useTam();
   return (
     <>
@@ -88,11 +89,7 @@ export function Portada() {
         <Titulo>{datos.titulo}</Titulo>
         {guion.invitacion && <p className={`m-0 mt-3 max-w-md font-serif italic leading-snug text-tinta ${t.grande}`}>«{guion.invitacion}»</p>}
         <p className={`m-0 mt-3 max-w-md leading-relaxed text-tinta-suave ${t.cuerpo}`}>{guion.frase}</p>
-        {guion.momentos && (
-          <div className="mt-6 w-full max-w-md">
-            <MapaMomentos momentos={guion.momentos} propia={participante} large={large} />
-          </div>
-        )}
+
         {LEER_CADA_PANTALLA && lecturaDisponible && (
           <button
             type="button"
@@ -118,6 +115,9 @@ export function Portada() {
             {guion.cuidado}
           </p>
         )}
+        <div className="mt-6 w-full max-w-md">
+          <MapaPartes mapa={mapa} propia={participante} large={large} />
+        </div>
       </div>
       <Pie etiqueta="Empezar" solo />
     </>
@@ -142,7 +142,6 @@ export function Seguridad() {
   const [completo, setCompleto] = useState(() => (guion.sentado ? false : toca()));
   return (
     <>
-      <Ceja>Antes de empezar</Ceja>
       <Titulo>Cuándo parar</Titulo>
       <Nota className="mt-2">Si aparece alguna de estas señales, paren.</Nota>
       <ul className="m-0 mt-5 p-0 list-none grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1650,22 +1649,33 @@ function Grupo({ e }: { e: De<"grupo"> }) {
   );
 }
 
-// Arriba de cada pantalla del formato nuevo: en qué momento está el
-// teléfono (solo vos, en la mesa o juntos en la pantalla).
-export function VistaEscena({ e }: { e: Escena }) {
-  const { participante, large } = useSesion();
-  const enGrupo = useContext(EnGrupo);
-  const momento = e.tipo === "grupo" ? e.partes.find((p) => p.momento)?.momento : e.momento;
-  if (!momento || enGrupo) return <EscenaSola e={e} />;
+// ─── El umbral: de «antes» a «durante», el momento de llamar a la persona ───
+function Umbral({ e }: { e: De<"umbral"> }) {
+  const { mapa, participante, guion } = useSesion();
+  const t = useTam();
+  const durante = mapa[1];
+  const m = MOMENTO[durante.momento];
+  const llamar = !participante && mapa[0].momento === "vos";
   return (
     <>
-      <ChipMomento m={momento} propia={participante} large={large} />
-      <EscenaSola e={e} />
+      <div className="flex-1 flex flex-col items-center justify-center text-center">
+        <span className="w-28 h-28 rounded-full flex items-center justify-center" style={{ background: m.fondo, color: m.tinta }}>
+          <DibujoMomento m={durante.momento} className="w-14 h-14" />
+        </span>
+        <Ceja>{llamar ? "Todo listo" : "Parte 2 de 3"}</Ceja>
+        <Titulo>{llamar ? "Ahora sí: llamá a tu familiar" : e.titulo}</Titulo>
+        <p className={`m-0 mt-3 max-w-sm font-semibold ${t.cuerpo}`} style={{ color: m.tinta }}>
+          {participante ? m.propia : m.etiqueta}
+        </p>
+        <p className={`m-0 mt-2 max-w-sm leading-relaxed text-tinta-suave ${t.cuerpo}`}>{durante.texto}</p>
+        {guion.invitacion && <p className={`m-0 mt-5 max-w-sm font-serif italic leading-snug text-tinta ${t.grande}`}>«{guion.invitacion}»</p>}
+      </div>
+      <Pie etiqueta="Empezar" />
     </>
   );
 }
 
-function EscenaSola({ e }: { e: Escena }) {
+export function VistaEscena({ e }: { e: Escena }) {
   const { respuestas } = useSesion();
   if (esDesafio(e) && !valorUno(respuestas, "_reto")) return <OfertaDesafio />;
   switch (e.tipo) {
@@ -1733,6 +1743,8 @@ function EscenaSola({ e }: { e: Escena }) {
       return <Musica e={e} />;
     case "recuerdo":
       return <Recuerdo e={e} />;
+    case "umbral":
+      return <Umbral e={e} />;
   }
 }
 

@@ -12,7 +12,8 @@ import type { Escena, Guion, Opcion, Respuestas } from "./tipos";
 import type { NutricionFlags } from "../reglasRecursos";
 import { cuidadosQueAplican } from "./cuidados";
 
-export type { Carta, Escena, Guion, Momento, Opcion, PasoGuia, Progreso, Respuestas, UsoSesion } from "./tipos";
+export type { Carta, Escena, Guion, Momento, Opcion, Parte, PasoGuia, Progreso, Respuestas, UsoSesion } from "./tipos";
+export { NOMBRE_PARTE, LEMA_PARTE, PARTES, avanceDeParte, conUmbral, mapaDe, parteEn, partesDe } from "./partes";
 export { cuidadosQueAplican } from "./cuidados";
 
 // Recursos con sesión guiada propia. Los demás usan el paso a paso
@@ -193,6 +194,7 @@ export function textoPrincipal(e: Escena): string {
       return e.texto;
     case "seguridad":
     case "juego":
+    case "umbral":
       return "";
     case "grupo":
       return e.partes.map(textoPrincipal).filter(Boolean).join(" ");

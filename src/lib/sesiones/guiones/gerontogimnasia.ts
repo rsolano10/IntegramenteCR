@@ -75,11 +75,11 @@ export const ger001: Guion = {
   ejercicio: true,
   sentado: true,
   ayuda: [consejoBase, "Puede hacer un movimiento más corto, sin peso.", "Si la voz va rápido, tocá «Más despacio»."],
-  momentos: [
-    { momento: "vos", texto: "Acomodás la silla y repasás cuándo parar. Un minuto." },
-    { momento: "pantalla", texto: "Miran juntos cómo se hace." },
-    { momento: "mesa", texto: "El teléfono cuenta en voz alta y vos acompañás el movimiento." },
-  ],
+  mapa: {
+    antes: { momento: "vos", texto: "Acomodás la silla, repasás cuándo parar y miran cómo se hace." },
+    durante: { momento: "mesa", texto: "El teléfono cuenta en voz alta y vos acompañás el movimiento." },
+    despues: { momento: "pantalla", texto: "Cómo se siente y cómo les fue, con un toque." },
+  },
   escenas: [
     { tipo: "seguridad", momento: "vos" },
     {

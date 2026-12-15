@@ -37,6 +37,10 @@ export interface Si {
 // apoyado, guiando en voz alta; «pantalla» los dos mirando y tocando.
 export type Momento = "vos" | "mesa" | "pantalla";
 
+// Las tres partes de toda actividad: antes (preparar), durante (hacer) y
+// después (cerrar). Se calculan a partir de las escenas (ver partes.ts).
+export type Parte = "antes" | "durante" | "despues";
+
 // Una carta del mazo: lo que se lee y, en un refrán, su final (se destapa).
 export interface Carta {
   id: string;
@@ -229,6 +233,9 @@ export type Escena = Base &
     // qué preparar; o el video y cómo se hace), juntas en una sola. No se
     // escribe en los guiones: la arma agruparEscenas() al mostrar la sesión.
     | { tipo: "grupo"; partes: Escena[] }
+    // El umbral entre «antes» y «durante»: el momento de llamar a la persona
+    // y empezar. Tampoco se escribe: lo pone conUmbral() al mostrar la sesión.
+    | { tipo: "umbral"; titulo: string }
   );
 
 export interface Categoria {
@@ -250,8 +257,10 @@ export interface Guion {
   etiquetas: string[];
   // Una pregunta para invitar (portada y tablero), en vez de describir.
   invitacion?: string;
-  // El mapa de la actividad: qué parte es de quién y dónde va el teléfono.
-  momentos?: { momento: Momento; texto: string }[];
+  // El mapa de las tres partes (antes, durante, después), escrito a mano:
+  // qué pasa en cada una y dónde va el teléfono. Lo que falte lo completa
+  // mapaDe() a partir de las escenas.
+  mapa?: Partial<Record<Parte, { momento: Momento; texto: string }>>;
   // Un solo cuidado clave antes de empezar (el resto, en su escena).
   cuidado?: string;
   // Ejercicio físico: botón «Parar» siempre a mano y escena de seguridad.

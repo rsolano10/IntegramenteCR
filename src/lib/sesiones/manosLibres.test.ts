@@ -52,7 +52,7 @@ test("voces: sin repetidas y con números en palabras", () => {
 test("formato nuevo: los momentos del mapa y de cada pantalla", () => {
   for (const c of ["GER-001", "COG-004", "MUS-004"]) {
     const g = GUIONES[c];
-    assert.ok(g.momentos?.length, `${c}: tiene mapa`);
+    assert.ok(g.mapa?.antes && g.mapa.durante && g.mapa.despues, `${c}: tiene el mapa completo`);
     assert.ok(g.invitacion, `${c}: tiene invitación`);
     for (const e of g.escenas) if (e.tipo !== "cierre") assert.ok(e.momento, `${c} ${e.tipo}: sin momento`);
     assert.equal(g.escenas[g.escenas[0].tipo === "seguridad" ? 1 : 0].tipo, "antes", `${c}: empieza por «Antes de llamarle»`);

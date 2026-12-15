@@ -221,11 +221,11 @@ export const cog004 = guion({
   invitacion: "¿Qué se decía antes cuando algo salía muy bien?",
   icono: "conversar",
   etiquetas: ["10 a 15 minutos", "Para conversar", "Sin respuestas correctas"],
-  momentos: [
-    { momento: "vos", texto: "Leés cómo es. Un minuto." },
-    { momento: "pantalla", texto: "Tu familiar elige cartas con dichos de antes y conversan." },
-    { momento: "pantalla", texto: "Si quieren, guardan algo que contó." },
-  ],
+  mapa: {
+    antes: { momento: "vos", texto: "Leés cómo es. Un minuto." },
+    durante: { momento: "pantalla", texto: "Tu familiar elige cartas con dichos de antes y conversan." },
+    despues: { momento: "pantalla", texto: "Si quieren, guardan algo que contó." },
+  },
   ayuda: ["No hace falta acertar: lo valioso es lo que recuerda.", "Si una carta no le dice nada, pasen a otra."],
   escenas: [
     {
@@ -638,10 +638,11 @@ export const mus004 = guion({
   invitacion: "¿Nos movemos un rato con música?",
   icono: "musica",
   etiquetas: ["5 minutos", "La app pone la música", "Sentados o de pie"],
-  momentos: [
-    { momento: "vos", texto: "Subís el volumen y buscás dónde apoyar el teléfono." },
-    { momento: "mesa", texto: "La app pone la música y dice qué hacer: palmas, brazos y el juego del alto." },
-  ],
+  mapa: {
+    antes: { momento: "vos", texto: "Subís el volumen y buscás dónde apoyar el teléfono." },
+    durante: { momento: "mesa", texto: "La app pone la música y dice qué hacer: palmas, brazos y el juego del alto." },
+    despues: { momento: "pantalla", texto: "Cómo les fue, con un toque." },
+  },
   ayuda: ["Si le cuesta estar de pie, todo sentado.", "Que imite al mismo tiempo que vos.", "Si va rápido, tocá «Pausa» y retomen cuando quieran."],
   escenas: [
     {
