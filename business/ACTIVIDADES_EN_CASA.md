@@ -1,0 +1,180 @@
+# Actividades en casa: tres partes y tres momentos
+
+Documento de implementación para Claude Code. Dice qué quedó hecho el 15 de diciembre de 2026, cuál es el modelo, y cómo migrar las 140 actividades que faltan, por tandas, sin volver a decidir nada de lo que ya está decidido.
+
+Léelo entero antes de tocar un guion. Complementa `SESION_GUIADA.md` (el vocabulario de escenas original) y `REGLAS_DEL_PROYECTO.md` (las reglas de siempre: voseo, sin género asumido, sin puntajes ni rachas, paleta oficial, toques de 56 px, Clara intocable).
+
+## 1. Por qué
+
+Rodolfo revisó las actividades como una familia en casa (15 de diciembre de 2026). Lo que le gusta: que sean interactivas, las tres partes bien marcadas y que la voz guíe sin tocar el teléfono. Lo que no: parecían un PDF cortado en tarjetas. Hallazgos del análisis de los 143 guiones:
+
+- 100 secuencias de pantallas distintas; el botón principal cambiaba de nombre (Siguiente, Hecho, Ya lo vimos, Terminar acá).
+- De 6 pantallas promedio, 4,7 eran leer y tocar; 27 actividades sin ninguna interacción, 64 con una sola.
+- Nada avisaba qué parte era en el teléfono y cuál no; pedía tocar la pantalla justo cuando hay que mirar a la persona.
+- En una misma actividad el texto le hablaba a tres personas distintas.
+
+La respuesta es un modelo único: **toda actividad tiene tres partes, y cada pantalla dice dónde está el teléfono**.
+
+## 2. El modelo
+
+### Las tres partes (cuándo)
+
+| Parte | Lema | Qué pasa | Quién la ve |
+|---|---|---|---|
+| 1 · Antes | Preparar | Cuándo parar, qué tener a mano, dónde va el teléfono, cómo se hace (video y pasos). | La familia sola, antes de llamar a la persona. |
+| 2 · Durante | Hacer | El ejercicio, la conversación, el juego. | Los dos. |
+| 3 · Después | Cerrar | Cómo les fue, con un toque; algo para guardar si lo hay. | La familia (o la persona, en su cuenta). |
+
+Se calculan solas a partir de las escenas (`src/lib/sesiones/partes.ts`, `partesDe`): «antes» es la tanda inicial de `seguridad | preparar | antes | cuidados | video | pasos | grupo`; «después» la tanda final de `repaso | recuerdo | sentir | cierre`; «durante» lo del medio. Si no queda nada en el medio (el video es la actividad), la última de preparación pasa a ser «durante». Las pruebas en `partes.test.ts` exigen que todo guion tenga «durante» y termine en «después».
+
+Entre «antes» y «durante» la sesión inserta sola el **umbral** (`conUmbral`): la pantalla «Ahora sí: llamá a tu familiar», con el momento del teléfono, qué viene y la invitación. Solo aparece si hubo algo antes.
+
+### Los tres momentos (dónde está el teléfono)
+
+| Momento | Etiqueta | Para qué |
+|---|---|---|
+| `vos` | Solo vos | Lo que la familia lee y prepara antes de llamar a la persona. |
+| `mesa` | Teléfono en la mesa | El teléfono apoyado, guiando en voz alta; tocar es opcional. La pantalla no se apaga. |
+| `pantalla` | Juntos en la pantalla | Lo interactivo, con el teléfono entre los dos o en manos de la persona. |
+
+Cada escena lleva `momento`. Cuando falta, la fila de arriba muestra solo la parte (así se ven hoy las 140 antiguas).
+
+### Lo que ya es uniforme en las 143 (no hay que hacerlo por guion)
+
+- Barra de tres tramos arriba (`BarraPartes`); el de la parte actual se llena.
+- Fila «1 Antes · Solo vos» arriba de cada pantalla (`FilaParte`) y fondo con el tinte de la parte.
+- Umbral automático.
+- Mapa de las tres partes en el tablero, la portada y el umbral (`MapaPartes` con `mapaDe`): usa lo escrito en `guion.mapa` y completa el resto con un resumen de las escenas.
+- Portada con la pregunta de invitación (`guion.invitacion`), si la hay.
+- Las pantallas de preparación seguidas van juntas (`agruparEscenas`), y el botón del grupo dice «Siguiente» cuando alguna parte tiene `momento`.
+
+## 3. Vocabulario nuevo
+
+Además de las escenas de `SESION_GUIADA.md`:
+
+| Escena | Parte | Momento | Qué hace |
+|---|---|---|---|
+| `antes` | antes | vos | Qué tener (sin casillas) y dónde apoyar el teléfono (`telefono`). Reemplaza a `preparar` en el formato nuevo. |
+| `manosLibres` | durante | mesa | Línea de tiempo con `fases` por repetición (`texto`, `segundos`, `icono`), `veces`, `lados`, `series`, `descansoEntre`. La voz cuenta («Uno. Estirá la rodilla.»); hay Pausa, «Más despacio» (×1,5) y Voz. Sin voz, suena una campanita. Botón «Prefiero contar yo, tocando la pantalla» cae en `repeticiones`. |
+| `cartas` | durante | pantalla | Mazo boca abajo; la persona elige y la carta se da vuelta. `preguntas` (con `{carta}`), `siNo` (qué hacer si no responde), `final` opcional tapado («Ver el final»), `minimo`. Lo que salió se guarda en `respuestas[clave]`. |
+| `musica` | durante | mesa | La app pone la música (`lib/musica.ts`, WebAudio, sin archivos), dice cada `parte` (`titulo`, `texto`, `icono`, `segundos`) y al final hace el juego del alto `altos` veces con pausas al azar. |
+| `recuerdo` | despues | pantalla | Lo que salió en las `cartas` (`desde`) y una nota opcional, en `respuestas[clave]`. |
+| `descanso` con `momento: "mesa"` | durante | mesa | Al terminar la cuenta sigue solo (no pide tocar). |
+| `umbral` | durante | — | Solo en tiempo de ejecución; nunca se escribe en un guion. |
+
+Las líneas de tiempo están en `src/lib/sesiones/manosLibres.ts` (`lineaManosLibres`, `lineaMusica`, con pruebas). La pantalla encendida: `src/lib/useMantenerPantalla.ts`. Las frases de voz se bajan antes con `precargarVoz` (`lib/voz.ts`).
+
+Campos nuevos del guion: `invitacion` (una pregunta que invita) y `mapa` (`{ antes, durante, despues }`, cada uno con `momento` y `texto`).
+
+## 4. Los cinco formatos
+
+Cada guion migrado tiene que caer en uno. El esqueleto es siempre Antes → Durante → Después; lo que cambia es el tipo de escena del medio.
+
+| Formato | Familias | Antes | Durante | Después |
+|---|---|---|---|---|
+| **Moverse** | GER, MOV | `seguridad` + `antes` (vos) · `video` + `pasos` (pantalla) | `manosLibres` (mesa) o `tiempo`/`colores`/`orientacion`/`objetos`/`reaccion` con `momento` | `descanso` (mesa) · `cierre` con `dato` |
+| **Conversar** | COG (reminiscencia), REM | `antes` (vos): qué preguntar, con el teléfono entre los dos | `cartas` (pantalla); si hace falta elegir un tema primero, `elegir` + `cartas` con `segun` | `recuerdo` · `cierre` |
+| **Jugar en pantalla** | COG-037..056 (juegos del pueblo) | `antes` (vos): dónde sentarse, quién sostiene el teléfono | `juego` (pantalla) | `cierre` |
+| **Cocina y misión** | PRE | `antes` (vos): ingredientes y cuidados que aplican | `pasos` de cocina en una sola pantalla (vos) · `mision` (pantalla) | `cierre` con `dato` |
+| **Sentidos y música** | MUS, SEN | `antes` (vos): qué tener (aromas, música) | `musica` (mesa) o `ritmo` (pantalla) o `cartas` de aromas/sonidos (pantalla) | `cierre` |
+
+BIE (bienvenida, 6 guiones): formato Conversar sin cartas; mapa escrito a mano y `momento: "vos"` en todo.
+
+## 5. Reglas de escritura para los guiones migrados
+
+1. **Una voz por lugar.** El texto en pantalla le habla a la familia, de vos. La voz que suena en la mesa le habla a la persona («Estirá la rodilla»). En la cuenta «para mí» o de participante, `guionEnSingular` ya lo resuelve: no escribir dos versiones.
+2. **Verbo primero en cada pantalla.** «Estirá la rodilla», no «La rodilla».
+3. **Nada en papel que después se haga en la app.** Si se ordena en pantalla, no decir «pasen a tarjetas».
+4. **Invitar con la pregunta.** `invitacion` es una pregunta que la familia le puede hacer a la persona tal cual («¿Nos movemos un rato con música?»). Sin describir la ficha.
+5. **El mapa a mano.** Escribir `mapa` con las tres entradas: el resumen automático es grueso. Máximo 18 palabras por entrada (lo prueba `partes.test.ts`).
+6. **`antes` sin casillas.** Solo lo necesario, en frases cortas, y `telefono` dice dónde apoyarlo o quién lo sostiene.
+7. **Qué hacer si no responde, a la vista.** En `cartas`, `siNo`; en `decir`, `otras`. Nunca solo en «Ayuda».
+8. **Presupuesto de palabras** (lo prueba `sesiones.test.ts`): frase ≤ 16, título ≤ 7, nota ≤ 22.
+9. **Sin género asumido ni plurales forzados.** «Sin moverse, como estatuas», no «Quietos».
+10. **Todo guion con texto cambiado pasa a `revisado: false`** y se lista en el resumen de la tanda para la revisión clínica. Los textos validados del manual no se reescriben: se acortan o se reparten, y cuando un texto es nuevo se dice.
+11. **Juegos del pueblo (`juego`):** no tocar su lógica (`components/actividades/pueblo`, `interactivas/Marco`); solo envolverlos con `antes` y el mapa.
+12. **Clara:** `lib/claraActividad.ts` ya describe las escenas nuevas; si se agrega un tipo de escena, agregar su `case` y nada más.
+
+## 6. Plan por tandas
+
+Una tanda = un commit en `main` + Play + TestFlight + bump de `android/app/build.gradle` en su propio commit. Nunca `supabase db push`. Antes del commit: `npx tsc -b`, `npx oxlint src` (5 avisos conocidos, ninguno nuevo), `npm test`, `npm run build`, `A11Y_PASS="$(<pw.sh>)" npm run a11y` (sin infracciones). `git fetch && git log HEAD..origin/main` antes de hacer push.
+
+### Tanda 0 · Herramientas (medio día)
+
+- Agregar `scripts/sesiones/recorrer.mjs`: entra con la cuenta de familia (contraseña por variable de entorno, nunca en archivos), inyecta cada recurso en la tarea del plan interceptando `/rest/v1/plan_tasks`, bloquea escrituras (`route.fulfill 204` en todo lo que no sea GET), avanza con el botón principal, resuelve `elegir`/`lista`/`ordenar`/`cartas` tocando opciones, usa `page.clock` para `manosLibres` y `musica`, y guarda captura y texto de cada pantalla en una carpeta. Hoy esto vive en el scratchpad (`proto/proto.mjs`, `act/ver.mjs`) y se pierde.
+- Un informe por tanda: lista de guiones, pantallas por guion, cuáles cambiaron de texto.
+
+### Tanda 1 · Moverse: GER-002..031 y MOV-001..008 (37 guiones)
+
+- `gerontogimnasia.ts`: la fábrica `ejercicio()` pasa a producir el formato nuevo (hoy solo GER-001 está escrito a mano; convertir la fábrica y borrar el caso suelto). `preparar` → `antes` con `telefono`; `repeticiones` → `manosLibres` con `fases` por consigna (2 o 3 fases de 3 s); `tiempo` conserva su escena pero con `momento: "mesa"` y voz al empezar y al terminar cada intento (agregar eso a `Tiempo` si falta); `descanso` con `momento: "mesa"`.
+- `gerontogimnasia2.ts` (GER-011..030): las escenas `reto`, `colores`, `orientacion`, `objetos`, `reaccion` ya son interactivas; darles `momento: "pantalla"` y envolver con `antes` + mapa. La doble tarea (`_reto`) no cambia.
+- GER-031 (Simón dice, cámara) queda como está; solo mapa e invitación.
+- MOV: igual que GER; los que son una caminata o un video entero, formato Moverse con `video` en «durante» (ver `partesDe`).
+
+### Tanda 2 · Conversar: COG-001..036 (sin juegos) y REM-001..010 (≈ 46 guiones)
+
+- Cada secuencia `decir, decir, decir` pasa a un `cartas` con esas preguntas como cartas; `elegir` que cambia el tema se mantiene y las cartas dependen de él (`segun`, igual que `lista`): agregar `segun` a `cartas` si hace falta.
+- `lista` + `ordenar` (COG-003, COG-005…) siguen en pantalla, con `momento: "pantalla"`; el `repaso` queda en «después».
+- Cerrar siempre con `recuerdo` cuando hubo cartas.
+
+### Tanda 3 · Sentidos y música: MUS-001..008 y SEN-001..008 (16 guiones)
+
+- Música con pulso → `musica` (ajustar `lib/musica.ts` si se necesita otro tempo: hoy 96 por minuto, sol mayor).
+- Ritmos para imitar → `ritmo` con `momento: "pantalla"`.
+- Aromas, texturas, sonidos → `cartas` (la carta dice qué ofrecer y qué preguntar).
+
+### Tanda 4 · Cocina y misión: PRE-001..049 (40 guiones)
+
+- `preparar` → `antes` con los ingredientes; `cuidados` filtrados por perfil siguen igual (`cuidadosQueAplican`).
+- Las consignas de cocina (`consigna` seguidas) en una sola pantalla `pasos` con `momento: "vos"`: se cocina con las manos ocupadas, no se toca.
+- `mision` con `momento: "pantalla"` y la nota de que se marca cualquier día de la semana al principio, no al final.
+
+### Tanda 5 · Juegos y bienvenida: COG-037..056 y BIE-001..006 (26 guiones)
+
+- Juegos: `antes` (quién sostiene el teléfono, dónde sentarse) + mapa + invitación. Nada más.
+- BIE: reescribir como un recorrido con `momento: "vos"`, sin umbral (no hay persona que llamar: el mapa tiene las tres partes igual).
+
+### Tanda 6 · Después y seguimiento
+
+Depende de decisiones de Rodolfo (sección 8). Candidatos: nota de voz en el cierre en vez de escribir; álbum de la familia con lo guardado en `recuerdo`; aviso a mitad de semana para las misiones; que el equipo vea `recuerdo` en el historial clínico.
+
+## 7. Cómo probar cada tanda
+
+1. Correr `scripts/sesiones/recorrer.mjs` sobre la tanda y mirar las capturas: ninguna pantalla con solo una frase y un botón; ningún «Siguiente» que no cambie nada; el umbral aparece una vez.
+2. En un teléfono: GER con el teléfono apoyado (que no se apague, que se escuche a dos metros); `musica` con el volumen del teléfono; `cartas` en manos de la persona.
+3. Pruebas unitarias: todas las nuevas escenas con sus líneas de tiempo; el mapa de cada guion ≤ 18 palabras por entrada.
+4. Clara: `npm test` cubre `describirEscena`; no hay nada que configurar en ElevenLabs.
+
+## 8. Decisiones pendientes de Rodolfo
+
+- **Voz en la mesa:** hoy la voz natural (ElevenLabs) se genera la primera vez por frase y queda guardada; con 37 guiones de movimiento son unas 500 frases cortas. Alternativa: pregenerarlas con el script de voces (pendiente desde noviembre por costo). Sin conexión se usa la voz del teléfono.
+- **Nombre de la persona:** el umbral dice «llamá a tu familiar»; con el nombre sería más cálido (`DatosSesion` no lo tiene hoy).
+- **Revisión clínica:** GER-001, COG-004 y MUS-004 están en `revisado: false`; cada tanda suma los suyos. Las expresiones y refranes nuevos de COG-004 los eligió Claude.
+- **Seguimiento (tanda 6):** nota de voz, álbum, aviso de misión.
+
+## 9. Qué no hacer
+
+- No reintroducir casillas obligatorias en «antes», ni «Ver los pasos» donde ya hay mapa.
+- No pedir tocar la pantalla en una escena con `momento: "mesa"`.
+- No agregar pantallas de una frase: si una consigna no cabe en `pasos`, `cartas` o `manosLibres`, revisar el formato.
+- No cambiar `agruparEscenas` ni `partesDe` para un caso suelto: arreglar el guion.
+- No tocar la lógica de Clara, ni los juegos del pueblo, ni la cámara de GER-031.
+- No usar `supabase db push`, ni subir una tanda sin Play y TestFlight.
+
+## 10. Dónde está todo
+
+| Pieza | Archivo |
+|---|---|
+| Partes: cálculo, umbral, avance, mapa | `src/lib/sesiones/partes.ts` (+ `partes.test.ts`) |
+| Colores y nombres de partes y momentos | `src/lib/sesiones/estilosPartes.ts` |
+| Barra, fila, mapa | `src/components/sesion/Partes.tsx` |
+| Dibujos de los momentos | `src/components/sesion/Momentos.tsx` |
+| Escenas nuevas | `src/components/sesion/EscenasCasa.tsx` |
+| Umbral y portada | `src/components/sesion/Escenas.tsx` |
+| Marco de la sesión | `src/components/sesion/SesionGuiada.tsx` |
+| Líneas de tiempo (manos libres, música) | `src/lib/sesiones/manosLibres.ts` (+ pruebas) |
+| Música | `src/lib/musica.ts` |
+| Pantalla encendida | `src/lib/useMantenerPantalla.ts` |
+| Tablero de la actividad (mapa e invitación) | `src/components/actividad/PanelActividad.tsx` |
+| Guiones ya migrados | GER-001 en `guiones/gerontogimnasia.ts`; COG-004 y MUS-004 en `guiones/vivencias.ts` |
+| Commits de referencia | `3f5f33d` (escenas nuevas y los 3 prototipos), `33e157a` (tres partes en todas) |
