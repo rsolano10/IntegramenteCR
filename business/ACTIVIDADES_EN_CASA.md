@@ -138,6 +138,29 @@ Una tanda = un commit en `main` + Play + TestFlight + bump de `android/app/build
 
 Depende de decisiones de Rodolfo (sección 8). Candidatos: nota de voz en el cierre en vez de escribir; álbum de la familia con lo guardado en `recuerdo`; aviso a mitad de semana para las misiones; que el equipo vea `recuerdo` en el historial clínico.
 
+## 6 bis. Estado (15 de diciembre de 2026)
+
+Tandas 0 a 5 hechas. En vez de reescribir cada archivo de guiones, la migración es una función que se aplica al registrar: `lib/sesiones/aCasa.ts` (`LISTA_GUIONES = GUIONES_ORIGINALES.map(aCasa)`). Los guiones originales no cambian; GER-001, COG-004 y MUS-004 (escritos a mano) se respetan y solo reciben su invitación.
+
+Qué hace `aCasa`, en orden:
+
+1. Movimiento: `repeticiones`/`tiempo` → `manosLibres` donde hay fases escritas a mano (tabla `MANOS_LIBRES`: GER-002, 003, 005, 006, 008, 009, 012, 013, 016, 019, 022, 023, 028, 029 y MOV-005). El resto conserva `tiempo`/`repeticiones`, con `momento` y voz al empezar y terminar (`Tiempo` ya habla).
+2. Dos o más `decir` seguidos → `cartas` (la pista va como «Si no responde», las otras frases como «Otra forma de preguntarlo»). Dos o más `consigna` seguidas → `pasos` («Paso a paso» en cocina).
+3. «Antes»: lo fijo (seguridad, cuidados, preparar) al principio y una escena `antes` con lo que hay que tener a mano y dónde va el teléfono. BIE no tiene «antes».
+4. `recuerdo` antes del cierre cuando hubo cartas (COG, REM, MUS, SEN) y no hay repaso.
+5. `parte` y `momento` en cada escena; mapa e invitación por guion (`lib/sesiones/invitaciones.ts`).
+6. Juegos (`juego.ts`): `antes` + juego + cierre, con mapa e invitación.
+
+Diferencias con el plan:
+
+- No se agregó `segun` a `cartas`: los mazos que dependen de un `elegir` usan `{plantilla}` en el texto, igual que antes.
+- PRE: el `antes` no lista ingredientes cuando el guion no tiene `preparar`; queda un consejo general. Los ingredientes siguen en «Paso a paso».
+- En «durante», «Así se hace» cierra con «Listo», no con «Empezar».
+
+Textos nuevos que escribió Claude y necesitan revisión clínica: las 162 invitaciones (`invitaciones.ts`), las líneas de «El teléfono» y los consejos de `antes` por familia (`TELEFONO`, `CONSEJO` en `aCasa.ts`), los textos del mapa por familia (`mapaDeFamilia`) y las fases de `MANOS_LIBRES`.
+
+Para revisar en pantalla: `scripts/sesiones/recorrer.mjs` (ver el encabezado del archivo).
+
 ## 7. Cómo probar cada tanda
 
 1. Correr `scripts/sesiones/recorrer.mjs` sobre la tanda y mirar las capturas: ninguna pantalla con solo una frase y un botón; ningún «Siguiente» que no cambie nada; el umbral aparece una vez.

@@ -1,0 +1,316 @@
+import type { Carta, Escena, Guion, Item, Momento, Parte, PasoGuia } from "./tipos";
+import type { NombreIcono } from "./iconos";
+import { INVITACIONES } from "./invitaciones";
+
+// Migración al formato de actividades en casa (business/ACTIVIDADES_EN_CASA.md):
+// cada guion escrito en el formato anterior se convierte, al registrarse,
+// a las tres partes (antes, durante, después) con el momento del teléfono
+// en cada escena. No reescribe los textos validados: los reparte, junta y
+// marca. Lo único nuevo son las frases de «el teléfono», el mapa y la
+// invitación, iguales para cada familia de actividades.
+//
+// Lo que hace, en orden:
+//  1. Ejercicios rítmicos → manos libres (tabla MANOS_LIBRES, a mano).
+//  2. Preguntas seguidas (`decir`) → un mazo de cartas.
+//  3. Consignas seguidas → una sola pantalla de pasos.
+//  4. Lo de preparar (cuándo parar, cuidados, qué tener) al principio, en
+//     una escena «antes» sin casillas, con dónde va el teléfono.
+//  5. La parte y el momento de cada escena; «Lo de hoy» si hubo cartas.
+//  6. Mapa e invitación.
+
+type Familia = "GER" | "MOV" | "COG" | "REM" | "PRE" | "MUS" | "SEN" | "BIE";
+const familiaDe = (codigo: string): Familia => (codigo.slice(0, 3) as Familia) ?? "COG";
+const CONVERSAR = new Set<Familia>(["COG", "REM", "MUS", "SEN"]);
+const MOVER = new Set<Familia>(["GER", "MOV"]);
+
+// ─── 1. Manos libres: las fases que dice la voz, escritas a mano ───
+interface Manos {
+  titulo: string;
+  lados?: { primero: string; segundo: string };
+  fases: { texto: string; segundos: number; icono: NombreIcono }[];
+}
+const pierna = { primero: "la pierna derecha", segundo: "la pierna izquierda" };
+const pie = { primero: "el pie derecho", segundo: "el pie izquierdo" };
+const rodilla = { primero: "la rodilla derecha", segundo: "la rodilla izquierda" };
+const levantarse: Manos = {
+  titulo: "3 veces, con calma",
+  fases: [
+    { texto: "Inclinate y levantate", segundos: 4, icono: "figura-inclinada" },
+    { texto: "Sentate despacio", segundos: 4, icono: "figura-sentada" },
+    { texto: "Descansá", segundos: 3, icono: "figura-sentada" },
+  ],
+};
+export const MANOS_LIBRES: Record<string, Manos> = {
+  "GER-002": { titulo: "5 veces con cada rodilla", lados: rodilla, fases: [{ texto: "Levantá la rodilla", segundos: 3, icono: "figura-rodilla-arriba" }, { texto: "Apoyá el pie", segundos: 3, icono: "figura-sentada" }] },
+  "GER-003": levantarse,
+  "GER-008": { titulo: "5 veces con cada pierna", lados: pierna, fases: [{ texto: "Separá la pierna", segundos: 3, icono: "figura-lado" }, { texto: "Volvé despacio", segundos: 3, icono: "figura-de-pie" }] },
+  "GER-009": { titulo: "3 toques con cada pie", lados: pie, fases: [{ texto: "Tocá la pelota suave", segundos: 3, icono: "figura-pelota" }, { texto: "Apoyá el pie", segundos: 3, icono: "figura-de-pie" }] },
+  "GER-012": { titulo: "6 toques con cada pie", lados: pie, fases: [{ texto: "Tocá la marca", segundos: 3, icono: "figura-un-pie" }, { texto: "Volvé al centro", segundos: 3, icono: "figura-de-pie" }] },
+  "GER-013": { titulo: "6 giros hacia cada lado", lados: { primero: "hacia un lado", segundo: "hacia el otro lado" }, fases: [{ texto: "Girá despacio", segundos: 3, icono: "figura-gira" }, { texto: "Volvé al centro", segundos: 3, icono: "figura-sentada" }] },
+  "GER-016": {
+    titulo: "4 secuencias con cada pie",
+    lados: pie,
+    fases: [
+      { texto: "Tocá el cono de este lado", segundos: 3, icono: "figura-un-pie" },
+      { texto: "Ahora el del otro lado", segundos: 3, icono: "figura-lado" },
+      { texto: "Volvé al centro", segundos: 2, icono: "figura-de-pie" },
+    ],
+  },
+  "GER-019": {
+    titulo: "6 pases con cada pierna",
+    lados: pierna,
+    fases: [
+      { texto: "Levantá la pierna", segundos: 3, icono: "figura-rodilla-arriba" },
+      { texto: "Pasá la pelota por debajo", segundos: 3, icono: "pelota" },
+      { texto: "Bajá la pierna", segundos: 2, icono: "figura-sentada" },
+    ],
+  },
+  "GER-022": { titulo: "6 pasos hacia cada lado", lados: { primero: "hacia un lado", segundo: "hacia el otro lado" }, fases: [{ texto: "Paso al costado", segundos: 3, icono: "figura-lado" }, { texto: "Acercá el otro pie", segundos: 3, icono: "figura-de-pie" }] },
+  "GER-023": { titulo: "6 pasos con cada pierna", lados: pierna, fases: [{ texto: "Llevá el pie adelante", segundos: 3, icono: "figura-tandem" }, { texto: "Volvé despacio", segundos: 3, icono: "figura-de-pie" }] },
+  "GER-028": { titulo: "6 veces con cada pierna", lados: pierna, fases: [{ texto: "Paso al costado", segundos: 3, icono: "figura-lado" }, { texto: "Volvé al centro", segundos: 3, icono: "figura-de-pie" }] },
+  "GER-029": { titulo: "8 veces, apretando suave", fases: [{ texto: "Apretá suave", segundos: 3, icono: "aro" }, { texto: "Aflojá despacio", segundos: 3, icono: "figura-sentada" }] },
+  "MOV-005": levantarse,
+  // Sostener una posición: la voz cuenta el tiempo y avisa cuándo bajar.
+  "GER-005": { titulo: "Dos veces con cada pie", lados: pie, fases: [{ texto: "Despegá el pie y sostené", segundos: 5, icono: "figura-un-pie" }, { texto: "Apoyá y descansá", segundos: 5, icono: "figura-de-pie" }] },
+  "GER-006": { titulo: "Dos veces con cada pie adelante", lados: pie, fases: [{ texto: "Pie adelante y sostené", segundos: 5, icono: "figura-tandem" }, { texto: "Volvé a abrir los pies", segundos: 5, icono: "figura-de-pie" }] },
+};
+
+function aManosLibres(e: Escena, m: Manos, guia?: PasoGuia[]): Escena {
+  if (e.tipo !== "repeticiones" && e.tipo !== "tiempo") return e;
+  const veces = e.tipo === "repeticiones" ? e.min : e.intentos;
+  return {
+    tipo: "manosLibres",
+    titulo: m.titulo,
+    nota: "Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.",
+    veces,
+    ...(m.lados ? { lados: m.lados } : {}),
+    ...(e.tipo === "repeticiones" && e.series ? { series: e.series } : {}),
+    ...(e.descansoEntre ? { descansoEntre: e.descansoEntre } : {}),
+    fases: m.fases,
+    recordatorios: e.recordatorios,
+    guia: e.guia ?? guia,
+  };
+}
+
+// ─── 2. Preguntas seguidas → cartas ───
+const esPregunta = (e: Escena) => e.tipo === "decir" && !e.si && !e.doble && !e.contar;
+const esCierreDeCharla = (e: Escena) => e.tipo === "decir" && /cerrar|final/i.test(e.titulo);
+
+function aCartas(run: Extract<Escena, { tipo: "decir" }>[], k: number): Escena {
+  const cartas: Carta[] = run.map((d, i) => ({
+    id: `p${i + 1}`,
+    texto: d.frase,
+    etiqueta: d.titulo,
+    preguntas: d.otras ?? [],
+    ...(d.nota ? { nota: d.nota } : {}),
+    ...(d.pista ? { siNo: d.pista } : {}),
+  }));
+  return {
+    tipo: "cartas",
+    clave: `_cartas${k}`,
+    titulo: "Que elija una carta",
+    nota: "Cada carta es una pregunta. Pueden seguir el orden que quieran.",
+    cartas,
+    preguntas: [],
+    siNo: "dale tiempo. Si no sale, preguntale de otra forma o pasen a otra carta.",
+    minimo: 1,
+  };
+}
+
+// ─── 3. Consignas seguidas → una pantalla de pasos ───
+const esConsigna = (e: Escena) => e.tipo === "consigna" && !e.doble;
+
+function aPasos(run: Extract<Escena, { tipo: "consigna" }>[], cocina: boolean): Escena {
+  return {
+    tipo: "pasos",
+    titulo: cocina ? "Paso a paso" : "Así se hace",
+    pasos: run.map((c) => ({ titulo: c.titulo, texto: c.nota ? `${c.texto} ${c.nota}` : c.texto, icono: c.icono ?? "estrella", ...(c.si ? { si: c.si } : {}) })),
+  };
+}
+
+function juntar(es: Escena[], familia: Familia): Escena[] {
+  const out: Escena[] = [];
+  let mazos = 0;
+  for (let i = 0; i < es.length; i++) {
+    const e = es[i];
+    if (esPregunta(e)) {
+      const run = [e];
+      while (i + 1 < es.length && esPregunta(es[i + 1])) run.push(es[++i]);
+      // La de cerrar la charla queda aparte, al final del mazo.
+      const cierre = run.length > 2 && esCierreDeCharla(run[run.length - 1]) ? run.pop() : null;
+      if (run.length >= 2) out.push(aCartas(run as Extract<Escena, { tipo: "decir" }>[], ++mazos));
+      else out.push(...run);
+      if (cierre) out.push(cierre);
+      continue;
+    }
+    if (esConsigna(e)) {
+      const run = [e];
+      while (i + 1 < es.length && esConsigna(es[i + 1])) run.push(es[++i]);
+      out.push(run.length >= 2 ? aPasos(run as Extract<Escena, { tipo: "consigna" }>[], familia === "PRE") : e);
+      continue;
+    }
+    out.push(e);
+  }
+  return out;
+}
+
+// ─── 4. Lo de preparar, al principio ───
+const TELEFONO: Record<Familia, string> = {
+  GER: "Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.",
+  MOV: "Apoyalo donde los dos lo vean y lo escuchen. Subí el volumen.",
+  COG: "Sentate al lado, con el teléfono entre los dos: las cartas y las opciones las puede tocar tu familiar.",
+  REM: "Sentate al lado, con el teléfono entre los dos: las cartas y las opciones las puede tocar tu familiar.",
+  MUS: "Sentate al lado, con el teléfono entre los dos y el volumen alto.",
+  SEN: "Sentate al lado, con el teléfono entre los dos y lo que van a usar a mano.",
+  PRE: "Dejalo en la cocina, a la vista: los pasos van todos en una pantalla.",
+  BIE: "Leelo con calma; si quieren, juntos.",
+};
+const CONSEJO: Record<Familia, Item> = {
+  GER: { icono: "corazon", texto: "Hacé el movimiento vos primero y esperá." },
+  MOV: { icono: "corazon", texto: "Hacé el movimiento vos primero y esperá." },
+  COG: { icono: "conversar", texto: "No hay respuestas correctas: lo valioso es conversar." },
+  REM: { icono: "conversar", texto: "No hay respuestas correctas: lo valioso es lo que recuerda." },
+  MUS: { icono: "musica", texto: "No importa cantar bien: importa disfrutarlo." },
+  SEN: { icono: "nariz", texto: "Sesiones cortas: los sentidos se cansan rápido." },
+  PRE: { icono: "lista", texto: "Revisá que tengan lo necesario antes de empezar." },
+  BIE: { icono: "estrella", texto: "Es un recorrido corto, para conocer el programa." },
+};
+
+const DESPUES = new Set<Escena["tipo"]>(["repaso", "sentir", "cierre", "recuerdo"]);
+const PREPARACION = new Set<Escena["tipo"]>(["seguridad", "cuidados", "preparar"]);
+const DE_TRABAJO = new Set<Escena["tipo"]>(["repeticiones", "tiempo", "manosLibres", "colores", "orientacion", "objetos", "reaccion", "reto", "decir", "cartas", "lista", "ordenar", "ritmo", "leer", "material", "mision", "juego", "musica", "consigna", "repaso"]);
+
+function ordenarAntes(es: Escena[], familia: Familia): { antes: Escena[]; resto: Escena[] } {
+  // Hasta la primera escena de trabajo: lo de preparar va adelante (sin
+  // condiciones ni desafíos, para no cambiar lo que se muestra).
+  const primera = es.findIndex((e) => DE_TRABAJO.has(e.tipo) || DESPUES.has(e.tipo) || (e.tipo === "pasos" && familia === "PRE"));
+  const corte = primera < 0 ? es.length : primera;
+  const cabeza = es.slice(0, corte);
+  const fijas = cabeza.filter((e) => PREPARACION.has(e.tipo) && !e.si && !e.doble);
+  let otras = cabeza.filter((e) => !fijas.includes(e));
+  const resto = es.slice(corte);
+  // Elegir qué cocinar (PRE) o la variante del ejercicio (GER) es de
+  // preparar; en las de conversar, elegir el tema ya es la actividad.
+  if (!(familia === "PRE" || MOVER.has(familia))) {
+    resto.unshift(...otras.filter((e) => e.tipo !== "video" && e.tipo !== "pasos"));
+    otras = otras.filter((e) => e.tipo === "video" || e.tipo === "pasos");
+  }
+  const seguridad = fijas.filter((e) => e.tipo === "seguridad");
+  const cuidados = fijas.filter((e) => e.tipo === "cuidados");
+  const preparar = fijas.find((e) => e.tipo === "preparar");
+  const masPreparar = fijas.filter((e) => e.tipo === "preparar" && e !== preparar);
+  const antes: Escena = {
+    tipo: "antes",
+    titulo: familia === "PRE" ? "Antes de cocinar" : familia === "BIE" ? "Antes de empezar" : "Antes de llamarle",
+    items: preparar?.tipo === "preparar" ? preparar.items : [CONSEJO[familia]],
+    telefono: TELEFONO[familia],
+    ...(preparar ? { aMano: true } : {}),
+  };
+  return { antes: [...seguridad, ...cuidados, antes, ...masPreparar, ...otras], resto };
+}
+
+// ─── 5. Parte y momento de cada escena ───
+
+function momentoDe(e: Escena, parte: Parte, familia: Familia): Momento {
+  if (familia === "BIE") return "vos";
+  switch (e.tipo) {
+    case "seguridad":
+    case "cuidados":
+    case "preparar":
+    case "antes":
+      return "vos";
+    case "manosLibres":
+    case "descanso":
+    case "musica":
+      return "mesa";
+    case "elegir":
+    case "lista":
+      return parte === "antes" ? "vos" : "pantalla";
+    case "pasos":
+    case "consigna":
+      return familia === "PRE" && parte === "durante" ? "vos" : "pantalla";
+    default:
+      return "pantalla";
+  }
+}
+
+// ─── 6. El mapa, por familia ───
+function mapaDeFamilia(familia: Familia, es: Escena[], antes: Escena[]): Guion["mapa"] {
+  const hay = (t: Escena["tipo"]) => es.some((e) => e.tipo === t);
+  const conVideo = antes.some((e) => e.tipo === "video");
+  const durante = es.filter((e) => e.parte === "durante");
+  const momentoDurante = durante.find((e) => DE_TRABAJO.has(e.tipo) || e.tipo === "pasos")?.momento ?? durante[0]?.momento ?? "pantalla";
+  const despues = hay("recuerdo")
+    ? "Si quieren, guardan algo que contó."
+    : hay("repaso")
+      ? "Repasan juntos lo que armaron y cómo les fue."
+      : hay("sentir")
+        ? "Cómo se siente y cómo les fue, con un toque."
+        : "Cómo les fue, con un toque.";
+  const textoDurante = (): string => {
+    if (hay("manosLibres")) return "El teléfono cuenta en voz alta y vos acompañás el movimiento.";
+    if (hay("colores") || hay("orientacion") || hay("objetos") || hay("reaccion")) return "El ejercicio, con un juego en pantalla para hacer juntos.";
+    if (hay("repeticiones")) return "El ejercicio, contando las veces en pantalla.";
+    if (hay("tiempo")) return "El ejercicio, con el tiempo en pantalla.";
+    if (familia === "PRE") return hay("mision") ? "Cocinás con los pasos a la vista y marcan la misión de la semana." : "Cocinás con los pasos a la vista, todos en una pantalla.";
+    if (familia === "BIE") return "Un recorrido corto para conocer el programa.";
+    if (hay("ritmo")) return "Escuchan ritmos en el teléfono y los imitan.";
+    if (hay("cartas")) return "Tu familiar elige cartas con preguntas y conversan.";
+    if (hay("lista") || hay("ordenar")) return "Arman juntos en pantalla lo que va contando.";
+    if (hay("leer")) return "Leen un texto corto en voz alta y conversan.";
+    return "Siguen los pasos juntos, con la app guiando.";
+  };
+  const textoAntes = (): string => {
+    if (MOVER.has(familia)) return hay("seguridad") ? (conVideo ? "Repasás cuándo parar y qué tener, y miran cómo se hace." : "Repasás cuándo parar y qué tener a mano.") : "Preparás el lugar y miran cómo se hace.";
+    if (familia === "PRE") return antes.some((e) => e.tipo === "elegir") ? "Elegís qué preparar y repasás los cuidados." : "Repasás los cuidados y qué tener a mano.";
+    if (familia === "BIE") return "Un minuto para leer de qué se trata.";
+    return "Leés cómo es y te sentás al lado. Un minuto.";
+  };
+  return {
+    antes: { momento: "vos", texto: textoAntes() },
+    durante: { momento: momentoDurante, texto: textoDurante() },
+    despues: { momento: familia === "BIE" ? "vos" : "pantalla", texto: despues },
+  };
+}
+
+export const yaEnCasa = (g: Guion) => g.escenas.some((e) => e.momento || (e.tipo === "grupo" && e.partes.some((x) => x.momento)));
+
+export function aCasa(g: Guion): Guion {
+  if (yaEnCasa(g)) return { ...g, invitacion: g.invitacion ?? INVITACIONES[g.codigo] };
+  const familia = familiaDe(g.codigo);
+  const guia = g.escenas.find((e) => e.tipo === "pasos");
+  const manos = MANOS_LIBRES[g.codigo];
+  // 1.
+  let es = g.escenas.map((e) => (manos && (e.tipo === "repeticiones" || e.tipo === "tiempo") ? aManosLibres(e, manos, guia?.tipo === "pasos" ? guia.pasos : undefined) : e));
+  // 2 y 3. (En los ejercicios, «Así se hace» ya viene armado.)
+  es = juntar(es, familia);
+  // 4. La bienvenida no tiene a quién llamar: no lleva «antes».
+  let antes: Escena[] = [];
+  if (familia !== "BIE") {
+    const o = ordenarAntes(es, familia);
+    antes = o.antes;
+    es = o.resto;
+  }
+  // 5. «Lo de hoy» después de conversar con cartas (si no hay repaso).
+  const mazos = es.filter((e) => e.tipo === "cartas").map((e) => (e.tipo === "cartas" ? e.clave : ""));
+  if (mazos.length && CONVERSAR.has(familia) && !es.some((e) => e.tipo === "repaso")) {
+    const k = es.findIndex((e) => e.tipo === "cierre");
+    es.splice(k < 0 ? es.length : k, 0, { tipo: "recuerdo", clave: "_recuerdo", titulo: "Lo de hoy", nota: "Esto salió en la conversación. Si contó algo lindo, pueden guardarlo.", desde: mazos });
+  }
+  // Después: lo que cierra, al final y seguido.
+  let k = es.length;
+  while (k > 0 && DESPUES.has(es[k - 1].tipo)) k--;
+  // Si no quedó nada para hacer (el video es la actividad), el video y lo
+  // que lo sigue pasan a «durante».
+  if (k === 0) {
+    const v = antes.findIndex((e) => e.tipo === "video");
+    const desde = v >= 0 ? v : antes.length - 1;
+    const pasan = antes.splice(desde);
+    es.unshift(...pasan);
+    k = pasan.length;
+  }
+  const marcar = (xs: Escena[], parte: Parte) => xs.map((e) => ({ ...e, parte, momento: momentoDe(e, parte, familia) }) as Escena);
+  const escenas = [...marcar(antes, "antes"), ...marcar(es.slice(0, k), "durante"), ...marcar(es.slice(k), "despues")];
+  // 6.
+  return { ...g, escenas, mapa: g.mapa ?? mapaDeFamilia(familia, escenas, antes), invitacion: g.invitacion ?? INVITACIONES[g.codigo] };
+}

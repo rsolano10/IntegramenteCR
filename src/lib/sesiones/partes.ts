@@ -21,8 +21,15 @@ const DE_DESPUES = new Set<Escena["tipo"]>(["repaso", "recuerdo", "sentir", "cie
 
 const esDeAntes = (e: Escena): boolean => (e.tipo === "grupo" ? e.partes.every(esDeAntes) : DE_ANTES.has(e.tipo));
 
-// La parte de cada escena, en el mismo orden que `escenas`.
+const parteDeclarada = (e: Escena): Parte | undefined => e.parte ?? (e.tipo === "grupo" ? e.partes.find((x) => x.parte)?.parte : undefined);
+
+// La parte de cada escena, en el mismo orden que `escenas`. Si el guion
+// las declara (`parte`), mandan esas; si no, se calculan por posición.
 export function partesDe(escenas: Escena[]): Parte[] {
+  if (escenas.some((e) => parteDeclarada(e))) {
+    let ultima: Parte = "antes";
+    return escenas.map((e) => (ultima = parteDeclarada(e) ?? (e.tipo === "cierre" ? "despues" : ultima)));
+  }
   const out: Parte[] = escenas.map(() => "durante");
   let i = 0;
   while (i < escenas.length && esDeAntes(escenas[i])) out[i++] = "antes";

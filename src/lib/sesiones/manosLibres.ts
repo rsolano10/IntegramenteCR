@@ -30,7 +30,7 @@ export function lineaManosLibres(e: ManosLibres, lento = false): Tramo[] {
   const k = lento ? 1.5 : 1;
   const series = e.series ?? 1;
   const lados = e.lados ? 2 : 1;
-  const out: Tramo[] = [{ tipo: "inicio", segundos: 5, voz: e.lados ? `Empezamos con ${e.lados.primero}.` : "Empezamos.", texto: "Ya empezamos…" }];
+  const out: Tramo[] = [{ tipo: "inicio", segundos: 5, voz: e.lados ? `Empezamos. Primero, ${e.lados.primero}.` : "Empezamos.", texto: "Ya empezamos…" }];
   for (let serie = 1; serie <= series; serie++) {
     for (let lado = 0; lado < lados; lado++) {
       for (let rep = 1; rep <= e.veces; rep++) {

@@ -11,14 +11,17 @@ import { VIVENCIAS } from "./guiones/vivencias";
 import type { Escena, Guion, Opcion, Respuestas } from "./tipos";
 import type { NutricionFlags } from "../reglasRecursos";
 import { cuidadosQueAplican } from "./cuidados";
+import { aCasa } from "./aCasa";
 
 export type { Carta, Escena, Guion, Momento, Opcion, Parte, PasoGuia, Progreso, Respuestas, UsoSesion } from "./tipos";
 export { NOMBRE_PARTE, LEMA_PARTE, PARTES, avanceDeParte, conUmbral, mapaDe, parteEn, partesDe } from "./partes";
 export { cuidadosQueAplican } from "./cuidados";
 
 // Recursos con sesión guiada propia. Los demás usan el paso a paso
-// automático (lib/pasoAPaso.ts).
-export const LISTA_GUIONES: Guion[] = [
+// automático (lib/pasoAPaso.ts). Todos pasan por aCasa(): el formato de
+// actividades en casa (tres partes, momentos del teléfono, cartas, manos
+// libres), ver business/ACTIVIDADES_EN_CASA.md.
+export const GUIONES_ORIGINALES: Guion[] = [
   // Gerontogimnasia
   ger001,
   ger002,
@@ -40,6 +43,8 @@ export const LISTA_GUIONES: Guion[] = [
   // Reminiscencia, movimiento, música, sentidos y bienvenida
   ...VIVENCIAS,
 ];
+
+export const LISTA_GUIONES: Guion[] = GUIONES_ORIGINALES.map(aCasa);
 
 export const GUIONES: Record<string, Guion> = Object.fromEntries(LISTA_GUIONES.map((g) => [g.codigo, g]));
 
@@ -345,6 +350,6 @@ export function resumenPasos(g: Guion, conVideo: boolean): PasoResumen[] {
 
 // Lo que conviene tener a mano: lo de la primera escena «preparar».
 export function aTenerAMano(g: Guion) {
-  const e = g.escenas.find((x) => x.tipo === "preparar");
-  return e?.tipo === "preparar" ? e.items : [];
+  const e = g.escenas.find((x) => x.tipo === "preparar" || (x.tipo === "antes" && x.aMano));
+  return e?.tipo === "preparar" || e?.tipo === "antes" ? e.items : [];
 }

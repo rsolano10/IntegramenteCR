@@ -5,7 +5,7 @@ import { moduloLabelFamilia } from "../../lib/modulos";
 import { LIBRE, cuidadosQueAplican, esDesafio, opcionDe, opcionesSegun, plantilla, puedeSeguir, valorLista, valorUno, type Escena, type Opcion, type PasoGuia } from "../../lib/sesiones";
 import type { NombreIcono } from "../../lib/sesiones/iconos";
 import { Icono } from "./Icono";
-import { lecturaDisponible } from "../../lib/voz";
+import { lecturaDisponible, leerEnVoz } from "../../lib/voz";
 import { MaterialDeApoyo } from "../ui/ResourceDetailView";
 import { Ceja, Marca, NivelTitulo, Nota, Pie, Titulo } from "./comun";
 import { IconoActividad } from "../actividad/IconoActividad";
@@ -938,6 +938,15 @@ export function Tiempo({ e }: { e: De<"tiempo"> }) {
     return () => clearTimeout(id);
   }, [corriendo, seg, sostener, e.segundos]);
 
+  // La voz acompaña cada intento: al empezar, a la mitad del recorrido y al
+  // terminar, para no tener que mirar la pantalla mientras se hace.
+  useEffect(() => {
+    if (!corriendo || !lecturaDisponible) return;
+    if (seg === 0) leerEnVoz(sostener ? "Ahora. Sostené." : "¡Vamos!", () => {});
+    else if (!sostener && e.minimo && seg === e.minimo) leerEnVoz("Ya pueden terminar cuando quieran.", () => {});
+    else if (sostener && seg === e.segundos - 1) setTimeout(() => leerEnVoz("Listo. Bajá y descansá.", () => {}), 900);
+  }, [corriendo, seg, sostener, e.minimo, e.segundos]);
+
   const ladosTotales = e.lados ? 2 : 1;
   const ladoListo = intento >= e.intentos;
   const todo = ladoListo && lado === ladosTotales - 1;
@@ -1545,7 +1554,7 @@ export function Pasos({ e }: { e: De<"pasos"> }) {
           </li>
         ))}
       </ol>
-      <Pie etiqueta="Empezar" />
+      <Pie etiqueta={e.parte === "durante" ? "Listo" : "Empezar"} />
     </>
   );
 }
@@ -1655,7 +1664,9 @@ function Umbral({ e }: { e: De<"umbral"> }) {
   const t = useTam();
   const durante = mapa[1];
   const m = MOMENTO[durante.momento];
-  const llamar = !participante && mapa[0].momento === "vos";
+  // Si lo que sigue también es solo de la familia (cocinar), no hay a quién
+  // llamar todavía: «manos a la obra».
+  const llamar = !participante && mapa[0].momento === "vos" && durante.momento !== "vos";
   return (
     <>
       <div className="flex-1 flex flex-col items-center justify-center text-center">
@@ -1663,7 +1674,7 @@ function Umbral({ e }: { e: De<"umbral"> }) {
           <DibujoMomento m={durante.momento} className="w-14 h-14" />
         </span>
         <Ceja>{llamar ? "Todo listo" : "Parte 2 de 3"}</Ceja>
-        <Titulo>{llamar ? "Ahora sí: llamá a tu familiar" : e.titulo}</Titulo>
+        <Titulo>{llamar ? "Ahora sí: llamá a tu familiar" : durante.momento === "vos" ? "Ahora sí, manos a la obra" : e.titulo}</Titulo>
         <p className={`m-0 mt-3 max-w-sm font-semibold ${t.cuerpo}`} style={{ color: m.tinta }}>
           {participante ? m.propia : m.etiqueta}
         </p>

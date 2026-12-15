@@ -50,7 +50,7 @@ test("sesiones: empiezan y terminan bien", () => {
   for (const [codigo, g] of guiones) {
     assert.equal(g.escenas.at(-1)?.tipo, "cierre", `${codigo} termina en cierre`);
     if (g.ejercicio) assert.equal(g.escenas[0].tipo, "seguridad", `${codigo}: un ejercicio empieza por «Cuándo parar»`);
-    assert.ok(g.escenas.length >= 3 && g.escenas.length <= 12, `${codigo}: entre 3 y 12 escenas`);
+    assert.ok(g.escenas.length >= 2 && g.escenas.length <= 12, `${codigo}: entre 2 y 12 escenas`);
   }
 });
 
@@ -127,7 +127,7 @@ test("sesiones: plantillas y respuestas de COG-005", () => {
   // Sin respuesta (vista previa): la primera opción, nunca la llave suelta.
   assert.doesNotMatch(plantilla(decir.frase, g, {}), /\{/);
 
-  const elegir = g.escenas[0];
+  const elegir = g.escenas.find((e) => e.tipo === "elegir")!;
   assert.equal(puedeSeguir(elegir, {}), false);
   assert.equal(puedeSeguir(elegir, { salida: "otra" }), false);
   assert.equal(puedeSeguir(elegir, { salida: "otra", salida_texto: "  " }), false);
@@ -316,6 +316,6 @@ test("una actividad física queda en 5 pantallas", async () => {
   const ag = agruparEscenas(escenasVisibles(GUIONES["GER-009"], {}, { dobleTarea: false }));
   assert.deepEqual(
     ag.map((e) => (e.tipo === "grupo" ? e.partes.map((p) => p.tipo).join("+") : e.tipo)),
-    ["seguridad+cuidados+preparar", "video+pasos", "repeticiones", "descanso", "cierre"],
+    ["seguridad+cuidados+antes", "video+pasos", "manosLibres", "descanso", "cierre"],
   );
 });

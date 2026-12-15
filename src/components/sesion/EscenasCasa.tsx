@@ -280,7 +280,13 @@ export function Cartas({ e }: { e: De<"cartas"> }) {
     setFinal(false);
     if (!vistas.includes(id)) responder(e.clave, [...vistas, id]);
   };
-  const preguntas = carta ? e.preguntas.map((p) => plantilla(p.replace(/\{carta\}/g, carta.texto.replace(/[¡!…]/g, "").trim()), guion, respuestas)) : [];
+  // Lo que dice la carta (con lo elegido antes) y qué preguntar: las de la
+  // carta (otras formas de preguntarlo) o las del mazo.
+  const tx = (x: string) => plantilla(x, guion, respuestas);
+  const textoCarta = carta ? tx(carta.texto) : "";
+  const propias = !!carta?.preguntas;
+  const preguntas = carta ? (carta.preguntas ?? e.preguntas.map((p) => p.replace(/\{carta\}/g, textoCarta.replace(/[¡!…]/g, "").trim()))).map(tx) : [];
+  const siNo = carta?.siNo ? tx(carta.siNo) : e.siNo;
   const listas = vistas.length >= e.minimo;
 
   if (carta)
@@ -295,7 +301,9 @@ export function Cartas({ e }: { e: De<"cartas"> }) {
           <span className="absolute top-3 left-5 font-serif text-[56px] leading-none" style={{ color: tema.fuerte }} aria-hidden="true">
             “
           </span>
-          <p className={`m-0 font-serif leading-tight text-tinta ${large ? "text-[40px]" : "text-[34px]"}`}>{carta.texto}</p>
+          {carta.etiqueta && <p className={`m-0 mb-3 tracking-[0.14em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>{tx(carta.etiqueta)}</p>}
+          <p className={`m-0 font-serif leading-tight text-tinta ${textoCarta.length > 60 ? (large ? "text-[30px]" : "text-[25px]") : large ? "text-[40px]" : "text-[34px]"}`}>{textoCarta}</p>
+          {carta.nota && <p className={`m-0 mt-4 leading-snug text-tinta-suave ${t.chico}`}>{tx(carta.nota)}</p>}
           {carta.final && (
             <div className="mt-5 min-h-[56px] flex items-center justify-center">
               {final ? (
@@ -315,8 +323,11 @@ export function Cartas({ e }: { e: De<"cartas"> }) {
             </div>
           )}
         </div>
+        {(preguntas.length > 0 || !participante) && (
         <section className="mt-4 rounded-[22px] bg-fila-calida border border-borde px-4 py-4">
-          <h2 className={`m-0 mb-2 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>{participante ? "Pensá" : "Preguntale"}</h2>
+          {preguntas.length > 0 && (
+          <h2 className={`m-0 mb-2 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>{propias ? "Otra forma de preguntarlo" : participante ? "Pensá" : "Preguntale"}</h2>
+          )}
           <ul className="m-0 p-0 list-none grid gap-2">
             {preguntas.map((p) => (
               <li key={p} className={`font-serif leading-snug text-tinta ${t.grande}`}>
@@ -325,11 +336,12 @@ export function Cartas({ e }: { e: De<"cartas"> }) {
             ))}
           </ul>
           {!participante && (
-            <p className={`m-0 mt-3 pt-3 border-t border-borde-suave leading-snug text-tinta-suave ${t.chico}`}>
-              <strong className="font-semibold text-tinta">Si no responde:</strong> {e.siNo}
+            <p className={`m-0 leading-snug text-tinta-suave ${t.chico} ${preguntas.length ? "mt-3 pt-3 border-t border-borde-suave" : ""}`}>
+              <strong className="font-semibold text-tinta">Si no responde:</strong> {siNo}
             </p>
           )}
         </section>
+        )}
         {vistas.length < e.cartas.length && (
           <button
             type="button"
@@ -355,7 +367,7 @@ export function Cartas({ e }: { e: De<"cartas"> }) {
               key={c.id}
               type="button"
               onClick={() => abrir(c.id)}
-              aria-label={vista ? `Carta ${i + 1}, ya salió: ${c.texto}` : `Carta ${i + 1}, boca abajo`}
+              aria-label={vista ? `Carta ${i + 1}, ya salió: ${tx(c.etiqueta ?? c.texto)}` : `Carta ${i + 1}, boca abajo`}
               className="relative aspect-[3/4] rounded-[18px] border-0 p-2 cursor-pointer overflow-hidden active:scale-[0.97] transition-transform"
               style={
                 vista
@@ -364,7 +376,7 @@ export function Cartas({ e }: { e: De<"cartas"> }) {
               }
             >
               {vista ? (
-                <span className={`flex h-full items-center justify-center text-center font-serif leading-tight text-tinta-suave ${large ? "text-[17px]" : "text-[15px]"}`}>{c.texto}</span>
+                <span className={`flex h-full items-center justify-center text-center font-serif leading-tight text-tinta-suave line-clamp-5 ${large ? "text-[17px]" : "text-[15px]"}`}>{c.etiqueta ? tx(c.etiqueta) : tx(c.texto)}</span>
               ) : (
                 <span className="flex h-full items-center justify-center" aria-hidden="true">
                   <span className="w-11 h-11 rounded-[22%_50%_50%_50%] bg-white/70 border-2 border-white flex items-center justify-center font-serif text-[24px] text-tinta">?</span>
@@ -522,7 +534,7 @@ export function Recuerdo({ e }: { e: De<"recuerdo"> }) {
     return valorLista(respuestas, clave)
       .map((id) => mazo.cartas.find((c) => c.id === id))
       .filter((c) => !!c)
-      .map((c) => (c.final ? `${c.texto} ${c.final}` : c.texto));
+      .map((c) => plantilla(c.etiqueta ?? (c.final ? `${c.texto} ${c.final}` : c.texto), guion, respuestas));
   });
   const nota = valorUno(respuestas, e.clave) ?? "";
   return (

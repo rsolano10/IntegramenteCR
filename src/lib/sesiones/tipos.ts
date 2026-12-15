@@ -46,6 +46,14 @@ export interface Carta {
   id: string;
   texto: string;
   final?: string;
+  // Arriba de la carta, chico («¿Quién la decía?», «Un refrán»).
+  etiqueta?: string;
+  // Otras formas de preguntar lo mismo (en vez de las del mazo).
+  preguntas?: string[];
+  // Una nota corta para la familia, debajo de la carta.
+  nota?: string;
+  // Qué hacer si no responde (en vez del del mazo).
+  siNo?: string;
 }
 
 // Una parte de la música (palmas, brazos): cuánto dura y qué se hace.
@@ -59,6 +67,8 @@ export interface ParteMusica {
 interface Base {
   si?: Si;
   momento?: Momento;
+  // La parte, cuando no alcanza con la posición (ver partesDe).
+  parte?: Parte;
   // Desafío opcional (doble tarea): solo si la clínica lo activó para esta
   // actividad, y después de ofrecerlo («¿Quieren sumarle un reto?»).
   doble?: boolean;
@@ -197,7 +207,8 @@ export type Escena = Base &
     // ─── Actividades en casa (formato nuevo) ───
     // Solo vos, antes de llamar a la persona: qué tener (sin marcar nada) y
     // dónde dejar el teléfono.
-    | { tipo: "antes"; titulo: string; items: Item[]; telefono: string }
+    // `aMano`: los items son cosas para tener a mano (van al tablero).
+    | { tipo: "antes"; titulo: string; items: Item[]; telefono: string; aMano?: boolean }
     // Manos libres: el teléfono cuenta en voz alta y marca el ritmo; cada
     // repetición tiene sus fases («Estirá», «Bajá despacio»).
     | {
