@@ -11,7 +11,7 @@ const o = (id: string, texto: string, icono: NombreIcono, dicho?: string): Opcio
 const consigna = (titulo: string, texto: string, icono: NombreIcono, nota?: string): Escena => ({ tipo: "consigna", titulo, texto, icono, nota });
 const decir = (titulo: string, frase: string, extra: Partial<Extract<Escena, { tipo: "decir" }>> = {}): Escena => ({ tipo: "decir", titulo, frase, ...extra });
 
-function guion(g: Omit<Guion, "revisado" | "ayuda"> & { ayuda?: string[] }): Guion {
+function guion(g: Omit<Guion, "revisado" | "ayuda"> & { ayuda?: string[]; revisado?: boolean }): Guion {
   return { revisado: true, ayuda: [], ...g };
 }
 
@@ -212,27 +212,76 @@ export const cog003 = guion({
   ],
 });
 
+// Formato nuevo de actividades en casa (prototipo, pendiente de revisión
+// clínica): un mazo de cartas que la persona elige y da vuelta.
 export const cog004 = guion({
   codigo: "COG-004",
+  revisado: false,
   frase: "Recordar palabras y dichos de antes, y lo que significaban.",
+  invitacion: "¿Qué se decía antes cuando algo salía muy bien?",
   icono: "conversar",
-  etiquetas: ["10 a 15 minutos", "Una lista de dichos", "Para conversar"],
+  etiquetas: ["10 a 15 minutos", "Para conversar", "Sin respuestas correctas"],
+  momentos: [
+    { momento: "vos", texto: "Leés cómo es. Un minuto." },
+    { momento: "pantalla", texto: "Tu familiar elige cartas con dichos de antes y conversan." },
+    { momento: "pantalla", texto: "Si quieren, guardan algo que contó." },
+  ],
+  ayuda: ["No hace falta acertar: lo valioso es lo que recuerda.", "Si una carta no le dice nada, pasen a otra."],
   escenas: [
     {
-      tipo: "elegir",
-      clave: "expresion",
-      titulo: "¿Con qué expresión empezamos?",
-      nota: "Una de su comunidad o su época.",
-      opciones: [o("chiva", "¡Qué chiva!", "estrella", "qué chiva"), o("pura", "Pura vida", "sol", "pura vida"), o("tuanis", "Tuanis", "corazon", "tuanis")],
-      libre: "Otra expresión",
+      tipo: "antes",
+      momento: "vos",
+      titulo: "Antes de llamarle",
+      items: [
+        { icono: "conversar", texto: "Vas a hacerle preguntas cortas. No hay respuestas correctas." },
+        { icono: "reloj", texto: "Con tres o cuatro cartas alcanza." },
+      ],
+      telefono: "Sentate al lado, con el teléfono entre los dos: las cartas las elige tu familiar.",
     },
-    decir("¿La conocés?", "¿Habías escuchado «{expresion}»? ¿Qué significa?", { nota: "Leela en voz alta si hace falta." }),
-    decir("¿Quién la decía?", "¿Quién la decía?", { otras: ["¿En qué momento se usaba?"], nota: "Sin exigir que recuerde a alguien en particular." }),
-    decir("Un refrán", "Camarón que se duerme…", {
-      otras: ["Al que madruga…", "Más vale pájaro en mano…", "Perro que ladra…"],
-      nota: "Que lo complete, o que elija entre dos finales.",
-    }),
-    decir("Para cerrar", "¿Hay otra palabra de antes que quieras compartir?"),
+    {
+      tipo: "cartas",
+      momento: "pantalla",
+      clave: "dichos",
+      titulo: "Palabras de antes",
+      nota: "Que elija una carta y la dé vuelta.",
+      cartas: [
+        { id: "chiva", texto: "¡Qué chiva!" },
+        { id: "pura", texto: "Pura vida" },
+        { id: "tuanis", texto: "Tuanis" },
+        { id: "diay", texto: "Diay" },
+        { id: "upe", texto: "¡Upe!" },
+        { id: "chicha", texto: "Estar de chicha" },
+      ],
+      preguntas: ["¿Habías escuchado “{carta}”? ¿Qué quiere decir?", "¿Quién lo decía? ¿Cuándo se usaba?"],
+      siNo: "contale vos qué quiere decir y preguntale si conoce otra parecida.",
+      minimo: 1,
+    },
+    {
+      tipo: "cartas",
+      momento: "pantalla",
+      clave: "refranes",
+      titulo: "Ahora, refranes",
+      nota: "Que elija una carta y diga cómo termina.",
+      cartas: [
+        { id: "camaron", texto: "Camarón que se duerme…", final: "se lo lleva la corriente." },
+        { id: "madruga", texto: "Al que madruga…", final: "Dios le ayuda." },
+        { id: "pajaro", texto: "Más vale pájaro en mano…", final: "que cien volando." },
+        { id: "perro", texto: "Perro que ladra…", final: "no muerde." },
+        { id: "dicho", texto: "Del dicho al hecho…", final: "hay mucho trecho." },
+        { id: "herrero", texto: "En casa de herrero…", final: "cuchillo de palo." },
+      ],
+      preguntas: ["¿Cómo termina?", "¿Quién lo decía?"],
+      siNo: "tocá «Ver el final» y léanlo juntos, o decile dos finales para que elija uno.",
+      minimo: 1,
+    },
+    {
+      tipo: "recuerdo",
+      momento: "pantalla",
+      clave: "recuerdo",
+      titulo: "Lo de hoy",
+      nota: "Esto salió en la conversación. Si contó algo lindo, pueden guardarlo.",
+      desde: ["dichos", "refranes"],
+    },
     { tipo: "cierre", texto: "Las palabras de antes guardan la forma de ver el mundo." },
   ],
 });
@@ -580,17 +629,42 @@ export const mus003 = guion({
   ],
 });
 
+// Formato nuevo (prototipo, pendiente de revisión clínica): la app pone la
+// música, cambia de parte sola y la corta para el juego del alto.
 export const mus004 = guion({
   codigo: "MUS-004",
+  revisado: false,
   frase: "Moverse al pulso de la música y parar cuando se detiene.",
+  invitacion: "¿Nos movemos un rato con música?",
   icono: "musica",
-  etiquetas: ["8 a 10 minutos", "Música con pulso claro", "Sentados o de pie"],
-  ayuda: ["Si le cuesta estar de pie, todo sentado.", "Que imite al mismo tiempo que vos."],
+  etiquetas: ["5 minutos", "La app pone la música", "Sentados o de pie"],
+  momentos: [
+    { momento: "vos", texto: "Subís el volumen y buscás dónde apoyar el teléfono." },
+    { momento: "mesa", texto: "La app pone la música y dice qué hacer: palmas, brazos y el juego del alto." },
+  ],
+  ayuda: ["Si le cuesta estar de pie, todo sentado.", "Que imite al mismo tiempo que vos.", "Si va rápido, tocá «Pausa» y retomen cuando quieran."],
   escenas: [
-    consigna("La música", "Pongan música con un pulso claro, a volumen moderado.", "volumen"),
-    { tipo: "consigna", paso: { n: 1, de: 3 }, titulo: "El pulso", texto: "Marquen el pulso con palmas o pies.", icono: "palmas" },
-    { tipo: "consigna", paso: { n: 2, de: 3 }, titulo: "Los brazos", texto: "Sumen los brazos, uno y otro.", icono: "figura-de-pie" },
-    { tipo: "consigna", paso: { n: 3, de: 3 }, titulo: "¡Alto!", texto: "Cuando pare la música, paren. Cuando vuelva, sigan.", icono: "rechazo" },
+    {
+      tipo: "antes",
+      momento: "vos",
+      titulo: "Antes de llamarle",
+      items: [
+        { icono: "volumen", texto: "Subí el volumen del teléfono." },
+        { icono: "silla", texto: "Una silla cerca, por si prefieren sentarse." },
+      ],
+      telefono: "Apoyalo donde los dos lo escuchen. La música la pone la app y la para sola.",
+    },
+    {
+      tipo: "musica",
+      momento: "mesa",
+      titulo: "A moverse con la música",
+      nota: "La app pone la música, dice qué hacer y la para sola. Movete al mismo tiempo, para que imite.",
+      partes: [
+        { titulo: "Palmas al ritmo", texto: "Marquen el ritmo con palmas o con los pies.", icono: "palmas", segundos: 40 },
+        { titulo: "Sumen los brazos", texto: "Un brazo y el otro, al ritmo de la música.", icono: "figura-de-pie", segundos: 40 },
+      ],
+      altos: 5,
+    },
     { tipo: "cierre", texto: "Escuchar y moverse al mismo tiempo es un gran ejercicio." },
   ],
 });

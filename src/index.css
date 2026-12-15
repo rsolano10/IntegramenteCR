@@ -482,6 +482,27 @@
     transform: none;
   }
 }
+/* El círculo que late con la música (actividades en casa). */
+@keyframes ses-latido {
+  0% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* La carta que se da vuelta (actividades en casa). */
+@keyframes ses-voltea {
+  0% {
+    transform: perspective(900px) rotateY(90deg);
+  }
+  65% {
+    transform: perspective(900px) rotateY(-10deg);
+  }
+  100% {
+    transform: none;
+  }
+}
 @keyframes ses-hoja {
   from {
     transform: translateY(40px);
@@ -493,6 +514,12 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .ses-latido {
+    animation: ses-latido 380ms ease-out both;
+  }
+  .ses-voltea {
+    animation: ses-voltea 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
   .ses-marca {
     animation: ses-marca 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }

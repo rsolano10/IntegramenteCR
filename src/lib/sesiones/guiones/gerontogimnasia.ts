@@ -56,36 +56,62 @@ const suelo: Item = { icono: "suelo", texto: "Suelo despejado" };
 const sillaDescanso: Item = { icono: "silla", texto: "Una silla para descansar" };
 const respirar = "Respirá con normalidad.";
 
-export const ger001 = ejercicio({
+// Formato nuevo de actividades en casa (prototipo, pendiente de revisión
+// clínica): la parte del ejercicio es manos libres, con el teléfono en la
+// mesa contando en voz alta.
+const consignasGer001: { titulo: string; texto: string; icono: NombreIcono }[] = [
+  { titulo: "Sentarse cómodo", texto: "Sentate con la espalda cómoda.", icono: "figura-sentada" },
+  { titulo: "Estirar", texto: "Estirá una rodilla sin trabarla ni levantar el muslo.", icono: "figura-rodilla" },
+  { titulo: "Bajar", texto: "Bajá despacio y cambiá de pierna.", icono: "figura-sentada" },
+];
+export const ger001: Guion = {
   codigo: "GER-001",
-  sentado: true,
+  revisado: false,
   frase: "Fuerza en los muslos, sentado y con calma.",
+  invitacion: "¿Ponemos las piernas a trabajar un ratito, sin levantarnos de la silla?",
   icono: "figura-rodilla",
   etiquetas: ["5 por pierna", "Sentado", "Silla con respaldo"],
   cuidado: "Si la rodilla duele, hagan un movimiento más corto. Si duele igual, paren.",
-  ayuda: ["Puede hacer un movimiento más corto, sin peso."],
-  preparar: [
-    { icono: "silla", texto: "Silla firme con respaldo" },
-    { icono: "zapato", texto: "Pies apoyados en el suelo" },
-    { icono: "luz", texto: "Buena luz" },
+  ejercicio: true,
+  sentado: true,
+  ayuda: [consejoBase, "Puede hacer un movimiento más corto, sin peso.", "Si la voz va rápido, tocá «Más despacio»."],
+  momentos: [
+    { momento: "vos", texto: "Acomodás la silla y repasás cuándo parar. Un minuto." },
+    { momento: "pantalla", texto: "Miran juntos cómo se hace." },
+    { momento: "mesa", texto: "El teléfono cuenta en voz alta y vos acompañás el movimiento." },
   ],
-  consignas: [
-    { titulo: "Sentarse cómodo", texto: "Sentate con la espalda cómoda.", icono: "figura-sentada" },
-    { titulo: "Estirar", texto: "Estirá una rodilla sin trabarla ni levantar el muslo.", icono: "figura-rodilla" },
-    { titulo: "Bajar", texto: "Bajá despacio y cambiá de pierna.", icono: "figura-sentada" },
+  escenas: [
+    { tipo: "seguridad", momento: "vos" },
+    {
+      tipo: "antes",
+      momento: "vos",
+      titulo: "Antes de llamarle",
+      items: [
+        { icono: "silla", texto: "Una silla firme con respaldo." },
+        { icono: "luz", texto: "Buena luz y el suelo despejado." },
+      ],
+      telefono: "Buscá dónde apoyarlo frente a la silla, donde los dos lo vean y lo escuchen. Subí el volumen.",
+    },
+    { tipo: "video", momento: "pantalla", titulo: "Mírenlo juntos", nota: "Pueden verlo las veces que quieran." },
+    { tipo: "pasos", momento: "pantalla", titulo: "Así se hace", pasos: consignasGer001 },
+    {
+      tipo: "manosLibres",
+      momento: "mesa",
+      titulo: "5 veces con cada pierna",
+      nota: "Apoyá el teléfono frente a la silla. La app cuenta en voz alta; vos acompañás el movimiento, sin tocarla.",
+      veces: 5,
+      lados: { primero: "la pierna derecha", segundo: "la pierna izquierda" },
+      fases: [
+        { texto: "Estirá la rodilla", segundos: 3, icono: "figura-rodilla" },
+        { texto: "Bajá despacio", segundos: 3, icono: "figura-sentada" },
+      ],
+      recordatorios: ["Sin trabar la rodilla.", respirar, "Sin levantar el muslo.", "Si duele, paren."],
+      guia: consignasGer001,
+    },
+    { tipo: "descanso", momento: "mesa", titulo: "Un descanso corto", segundos: 45, texto: "Sin levantarse, respirando con calma." },
+    { tipo: "cierre", texto: "Un movimiento cómodo y controlado es un buen comienzo.", dato: true },
   ],
-  trabajo: {
-    tipo: "repeticiones",
-    titulo: "5 veces con cada pierna",
-    nota: "Tocá el círculo cada vez que estire y baje.",
-    min: 5,
-    max: 5,
-    lados: true,
-    recordatorios: ["Sin trabar la rodilla.", "Bajá despacio.", respirar, "Si duele, paramos."],
-  },
-  descanso: 45,
-  cierre: "Un movimiento cómodo y controlado es un buen comienzo.",
-});
+};
 
 export const ger002 = ejercicio({
   codigo: "GER-002",

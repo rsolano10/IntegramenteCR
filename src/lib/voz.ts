@@ -92,6 +92,16 @@ export function leerEnVoz(texto: string, alTerminar: () => void, { soloDispositi
     });
 }
 
+// Baja de antemano las frases de una parte con voz (manos libres), para que
+// después suenen a tiempo, sin esperar la conexión.
+export function precargarVoz(textos: string[]) {
+  if (sinServicio) return;
+  for (const t of textos) {
+    const limpio = t.replace(/•/g, "").replace(/\s+/g, " ").trim();
+    if (limpio) vozNatural(limpio).catch(() => {});
+  }
+}
+
 async function vozNatural(texto: string): Promise<string> {
   const ya = audios.get(texto);
   if (ya) return ya;

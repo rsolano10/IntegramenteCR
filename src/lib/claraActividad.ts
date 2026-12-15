@@ -96,6 +96,21 @@ export function describirEscena(e: Escena, g: Guion, r: Respuestas = {}): string
         : `${p(e.titulo)} Atrapar la pelota sentado: la pantalla le indica al acompañante cuándo soltarla (con aviso o sin aviso), y llevan la cuenta de los intentos.${nota}`;
     case "juego":
       return "Un juego en pantalla de «Un día en el pueblo»: siguen la consigna del juego, ejercicio por ejercicio, con una pista después de dos intentos. Al terminar se puede jugar otra vez o seguir.";
+    // Formato nuevo de actividades en casa: solo describe la pantalla.
+    case "antes":
+      return `Antes de empezar, solo la familia: ${p(e.titulo)} Tener a mano: ${lista(e.items.map((i) => i.texto))}. El teléfono: ${e.telefono}`;
+    case "manosLibres":
+      return `${p(e.titulo)} Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (${e.fases.map((f) => f.texto).join(", ")}), ${e.veces} veces${e.lados ? ` con ${e.lados.primero} y después con ${e.lados.segundo}` : ""}. Se puede pausar o ir más despacio.${nota}`;
+    case "cartas": {
+      const salieron = valorLista(r, e.clave)
+        .map((id) => e.cartas.find((c) => c.id === id)?.texto)
+        .filter(Boolean);
+      return `${p(e.titulo)} Un mazo de cartas boca abajo: la persona elige una y la da vuelta. Preguntas para hacerle: ${e.preguntas.map((x) => `«${x}»`).join(", ")}. Si no responde: ${e.siNo}${salieron.length ? ` Ya salieron: ${lista(salieron as string[])}.` : ""}${nota}`;
+    }
+    case "musica":
+      return `${p(e.titulo)} La app pone música y guía en voz alta: ${e.partes.map((x) => `${x.titulo} (${x.texto})`).join(", ")}; al final, el juego del alto: cuando la música para, paran.${nota}`;
+    case "recuerdo":
+      return `${p(e.titulo)} Pueden escribir algo que contó, si quieren (opcional).${nota}`;
   }
 }
 

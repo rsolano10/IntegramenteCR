@@ -11,6 +11,8 @@ import { Ceja, Marca, NivelTitulo, Nota, Pie, Titulo } from "./comun";
 import { IconoActividad } from "../actividad/IconoActividad";
 import { BloqueoGrupo, EnGrupo, LEER_CADA_PANTALLA, useSesion, useTam } from "./contexto";
 import { Colores, DescansoEntre, Objetos, Orientacion, Reaccion, Reto } from "./EscenasGer";
+import { Antes, Cartas, ManosLibres, Musica, Recuerdo } from "./EscenasCasa";
+import { ChipMomento, MapaMomentos } from "./Momentos";
 import { PistaSubtitulos, conSubtitulos } from "../ui/PistaSubtitulos";
 import { CalificacionFacil } from "../ui/CalificacionFacil";
 import { esOpcional } from "../../lib/sesiones/preparar";
@@ -69,7 +71,7 @@ function Grilla({ n, children, className = "mt-5" }: { n: number; children: Reac
 
 // ─── Portada ───
 export function Portada() {
-  const { guion, datos, tema, leerSiempre, alternarLeer, large } = useSesion();
+  const { guion, datos, tema, leerSiempre, alternarLeer, large, participante } = useSesion();
   const t = useTam();
   return (
     <>
@@ -84,7 +86,13 @@ export function Portada() {
           </p>
         )}
         <Titulo>{datos.titulo}</Titulo>
+        {guion.invitacion && <p className={`m-0 mt-3 max-w-md font-serif italic leading-snug text-tinta ${t.grande}`}>«{guion.invitacion}»</p>}
         <p className={`m-0 mt-3 max-w-md leading-relaxed text-tinta-suave ${t.cuerpo}`}>{guion.frase}</p>
+        {guion.momentos && (
+          <div className="mt-6 w-full max-w-md">
+            <MapaMomentos momentos={guion.momentos} propia={participante} large={large} />
+          </div>
+        )}
         {LEER_CADA_PANTALLA && lecturaDisponible && (
           <button
             type="button"
@@ -1044,14 +1052,19 @@ export function Tiempo({ e }: { e: De<"tiempo"> }) {
 
 // ─── Descanso: un círculo que respira ───
 export function Descanso({ e }: { e: De<"descanso"> }) {
-  const { tema, large } = useSesion();
+  const { tema, large, siguiente } = useSesion();
   const t = useTam();
   const [restante, setRestante] = useState(e.segundos);
   useEffect(() => {
+    // Con el teléfono en la mesa, al terminar sigue solo.
+    if (restante <= 0 && e.momento === "mesa") {
+      const id = setTimeout(siguiente, 1500);
+      return () => clearTimeout(id);
+    }
     if (restante <= 0) return;
     const id = setTimeout(() => setRestante((r) => r - 1), 1000);
     return () => clearTimeout(id);
-  }, [restante]);
+  }, [restante, e.momento, siguiente]);
   // Ciclo de 10 s: 4 para tomar aire, 6 para soltarlo (igual que la animación).
   const fase = (e.segundos - restante) % 10 < 4 ? "Tomá aire…" : "Soltalo despacio…";
   const mmss = `${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, "0")}`;
@@ -1612,7 +1625,9 @@ function Grupo({ e }: { e: De<"grupo"> }) {
   const conVideo = e.partes.some((p) => p.tipo === "video");
   const conPreparar = e.partes.some((p) => p.tipo === "preparar");
   const ultima = e.partes[e.partes.length - 1];
-  const etiqueta = ultima.tipo === "consigna" ? (ultima.paso ? "Hecho" : "Siguiente") : conVideo ? (participante ? "Ya lo vi" : "Ya lo vimos") : "Siguiente";
+  // El formato nuevo (con momentos) usa siempre «Siguiente».
+  const nuevo = e.partes.some((p) => p.momento);
+  const etiqueta = nuevo ? "Siguiente" : ultima.tipo === "consigna" ? (ultima.paso ? "Hecho" : "Siguiente") : conVideo ? (participante ? "Ya lo vi" : "Ya lo vimos") : "Siguiente";
   const [bloqueadas, setBloqueadas] = useState<string[]>([]);
   const bloquear = useCallback(
     (parte: string, bloquea: boolean) => setBloqueadas((xs) => (bloquea ? (xs.includes(parte) ? xs : [...xs, parte]) : xs.filter((x) => x !== parte))),
@@ -1635,7 +1650,22 @@ function Grupo({ e }: { e: De<"grupo"> }) {
   );
 }
 
+// Arriba de cada pantalla del formato nuevo: en qué momento está el
+// teléfono (solo vos, en la mesa o juntos en la pantalla).
 export function VistaEscena({ e }: { e: Escena }) {
+  const { participante, large } = useSesion();
+  const enGrupo = useContext(EnGrupo);
+  const momento = e.tipo === "grupo" ? e.partes.find((p) => p.momento)?.momento : e.momento;
+  if (!momento || enGrupo) return <EscenaSola e={e} />;
+  return (
+    <>
+      <ChipMomento m={momento} propia={participante} large={large} />
+      <EscenaSola e={e} />
+    </>
+  );
+}
+
+function EscenaSola({ e }: { e: Escena }) {
   const { respuestas } = useSesion();
   if (esDesafio(e) && !valorUno(respuestas, "_reto")) return <OfertaDesafio />;
   switch (e.tipo) {
@@ -1693,6 +1723,16 @@ export function VistaEscena({ e }: { e: Escena }) {
       return <Reaccion e={e} />;
     case "juego":
       return <EscenaJuego />;
+    case "antes":
+      return <Antes e={e} />;
+    case "manosLibres":
+      return <ManosLibres e={e} />;
+    case "cartas":
+      return <Cartas e={e} />;
+    case "musica":
+      return <Musica e={e} />;
+    case "recuerdo":
+      return <Recuerdo e={e} />;
   }
 }
 

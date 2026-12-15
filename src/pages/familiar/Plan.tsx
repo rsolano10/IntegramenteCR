@@ -82,7 +82,6 @@ function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: s
     .filter((d) => d.tasks.length > 0)
     .sort((a, b) => (fechas.get(a.dia)?.getTime() ?? 0) - (fechas.get(b.dia)?.getTime() ?? 0));
   const rango = publishAt ? rangoSemana(publishAt) : "Tu plan";
-  const hoyIdx = dias.findIndex((d) => d.isToday);
 
   return (
     <section className="min-w-0">
@@ -135,9 +134,8 @@ function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: s
       <ol className="list-none m-0 p-0 grid gap-6">
         {dias.map((day, i) => {
           const fecha = fechas.get(day.dia);
-          const pasado = hoyIdx >= 0 && i < hoyIdx;
           return (
-            <li key={day.dia} id={`dia-${day.dia}`} className={`scroll-mt-24 grid gap-2.5 sm:grid-cols-[64px_1fr] sm:gap-4 ${pasado ? "opacity-75" : ""}`}>
+            <li key={day.dia} id={`dia-${day.dia}`} className="scroll-mt-24 grid gap-2.5 sm:grid-cols-[64px_1fr] sm:gap-4">
               {/* Celular: el día como encabezado, así las tarjetas usan todo el ancho. */}
               <p className={`sm:hidden m-0 flex items-center gap-2 text-base font-semibold ${day.isToday ? "text-verde-profundo" : "text-tinta-suave"}`}>
                 <span className="first-letter:uppercase">

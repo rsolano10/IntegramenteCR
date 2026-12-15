@@ -32,8 +32,29 @@ export interface Si {
   es: string[];
 }
 
+// En qué momento de la actividad está el teléfono (ver Momentos.tsx):
+// «vos» la familia sola, antes de llamar a la persona; «mesa» el teléfono
+// apoyado, guiando en voz alta; «pantalla» los dos mirando y tocando.
+export type Momento = "vos" | "mesa" | "pantalla";
+
+// Una carta del mazo: lo que se lee y, en un refrán, su final (se destapa).
+export interface Carta {
+  id: string;
+  texto: string;
+  final?: string;
+}
+
+// Una parte de la música (palmas, brazos): cuánto dura y qué se hace.
+export interface ParteMusica {
+  titulo: string;
+  texto: string;
+  icono: NombreIcono;
+  segundos: number;
+}
+
 interface Base {
   si?: Si;
+  momento?: Momento;
   // Desafío opcional (doble tarea): solo si la clínica lo activó para esta
   // actividad, y después de ofrecerlo («¿Quieren sumarle un reto?»).
   doble?: boolean;
@@ -169,6 +190,33 @@ export type Escena = Base &
     // pelota (GER-030), para que el acompañante lo indique.
     // `min`/`max`: segundos por serie (manos) o intentos por serie (soltar).
     | { tipo: "reaccion"; titulo: string; nota?: string; modo: "manos" | "soltar"; series: number; min: number; max: number; contarDeDos?: boolean }
+    // ─── Actividades en casa (formato nuevo) ───
+    // Solo vos, antes de llamar a la persona: qué tener (sin marcar nada) y
+    // dónde dejar el teléfono.
+    | { tipo: "antes"; titulo: string; items: Item[]; telefono: string }
+    // Manos libres: el teléfono cuenta en voz alta y marca el ritmo; cada
+    // repetición tiene sus fases («Estirá», «Bajá despacio»).
+    | {
+        tipo: "manosLibres";
+        titulo: string;
+        nota: string;
+        veces: number;
+        lados?: { primero: string; segundo: string };
+        series?: number;
+        descansoEntre?: number;
+        fases: { texto: string; segundos: number; icono?: NombreIcono }[];
+        recordatorios: string[];
+        guia?: PasoGuia[];
+      }
+    // Un mazo de cartas boca abajo: la persona elige una y la da vuelta; la
+    // familia tiene a la vista qué preguntar y qué hacer si no responde.
+    | { tipo: "cartas"; clave: string; titulo: string; nota?: string; cartas: Carta[]; preguntas: string[]; siNo: string; minimo: number }
+    // La app pone la música, cambia de parte sola y, al final, la corta
+    // (¡alto!) unas cuantas veces.
+    | { tipo: "musica"; titulo: string; nota?: string; partes: ParteMusica[]; altos: number }
+    // Lo que quieran guardar de hoy (opcional): las cartas que salieron y
+    // una nota.
+    | { tipo: "recuerdo"; clave: string; titulo: string; nota?: string; desde: string[] }
     | { tipo: "sentir"; titulo: string }
     | { tipo: "repaso"; titulo: string; nota?: string; partes: { etiqueta: string; clave: string }[] }
     // `icono`: el dibujo de cada marca; sin él, el de lo elegido antes.
@@ -200,6 +248,10 @@ export interface Guion {
   frase: string;
   icono: NombreIcono;
   etiquetas: string[];
+  // Una pregunta para invitar (portada y tablero), en vez de describir.
+  invitacion?: string;
+  // El mapa de la actividad: qué parte es de quién y dónde va el teléfono.
+  momentos?: { momento: Momento; texto: string }[];
   // Un solo cuidado clave antes de empezar (el resto, en su escena).
   cuidado?: string;
   // Ejercicio físico: botón «Parar» siempre a mano y escena de seguridad.

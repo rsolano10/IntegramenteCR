@@ -12,7 +12,7 @@ import type { Escena, Guion, Opcion, Respuestas } from "./tipos";
 import type { NutricionFlags } from "../reglasRecursos";
 import { cuidadosQueAplican } from "./cuidados";
 
-export type { Escena, Guion, Opcion, PasoGuia, Progreso, Respuestas, UsoSesion } from "./tipos";
+export type { Carta, Escena, Guion, Momento, Opcion, PasoGuia, Progreso, Respuestas, UsoSesion } from "./tipos";
 export { cuidadosQueAplican } from "./cuidados";
 
 // Recursos con sesión guiada propia. Los demás usan el paso a paso
@@ -82,7 +82,7 @@ export const escenasVisibles = (g: Guion, r: Respuestas, o: OpcionesVisibles = {
 // justo antes del primer paso, con ese paso; y el video con «así se hace»
 // justo después, también. Lo demás queda igual (los pasos de hacer, uno
 // por pantalla: se hacen con las manos ocupadas).
-const PREVIAS = new Set<Escena["tipo"]>(["seguridad", "cuidados", "preparar"]);
+const PREVIAS = new Set<Escena["tipo"]>(["seguridad", "cuidados", "preparar", "antes"]);
 export function agruparEscenas(es: Escena[]): Escena[] {
   const out: Escena[] = [];
   for (let i = 0; i < es.length; i++) {
@@ -161,7 +161,7 @@ export function puedeSeguir(e: Escena, r: Respuestas): boolean {
     const v = valorUno(r, e.clave);
     return !!v && (v !== "otra" || !!valorUno(r, `${e.clave}_texto`)?.trim());
   }
-  if (e.tipo === "lista" || e.tipo === "ordenar") return valorLista(r, e.clave).length >= e.minimo;
+  if (e.tipo === "lista" || e.tipo === "ordenar" || e.tipo === "cartas") return valorLista(r, e.clave).length >= e.minimo;
   return true;
 }
 

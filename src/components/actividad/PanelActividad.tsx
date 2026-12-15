@@ -6,6 +6,7 @@ import { MisionSemana } from "../sesion/ResumenSesion";
 import { IconoActividad } from "./IconoActividad";
 import { CHIP_ESTADO, ETIQUETA_ESTADO } from "../../lib/estadoActividad";
 import { moduloTheme } from "../../lib/modulos";
+import { MapaMomentos } from "../sesion/Momentos";
 import { aTenerAMano, guionDe, resumenPasos, type PasoResumen, type Progreso } from "../../lib/sesiones";
 import { cuidadoAplica } from "../../lib/sesiones/cuidados";
 import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
@@ -121,6 +122,7 @@ export function PanelActividad({
           <IconoActividad modulo={task.modulo} juego={task.extras?.modo === "interactiva"} lado={large ? 112 : 96} />
         </span>
         <h1 className={`m-0 font-serif font-normal leading-tight text-tinta ${t.titulo}`}>{task.titulo}</h1>
+        {guion?.invitacion && <p className={`m-0 mt-2 max-w-xl font-serif italic leading-snug text-tinta ${large ? "text-[24px]" : "text-[20px]"}`}>«{guion.invitacion}»</p>}
         {frase && <p className={`m-0 mt-2 max-w-xl leading-relaxed text-tinta/80 ${t.cuerpo}`}>{frase}</p>}
         {task.duracion && (
           <span className={`mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 font-semibold text-tinta ${large ? "text-[17px]" : "text-[14px]"}`}>
@@ -180,8 +182,12 @@ export function PanelActividad({
         </section>
       )}
 
+      {/* El mapa del formato nuevo: qué parte es de quién y dónde va el
+          teléfono. Reemplaza a «Ver los pasos». */}
+      {guion?.momentos && <MapaMomentos momentos={guion.momentos} propia={deVos} large={large} />}
+
       {/* Cómo va a ser: plegado en una línea; al abrirlo, la línea de tiempo. */}
-      {pasos.length > 0 && !verPasos && (
+      {!guion?.momentos && pasos.length > 0 && !verPasos && (
         <button
           type="button"
           onClick={() => setVerPasos(true)}
@@ -195,7 +201,7 @@ export function PanelActividad({
           <span className="shrink-0 font-semibold text-verde-profundo">Ver los pasos</span>
         </button>
       )}
-      {pasos.length > 0 && verPasos && (
+      {!guion?.momentos && pasos.length > 0 && verPasos && (
         <section className="rounded-[22px] bg-white border border-borde px-4 pt-4 pb-2">
           <p className={`m-0 mb-4 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${t.seccion}`}>Así va a ser</p>
           <ol className="m-0 p-0 list-none">

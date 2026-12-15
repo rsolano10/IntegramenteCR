@@ -115,7 +115,7 @@ function SesionGuiadaInterna({
       return false;
     }
   });
-  const primerTrabajo = escenas.findIndex((e) => ["repeticiones", "tiempo", "colores", "orientacion", "objetos", "reaccion"].includes(e.tipo));
+  const primerTrabajo = escenas.findIndex((e) => ["repeticiones", "tiempo", "colores", "orientacion", "objetos", "reaccion", "manosLibres", "musica", "cartas"].includes(e.tipo));
   const escena = idx >= 0 ? escenas[Math.min(idx, escenas.length - 1)] : null;
 
   // Cada pantalla nueva (también la primera) lleva el foco a su título, así
