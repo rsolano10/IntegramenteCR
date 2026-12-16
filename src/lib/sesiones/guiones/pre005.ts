@@ -63,7 +63,7 @@ export const pre005: Guion = {
       titulo: "Para esta semana",
       texto: "Hojas verdes en 3 comidas.",
       veces: 3,
-      nota: "Marcá cada comida cuando la sirvan. Podés volver a marcarla cualquier día de esta semana.",
+      nota: "Una por comida. Podés marcar hoy o cualquier día de esta semana.",
     },
     { tipo: "cierre", texto: "Un ingrediente conocido puede darle variedad a una comida de siempre.", dato: true },
   ],

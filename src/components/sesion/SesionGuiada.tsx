@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { NivelCognitivo } from "../../lib/mediaResources";
 import { nivelCognitivoLabel } from "../../lib/mediaResources";
 import { moduloTheme } from "../../lib/modulos";
-import { aTenerAMano, agruparEscenas, conNombre, avanceDeParte, ayudaDeEtapa, conUmbral, escenasVisibles, mapaDe, opcionDe, plantilla, textoDeVoz, valorUno, type Guion, type Progreso, type Respuestas, type UsoSesion } from "../../lib/sesiones";
+import { aTenerAMano, agruparEscenas, conNombre, avanceDeParte, ayudaDeEtapa, conUmbral, escenasVisibles, mapaDe, sinRegistro, opcionDe, plantilla, textoDeVoz, valorUno, type Guion, type Progreso, type Respuestas, type UsoSesion } from "../../lib/sesiones";
 import { BarraPartes, COLOR_PARTE, FilaParte } from "./Partes";
 import { detenerVoz, leerEnVoz } from "../../lib/voz";
 import { guionEnSingular } from "../../lib/sesiones/singular";
@@ -142,7 +142,10 @@ function SesionGuiadaInterna({
   const numeroPantalla = Math.max(0, Math.min(idx, escenas.length - 1) + 1);
   // Las tres partes: en cuál están y cuánto va de ella.
   const avance = avanceDeParte(escenas, Math.min(idx, escenas.length - 1));
-  const mapa = useMemo(() => mapaDe(guion, escenas.filter((e) => e.tipo !== "umbral")), [guion, escenas]);
+  const mapa = useMemo(() => {
+    const m = mapaDe(guion, escenas.filter((e) => e.tipo !== "umbral"));
+    return registro ? m : sinRegistro(m);
+  }, [guion, escenas, registro]);
   const momentoActual = escena ? (escena.tipo === "grupo" ? escena.partes.find((p) => p.momento)?.momento : escena.tipo === "umbral" ? mapa[1].momento : escena.momento) : undefined;
   const m = datos.modulo ? moduloTheme[datos.modulo] : moduloTheme.bienvenida;
   const tema = { claro: m.from, fuerte: m.to, tinta: m.ink, relleno: `${m.to}80` };

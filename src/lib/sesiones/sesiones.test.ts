@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GUIONES, LISTA_GUIONES, textosDeVoz, ayudaDeEtapa, escenasVisibles, guionDe, opcionDe, opcionesSegun, palabras, plantilla, puedeSeguir, textoPrincipal, LIBRE } from "./index.ts";
+import { GUIONES, LISTA_GUIONES, textosDeVoz, ayudaDeEtapa, escenasVisibles, guionDe, opcionDe, opcionesSegun, palabras, plantilla, puedeSeguir, textoPrincipal, LIBRE, agruparEscenas } from "./index.ts";
 import { NOMBRES_ICONOS } from "./iconos.ts";
 import { COLORES, cambioAlAzar, girar, giroAlAzar, mesaDespues, secuenciaAlAzar, siguienteMano } from "./ger.ts";
 import type { Escena, Guion } from "./tipos.ts";
@@ -49,7 +49,13 @@ test("sesiones: cada guion está registrado con su código", () => {
 test("sesiones: empiezan y terminan bien", () => {
   for (const [codigo, g] of guiones) {
     assert.equal(g.escenas.at(-1)?.tipo, "cierre", `${codigo} termina en cierre`);
-    if (g.ejercicio) assert.equal(g.escenas[0].tipo, "seguridad", `${codigo}: un ejercicio empieza por «Cuándo parar»`);
+    // «Cuándo parar» en la primera pantalla (junto con los cuidados propios
+    // del ejercicio y qué tener a mano).
+    if (g.ejercicio) {
+      const primera = agruparEscenas(escenasVisibles(g, {}, { dobleTarea: false }))[0];
+      const tipos = primera.tipo === "grupo" ? primera.partes.map((p) => p.tipo) : [primera.tipo];
+      assert.ok(tipos.includes("seguridad"), `${codigo}: un ejercicio empieza por «Cuándo parar»`);
+    }
     assert.ok(g.escenas.length >= 2 && g.escenas.length <= 12, `${codigo}: entre 2 y 12 escenas`);
   }
 });
@@ -316,6 +322,6 @@ test("una actividad física queda en 5 pantallas", async () => {
   const ag = agruparEscenas(escenasVisibles(GUIONES["GER-009"], {}, { dobleTarea: false }));
   assert.deepEqual(
     ag.map((e) => (e.tipo === "grupo" ? e.partes.map((p) => p.tipo).join("+") : e.tipo)),
-    ["seguridad+cuidados+antes", "video+pasos", "manosLibres", "descanso", "cierre"],
+    ["cuidados+antes+seguridad", "video+pasos", "manosLibres", "descanso", "cierre"],
   );
 });

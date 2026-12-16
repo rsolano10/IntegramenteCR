@@ -1,6 +1,7 @@
 import type { Carta, Escena, Guion, Item, Momento, Parte, PasoGuia } from "./tipos";
 import type { NombreIcono } from "./iconos";
 import { INVITACIONES } from "./invitaciones";
+import { A_MANO } from "./aMano";
 
 // Migración al formato de actividades en casa (business/ACTIVIDADES_EN_CASA.md):
 // cada guion escrito en el formato anterior se convierte, al registrarse,
@@ -176,11 +177,11 @@ const CONSEJO: Record<Familia, Item> = {
   BIE: { icono: "estrella", texto: "Es un recorrido corto, para conocer el programa." },
 };
 
-const DESPUES = new Set<Escena["tipo"]>(["repaso", "sentir", "cierre", "recuerdo"]);
+const DESPUES = new Set<Escena["tipo"]>(["repaso", "sentir", "cierre", "recuerdo", "mision"]);
 const PREPARACION = new Set<Escena["tipo"]>(["seguridad", "cuidados", "preparar"]);
 const DE_TRABAJO = new Set<Escena["tipo"]>(["repeticiones", "tiempo", "manosLibres", "colores", "orientacion", "objetos", "reaccion", "reto", "decir", "cartas", "lista", "ordenar", "ritmo", "leer", "material", "mision", "juego", "musica", "consigna", "repaso"]);
 
-function ordenarAntes(es: Escena[], familia: Familia): { antes: Escena[]; resto: Escena[] } {
+function ordenarAntes(es: Escena[], familia: Familia, codigo: string): { antes: Escena[]; resto: Escena[] } {
   // Hasta la primera escena de trabajo: lo de preparar va adelante (sin
   // condiciones ni desafíos, para no cambiar lo que se muestra).
   const primera = es.findIndex((e) => DE_TRABAJO.has(e.tipo) || DESPUES.has(e.tipo) || (e.tipo === "pasos" && familia === "PRE"));
@@ -202,17 +203,27 @@ function ordenarAntes(es: Escena[], familia: Familia): { antes: Escena[]; resto:
   const antes: Escena = {
     tipo: "antes",
     titulo: familia === "PRE" ? "Antes de cocinar" : familia === "BIE" ? "Antes de empezar" : "Antes de llamar a tu familiar",
-    items: preparar?.tipo === "preparar" ? preparar.items : [CONSEJO[familia]],
+    ...(preparar?.tipo === "preparar"
+      ? { items: preparar.items, aMano: true }
+      : A_MANO[codigo]
+        ? { items: A_MANO[codigo], aMano: true, consejo: CONSEJO[familia] }
+        : { items: [CONSEJO[familia]] }),
     telefono: TELEFONO[familia],
-    ...(preparar ? { aMano: true } : {}),
   };
-  return { antes: [...seguridad, ...cuidados, antes, ...masPreparar, ...otras], resto };
+  // Lo propio de este ejercicio primero; «cuándo parar» (igual en todos) después.
+  // En nutrición, lo que se elige (cocida o cruda, en qué comida) se decide
+  // antes de cocinar, no con la olla en el fuego.
+  const decidir = familia === "PRE" ? resto.filter((e) => e.tipo === "elegir" && !e.doble) : [];
+  const resto2 = resto.filter((e) => !decidir.includes(e));
+  return { antes: [...cuidados, antes, ...seguridad, ...masPreparar, ...otras, ...decidir], resto: resto2 };
 }
 
 // ─── 5. Parte y momento de cada escena ───
 
 function momentoDe(e: Escena, parte: Parte, familia: Familia): Momento {
-  if (familia === "BIE") return "vos";
+  // Antes de llamar a la persona, todo lo lee la familia sola.
+  // En nutrición cocina y cierra la familia.
+  if (familia === "BIE" || parte === "antes" || (familia === "PRE" && parte === "despues")) return "vos";
   switch (e.tipo) {
     case "seguridad":
     case "cuidados":
@@ -223,9 +234,6 @@ function momentoDe(e: Escena, parte: Parte, familia: Familia): Momento {
     case "descanso":
     case "musica":
       return "mesa";
-    case "elegir":
-    case "lista":
-      return parte === "antes" ? "vos" : "pantalla";
     case "pasos":
     case "consigna":
       return familia === "PRE" && parte === "durante" ? "vos" : "pantalla";
@@ -240,19 +248,23 @@ function mapaDeFamilia(familia: Familia, es: Escena[], antes: Escena[]): Guion["
   const conVideo = antes.some((e) => e.tipo === "video");
   const durante = es.filter((e) => e.parte === "durante");
   const momentoDurante = durante.find((e) => DE_TRABAJO.has(e.tipo) || e.tipo === "pasos")?.momento ?? durante[0]?.momento ?? "pantalla";
-  const despues = hay("recuerdo")
+  const despues = hay("mision")
+    ? familia === "PRE" ? "Marcás cómo salió y las veces que lo hagan esta semana." : "Marcan cómo salió y las veces que lo hagan esta semana."
+    : hay("recuerdo")
     ? "Si quieren, guardan algo que contó, escrito o con su voz."
     : hay("repaso")
       ? "Repasan lo que armaron y marcan cómo salió."
       : hay("sentir")
         ? "Marcan cómo se siente y cómo salió."
-        : "Marcan cómo salió, con un toque.";
+        : familia === "PRE"
+          ? "Marcás cómo salió, con un toque."
+          : "Marcan cómo salió, con un toque.";
   const textoDurante = (): string => {
     if (hay("manosLibres")) return "El teléfono cuenta en voz alta y vos acompañás el movimiento.";
     if (hay("colores") || hay("orientacion") || hay("objetos") || hay("reaccion")) return "Hacen el ejercicio con un juego en pantalla.";
     if (hay("repeticiones")) return "Hacen el ejercicio y tocás la pantalla en cada vuelta.";
     if (hay("tiempo")) return "Hacen el ejercicio; la pantalla marca el tiempo.";
-    if (familia === "PRE") return hay("mision") ? "Cocinás con los pasos a la vista. Después marcan cada vez que lo hagan esta semana." : "Cocinás con los pasos a la vista, todos en una pantalla.";
+    if (familia === "PRE") return "Cocinás con los pasos a la vista, todos en una pantalla.";
     if (familia === "BIE") return "Un recorrido corto para conocer el programa.";
     if (hay("ritmo")) return "Escuchan ritmos en el teléfono y los imitan.";
     if (hay("cartas")) return "Tu familiar elige cartas con preguntas y conversan.";
@@ -261,7 +273,7 @@ function mapaDeFamilia(familia: Familia, es: Escena[], antes: Escena[]): Guion["
     return "Siguen juntos los pasos de la pantalla.";
   };
   const textoAntes = (): string => {
-    if (MOVER.has(familia)) return hay("seguridad") ? (conVideo ? "Repasás cuándo parar y qué tener, y miran cómo se hace." : "Repasás cuándo parar y qué tener a mano.") : "Preparás el lugar y miran cómo se hace.";
+    if (MOVER.has(familia)) return hay("seguridad") ? (conVideo ? "Repasás qué tener y cuándo parar, y mirás cómo se hace." : "Repasás qué tener a mano y cuándo parar.") : "Preparás el lugar y mirás cómo se hace.";
     if (familia === "PRE") return antes.some((e) => e.tipo === "elegir") ? "Elegís qué preparar y repasás los cuidados." : "Repasás los cuidados y qué tener a mano.";
     if (familia === "BIE") return "Un minuto para leer de qué se trata.";
     return "Leés de qué se trata y te sentás al lado.";
@@ -269,7 +281,7 @@ function mapaDeFamilia(familia: Familia, es: Escena[], antes: Escena[]): Guion["
   return {
     antes: { momento: "vos", texto: textoAntes() },
     durante: { momento: momentoDurante, texto: textoDurante() },
-    despues: { momento: familia === "BIE" ? "vos" : "pantalla", texto: despues },
+    despues: { momento: familia === "BIE" || familia === "PRE" ? "vos" : "pantalla", texto: familia === "BIE" ? "Terminás con un toque." : despues },
   };
 }
 
@@ -287,15 +299,17 @@ export function aCasa(g: Guion): Guion {
   // 4. La bienvenida no tiene a quién llamar: no lleva «antes».
   let antes: Escena[] = [];
   if (familia !== "BIE") {
-    const o = ordenarAntes(es, familia);
+    const o = ordenarAntes(es, familia, g.codigo);
     antes = o.antes;
     es = o.resto;
   }
-  // 5. «Lo de hoy» después de conversar con cartas (si no hay repaso).
+  // 5. «Para el álbum» después de conversar con cartas, y en todas las de
+  //    reminiscencia: justo antes del cierre (después del repaso, si hay).
   const mazos = es.filter((e) => e.tipo === "cartas").map((e) => (e.tipo === "cartas" ? e.clave : ""));
-  if (mazos.length && CONVERSAR.has(familia) && !es.some((e) => e.tipo === "repaso")) {
+  if (((mazos.length && CONVERSAR.has(familia)) || familia === "REM") && !es.some((e) => e.tipo === "recuerdo")) {
     const k = es.findIndex((e) => e.tipo === "cierre");
-    es.splice(k < 0 ? es.length : k, 0, { tipo: "recuerdo", clave: "_recuerdo", titulo: "Para el álbum", nota: "De esto hablaron hoy. Si contó algo lindo, guárdenlo en el álbum.", desde: mazos });
+    const nota = mazos.length ? "De esto hablaron hoy. Si contó algo lindo, guárdenlo en el álbum." : "Si contó algo lindo, guárdenlo en el álbum.";
+    es.splice(k < 0 ? es.length : k, 0, { tipo: "recuerdo", clave: "_recuerdo", titulo: "Para el álbum", nota, desde: mazos });
   }
   // Después: lo que cierra, al final y seguido.
   let k = es.length;
@@ -308,6 +322,17 @@ export function aCasa(g: Guion): Guion {
     const pasan = antes.splice(desde);
     es.unshift(...pasan);
     k = pasan.length;
+  }
+  // «Así se hace» antes de llamar: lo mira la familia, para poder decírselo.
+  if (MOVER.has(familia)) {
+    const conVideo = antes.some((e) => e.tipo === "video");
+    antes = antes.map((e) =>
+      e.tipo === "video"
+        ? { ...e, titulo: "Miralo vos primero", nota: "Así sabés cómo se hace antes de llamar a tu familiar." }
+        : e.tipo === "pasos"
+          ? { ...e, nota: conVideo ? "Después se lo vas diciendo, paso a paso." : "Miralo vos primero. Después se lo vas diciendo, paso a paso." }
+          : e,
+    );
   }
   const marcar = (xs: Escena[], parte: Parte) => xs.map((e) => ({ ...e, parte, momento: momentoDe(e, parte, familia) }) as Escena);
   const escenas = [...marcar(antes, "antes"), ...marcar(es.slice(0, k), "durante"), ...marcar(es.slice(k), "despues")];

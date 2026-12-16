@@ -212,3 +212,15 @@ Decisiones de Rodolfo: la voz no se pregenera; el umbral y los textos usan el no
 | Tablero de la actividad (mapa e invitación) | `src/components/actividad/PanelActividad.tsx` |
 | Guiones ya migrados | GER-001 en `guiones/gerontogimnasia.ts`; COG-004 y MUS-004 en `guiones/vivencias.ts` |
 | Commits de referencia | `3f5f33d` (escenas nuevas y los 3 prototipos), `33e157a` (tres partes en todas) |
+
+## 6 quater. Evaluación como familia (2026-12-16)
+
+Recorrido de 14 actividades (todos los módulos) y análisis de las 143 con sesión guiada. Cambios:
+
+- **A tener a mano:** 46 actividades sin escena de preparar toman su lista de la ficha (`src/lib/sesiones/aMano.ts`), en la vista previa y al alistarse. Nutrición sigue sin lista (la ficha no trae materiales).
+- **Antes de llamar, todo es «solo vos»:** el video y «Así se hace» de los ejercicios se miran a solas («Miralo vos primero», «Después se lo vas diciendo, paso a paso»).
+- **Ejercicio:** primero los cuidados propios y qué tener; después «Cuándo parar». Las señales con dibujos se ven la primera vez (y cada 30 días); las demás, en una línea con los dibujos a un toque. El texto clínico completo, solo a pedido. GER-009: «Vos al lado todo el tiempo».
+- **Nutrición:** todo lo que se elige pasa a Alistarse; la misión de la semana va en «Cómo nos fue»; el cierre es «solo vos»; sin frase de invitación cuando se cocina a solas.
+- **Sin registro** (no es el día, o es práctica): el mapa no promete «marcan cómo salió» (`sinRegistro`).
+- **Álbum:** «Para el álbum» en toda reminiscencia y en las de conversar con cartas aunque tengan repaso (25 actividades, antes 16).
+- **Pendiente (clínica):** los planes publicados el 14 de diciembre tienen 49 actividades (7 por día) en 7 cuentas; confirmar si son de prueba. Revisar con la clínica el orden nuevo de «Cuándo parar» y los textos de A_MANO.

@@ -141,26 +141,42 @@ const SENALES: { icono: NombreIcono; texto: string }[] = [
 ];
 
 export function Seguridad() {
-  const { tema, guion } = useSesion();
+  const { tema } = useSesion();
   const t = useTam();
-  // Ejercicio sentado y de bajo riesgo: siempre la versión corta.
-  const [completo, setCompleto] = useState(() => (guion.sentado ? false : toca()));
+  // La primera vez (y cada 30 días) las señales con dibujos; las demás, en
+  // una línea, con los dibujos a un toque. Lo urgente, siempre.
+  const [primera] = useState(toca);
+  const [abierto, setAbierto] = useState(primera);
+  const [completo, setCompleto] = useState(false);
   return (
     <>
       <Titulo>Cuándo parar</Titulo>
-      <Nota className="mt-2">Si aparece alguna de estas señales, paren.</Nota>
-      <ul className="m-0 mt-5 p-0 list-none grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        {SENALES.map((s, i) => (
-          <li
-            key={s.texto}
-            className="ses-sube flex flex-col items-center gap-1.5 rounded-2xl bg-white border border-borde px-2 py-3 text-center"
-            style={{ animationDelay: `${i * 50}ms` }}
-          >
-            <Icono nombre={s.icono} className="w-11 h-11 text-tinta" relleno={tema.relleno} />
-            <span className={`font-semibold leading-tight text-tinta ${t.chico}`}>{s.texto}</span>
-          </li>
-        ))}
-      </ul>
+      {abierto ? (
+        <>
+          <Nota className="mt-2">Si aparece alguna de estas señales, paren.</Nota>
+          <ul className="m-0 mt-5 p-0 list-none grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            {SENALES.map((s, i) => (
+              <li
+                key={s.texto}
+                className="ses-sube flex flex-col items-center gap-1.5 rounded-2xl bg-white border border-borde px-2 py-3 text-center"
+                style={{ animationDelay: `${i * 50}ms` }}
+              >
+                <Icono nombre={s.icono} className="w-11 h-11 text-tinta" relleno={tema.relleno} />
+                <span className={`font-semibold leading-tight text-tinta ${t.chico}`}>{s.texto}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <p className={`m-0 mt-2 leading-snug text-tinta ${t.cuerpo}`}>
+            Paren si hay {SENALES.slice(0, -1).map((s) => s.texto.toLowerCase()).join(", ")}, o {SENALES[SENALES.length - 1].texto.toLowerCase()}.
+          </p>
+          <button type="button" onClick={() => setAbierto(true)} className="mt-2 self-start border-0 bg-transparent p-0 min-h-11 inline-flex items-center font-semibold text-verde-profundo underline decoration-dotted cursor-pointer">
+            Ver las señales con dibujos
+          </button>
+        </>
+      )}
       <div className={`mt-4 flex items-start gap-3 rounded-2xl bg-alerta border border-alerta-borde px-4 py-3.5 text-alerta-texto ${t.chico}`}>
         <Icono nombre="urgente" className="w-9 h-9 shrink-0" />
         <p className="m-0 leading-snug">
@@ -485,7 +501,7 @@ export function Lista({ e }: { e: De<"lista"> }) {
       {/* Lo que ya va: la «bolsa» que se llena. */}
       <div className="mt-5 rounded-[22px] border-2 border-dashed border-borde-campo bg-campo px-4 py-3 min-h-[64px]" aria-live="polite">
         {elegidos.length === 0 ? (
-          <p className={`m-0 py-2 text-tinta-tenue italic ${t.chico}`}>{verIdeas ? "Todavía nada. Tocá lo que diga." : "Todavía nada. Escribí lo que diga o mostrá ideas."}</p>
+          <p className={`m-0 py-2 text-tinta-tenue italic ${t.chico}`}>{verIdeas && opciones.length ? "Todavía nada. Tocá lo que diga." : opciones.length ? "Todavía nada. Escribí lo que diga o mostrá ideas." : "Todavía nada. Escribí lo que diga."}</p>
         ) : (
           <div className="flex flex-wrap gap-2">
             {elegidos.map((v) => {
@@ -1412,7 +1428,8 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState(false);
   const clara = valorUno(respuestas, "_clara") as "si" | "masomenos" | "no" | null;
-  const ceja = paradaAntes ? "Por hoy, hasta acá" : participante ? "¡Llegaste al final!" : "¡Llegaron al final!";
+  const solo = participante || datos.modulo === "bienvenida";
+  const ceja = paradaAntes ? "Por hoy, hasta acá" : solo ? "¡Llegaste al final!" : "¡Llegaron al final!";
 
   async function guardar(r: "done" | "partial" | "no" | null) {
     setGuardando(true);
@@ -1685,7 +1702,8 @@ function Umbral({ e }: { e: De<"umbral"> }) {
           {participante ? m.propia : m.etiqueta}
         </p>
         <p className={`m-0 mt-2 max-w-sm leading-relaxed text-tinta-suave ${t.cuerpo}`}>{durante.texto}</p>
-        {guion.invitacion && <p className={`m-0 mt-5 max-w-sm font-serif italic leading-snug text-tinta ${t.grande}`}>«{guion.invitacion}»</p>}
+        {/* La frase para invitar a la persona, solo si es con ella. */}
+        {guion.invitacion && durante.momento !== "vos" && <p className={`m-0 mt-5 max-w-sm font-serif italic leading-snug text-tinta ${t.grande}`}>«{guion.invitacion}»</p>}
       </div>
       <Pie etiqueta="Empezar" />
     </>

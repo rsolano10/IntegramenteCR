@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GUIONES, GUIONES_ORIGINALES, mapaDe, palabras, partesDe } from "./index.ts";
+import { GUIONES, GUIONES_ORIGINALES, LISTA_GUIONES, aTenerAMano, mapaDe, palabras, partesDe } from "./index.ts";
 import { yaEnCasa } from "./aCasa.ts";
 import { INVITACIONES } from "./invitaciones.ts";
 import type { Escena } from "./tipos.ts";
@@ -49,4 +49,48 @@ test("casa: mapa escrito e invitación en todas, cortos", () => {
     for (const x of mapaDe(g)) assert.ok(palabras(x.texto) <= 18, `${g.codigo}: «${x.texto}»`);
   }
   for (const [c, t] of Object.entries(INVITACIONES)) assert.doesNotMatch(t, /\b(él|ella|solo|sola)\b/i, `${c}: género`);
+});
+
+// ─── Evaluación como familia (2026-12-16) ───
+import { A_MANO } from "./aMano.ts";
+import { sinRegistro, type EntradaMapa } from "./partes.ts";
+
+test("aCasa: lo que pide la ficha está en «a tener a mano»", () => {
+  for (const codigo of Object.keys(A_MANO)) {
+    const g = GUIONES[codigo];
+    if (!g || yaEnCasa(GUIONES_ORIGINALES.find((x) => x.codigo === codigo)!)) continue;
+    assert.ok(aTenerAMano(g).length > 0, `${codigo}: lista a la vista`);
+  }
+  assert.deepEqual(aTenerAMano(GUIONES["SEN-007"]).map((i) => i.icono), ["foto", "lluvia", "taza", "nariz"]);
+});
+
+test("aCasa: antes de llamar, todo es «solo vos»", () => {
+  for (const g of LISTA_GUIONES) {
+    const partes = partesDe(g.escenas);
+    g.escenas.forEach((e, i) => {
+      if (partes[i] === "antes" && e.momento) assert.equal(e.momento, "vos", `${g.codigo}: ${e.tipo} en antes`);
+    });
+  }
+});
+
+test("aCasa: en nutrición se elige antes de cocinar y la misión va al final", () => {
+  for (const g of LISTA_GUIONES.filter((x) => x.codigo.startsWith("PRE"))) {
+    for (const e of g.escenas) {
+      if (e.tipo === "elegir" && !e.doble) assert.equal(e.parte, "antes", `${g.codigo}: «${e.titulo}» se elige antes`);
+      if (e.tipo === "mision") assert.equal(e.parte, "despues", `${g.codigo}: la misión, al cerrar`);
+    }
+  }
+});
+
+test("aCasa: toda reminiscencia ofrece guardar en el álbum", () => {
+  for (const g of LISTA_GUIONES.filter((x) => x.codigo.startsWith("REM"))) assert.ok(g.escenas.some((e) => e.tipo === "recuerdo"), g.codigo);
+});
+
+test("partes: sin registro, el mapa no promete marcar cómo salió", () => {
+  const m = (texto: string): EntradaMapa[] => [{ parte: "despues", momento: "pantalla", texto }];
+  assert.equal(sinRegistro(m("Marcan cómo salió, con un toque."))[0].texto, "Esta vez queda como práctica: no hace falta marcar nada.");
+  assert.equal(sinRegistro(m("Repasan lo que armaron y marcan cómo salió."))[0].texto, "Repasan lo que armaron.");
+  assert.equal(sinRegistro(m("Marcan cómo se siente y cómo salió."))[0].texto, "Marcan cómo se siente.");
+  assert.equal(sinRegistro(m("Marcan cómo salió y las veces que lo hagan esta semana."))[0].texto, "Marcan las veces que lo hagan esta semana.");
+  assert.equal(sinRegistro(m("Si quieren, guardan algo que contó."))[0].texto, "Si quieren, guardan algo que contó.");
 });

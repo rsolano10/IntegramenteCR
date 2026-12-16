@@ -14,7 +14,7 @@ import { cuidadosQueAplican } from "./cuidados";
 import { aCasa } from "./aCasa";
 
 export type { Carta, Escena, Guion, Momento, Opcion, Parte, PasoGuia, Progreso, Respuestas, UsoSesion } from "./tipos";
-export { NOMBRE_PARTE, PARTES, avanceDeParte, conUmbral, mapaDe, parteEn, partesDe } from "./partes";
+export { NOMBRE_PARTE, PARTES, avanceDeParte, conUmbral, mapaDe, parteEn, partesDe, sinRegistro } from "./partes";
 export { cuidadosQueAplican } from "./cuidados";
 
 // Recursos con sesión guiada propia. Los demás usan el paso a paso

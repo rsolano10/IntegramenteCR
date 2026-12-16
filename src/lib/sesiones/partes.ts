@@ -143,3 +143,17 @@ export function mapaDe(g: Guion, escenas: Escena[] = g.escenas): EntradaMapa[] {
     { parte: "despues", momento: momentoDe(despues, "pantalla"), texto: textoDespues(), ...g.mapa?.despues },
   ];
 }
+
+// Sin registro (no es el día de la actividad, o se hace para practicar),
+// el cierre no pide marcar cómo salió: el mapa no lo promete.
+export function sinRegistro(m: EntradaMapa[]): EntradaMapa[] {
+  return m.map((x) => {
+    if (x.parte !== "despues" || !/cómo salió/.test(x.texto)) return x;
+    const texto = x.texto
+      .replace(/^(Marcan|Marcás) cómo salió y /, "$1 ")
+      .replace(/ y marcan cómo salió/, "")
+      .replace(/ y cómo salió/, "");
+    const limpio = /cómo salió/.test(texto) ? "Esta vez queda como práctica: no hace falta marcar nada." : texto.charAt(0).toUpperCase() + texto.slice(1);
+    return { ...x, texto: limpio };
+  });
+}

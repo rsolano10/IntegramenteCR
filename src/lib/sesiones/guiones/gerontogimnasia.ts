@@ -76,12 +76,11 @@ export const ger001: Guion = {
   sentado: true,
   ayuda: [consejoBase, "Puede hacer un movimiento más corto, sin peso.", "Si la voz va rápido, tocá «Más despacio»."],
   mapa: {
-    antes: { momento: "vos", texto: "Acomodás la silla, repasás cuándo parar y miran cómo se hace." },
+    antes: { momento: "vos", texto: "Acomodás la silla, repasás cuándo parar y mirás cómo se hace." },
     durante: { momento: "mesa", texto: "El teléfono cuenta en voz alta y vos acompañás el movimiento." },
     despues: { momento: "pantalla", texto: "Marcan cómo se siente y cómo salió." },
   },
   escenas: [
-    { tipo: "seguridad", momento: "vos" },
     {
       tipo: "antes",
       momento: "vos",
@@ -92,8 +91,9 @@ export const ger001: Guion = {
       ],
       telefono: "Buscá dónde apoyarlo frente a la silla, donde los dos lo vean y lo escuchen. Subí el volumen.",
     },
-    { tipo: "video", momento: "pantalla", titulo: "Mírenlo juntos", nota: "Pueden verlo las veces que quieran." },
-    { tipo: "pasos", momento: "pantalla", titulo: "Así se hace", pasos: consignasGer001 },
+    { tipo: "seguridad", momento: "vos" },
+    { tipo: "video", momento: "vos", titulo: "Miralo vos primero", nota: "Así sabés cómo se hace antes de llamar a tu familiar." },
+    { tipo: "pasos", momento: "vos", titulo: "Así se hace", nota: "Después se lo vas diciendo, paso a paso.", pasos: consignasGer001 },
     {
       tipo: "manosLibres",
       momento: "mesa",
@@ -299,7 +299,7 @@ export const ger009 = ejercicio({
       titulo: "Antes de este ejercicio",
       nota: "Este ejercicio no se hace a solas.",
       items: [
-        { icono: "apoyo", texto: "Alguien al lado todo el tiempo, listo para sostener." },
+        { icono: "apoyo", texto: "Vos al lado todo el tiempo, con las manos libres para sostener." },
         { icono: "pelota", texto: "No pisar la pelota ni hacerla rodar." },
         { icono: "silla", texto: "Nunca una silla con ruedas como soporte." },
         { icono: "rechazo", texto: "Si el material se mueve, paren." },

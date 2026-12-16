@@ -34,6 +34,12 @@ export function Antes({ e }: { e: De<"antes"> }) {
           </li>
         ))}
       </ul>
+      {e.consejo && (
+        <p className={`m-0 mt-3 flex items-center gap-3 leading-snug text-tinta ${t.cuerpo}`}>
+          <Icono nombre={e.consejo.icono} className="w-8 h-8 shrink-0 text-tinta" relleno={tema.relleno} />
+          {e.consejo.texto}
+        </p>
+      )}
       <p className={`m-0 mt-4 flex items-start gap-3 rounded-[18px] bg-seccion-fria px-4 py-3.5 leading-snug text-tinta ${t.cuerpo}`}>
         <span className="shrink-0 w-10 h-10 rounded-full bg-white flex items-center justify-center text-verde-profundo">
           <DibujoMomento m="mesa" className="w-6 h-6" />

@@ -50,7 +50,7 @@ function receta(r: Receta): Guion {
               texto: r.mision.texto,
               veces: r.mision.veces,
               icono: r.marcaElegida ? undefined : r.icono,
-              nota: r.mision.veces > 1 ? "Marcá cada vez que lo hagan. Podés volver a marcar cualquier día de esta semana." : "Marcalo cuando lo hagan, hoy o cualquier día de esta semana.",
+              nota: "Podés marcar hoy o cualquier día de esta semana.",
             } as Escena,
           ]
         : []),

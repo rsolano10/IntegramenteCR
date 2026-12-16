@@ -208,7 +208,7 @@ export type Escena = Base &
     // Solo vos, antes de llamar a la persona: qué tener (sin marcar nada) y
     // dónde dejar el teléfono.
     // `aMano`: los items son cosas para tener a mano (van al tablero).
-    | { tipo: "antes"; titulo: string; items: Item[]; telefono: string; aMano?: boolean }
+    | { tipo: "antes"; titulo: string; items: Item[]; telefono: string; aMano?: boolean; consejo?: Item }
     // Manos libres: el teléfono cuenta en voz alta y marca el ritmo; cada
     // repetición tiene sus fases («Estirá», «Bajá despacio»).
     | {
