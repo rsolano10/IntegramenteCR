@@ -28,7 +28,7 @@ export const REPOSO: Record<Joint, [number, number]> = {
   leftAnkle: [-0.3, 3.0],
 };
 
-export function poseDe(cambios: Partial<Record<Joint, [number, number]>> = {}, opciones: { aspect?: number; t?: number; sin?: Joint[] } = {}): PoseFrame {
+export function poseDe(cambios: Partial<Record<Joint, [number, number]>> = {}, opciones: { aspect?: number; t?: number; sin?: Joint[]; mundo?: Partial<Record<Joint, [number, number, number]>> } = {}): PoseFrame {
   const aspect = opciones.aspect ?? 1;
   const joints: PoseFrame["joints"] = {};
   const confidence: PoseFrame["confidence"] = {};
@@ -50,7 +50,15 @@ export function poseDe(cambios: Partial<Record<Joint, [number, number]>> = {}, o
     joints[j] = { x: CUELLO.x + (dx * ANCHO) / aspect, y: CUELLO.y + dy * ANCHO };
     confidence[j] = 0.95;
   }
-  return { joints, confidence, aspect, timestamp: opciones.t ?? 0 };
+  if (!opciones.mundo) return { joints, confidence, aspect, timestamp: opciones.t ?? 0 };
+  // Puntos 3D: los mismos desplazamientos en metros (un ancho de hombros =
+  // 0,4 m), en el plano de la cámara, salvo los que se den aparte.
+  const mundo: PoseFrame["mundo"] = {};
+  for (const [j, [dx, dy]] of Object.entries(todo) as [Joint, [number, number]][]) {
+    const m = opciones.mundo[j];
+    mundo[j] = m ? { x: m[0] * 0.4, y: m[1] * 0.4, z: m[2] * 0.4 } : { x: dx * 0.4, y: dy * 0.4, z: 0 };
+  }
+  return { joints, confidence, aspect, timestamp: opciones.t ?? 0, mundo };
 }
 
 // Ayudantes para armar las poses de cada movimiento.

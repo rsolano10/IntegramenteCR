@@ -3,12 +3,14 @@ import { createPortal } from "react-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { crearAzar, nuevaSemilla } from "../../../lib/actividades/azar";
 import { ClaraAudio, clavesDeNivel, desbloquearAudio } from "../../../lib/movimiento/claraAudio";
-import { tipoDispositivo } from "../../../lib/movimiento/pose/mediapipe";
-import { guardarBaseline, guardarSesion, recordDe, useBaselineMovimiento, useSesionesMovimiento, type AjustesSesion, type AptaParaCasa, type SesionParaGuardar } from "../../../lib/movimiento/sesiones";
+import { GrabadorPose } from "../../../lib/movimiento/grabacion";
+import { modeloConsultorio, tipoDispositivo } from "../../../lib/movimiento/pose/mediapipe";
+import { GRUPOS_EVITAR, gruposDe, guardarBaseline, guardarSesion, movimientosDeGrupos, recordDe, subirGrabacion, useBaselineMovimiento, useSesionesMovimiento, type AjustesSesion, type AptaParaCasa, type SesionParaGuardar } from "../../../lib/movimiento/sesiones";
 import type { KneeLift } from "../../../lib/movimiento/simon/detector";
-import { crearJuego, textoFrase, type JuegoSimon, type SimonRoundInfo } from "../../../lib/movimiento/simon/juego";
+import { crearJuego, textoFrase, type EstadoSimon, type JuegoSimon, type SimonRoundInfo } from "../../../lib/movimiento/simon/juego";
 import { ruleta } from "../../../lib/movimiento/simon/movimientos";
-import { RONDAS } from "../../../lib/movimiento/simon/reglas";
+import { RITMO_ETIQUETA, RITMOS, RONDAS } from "../../../lib/movimiento/simon/reglas";
+import { leerMusica } from "../../../lib/movimiento/sonidos";
 import { plataforma } from "../../../lib/plataforma";
 import { CalibrarRodillas } from "./CalibrarRodillas";
 import { Depuracion, type FilaBitacora } from "./Depuracion";
@@ -34,20 +36,26 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
   const { data: sesiones } = useSesionesMovimiento(patientId ?? undefined);
   const { data: baseline } = useBaselineMovimiento(patientId ?? undefined);
   const [paso, setPaso] = useState<Paso>("ajustes");
-  const [ajustes, setAjustes] = useState<AjustesSesion>({ nivel: 1, rondas: RONDAS.consultorio.porDefecto, trampas: true, subirSolo: true, puntos: true });
+  const [ajustes, setAjustes] = useState<AjustesSesion>(() => ({ nivel: 1, rondas: RONDAS.consultorio.porDefecto, trampas: true, subirSolo: true, puntos: true, ritmo: "normal", musica: leerMusica(), secuencias: false, grabar: false, evitar: [] }));
+  const evitarCargado = useRef(false);
   const [rodillas, setRodillas] = useState<KneeLift | null>(null);
   const [baselineId, setBaselineId] = useState<string | null>(null);
   const [recalibrar, setRecalibrar] = useState(false);
-  const [fin, setFin] = useState<{ rondas: SimonRoundInfo[]; puntos: number | null; nivelFinal: number; seguimiento: { valido: number | null; pausas: number }; id: string; inicio: string; fin: string; telemetria: Record<string, unknown> } | null>(null);
+  const [fin, setFin] = useState<FinSesion | null>(null);
   const clara = useRef(new ClaraAudio()).current;
   const dispositivo = useMemo(() => tipoDispositivo(), []);
-  const camara = useCamaraPose({ activa: paso === "calibrar" || paso === "colocar" || paso === "juego", modeloInicial: "full" });
+  // Web en una compu: heavy (baja solo a full o lite si el equipo no da).
+  const camara = useCamaraPose({ activa: paso === "calibrar" || paso === "colocar" || paso === "juego", modeloInicial: plataforma === "web" ? modeloConsultorio(dispositivo) : "full" });
 
-  // La última calibración del paciente, si hay.
+  // La última calibración del paciente, si hay (rodillas y movimientos a evitar).
   useEffect(() => {
     if (baseline && !rodillas) {
       setRodillas(baseline.valores.kneeLift ?? null);
       setBaselineId(baseline.id);
+    }
+    if (baseline && !evitarCargado.current) {
+      evitarCargado.current = true;
+      setAjustes((a) => ({ ...a, evitar: baseline.valores.evitar ?? [] }));
     }
   }, [baseline, rodillas]);
 
@@ -62,6 +70,18 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
 
   async function comenzar() {
     await desbloquearAudio();
+    // Si cambiaron los movimientos a evitar, queda una versión nueva de la
+    // calibración (con las mismas rodillas): así también vale para casa.
+    const antes = [...(baseline?.valores.evitar ?? [])].sort().join();
+    const ahora = [...(ajustes.evitar ?? [])].sort().join();
+    if (patientId && antes !== ahora) {
+      guardarBaseline(patientId, rodillas, baseline?.valores.anchoHombros ?? null, baseline?.ajustado_a_mano ?? false, ajustes.evitar ?? [])
+        .then((id) => {
+          setBaselineId(id);
+          qc.invalidateQueries({ queryKey: ["baseline-movimiento", patientId] });
+        })
+        .catch(() => {});
+    }
     void clara.precargar(clavesDeNivel([...new Set([...ruleta(1), ...ruleta(2), ...ruleta(3)])], "consultorio"));
     setPaso(patientId && !baseline ? "calibrar" : "seguridad");
   }
@@ -69,7 +89,7 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
   async function guardarCalibracion(k: KneeLift, ancho: number | null, aMano: boolean) {
     setRodillas(k);
     if (patientId) {
-      const id = await guardarBaseline(patientId, k, ancho, aMano);
+      const id = await guardarBaseline(patientId, k, ancho, aMano, ajustes.evitar ?? []);
       setBaselineId(id);
       qc.invalidateQueries({ queryKey: ["baseline-movimiento", patientId] });
     }
@@ -126,7 +146,7 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
           <>
             <VideoEspejo videoRef={camara.videoRef} />
             <SelectorCamara camaras={camara.camaras} camaraId={camara.camaraId} onCambiar={camara.cambiarCamara} className="absolute left-[max(16px,env(safe-area-inset-left))] top-[max(16px,env(safe-area-inset-top))] z-20" />
-            <Colocacion variante="consultorio" estado={camara.estado} luz={camara.luz} poseRef={camara.poseRef} onVolver={() => setPaso("ajustes")} onEmpezar={() => setPaso("juego")} />
+            <Colocacion variante="consultorio" estado={camara.estado} luz={camara.luz} contraluz={camara.contraluz} poseRef={camara.poseRef} onVolver={() => setPaso("ajustes")} onEmpezar={() => setPaso("juego")} />
           </>
         );
       case "juego":
@@ -163,7 +183,19 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
                 setFin(f);
                 camara.detener();
                 setPaso("resumen");
-                if (patientId) void guardarSesion(sesion).then(() => qc.invalidateQueries({ queryKey: ["sesiones-movimiento", patientId] })).catch(() => {});
+                if (patientId)
+                  void guardarSesion(sesion)
+                    .then(async (r) => {
+                      // Los puntos del cuerpo, después de la sesión (la ruta lleva su id).
+                      if (r === "guardada" && f.grabacion) {
+                        const ruta = await subirGrabacion(patientId, f.id, f.grabacion.blob, f.grabacion.gzip);
+                        const telemetria = { ...f.telemetria, grabacion: ruta };
+                        setFin((x) => (x ? { ...x, telemetria } : x));
+                        await guardarSesion({ ...sesion, telemetria });
+                      }
+                      qc.invalidateQueries({ queryKey: ["sesiones-movimiento", patientId] });
+                    })
+                    .catch(() => {});
               }}
             />
             {recalibrar && (
@@ -223,6 +255,8 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
   );
 }
 
+type FinSesion = { rondas: SimonRoundInfo[]; puntos: number | null; nivelFinal: number; seguimiento: { valido: number | null; pausas: number }; id: string; inicio: string; fin: string; telemetria: Record<string, unknown>; grabacion?: { blob: Blob; gzip: boolean } };
+
 function Centro({ children }: { children: ReactNode }) {
   return <div className="absolute inset-0 overflow-auto bg-fondo-papel p-4 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] flex items-start sm:items-center justify-center">{children}</div>;
 }
@@ -275,13 +309,50 @@ function Ajustes({
           ["trampas", "Con trampas"],
           ["subirSolo", "Subir de nivel solo (4 aciertos seguidos)"],
           ["puntos", "Mostrar puntos"],
+          ["secuencias", "A veces, dos movimientos seguidos («Seguí la secuencia»)"],
+          ["musica", "Música de fondo"],
         ] as const
       ).map(([k, t]) => (
         <label key={k} className={`${fila} cursor-pointer`}>
           {t}
-          <input type="checkbox" checked={ajustes[k]} onChange={(e) => onCambiar({ ...ajustes, [k]: e.target.checked })} className="h-6 w-6 accent-[#3f6a70]" />
+          <input type="checkbox" checked={!!ajustes[k]} onChange={(e) => onCambiar({ ...ajustes, [k]: e.target.checked })} className="h-6 w-6 accent-[#3f6a70]" />
         </label>
       ))}
+      <div className="grid gap-2">
+        <span className="text-[15px] font-semibold">Ritmo</span>
+        <div className="grid grid-cols-3 gap-2">
+          {RITMOS.map((r) => (
+            <button key={r} type="button" aria-pressed={(ajustes.ritmo ?? "normal") === r} onClick={() => onCambiar({ ...ajustes, ritmo: r })} className={`min-h-12 rounded-xl border-2 text-[16px] font-semibold cursor-pointer ${(ajustes.ritmo ?? "normal") === r ? "border-verde-profundo bg-[#e7f0f0] text-verde-profundo" : "border-borde bg-white"}`}>
+              {RITMO_ETIQUETA[r]}
+            </button>
+          ))}
+        </div>
+      </div>
+      {conPaciente && (
+        <fieldset className="m-0 grid gap-2 rounded-xl border border-borde bg-white p-3">
+          <legend className="px-1 text-[15px] font-semibold">Movimientos a evitar con esta persona</legend>
+          <p className="m-0 text-[13px] text-tinta-suave">También valen para casa. La ruleta no los muestra.</p>
+          {GRUPOS_EVITAR.map((g) => {
+            const marcados = gruposDe(ajustes.evitar);
+            const si = marcados.includes(g.id);
+            return (
+              <label key={g.id} className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px]">
+                <input type="checkbox" checked={si} onChange={(e) => onCambiar({ ...ajustes, evitar: movimientosDeGrupos(e.target.checked ? [...marcados, g.id] : marcados.filter((x) => x !== g.id)) })} className="h-5 w-5 accent-[#3f6a70]" />
+                {g.etiqueta}
+              </label>
+            );
+          })}
+        </fieldset>
+      )}
+      {conPaciente && (
+        <label className={`${fila} cursor-pointer`}>
+          <span className="grid">
+            Guardar los puntos del cuerpo para ajustar la detección
+            <span className="text-[13px] font-normal text-tinta-suave">Solo posiciones de articulaciones, nunca video. Para revisar con el script de repetición.</span>
+          </span>
+          <input type="checkbox" checked={!!ajustes.grabar} onChange={(e) => onCambiar({ ...ajustes, grabar: e.target.checked })} className="h-6 w-6 shrink-0 accent-[#3f6a70]" />
+        </label>
+      )}
       {conPaciente && (
         <p className="m-0 text-[15px] text-tinta-suave">
           Calibración de rodillas: {calibracion ? `derecha ${calibracion.right ?? "-"}, izquierda ${calibracion.left ?? "-"}` : "todavía no hay (se hace antes de empezar)"}
@@ -321,17 +392,53 @@ function JuegoConsultorio({
   camara: ReturnType<typeof useCamaraPose>;
   recalibrando: boolean;
   onRecalibrar: () => void;
-  onFin: (f: { rondas: SimonRoundInfo[]; puntos: number | null; nivelFinal: number; seguimiento: { valido: number | null; pausas: number }; id: string; inicio: string; fin: string; telemetria: Record<string, unknown> }) => void;
+  onFin: (f: FinSesion) => void;
 }) {
   const juego: JuegoSimon = useMemo(
-    () => crearJuego({ modo: "consultorio", nivel: ajustes.nivel, rondas: ajustes.rondas, trampas: ajustes.trampas, subirSolo: ajustes.subirSolo, correccionDeLado: true, mostrarPuntos: ajustes.puntos, kneeLift: rodillas, mejorAnterior }, crearAzar(nuevaSemilla())),
+    () =>
+      crearJuego(
+        {
+          modo: "consultorio",
+          nivel: ajustes.nivel,
+          rondas: ajustes.rondas,
+          trampas: ajustes.trampas,
+          subirSolo: ajustes.subirSolo,
+          correccionDeLado: true,
+          mostrarPuntos: ajustes.puntos,
+          kneeLift: rodillas,
+          mejorAnterior,
+          ritmo: ajustes.ritmo,
+          secuencias: ajustes.secuencias,
+          evitar: ajustes.evitar,
+          introCorta: mejorAnterior > 0,
+        },
+        crearAzar(nuevaSemilla()),
+      ),
     // Se fija al empezar la sesión.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
   const inicio = useRef(new Date().toISOString());
   const id = useRef(typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
-  const { estado, medidas, seguimientoValido } = useBucleSimon({ juego, poseRef: camara.poseRef, clara, activo: true });
+  // Puntos del cuerpo (si el profesional lo activó): la pose y los momentos del juego.
+  const grabador = useRef(ajustes.grabar ? new GrabadorPose({ modo: "consultorio", modelo: camara.modelo, kneeLift: rodillas }) : null);
+  const previo = useRef<EstadoSimon | null>(null);
+  const alCuadro = (pose: Parameters<GrabadorPose["cuadro"]>[0], e: EstadoSimon, t: number) => {
+    const g = grabador.current;
+    if (!g) return;
+    g.cuadro(pose, t);
+    const a = previo.current;
+    previo.current = e;
+    const ronda = e.ronda + 1;
+    if (e.fase === "orden" && a?.fase !== "orden" && a?.fase !== "pausaSeguimiento" && e.movimiento)
+      g.evento({ tipo: "orden", ronda, nivel: e.nivel, move: e.secuencia?.[0] ?? e.movimiento, simon: e.esSimon, ...(e.secuencia ? { secuencia: e.secuencia } : {}), kneeNeutral: { ...juego.detector.kneeNeutral }, leanNeutral: juego.detector.leanNeutral }, t);
+    if (e.escuchando && !a?.escuchando) g.evento({ tipo: "escuchando", ronda }, t);
+    if (e.fase === "resultado" && a?.fase !== "resultado") {
+      const ultimo = juego.resultados().at(-1);
+      if (ultimo) g.evento({ tipo: "resultado", ronda: ultimo.round, outcome: ultimo.outcome, did: ultimo.did }, t);
+    }
+  };
+  const { estado, medidas, seguimientoValido } = useBucleSimon({ juego, poseRef: camara.poseRef, clara, activo: true, musica: !!ajustes.musica, alCuadro });
   const enviado = useRef(false);
   const [depurar] = useState(() => new URLSearchParams(window.location.search).get("depurar") === "pose");
   const [bitacora, setBitacora] = useState<FilaBitacora[]>([]);
@@ -359,12 +466,14 @@ function JuegoConsultorio({
     if (r.length !== bitacora.length) setBitacora((b) => r.map((x, i) => ({ ronda: x.round, nivel: x.level, simon: x.simon, move: x.move, outcome: x.outcome, did: x.did, reaction: x.reaction, observado: b[i]?.observado })));
   }, [estado, depurar, juego, bitacora.length]);
 
-  function cerrarSesion() {
+  async function cerrarSesion() {
     if (enviado.current) return;
     enviado.current = true;
     clara.detener();
     const s = juego.estadisticas();
+    const grabacion = grabador.current ? await grabador.current.archivo().catch(() => undefined) : undefined;
     onFin({
+      grabacion,
       id: id.current,
       inicio: inicio.current,
       fin: new Date().toISOString(),
@@ -380,7 +489,7 @@ function JuegoConsultorio({
   const terminado = estado?.fase === "terminado";
   useEffect(() => {
     if (!terminado) return;
-    const t = window.setTimeout(() => cerrarSesion(), 6000);
+    const t = window.setTimeout(() => void cerrarSesion(), 6000);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [terminado]);
@@ -391,10 +500,10 @@ function JuegoConsultorio({
       e={estado}
       modo="consultorio"
       videoRef={camara.videoRef}
-      poseRef={camara.poseRef}
+      poseRef={camara.poseVistaRef}
       onParar={() => {
         juego.terminar(ahoraSeg());
-        cerrarSesion();
+        void cerrarSesion();
       }}
       onPasar={() => juego.pasar(ahoraSeg())}
       cierre={
@@ -402,8 +511,8 @@ function JuegoConsultorio({
           {estado.nuevoRecord && <p className="m-0 rounded-full bg-mostaza-vital px-4 py-1.5 text-[18px] font-extrabold">¡Nuevo récord!</p>}
           <p className="m-0 font-serif text-[34px] leading-tight text-verde-profundo">¡Terminamos!</p>
           {estado.marcador && <p className="m-0 text-[40px] font-extrabold tabular-nums">{estado.marcador.puntos} puntos</p>}
-          <p className="m-0 text-[17px] text-tinta-suave">{textoFrase(estado.vozPendiente?.clave ?? "end-great")}</p>
-          <button type="button" onClick={cerrarSesion} className="min-h-14 w-full rounded-full border-0 bg-verde-profundo px-6 text-[18px] font-bold text-white cursor-pointer">
+          <p className="m-0 text-[17px] text-tinta-suave">{textoFrase(estado.fraseFinal ?? "end-great")}</p>
+          <button type="button" onClick={() => void cerrarSesion()} className="min-h-14 w-full rounded-full border-0 bg-verde-profundo px-6 text-[18px] font-bold text-white cursor-pointer">
             Ver el resumen
           </button>
         </div>

@@ -227,6 +227,29 @@ export function articulaciones(m: SimonMove): Joint[] {
   }
 }
 
+// Para el anillo que se llena al sostener: lo que se mueve y, en los de
+// tocar, adónde va la mano (el hombro o la rodilla del otro lado).
+export function destinos(m: SimonMove): Joint[] {
+  switch (m) {
+    case "rightHandLeftShoulder":
+      return ["leftShoulder"];
+    case "leftHandRightShoulder":
+      return ["rightShoulder"];
+    case "hug":
+      return ["leftShoulder", "rightShoulder"];
+    case "rightHandLeftKnee":
+      return ["leftKnee"];
+    case "leftHandRightKnee":
+      return ["rightKnee"];
+    default:
+      return [];
+  }
+}
+export const mueve = (m: SimonMove): Joint[] => {
+  const d = new Set(destinos(m));
+  return articulaciones(m).filter((j) => !d.has(j));
+};
+
 // Movimientos de la ruleta en cada nivel (mismo orden que el Swift).
 export function ruleta(nivel: number): SimonMove[] {
   switch (nivel) {

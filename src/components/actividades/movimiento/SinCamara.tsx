@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { crearAzar, nuevaSemilla } from "../../../lib/actividades/azar";
 import type { ClaraAudio } from "../../../lib/movimiento/claraAudio";
-import { crearJuego, textoFrase, type NivelNum } from "../../../lib/movimiento/simon/juego";
+import { crearJuego, textoFrase, type NivelNum, type Ritmo } from "../../../lib/movimiento/simon/juego";
+import type { SimonMove } from "../../../lib/movimiento/simon/movimientos";
 import { EscenarioSimon } from "./EscenarioSimon";
 import { ahoraSeg, useBucleSimon } from "./useBucleSimon";
 
@@ -10,23 +11,31 @@ import { ahoraSeg, useBucleSimon } from "./useBucleSimon";
 // pistas ni reloj. El cierre y el registro son los de siempre.
 export function SinCamara({
   config,
+  opciones,
   clara,
   onParar,
   onTerminado,
   cierre,
 }: {
   config: { nivel: NivelNum; rondas: number; trampas: boolean; correccionDeLado: boolean };
+  opciones: { ritmo: Ritmo; musica: boolean; evitar: SimonMove[]; introCorta: boolean };
   clara: ClaraAudio;
   onParar: (rondasJugadas: number) => void;
   onTerminado: (rondasJugadas: number) => void;
   cierre: (alSeguir: () => void, frase: string) => ReactNode;
 }) {
   const juego = useMemo(
-    () => crearJuego({ modo: "casa", nivel: config.nivel, rondas: config.rondas, trampas: config.trampas, correccionDeLado: config.correccionDeLado, subirSolo: false, mostrarPuntos: false, sinCamara: true }, crearAzar(nuevaSemilla())),
-    [config.nivel, config.rondas, config.trampas, config.correccionDeLado],
+    () =>
+      crearJuego(
+        { modo: "casa", nivel: config.nivel, rondas: config.rondas, trampas: config.trampas, correccionDeLado: config.correccionDeLado, subirSolo: false, mostrarPuntos: false, sinCamara: true, ritmo: opciones.ritmo, evitar: opciones.evitar, introCorta: opciones.introCorta },
+        crearAzar(nuevaSemilla()),
+      ),
+    // La configuración se fija al empezar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
   );
   const [activo] = useState(true);
-  const { estado } = useBucleSimon({ juego, poseRef: null, clara, activo });
+  const { estado } = useBucleSimon({ juego, poseRef: null, clara, activo, musica: opciones.musica });
   if (!estado) return null;
   const jugadas = estado.ronda;
   return (

@@ -36,7 +36,9 @@ export const SIN_PERSONA: Evaluacion = { problema: "sinPersona", texto: "Sentate
 
 const visible = (p: PoseFrame, grupo: Joint[]) => grupo.some((j) => !!punto(p, j));
 
-export function evaluarEncuadre(pose: PoseFrame | null): Evaluacion {
+// Con `rodillas: false` no las pide (para jugar sin movimientos de rodillas
+// cuando la cámara no llega a verlas, por ejemplo apoyada en una mesa).
+export function evaluarEncuadre(pose: PoseFrame | null, opciones: { rodillas?: boolean } = {}): Evaluacion {
   if (!pose || !tieneTorsoSuperior(pose)) return SIN_PERSONA;
   const n = cuello(pose);
   if (!n) return SIN_PERSONA;
@@ -57,7 +59,7 @@ export function evaluarEncuadre(pose: PoseFrame | null): Evaluacion {
   // 3. Lo necesario para medir: hombros, cadera y, para Simón dice, rodillas y muñecas.
   if (!visible(pose, ["leftShoulder"]) || !visible(pose, ["rightShoulder"])) return { problema: "faltaHombros", texto: "Quedate así, ajustamos la cámara", textoProfesional: "No se ven los hombros: revisá la luz o que nada los tape." };
   if (!visible(pose, ["root", "leftHip", "rightHip"])) return { problema: "faltaCadera", texto: "Quedate así, ajustamos la cámara", textoProfesional: "No se ve la cadera: bajá un poco la cámara o inclinala hacia abajo." };
-  if (!visible(pose, ["leftKnee"]) || !visible(pose, ["rightKnee"])) return { problema: "faltaRodillas", texto: "Necesito ver las rodillas", textoProfesional: "No se ven las rodillas: inclinala un poco hacia abajo o alejá la silla." };
+  if (opciones.rodillas !== false && (!visible(pose, ["leftKnee"]) || !visible(pose, ["rightKnee"]))) return { problema: "faltaRodillas", texto: "Necesito ver las rodillas", textoProfesional: "No se ven las rodillas: inclinala un poco hacia abajo o alejá la silla." };
   if (!visible(pose, ["leftWrist"]) || !visible(pose, ["rightWrist"])) return { problema: "faltaMunecas", texto: "Necesito ver las dos manos", textoProfesional: "No se ven las muñecas: que apoye las manos en los muslos, a la vista." };
 
   // 4. Espacio arriba para levantar los brazos: el hombro, al menos un tronco

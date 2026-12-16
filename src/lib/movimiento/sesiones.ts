@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../supabase";
 import type { KneeLift } from "./simon/detector";
 import type { SimonRoundInfo } from "./simon/juego";
+import { MOVIMIENTOS, type SimonMove } from "./simon/movimientos";
+import type { Ritmo } from "./simon/reglas";
 import { record } from "./simon/puntos";
 
 // Sesiones de movimiento del consultorio (sesiones_movimiento) y calibraciones
@@ -17,7 +19,26 @@ export interface AjustesSesion {
   trampas: boolean;
   subirSolo: boolean;
   puntos: boolean;
+  ritmo?: Ritmo;
+  musica?: boolean;
+  secuencias?: boolean;
+  // Guardar los puntos del cuerpo (nunca video) para ajustar la detección.
+  grabar?: boolean;
+  // Movimientos que esta persona no hace (también valen para casa).
+  evitar?: SimonMove[];
 }
+
+// Grupos de movimientos a evitar, como los piensa la clínica.
+export const GRUPOS_EVITAR: { id: string; etiqueta: string; movimientos: SimonMove[] }[] = [
+  { id: "hombroAlto", etiqueta: "Brazos por encima de la cabeza", movimientos: ["rightArmUp", "leftArmUp", "bothArmsUp", "handsOnHead", "clapAbove", "bigHeart", "rightArmLeftKnee", "leftArmRightKnee", "rightUpLeftOut", "leftUpRightOut"] },
+  { id: "brazosCostado", etiqueta: "Brazos abiertos al costado", movimientos: ["armsOut", "rightArmOut", "leftArmOut", "rightUpLeftOut", "leftUpRightOut"] },
+  { id: "rodillas", etiqueta: "Levantar las rodillas", movimientos: ["rightKneeUp", "leftKneeUp", "rightArmLeftKnee", "leftArmRightKnee"] },
+  { id: "inclinar", etiqueta: "Inclinar el tronco", movimientos: ["leanRight", "leanLeft"] },
+  { id: "cruzar", etiqueta: "Cruzar el cuerpo (hombro o rodilla del otro lado)", movimientos: ["rightHandLeftShoulder", "leftHandRightShoulder", "hug", "rightHandLeftKnee", "leftHandRightKnee"] },
+];
+export const movimientosDeGrupos = (ids: string[]): SimonMove[] => [...new Set(GRUPOS_EVITAR.filter((g) => ids.includes(g.id)).flatMap((g) => g.movimientos))];
+export const gruposDe = (evitar: SimonMove[] | undefined): string[] => GRUPOS_EVITAR.filter((g) => g.movimientos.every((m) => evitar?.includes(m))).map((g) => g.id);
+const esMovimiento = (x: unknown): x is SimonMove => typeof x === "string" && (MOVIMIENTOS as readonly string[]).includes(x);
 
 export interface SesionMovimiento {
   id: string;
@@ -42,7 +63,7 @@ export interface SesionMovimiento {
 export interface Baseline {
   id: string;
   version: number;
-  valores: { kneeLift?: KneeLift; anchoHombros?: number | null };
+  valores: { kneeLift?: KneeLift; anchoHombros?: number | null; evitar?: SimonMove[] };
   ajustado_a_mano: boolean;
   created_at: string;
 }
@@ -86,17 +107,33 @@ export function usePuedeDirigirMovimiento(patientId?: string | null) {
 // El récord del paciente: el máximo de puntos de sus sesiones con puntos.
 export const recordDe = (sesiones: SesionMovimiento[] | undefined) => record(sesiones ?? []);
 
-export async function guardarBaseline(patientId: string, kneeLift: KneeLift, anchoHombros: number | null, ajustadoAMano: boolean): Promise<string> {
-  const { data, error } = await supabase.rpc("guardar_baseline_movimiento", { p_patient: patientId, p_valores: { kneeLift, anchoHombros }, p_ajustado: ajustadoAMano });
+// Una versión nueva de la calibración (rodillas y movimientos a evitar).
+export async function guardarBaseline(patientId: string, kneeLift: KneeLift | null, anchoHombros: number | null, ajustadoAMano: boolean, evitar: SimonMove[] = []): Promise<string> {
+  const { data, error } = await supabase.rpc("guardar_baseline_movimiento", { p_patient: patientId, p_valores: { kneeLift, anchoHombros, evitar }, p_ajustado: ajustadoAMano });
   if (error) throw error;
   return data as string;
 }
 
-// Lo que lee el modo casa: solo la meta de rodillas de la última calibración.
-export async function rodillasDeCasa(patientId: string): Promise<KneeLift | null> {
-  const { data, error } = await supabase.rpc("baseline_rodillas", { p_patient: patientId });
-  if (error || !data || typeof data !== "object") return null;
-  return data as KneeLift;
+// Lo que lee el modo casa: la meta de rodillas y los movimientos a evitar de
+// la última calibración del consultorio.
+export async function movimientoParaCasa(patientId: string): Promise<{ kneeLift: KneeLift | null; evitar: SimonMove[] }> {
+  const { data, error } = await supabase.rpc("movimiento_para_casa", { p_patient: patientId });
+  if (error || !data || typeof data !== "object") return { kneeLift: null, evitar: [] };
+  const d = data as { kneeLift?: KneeLift | null; evitar?: unknown };
+  return { kneeLift: d.kneeLift && typeof d.kneeLift === "object" ? d.kneeLift : null, evitar: Array.isArray(d.evitar) ? d.evitar.filter(esMovimiento) : [] };
+}
+
+// ─── Grabaciones de puntos del cuerpo (consultorio) ───
+const BUCKET = "movimiento-grabaciones";
+export async function subirGrabacion(patientId: string, sesionId: string, blob: Blob, gzip: boolean): Promise<string> {
+  const ruta = `${patientId}/${sesionId}.${gzip ? "json.gz" : "json"}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(ruta, blob, { contentType: gzip ? "application/gzip" : "application/json", upsert: true });
+  if (error) throw error;
+  return ruta;
+}
+export async function enlaceGrabacion(ruta: string): Promise<string | null> {
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(ruta, 600, { download: true });
+  return error ? null : data.signedUrl;
 }
 
 // ─── Guardado con cola sin red ───

@@ -4,11 +4,14 @@ import { confiable, type PoseFrame, type Side } from "../../../lib/movimiento/po
 import type { KneeLift } from "../../../lib/movimiento/simon/detector";
 import { leerEnVoz } from "../../../lib/voz";
 
-// Calibración de rodillas en el consultorio (port de la parte KneeLift de
-// CalibrationWizard). Reposo sentado; después, cada rodilla dos veces, lo
-// más alto que sea cómodo. Las consignas se leen con la voz del dispositivo
-// (no hay audios de Clara para la calibración). El profesional puede
-// saltarla, repetirla o ajustar el valor a mano.
+// Calibración de rodillas (port de la parte KneeLift de CalibrationWizard).
+// Reposo sentado; después, cada rodilla lo más alto que sea cómodo. Las
+// consignas se leen con la voz del dispositivo (no hay audios de Clara para
+// la calibración).
+//   - Consultorio: dos intentos por lado; el profesional puede saltarla,
+//     repetirla o ajustar el valor a mano.
+//   - Casa (una vez por dispositivo, si la clínica no calibró): un intento
+//     por lado, sin números, y se usa sola al terminar.
 
 type Etapa = { tipo: "reposo" } | { tipo: "cuenta"; lado: Side; intento: number } | { tipo: "registro"; lado: Side; intento: number } | { tipo: "resultado" };
 
@@ -19,7 +22,9 @@ export function CalibrarRodillas({
   anterior,
   onGuardar,
   onSaltar,
+  variante = "consultorio",
 }: {
+  variante?: "consultorio" | "casa";
   poseRef: React.RefObject<PoseFrame | null>;
   anterior?: KneeLift | null;
   onGuardar: (k: KneeLift, anchoHombros: number | null, aMano: boolean) => Promise<void> | void;
@@ -35,6 +40,11 @@ export function CalibrarRodillas({
   const medidores = useRef<Record<Side, MedidorRodilla>>({ right: new MedidorRodilla("right"), left: new MedidorRodilla("left") });
   const intentos = useRef<Record<Side, number[]>>({ right: [], left: [] });
   const ancho = useRef<number | null>(null);
+  const casa = variante === "casa";
+  const intentosPorLado = casa ? 1 : PASOS_CALIBRACION.intentos;
+  // Lo que usa el reloj de etapas sin reiniciarlo.
+  const fijos = useRef({ casa, intentosPorLado, onGuardar });
+  fijos.current = { casa, intentosPorLado, onGuardar };
 
   function decir(texto: string) {
     leerEnVoz(texto, () => {}, { soloDispositivo: true });
@@ -44,7 +54,7 @@ export function CalibrarRodillas({
   useEffect(() => {
     if (etapa.tipo === "resultado") return;
     const dur = etapa.tipo === "reposo" ? PASOS_CALIBRACION.reposoSeg : etapa.tipo === "cuenta" ? PASOS_CALIBRACION.cuentaSeg : PASOS_CALIBRACION.registroSeg;
-    if (etapa.tipo === "reposo") decir("Sentate derecho, con los pies apoyados, y quedate quieto un momento.");
+    if (etapa.tipo === "reposo") decir("Sentate con la espalda derecha y los pies apoyados, y no te muevas un momento.");
     if (etapa.tipo === "cuenta" && etapa.intento === 1) decir(`Levantá la rodilla ${ladoTexto(etapa.lado)} lo más alto que puedas, con calma.`);
     if (etapa.tipo === "cuenta") medidores.current[etapa.lado].fijarNeutral();
     const inicio = performance.now();
@@ -69,13 +79,15 @@ export function CalibrarRodillas({
         else {
           intentos.current[etapa.lado].push(medidores.current[etapa.lado].mejor);
           ancho.current = medidores.current.right.anchoHombros ?? medidores.current.left.anchoHombros;
-          if (etapa.intento < PASOS_CALIBRACION.intentos) setEtapa({ tipo: "cuenta", lado: etapa.lado, intento: etapa.intento + 1 });
+          if (etapa.intento < fijos.current.intentosPorLado) setEtapa({ tipo: "cuenta", lado: etapa.lado, intento: etapa.intento + 1 });
           else if (etapa.lado === "right") setEtapa({ tipo: "cuenta", lado: "left", intento: 1 });
           else {
             const k = resultadoRodillas(intentos.current);
             setValores({ right: k.right?.toFixed(2) ?? "", left: k.left?.toFixed(2) ?? "" });
             setEtapa({ tipo: "resultado" });
             decir("Listo. Gracias.");
+            // En casa se usa sola, sin mostrar números.
+            if (fijos.current.casa) void fijos.current.onGuardar(k, ancho.current, false);
           }
         }
         return;
@@ -110,25 +122,30 @@ export function CalibrarRodillas({
 
   const titulo =
     etapa.tipo === "reposo"
-      ? "Sentado derecho, quieto un momento"
+      ? "Espalda derecha, sin moverte un momento"
       : etapa.tipo === "cuenta"
-        ? `Rodilla ${ladoTexto(etapa.lado)}: preparate (${etapa.intento} de ${PASOS_CALIBRACION.intentos})`
+        ? casa
+          ? `Ahora la rodilla ${ladoTexto(etapa.lado)}: preparate`
+          : `Rodilla ${ladoTexto(etapa.lado)}: preparate (${etapa.intento} de ${PASOS_CALIBRACION.intentos})`
         : etapa.tipo === "registro"
           ? `Levantá la rodilla ${ladoTexto(etapa.lado)} lo más alto que puedas`
-          : "Calibración de rodillas";
+          : casa
+            ? "¡Listo!"
+            : "Calibración de rodillas";
 
   return (
     <div className="absolute inset-x-0 bottom-0 flex justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))]">
       <div className="grid w-full max-w-2xl gap-3 rounded-[24px] bg-fondo-papel/95 p-5 text-tinta shadow-elevada">
-        <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.16em] text-tinta-tenue">Calibración de rodillas</p>
+        <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.16em] text-tinta-tenue">{casa ? "Probemos las rodillas" : "Calibración de rodillas"}</p>
         <p className="m-0 text-[26px] font-bold leading-tight" aria-live="polite">{titulo}</p>
         {etapa.tipo !== "resultado" && (
           <div className="flex items-center gap-4 text-[17px]">
             <span className="text-[34px] font-extrabold tabular-nums text-verde-profundo">{restante}</span>
-            {etapa.tipo === "registro" && <span className="tabular-nums">Elevación: {actual.toFixed(2).replace(".", ",")} anchos de hombro</span>}
+            {etapa.tipo === "registro" && !casa && <span className="tabular-nums">Elevación: {actual.toFixed(2).replace(".", ",")} anchos de hombro</span>}
+            {etapa.tipo === "registro" && casa && <span className="text-[17px] text-tinta-suave">Hasta donde sea cómodo, sin forzar.</span>}
           </div>
         )}
-        {etapa.tipo === "resultado" && (
+        {etapa.tipo === "resultado" && !casa && (
           <div className="grid gap-3">
             <p className="m-0 text-[15px] text-tinta-suave">Máximo cómodo de cada rodilla, en anchos de hombro. El juego pide el 55 % (mínimo 0,08).{anterior ? ` Anterior: derecha ${anterior.right ?? "-"}, izquierda ${anterior.left ?? "-"}.` : ""}</p>
             <div className="grid grid-cols-2 gap-3">
@@ -154,7 +171,7 @@ export function CalibrarRodillas({
           <button type="button" onClick={onSaltar} className="min-h-12 rounded-full border-[1.5px] border-borde bg-white px-5 text-[16px] font-semibold cursor-pointer">
             Saltar
           </button>
-          {etapa.tipo === "resultado" && (
+          {etapa.tipo === "resultado" && !casa && (
             <>
               <button type="button" onClick={repetir} className="min-h-12 rounded-full border-[1.5px] border-borde bg-white px-5 text-[16px] font-semibold cursor-pointer">
                 Repetir

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
+import { puntoMarca } from "../../../lib/movimiento/pose/metricas";
 import { aPantalla, encajeCover } from "../../../lib/movimiento/pose/pantalla";
-import type { PoseFrame } from "../../../lib/movimiento/pose/tipos";
+import { anchoHombros, type Joint, type PoseFrame } from "../../../lib/movimiento/pose/tipos";
 import type { EstadoSimon } from "../../../lib/movimiento/simon/juego";
-import { ICONO, letraLado, type IconoMov } from "../../../lib/movimiento/simon/movimientos";
+import { destinos, ICONO, letraLado, mueve, type IconoMov } from "../../../lib/movimiento/simon/movimientos";
 
 // Piezas visuales de Simón dice: íconos propios de cada movimiento (sin
 // rostros), la ruleta, las marcas sobre el cuerpo y el confeti. Colores de
@@ -152,23 +153,34 @@ export function Ruleta({ e, diametro, centro }: { e: EstadoSimon; diametro: numb
   );
 }
 
-// Anillo pulsante sobre las articulaciones (port de JointMarks), 2,4 s,
-// siguiendo al cuerpo en vivo. Sin cruces.
-export function MarcasCuerpo({ e, poseRef, videoRef }: { e: EstadoSimon; poseRef: React.RefObject<PoseFrame | null>; videoRef: React.RefObject<HTMLVideoElement | null> }) {
+// Marcas sobre el cuerpo (port de JointMarks, mejorado):
+//   - Mientras se sostiene la orden, un anillo en la parte que se mueve (y en
+//     el destino, si es de tocar) que se va llenando. Aparece solo cuando ya
+//     se está haciendo bien: no adelanta qué lado es.
+//   - Al terminar (o con una pista), el anillo pulsante de 2,4 s y el hueso
+//     resaltado (antebrazo, muslo o tronco). Verde: salió o falta sumar.
+//     Mostaza: hay que ajustar. Sin cruces.
+// Se ancla donde decide el detector (la mano en la palma), con un tamaño
+// proporcional al ancho de hombros, y se dibuja con la pose de vista (casi
+// sin retraso). Lo que el modelo no ve en este cuadro no se marca.
+const HUESO: Partial<Record<Joint, Joint>> = { rightWrist: "rightElbow", leftWrist: "leftElbow", rightKnee: "rightHip", leftKnee: "leftHip", neck: "root", rightElbow: "rightShoulder", leftElbow: "leftShoulder" };
+
+export function MarcasCuerpo({ e, poseRef, videoRef, className = "" }: { e: EstadoSimon; poseRef: React.RefObject<PoseFrame | null>; videoRef: React.RefObject<HTMLVideoElement | null>; className?: string }) {
   const lienzo = useRef<HTMLCanvasElement>(null);
-  const marcas = useRef(e.marcas);
-  marcas.current = e.marcas;
+  const estado = useRef(e);
+  estado.current = e;
   useEffect(() => {
     let id = 0;
     const dibujar = () => {
       const c = lienzo.current;
       const v = videoRef.current;
       const p = poseRef.current;
-      const m = marcas.current;
+      const st = estado.current;
+      const m = st.marcas;
       if (c) {
         const rect = c.getBoundingClientRect();
         const dpr = Math.min(2, window.devicePixelRatio || 1);
-        if (c.width !== Math.round(rect.width * dpr)) {
+        if (c.width !== Math.round(rect.width * dpr) || c.height !== Math.round(rect.height * dpr)) {
           c.width = Math.round(rect.width * dpr);
           c.height = Math.round(rect.height * dpr);
         }
@@ -176,26 +188,78 @@ export function MarcasCuerpo({ e, poseRef, videoRef }: { e: EstadoSimon; poseRef
         if (ctx) {
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, rect.width, rect.height);
-          const t = m ? performance.now() / 1000 - m.desde : 99;
-          if (m && p && v && t < 2.4) {
+          const ancho = p ? anchoHombros(p) : null;
+          if (p && v && ancho) {
             const enc = encajeCover(v.videoWidth, v.videoHeight, rect.width, rect.height);
-            const fade = t < 1.8 ? 1 : Math.max(0, 1 - (t - 1.8) / 0.6);
-            const pulso = 1 + 0.15 * Math.sin(t * 9);
-            const color = m.tipo === "bien" ? VERDE : MOSTAZA;
-            const radio = Math.min(rect.width, rect.height) * 0.045 * pulso;
-            for (const j of m.joints) {
-              const pt = p.joints[j];
-              if (!pt) continue;
-              const P = aPantalla(pt, enc);
-              ctx.globalAlpha = 0.25 * fade;
-              ctx.fillStyle = color;
-              ctx.beginPath();
-              ctx.arc(P.x, P.y, radio, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.globalAlpha = fade;
-              ctx.strokeStyle = color;
-              ctx.lineWidth = Math.max(4, radio * 0.18);
-              ctx.stroke();
+            const radio = Math.max(26, Math.min(90, ancho * enc.alto * 0.3));
+            const sostenidas = new Set(p.held ?? []);
+            const en = (j: Joint) => {
+              if (sostenidas.has(j)) return null;
+              const pt = puntoMarca(j, p);
+              return pt ? aPantalla(pt, enc) : null;
+            };
+            const t = m ? performance.now() / 1000 - m.desde : 99;
+            if (m && t < 2.4) {
+              const fade = t < 1.8 ? 1 : Math.max(0, 1 - (t - 1.8) / 0.6);
+              const color = m.tipo === "bien" ? VERDE : MOSTAZA;
+              const r = radio * (1 + 0.15 * Math.sin(t * 9));
+              for (const j of m.joints) {
+                const P = en(j);
+                if (!P) continue;
+                const otro = HUESO[j];
+                const Q = otro ? en(otro) : null;
+                if (Q) {
+                  ctx.globalAlpha = 0.55 * fade;
+                  ctx.strokeStyle = color;
+                  ctx.lineCap = "round";
+                  ctx.lineWidth = radio * 0.4;
+                  ctx.beginPath();
+                  ctx.moveTo(Q.x, Q.y);
+                  ctx.lineTo(P.x, P.y);
+                  ctx.stroke();
+                }
+                ctx.globalAlpha = 0.25 * fade;
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(P.x, P.y, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = fade;
+                ctx.strokeStyle = color;
+                ctx.lineWidth = Math.max(4, r * 0.18);
+                ctx.stroke();
+              }
+            } else if (st.fase === "orden" && st.esSimon && st.movimiento && st.progresoSostener > 0) {
+              // Sosteniendo: el anillo se llena (arranca arriba, sentido horario).
+              const prog = st.progresoSostener;
+              const lw = Math.max(5, radio * 0.2);
+              for (const j of mueve(st.movimiento)) {
+                const P = en(j);
+                if (!P) continue;
+                ctx.globalAlpha = 0.35;
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = lw;
+                ctx.beginPath();
+                ctx.arc(P.x, P.y, radio, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+                ctx.strokeStyle = PROFUNDO;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.arc(P.x, P.y, radio, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
+                ctx.stroke();
+              }
+              for (const j of destinos(st.movimiento)) {
+                const P = en(j);
+                if (!P) continue;
+                ctx.globalAlpha = 0.8;
+                ctx.strokeStyle = VERDE;
+                ctx.lineWidth = Math.max(3, radio * 0.1);
+                ctx.setLineDash([radio * 0.25, radio * 0.18]);
+                ctx.beginPath();
+                ctx.arc(P.x, P.y, radio * 0.75, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+              }
             }
             ctx.globalAlpha = 1;
           }
@@ -206,7 +270,7 @@ export function MarcasCuerpo({ e, poseRef, videoRef }: { e: EstadoSimon; poseRef
     id = requestAnimationFrame(dibujar);
     return () => cancelAnimationFrame(id);
   }, [poseRef, videoRef]);
-  return <canvas ref={lienzo} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" />;
+  return <canvas ref={lienzo} className={`pointer-events-none absolute inset-0 h-full w-full ${className}`} aria-hidden="true" />;
 }
 
 // Confeti liviano desde los costados (2,2 s). Nunca con movimiento reducido.

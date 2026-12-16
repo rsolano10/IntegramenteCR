@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Colocador, factorCuadro, SENTADO, type Evaluacion } from "../../../lib/movimiento/pose/encuadre";
+import { Colocador, evaluarEncuadre, factorCuadro, SENTADO, type Evaluacion } from "../../../lib/movimiento/pose/encuadre";
 import { confiable, type PoseFrame } from "../../../lib/movimiento/pose/tipos";
 import { plataforma } from "../../../lib/plataforma";
 import { leerEnVoz } from "../../../lib/voz";
@@ -92,6 +92,7 @@ export function Colocacion({
   variante,
   estado,
   luz,
+  contraluz = false,
   poseRef,
   onEmpezar,
   onSinCamara,
@@ -103,8 +104,11 @@ export function Colocacion({
   variante: "casa" | "consultorio";
   estado: EstadoCamara;
   luz: number | null;
+  // Mucha luz detrás de la persona.
+  contraluz?: boolean;
   poseRef: React.RefObject<PoseFrame | null>;
-  onEmpezar: (empezoIgual: boolean, segundos: number) => void;
+  // sinRodillas: la cámara no las ve y se juega sin movimientos de rodillas.
+  onEmpezar: (empezoIgual: boolean, segundos: number, opciones?: { sinRodillas?: boolean }) => void;
   onSinCamara?: () => void;
   onVolver?: () => void;
   // Elegir otra cámara (si hay más de una).
@@ -116,6 +120,9 @@ export function Colocacion({
   const [listo, setListo] = useState(false);
   const [progreso, setProgreso] = useState(0);
   const [mostrarIgual, setMostrarIgual] = useState(false);
+  // Todo bien salvo las rodillas durante 5 s: se ofrece jugar sin ellas.
+  const [sinRodillas, setSinRodillas] = useState(false);
+  const rodillasDesde = useRef<number | null>(null);
   const [tam, setTam] = useState({ w: 1280, h: 720 });
   const caja = useRef<HTMLDivElement>(null);
   const inicio = useRef(performance.now());
@@ -136,8 +143,12 @@ export function Colocacion({
     const paso = () => {
       const now = performance.now();
       const p = poseRef.current;
-      const e = c.actualizar(p ? confiable(p) : null, now);
+      const pc = p ? confiable(p) : null;
+      const e = c.actualizar(pc, now);
       setEv(e);
+      if (e.problema === "faltaRodillas" && evaluarEncuadre(pc, { rodillas: false }).problema === "ok") rodillasDesde.current ??= now;
+      else rodillasDesde.current = null;
+      setSinRodillas(rodillasDesde.current !== null && now - rodillasDesde.current > 5000);
       setListo(c.listo(now));
       setProgreso(c.progresoListo(now));
       if (now - inicio.current > 20000) setMostrarIgual(true);
@@ -203,6 +214,8 @@ export function Colocacion({
           {!listo && progreso > 0 && <div className="h-2 overflow-hidden rounded-full bg-tinta/10"><div className="h-full bg-verde-profundo" style={{ width: `${progreso * 100}%` }} /></div>}
           {!casa && ev && !listo && <p className="m-0 text-[15px] text-tinta-suave">{ev.textoProfesional}</p>}
           {oscuro && <p className="m-0 rounded-xl bg-mostaza-vital/70 px-3 py-2 text-[16px] font-semibold">Hace falta un poco más de luz. Prendé una lámpara o abrí la cortina.</p>}
+          {!oscuro && contraluz && <p className="m-0 rounded-xl bg-mostaza-vital/70 px-3 py-2 text-[16px] font-semibold">Hay mucha luz detrás (una ventana). Girá la silla para que la luz quede de frente, o cerrá la cortina.</p>}
+          {sinRodillas && !listo && <p className="m-0 text-[16px] leading-snug text-tinta-suave">No llego a ver las rodillas. Podés inclinar el teléfono un poco hacia abajo, o jugar igual con los brazos y el tronco.</p>}
           {estado === "lenta" && !casa && <p className="m-0 rounded-xl bg-mostaza-vital/70 px-3 py-2 text-[16px] font-semibold">El equipo va lento para la cámara (menos de 10 cuadros por segundo): probá con otra compu o cerrá otras pestañas.</p>}
           {casa && (
             <ul className="m-0 grid list-disc gap-1 pl-5 text-[15px] leading-relaxed text-tinta-suave">
@@ -220,6 +233,11 @@ export function Colocacion({
             {casa && onSinCamara && (
               <button type="button" onClick={onSinCamara} className="min-h-14 rounded-full border-[1.5px] border-borde bg-white px-6 text-[17px] font-semibold cursor-pointer">
                 Jugar sin cámara
+              </button>
+            )}
+            {sinRodillas && !listo && (
+              <button type="button" onClick={() => onEmpezar(false, segundos(), { sinRodillas: true })} className="min-h-14 flex-1 rounded-full border-0 bg-verde-profundo px-6 text-[18px] font-bold text-white cursor-pointer">
+                Jugar sin las rodillas
               </button>
             )}
             <button

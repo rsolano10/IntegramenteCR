@@ -87,6 +87,11 @@ export function resumenSimon(rondas: SimonRoundInfo[], seguimiento?: { valido: n
   }
   const combo = porFamilia.find((g) => g.id === "Combinados");
   if (combo && combo.total >= 2 && combo.hechos / combo.total < 0.5) lectura.push("Los movimientos combinados (brazo y rodilla) costaron: practicar primero cada parte por separado.");
+  const secuencias = rondas.filter((r) => r.secuencia && r.outcome !== "skipped");
+  if (secuencias.length >= 2) {
+    const bien = secuencias.filter((r) => r.outcome === "ok").length;
+    if (bien / secuencias.length < 0.5) lectura.push(`Completó ${bien} de ${secuencias.length} secuencias de dos movimientos: la memoria de trabajo es un buen objetivo; probar con secuencias en nivel 1.`);
+  }
   if (seguimiento?.valido !== null && seguimiento?.valido !== undefined && seguimiento.valido < 0.85) {
     lectura.push(`El seguimiento fue válido el ${Math.round(seguimiento.valido * 100)} % del tiempo: tomar estos números con cautela (revisar luz, distancia y que se vean rodillas y manos).`);
   }
@@ -118,6 +123,12 @@ export type ResumenSimon = ReturnType<typeof resumenSimon>;
 // Cada error en palabras (port de SimonErrorReport.describe).
 export function describirError(r: SimonRoundInfo): string {
   const pedido = ETIQUETA[r.move] ?? r.move;
+  // «Seguí la secuencia»: dos movimientos en orden.
+  if (r.secuencia) {
+    const [a, b] = r.secuencia.map((m) => ETIQUETA[m] ?? m);
+    if (r.outcome === "almost") return `Secuencia «${a}» y después «${b}»: hizo el primero o lo empezó, pero no completó los dos`;
+    if (r.outcome === "timeout") return `Secuencia «${a}» y después «${b}»: no la hizo a tiempo`;
+  }
   switch (r.outcome) {
     case "side":
       return `Pidió «${pedido}» e hizo «${ETIQUETA[r.did as SimonMove] ?? "el otro lado"}»`;

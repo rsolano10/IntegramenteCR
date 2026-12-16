@@ -18,6 +18,12 @@ export interface TelemetriaCasa {
   paradaAntes: boolean;
   plataforma: "web" | "ios" | "android";
   dispositivo: TipoDispositivo;
+  // Cómo se jugó (preferencias, no desempeño).
+  ritmo?: string;
+  musica?: boolean;
+  familiar?: boolean;
+  sinRodillas?: boolean;
+  calibracionCasa?: boolean;
 }
 
 export const telemetriaInicial = (plataforma: TelemetriaCasa["plataforma"], dispositivo: TipoDispositivo): TelemetriaCasa => ({

@@ -141,5 +141,21 @@
  "next-1": "Vamos con otra. ¡Esta sale!",
  "next-2": "Tranquilo, seguimos con otra.",
  "nocam-ready": "Cuando lo hagás, tocá Listo.",
- "end-nocam": "¡Terminamos! Gracias por jugar conmigo."
+ "end-nocam": "¡Terminamos! Gracias por jugar conmigo.",
+ "intro-2": "¡Hola! Soy Clara. Jugamos a Simón dice. Mirá la ruleta: cuando pare, te digo qué hacer. Pero ojo: solo lo hacés si digo «Simón dice». Si no lo digo, no te movés.",
+ "level-1b": "Empezamos en el nivel uno, con calma y sin apuro.",
+ "rest-2": "Bajá los brazos y esperá la próxima.",
+ "next-3": "Sin apuro, seguimos con otra.",
+ "intro-familiar": "¡Hola! Soy Clara. Hoy hace de Simón alguien de tu familia. Escuchá bien: solo se hace si dice «Simón dice». Si no lo dice, no te movés.",
+ "sin-rodillas": "Hoy no veo bien tus rodillas, así que jugamos con los brazos y el tronco.",
+ "seq-intro": "Simón dice: dos movimientos, uno después del otro. Primero:",
+ "seq-despues": "Y después:",
+ "seq-ok": "¡Los dos, en orden! Muy bien.",
+ "final": "¡Gran final! El último movimiento de hoy.",
+ "casa-nuevos-2": "¡Qué bien te salen! Ahora vienen movimientos nuevos.",
+ "casa-nuevos-3": "¡Muy bien! Ahora vamos con movimientos combinados.",
+ "end-nuevos": "¡Terminamos! Hoy probaste movimientos nuevos. ¡Bien hecho!",
+ "end-atento": "¡Terminamos! Simón no te pudo engañar. ¡Qué atención!",
+ "end-corrigio": "¡Terminamos! Cuando algo no salía, lo corregiste. ¡Muy bien!",
+ "end-familiar": "¡Terminamos! Gracias por jugar en familia."
 }

@@ -2,15 +2,22 @@ import { JOINTS, type Joint, type PoseFrame, type Punto } from "./tipos";
 
 // Filtro One Euro por articulación y eje: suaviza el temblor de MediaPipe sin
 // agregar retraso cuando el movimiento es rápido (Casiez y otros, 2012).
-// Valores de partida; se ajustan con los datos de la validación (P3).
+// Las coordenadas van de 0 a 1: un brazo que sube se mueve a 1 o 2 unidades
+// por segundo. Con beta 4 el corte pasa de 1 Hz en reposo a 5 o 9 Hz al
+// moverse (antes, con 0,02, quedaba casi fijo en 1,2 Hz: unos 130 ms de
+// retraso en cada movimiento). Se ajustan con las grabaciones (P3).
 export const ONE_EURO = {
   // Corte mínimo (Hz): más bajo, más suave en reposo.
-  minCutoff: 1.2,
+  minCutoff: 1.0,
   // Cuánto sube el corte con la velocidad: más alto, menos retraso al moverse.
-  beta: 0.02,
+  beta: 4,
   // Corte de la derivada (Hz).
   dCutoff: 1.0,
 };
+// Para dibujar las marcas: casi sin retraso (el temblor chico no se nota en
+// un anillo). Nunca decide nada.
+export const ONE_EURO_VISTA = { minCutoff: 2.5, beta: 10, dCutoff: 1.0 };
+export type ParametrosOneEuro = typeof ONE_EURO;
 
 const alfa = (corte: number, dt: number) => {
   const tau = 1 / (2 * Math.PI * corte);
@@ -63,11 +70,16 @@ export const SOSTENER_MS = 300;
 export class SuavizadorPose {
   private filtros = new Map<string, OneEuro>();
   private ultimos = new Map<Joint, { p: Punto; c: number; t: number }>();
+  private parametros: ParametrosOneEuro;
+
+  constructor(parametros: ParametrosOneEuro = ONE_EURO) {
+    this.parametros = parametros;
+  }
 
   private filtro(clave: string) {
     let f = this.filtros.get(clave);
     if (!f) {
-      f = new OneEuro();
+      f = new OneEuro(this.parametros.minCutoff, this.parametros.beta, this.parametros.dCutoff);
       this.filtros.set(clave, f);
     }
     return f;
@@ -78,8 +90,11 @@ export class SuavizadorPose {
     const joints: PoseFrame["joints"] = {};
     const confidence: PoseFrame["confidence"] = {};
     const held: Joint[] = [];
+    const mundo: PoseFrame["mundo"] = pose.mundo ? {} : undefined;
     for (const j of JOINTS) {
       const crudo = pose.joints[j];
+      const m = pose.mundo?.[j];
+      if (m && mundo) mundo[j] = { x: this.filtro(`${j}.wx`).filtrar(m.x, t), y: this.filtro(`${j}.wy`).filtrar(m.y, t), z: this.filtro(`${j}.wz`).filtrar(m.z, t) };
       if (crudo) {
         const p = { x: this.filtro(`${j}.x`).filtrar(crudo.x, t), y: this.filtro(`${j}.y`).filtrar(crudo.y, t) };
         joints[j] = p;
@@ -98,7 +113,7 @@ export class SuavizadorPose {
         }
       }
     }
-    return { joints, confidence, aspect: pose.aspect, timestamp: pose.timestamp, held };
+    return mundo ? { joints, confidence, aspect: pose.aspect, timestamp: pose.timestamp, held, mundo } : { joints, confidence, aspect: pose.aspect, timestamp: pose.timestamp, held };
   }
 
   reiniciar() {

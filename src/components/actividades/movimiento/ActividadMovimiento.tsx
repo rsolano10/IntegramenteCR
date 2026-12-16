@@ -5,11 +5,14 @@ import { crearAzar, nuevaSemilla } from "../../../lib/actividades/azar";
 import { RegistroJuegoContexto } from "../../../lib/actividades/registroJuego";
 import { ClaraAudio, clavesDeNivel, desbloquearAudio } from "../../../lib/movimiento/claraAudio";
 import { modeloInicial, tipoDispositivo } from "../../../lib/movimiento/pose/mediapipe";
-import { rodillasDeCasa } from "../../../lib/movimiento/sesiones";
+import { movimientoParaCasa } from "../../../lib/movimiento/sesiones";
 import type { KneeLift } from "../../../lib/movimiento/simon/detector";
 import { configCasa, type ExtrasMovimiento } from "../../../lib/movimiento/simon/def";
 import { crearJuego, textoFrase } from "../../../lib/movimiento/simon/juego";
-import { ruleta } from "../../../lib/movimiento/simon/movimientos";
+import { ruleta, type SimonMove } from "../../../lib/movimiento/simon/movimientos";
+import { RITMO_ETIQUETA, RITMOS, type Ritmo } from "../../../lib/movimiento/simon/reglas";
+import { guardarMusica, leerMusica } from "../../../lib/movimiento/sonidos";
+import { CalibrarRodillas } from "./CalibrarRodillas";
 import { plataforma } from "../../../lib/plataforma";
 import { redondear, telemetriaInicial, type TelemetriaCasa } from "../../../lib/movimiento/telemetria";
 import { useMyPatient } from "../../../lib/useMyPatient";
@@ -28,11 +31,45 @@ import { useCamaraPose } from "./useCamaraPose";
 // tiempo ni sonido de error; no se guarda desempeño, solo telemetría
 // técnica; el registro lo hace la persona, nunca la cámara.
 // Recorrido: aviso de cámara (la primera vez) → seguridad → preparación →
+// (probar las rodillas, una vez por dispositivo si la clínica no calibró) →
 // juego → cierre → registro. Con «Jugar sin cámara»: seguridad → juego sin
 // cámara → cierre → registro.
+// Antes de empezar se elige el ritmo, la música y quién hace de Simón (Clara
+// o alguien de la familia). La intro larga solo la primera vez.
 // MediaPipe y los audios se descargan recién al tocar «Empezar».
 
-type Paso = "inicio" | "aviso" | "seguridad" | "preparar" | "juego" | "sinCamara" | "registro";
+type Paso = "inicio" | "aviso" | "seguridad" | "preparar" | "calibrar" | "juego" | "sinCamara" | "registro";
+
+// Preferencias de este dispositivo.
+const leer = (k: string) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const guardar = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {
+    // Sin almacenamiento: vale para esta vez.
+  }
+};
+const CLAVE_RITMO = "simon.ritmo";
+const CLAVE_YA_JUGO = "simon.yaJugo";
+// Calibración rápida de rodillas hecha en casa (por persona, en este dispositivo).
+const claveRodillas = (paciente: string | undefined) => `movimiento-rodillas-casa:${paciente ?? "-"}`;
+function leerRodillasCasa(paciente: string | undefined): KneeLift | "saltada" | null {
+  const v = leer(claveRodillas(paciente));
+  if (!v) return null;
+  if (v === "saltada") return "saltada";
+  try {
+    const k = JSON.parse(v) as KneeLift;
+    return k && typeof k === "object" ? k : null;
+  } catch {
+    return null;
+  }
+}
 
 const CLAVE_AVISO = "movimiento-aviso-camara";
 const leerAviso = (): "camara" | "sin" | null => {
@@ -58,6 +95,15 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
   const [paso, setPaso] = useState<Paso>("inicio");
   const [conCamara, setConCamara] = useState(true);
   const [rodillas, setRodillas] = useState<KneeLift | null>(null);
+  const [evitar, setEvitar] = useState<SimonMove[]>([]);
+  const [ritmo, setRitmo] = useState<Ritmo>(() => {
+    const v = leer(CLAVE_RITMO);
+    return v && (RITMOS as string[]).includes(v) ? (v as Ritmo) : config.ritmo;
+  });
+  const [musica, setMusica] = useState(() => leerMusica());
+  const [familiar, setFamiliar] = useState(false);
+  const [sinRodillas, setSinRodillas] = useState(false);
+  const yaJugo = useRef(leer(CLAVE_YA_JUGO) === "1");
   const [cargandoClara, setCargandoClara] = useState<number | null>(null);
   const clara = useRef(new ClaraAudio()).current;
   const dispositivo = useMemo(() => tipoDispositivo(), []);
@@ -85,27 +131,47 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
   // Al salir: voz y cámara apagadas.
   useEffect(() => () => clara.detener(), [clara]);
 
-  async function empezar() {
+  async function empezar(conFamiliar = false) {
     await desbloquearAudio();
-    // La meta de rodillas de la última calibración del consultorio, si hay.
-    if (miPaciente?.id) rodillasDeCasa(miPaciente.id).then(setRodillas).catch(() => {});
+    setFamiliar(conFamiliar);
+    setSinRodillas(false);
+    // La meta de rodillas y los movimientos a evitar de la última sesión del
+    // consultorio; si la clínica no calibró, la prueba rápida de este dispositivo.
+    const local = leerRodillasCasa(miPaciente?.id);
+    if (local && local !== "saltada") setRodillas(local);
+    if (miPaciente?.id)
+      movimientoParaCasa(miPaciente.id)
+        .then((d) => {
+          if (d.kneeLift) setRodillas(d.kneeLift);
+          setEvitar(d.evitar);
+        })
+        .catch(() => {});
     setCargandoClara(0);
     void clara.precargar(clavesDeNivel(ruleta(config.nivel), "casa"), (h, t) => setCargandoClara(t ? h / t : 1)).then(() => setCargandoClara(1));
     const elegido = leerAviso();
     if (elegido === null) setPaso("aviso");
     else {
-      setConCamara(elegido === "camara");
+      // Con alguien de la familia como Simón hace falta la cámara.
+      setConCamara(conFamiliar || elegido === "camara");
       setPaso("seguridad");
     }
   }
 
   function terminarTelemetria(parcial: Partial<TelemetriaCasa>) {
-    Object.assign(tel.current, parcial);
+    Object.assign(tel.current, parcial, { ritmo, musica, familiar: familiar && conCamara });
     tel.current.seguimientoValido = redondear(tel.current.seguimientoValido);
     if (camara.modelo) tel.current.modelo = camara.modelo;
     if (camara.fpsMedio) tel.current.fpsMedio = camara.fpsMedio;
     void registro?.guardarTelemetria?.({ movimiento: { ...tel.current } }).catch(() => {});
     setPaso("registro");
+  }
+
+  // Tras la preparación: la prueba de rodillas (una vez) o el juego.
+  function aJugar(sinRod: boolean) {
+    setSinRodillas(sinRod);
+    tel.current.sinRodillas = sinRod;
+    const calibrada = !!rodillas || leerRodillasCasa(miPaciente?.id) !== null;
+    setPaso(!sinRod && !calibrada ? "calibrar" : "juego");
   }
 
   function irSinCamara(motivo: TelemetriaCasa["camara"]) {
@@ -193,14 +259,37 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
                 setPaso("inicio");
               }}
               onSinCamara={() => irSinCamara(camara.estado === "denegada" ? "denegada" : camara.estado === "lenta" ? "lenta" : "no")}
-              onEmpezar={(igual, seg) => {
+              contraluz={camara.contraluz}
+              onEmpezar={(igual, seg, op) => {
                 tel.current.camara = "si";
                 tel.current.empezoIgual = igual;
                 tel.current.preparacionSeg = seg;
-                setPaso("juego");
+                aJugar(!!op?.sinRodillas);
               }}
             />
             <AvisoCargaClara progreso={cargandoClara} />
+          </>
+        );
+      case "calibrar":
+        return (
+          <>
+            <VideoEspejo videoRef={camara.videoRef} />
+            <CalibrarRodillas
+              variante="casa"
+              poseRef={camara.poseRef}
+              onSaltar={() => {
+                guardar(claveRodillas(miPaciente?.id), "saltada");
+                setPaso("juego");
+              }}
+              onGuardar={(k) => {
+                if (k.right || k.left) {
+                  guardar(claveRodillas(miPaciente?.id), JSON.stringify(k));
+                  setRodillas(k);
+                  tel.current.calibracionCasa = true;
+                }
+                setPaso("juego");
+              }}
+            />
           </>
         );
       case "juego":
@@ -209,6 +298,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
             <VideoEspejo videoRef={camara.videoRef} />
             <JuegoConCamara
               config={config}
+              opciones={{ ritmo, musica, familiar, evitar, sinRodillas, introCorta: yaJugo.current }}
               rodillas={rodillas}
               clara={clara}
               camara={camara}
@@ -223,6 +313,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
         return (
           <SinCamara
             config={config}
+            opciones={{ ritmo, musica, evitar, introCorta: yaJugo.current }}
             clara={clara}
             onParar={(jugadas) => terminarTelemetria({ rondasJugadas: jugadas, paradaAntes: true })}
             onTerminado={(jugadas) => terminarTelemetria({ rondasJugadas: jugadas })}
@@ -252,9 +343,47 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
     <>
       <div className="grid gap-3">
         <PortadaSimon />
-        <p className={`m-0 leading-relaxed text-tinta-suave ${large ? "text-[19px]" : "text-[16px]"}`}>Clara dice qué movimiento hacer. Solo se hace si dice «Simón dice». Siempre sentado y con calma.</p>
+        <p className={`m-0 leading-relaxed text-tinta-suave ${large ? "text-[19px]" : "text-[16px]"}`}>Clara dice qué movimiento hacer. Solo se hace si dice «Simón dice». Siempre con la espalda apoyada y con calma.</p>
+        <fieldset className="m-0 grid gap-2 border-0 p-0">
+          <legend className={`mb-1 p-0 font-semibold text-tinta ${large ? "text-[18px]" : "text-[16px]"}`}>Ritmo</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {RITMOS.map((r) => (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={ritmo === r}
+                onClick={() => {
+                  setRitmo(r);
+                  guardar(CLAVE_RITMO, r);
+                }}
+                className={`min-h-14 rounded-2xl border-2 px-2 font-semibold cursor-pointer ${large ? "text-[18px]" : "text-[16px]"} ${ritmo === r ? "border-verde-profundo bg-seccion-fria text-verde-profundo" : "border-borde bg-white text-tinta"}`}
+              >
+                {RITMO_ETIQUETA[r]}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <label className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-borde bg-white px-4 font-semibold text-tinta ${large ? "text-[18px]" : "text-[16px]"}`}>
+          <input
+            type="checkbox"
+            checked={musica}
+            onChange={(ev) => {
+              setMusica(ev.target.checked);
+              guardarMusica(ev.target.checked);
+            }}
+            className="h-6 w-6 accent-[#3f6a70]"
+          />
+          Música de fondo
+        </label>
         <button type="button" onClick={() => void empezar()} className={`rounded-full border-0 bg-verde-profundo px-6 font-bold text-white cursor-pointer hover:bg-tinta ${large ? "min-h-16 text-[21px]" : "min-h-14 text-[18px]"}`}>
           Empezar
+        </button>
+        <button
+          type="button"
+          onClick={() => void empezar(true)}
+          className={`rounded-full border-[1.5px] border-borde bg-white px-6 font-semibold text-tinta cursor-pointer ${large ? "min-h-16 text-[19px]" : "min-h-14 text-[17px]"}`}
+        >
+          Jugar con alguien de la familia como Simón
         </button>
         {leerAviso() === "sin" && (
           <button
@@ -290,6 +419,7 @@ function AvisoCargaClara({ progreso }: { progreso: number | null }) {
 // El juego con cámara (modo casa).
 function JuegoConCamara({
   config,
+  opciones,
   rodillas,
   clara,
   camara,
@@ -299,6 +429,7 @@ function JuegoConCamara({
   cierre,
 }: {
   config: ReturnType<typeof configCasa>;
+  opciones: { ritmo: Ritmo; musica: boolean; familiar: boolean; evitar: SimonMove[]; sinRodillas: boolean; introCorta: boolean };
   rodillas: KneeLift | null;
   clara: ClaraAudio;
   camara: ReturnType<typeof useCamaraPose>;
@@ -308,13 +439,36 @@ function JuegoConCamara({
   cierre: (alSeguir: () => void, frase: string) => ReactNode;
 }) {
   const juego = useMemo(
-    () => crearJuego({ modo: "casa", nivel: config.nivel, rondas: config.rondas, trampas: config.trampas, correccionDeLado: config.correccionDeLado, subirSolo: false, mostrarPuntos: false, kneeLift: rodillas, depurar }, crearAzar(nuevaSemilla())),
+    () =>
+      crearJuego(
+        {
+          modo: "casa",
+          nivel: config.nivel,
+          rondas: config.rondas,
+          trampas: config.trampas,
+          correccionDeLado: config.correccionDeLado,
+          subirSolo: false,
+          subirEnCasa: config.subirEnCasa,
+          secuencias: config.secuencias,
+          mostrarPuntos: false,
+          kneeLift: rodillas,
+          depurar,
+          ritmo: opciones.ritmo,
+          evitar: opciones.evitar,
+          sinRodillas: opciones.sinRodillas,
+          simonFamiliar: opciones.familiar,
+          introCorta: opciones.introCorta,
+        },
+        crearAzar(nuevaSemilla()),
+      ),
     // La configuración y la calibración se fijan al empezar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
-  const { estado, medidas, seguimientoValido } = useBucleSimon({ juego, poseRef: camara.poseRef, clara, activo: true });
+  const { estado, medidas, seguimientoValido } = useBucleSimon({ juego, poseRef: camara.poseRef, clara, activo: true, musica: opciones.musica });
   const pasadas = useRef(0);
+  // Desde la segunda vez, la intro corta.
+  useEffect(() => guardar(CLAVE_YA_JUGO, "1"), []);
   const [recolocar, setRecolocar] = useState(false);
   const [bitacora, setBitacora] = useState<FilaBitacora[]>([]);
 
@@ -350,7 +504,7 @@ function JuegoConCamara({
         e={estado}
         modo="casa"
         videoRef={camara.videoRef}
-        poseRef={camara.poseRef}
+        poseRef={camara.poseVistaRef}
         onParar={() => {
           clara.detener();
           camara.detener();
@@ -360,11 +514,12 @@ function JuegoConCamara({
           pasadas.current++;
           juego.pasar(ahoraSeg());
         }}
-        onRepetir={() => juego.repetirOrden(ahoraSeg())}
+        onRepetir={opciones.familiar ? undefined : () => juego.repetirOrden(ahoraSeg())}
+        onElegirFamiliar={opciones.familiar ? (si) => juego.elegirFamiliar(si, ahoraSeg()) : undefined}
         cierre={cierre(() => {
           camara.detener();
           onFin(telemetria(false));
-        }, textoFrase("end-great"))}
+        }, textoFrase(estado.fraseFinal ?? "end-great"))}
         pausaLarga={
           <div className="flex flex-wrap justify-center gap-2">
             <button type="button" onClick={() => setRecolocar(true)} className="min-h-14 rounded-full border-0 bg-fondo-papel px-5 text-[17px] font-semibold text-tinta shadow-elevada cursor-pointer">
@@ -393,7 +548,7 @@ function JuegoConCamara({
       />
       {recolocar && (
         // La ronda sigue en pausa mientras se vuelve a colocar; al verse bien, sigue sola.
-        <Colocacion variante="casa" camaras={camara.camaras} camaraId={camara.camaraId} onCambiarCamara={camara.cambiarCamara} estado={camara.estado} luz={camara.luz} poseRef={camara.poseRef} onEmpezar={() => setRecolocar(false)} onSinCamara={onSinCamara} />
+        <Colocacion variante="casa" camaras={camara.camaras} camaraId={camara.camaraId} onCambiarCamara={camara.cambiarCamara} estado={camara.estado} luz={camara.luz} contraluz={camara.contraluz} poseRef={camara.poseRef} onEmpezar={() => setRecolocar(false)} onSinCamara={onSinCamara} />
       )}
     </>
   );

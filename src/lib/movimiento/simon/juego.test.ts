@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { crearAzar } from "../../actividades/azar";
 import type { PoseFrame } from "../pose/tipos";
-import { crearJuego, EXCLUIDAS_CASA, type ConfigSimon, type EstadoSimon, type JuegoSimon } from "./juego";
-import { espejo } from "./movimientos";
+import { crearJuego, EXCLUIDAS_CASA, GRAN_FINAL, ruletaPara, type ConfigSimon, type EstadoSimon, type JuegoSimon } from "./juego";
+import { articulaciones, espejo, familia, ruleta } from "./movimientos";
 import { CUMPLE, espejar, poseDe } from "./poseDe";
 import { multiplicador, ganancia, record } from "./puntos";
 import { resumenSimon, describirError } from "./resumen";
@@ -96,7 +96,7 @@ test("reposo antes de la orden: con los brazos arriba, Clara pide bajarlos una v
   const j = crearJuego(base({ trampas: false }), crearAzar(3));
   const brazosArriba: Jugador = (e) => (e.fase === "listo" ? poseDe(CUMPLE.bothArmsUp) : poseDe());
   const { pedidas } = simular(j, brazosArriba, { hasta: 40 });
-  const rest = pedidas.filter((k) => k === "rest").length;
+  const rest = pedidas.filter((k) => k === "rest-2").length;
   assert.ok(rest >= 1, "dijo «rest»");
   // Una por ronda como máximo.
   assert.ok(rest <= j.resultados().length + 1);
@@ -218,7 +218,7 @@ test("casa: ninguna clave excluida, sin subir de nivel, sin marcador y sin resul
     assert.equal(marcador, false);
     assert.equal(nivelMax, 1);
     assert.deepEqual(j.resultados(), []);
-    assert.equal(pedidas[pedidas.length - 1], "end-great");
+    assert.ok(["end-great", "end-atento", "end-corrigio"].includes(pedidas[pedidas.length - 1]), pedidas[pedidas.length - 1]);
   }
 });
 
@@ -296,4 +296,124 @@ test("resumen: conteos, lado pedido y lectura orientativa", () => {
   assert.ok(r.lectura[0].includes("sobre todo cuando se pedía la derecha"));
   assert.ok(r.lectura.some((l) => l.includes("trampas")));
   assert.equal(describirError(r.errores[0]), "Pidió «Brazo derecho arriba» e hizo «Brazo izquierdo arriba»");
+});
+
+// ─── Mejoras de juego ───
+
+test("ruleta: sin lo que se evita y sin rodillas; si quedan pocos, completa con otros niveles", () => {
+  const sinHombroAlto = ruletaPara(1, ["rightArmUp", "leftArmUp", "bothArmsUp", "handsOnHead", "clapAbove"]);
+  assert.ok(sinHombroAlto.length >= 3);
+  assert.ok(!sinHombroAlto.some((m) => ["rightArmUp", "leftArmUp", "bothArmsUp", "handsOnHead", "clapAbove"].includes(m)));
+  const sinRodillas = ruletaPara(3, [], true);
+  assert.ok(sinRodillas.every((m) => !articulaciones(m).some((j) => j.endsWith("Knee"))), JSON.stringify(sinRodillas));
+  assert.deepEqual(ruletaPara(2), ruleta(2));
+});
+
+test("arco: calentamiento con brazos o rodillas, gran final festivo y nunca trampa al final", () => {
+  for (let semilla = 1; semilla <= 30; semilla++) {
+    const j = crearJuego(base({ nivel: 2, rondas: 8 }), crearAzar(semilla));
+    const { pedidas } = simular(j, obediente);
+    const r = j.resultados();
+    assert.ok(["arms", "knees"].includes(familia(r[0].move)) && ["arms", "knees"].includes(familia(r[1].move)), `semilla ${semilla}`);
+    assert.equal(r[7].simon, true);
+    if (r[6].move !== GRAN_FINAL[2]) assert.equal(r[7].move, GRAN_FINAL[2], `semilla ${semilla}`);
+    assert.ok(pedidas.includes("final"));
+  }
+});
+
+test("movimientos a evitar: nunca salen en la partida", () => {
+  const evitar = ["leanLeft", "leanRight", "rightKneeUp", "leftKneeUp"] as const;
+  for (let semilla = 1; semilla <= 15; semilla++) {
+    const j = crearJuego(base({ nivel: 2, rondas: 12, evitar: [...evitar] }), crearAzar(semilla));
+    simular(j, obediente);
+    assert.ok(j.resultados().every((x) => !(evitar as readonly string[]).includes(x.move)));
+  }
+});
+
+test("ritmo: animado es más corto que tranquilo; intro corta desde la segunda vez", () => {
+  const duracion = (ritmo: "tranquilo" | "animado") => simular(crearJuego(base({ ritmo, trampas: false }), crearAzar(5)), obediente).t;
+  assert.ok(duracion("animado") < duracion("tranquilo"));
+  const corta = simular(crearJuego(base({ introCorta: true }), crearAzar(5)), obediente).pedidas;
+  assert.equal(corta[0], "intro-short");
+  const larga = simular(crearJuego(base(), crearAzar(5)), obediente).pedidas;
+  assert.equal(larga[0], "intro-2");
+});
+
+test("sin rodillas: Clara lo avisa después de la intro y no pide rodillas", () => {
+  const j = crearJuego(base({ nivel: 3, sinRodillas: true }), crearAzar(6));
+  const { pedidas } = simular(j, obediente);
+  assert.deepEqual(pedidas.slice(0, 2), ["intro-short", "sin-rodillas"]);
+  assert.ok(j.resultados().every((x) => !articulaciones(x.move).some((k) => k.endsWith("Knee"))));
+});
+
+test("secuencia: dice los dos en cola y cuenta solo si los hace en orden", () => {
+  let vistas = 0;
+  for (let semilla = 1; semilla <= 20; semilla++) {
+    const j = crearJuego(base({ nivel: 2, rondas: 10, trampas: false, secuencias: true }), crearAzar(semilla));
+    const { pedidas } = simular(j, obediente);
+    const r = j.resultados();
+    const conSec = r.filter((x) => x.secuencia);
+    vistas += conSec.length;
+    assert.ok(conSec.every((x) => x.outcome === "ok"), JSON.stringify(conSec));
+    for (let i = 1; i < r.length; i++) assert.ok(!(r[i].secuencia && r[i - 1].secuencia), "nunca dos seguidas");
+    assert.ok(!r[r.length - 1].secuencia, "nunca en el gran final");
+    if (conSec.length) {
+      const i = pedidas.indexOf("seq-intro");
+      assert.equal(pedidas[i + 2], "seq-despues");
+      assert.ok(pedidas[i + 1].startsWith("trap-") && pedidas[i + 3].startsWith("trap-"));
+    }
+  }
+  assert.ok(vistas > 0, "con 20 semillas aparece alguna secuencia");
+  // Al revés (primero el segundo): no cuenta.
+  const j = crearJuego(base({ nivel: 2, rondas: 10, trampas: false, secuencias: true }), crearAzar(3));
+  const alReves: Jugador = (e) => (e.fase === "orden" && e.escuchando && e.secuencia ? poseDe(CUMPLE[e.secuencia[1]]) : obediente(e, 0));
+  simular(j, alReves);
+  assert.ok(j.resultados().filter((x) => x.secuencia).every((x) => x.outcome === "timeout"));
+});
+
+test("un familiar hace de Simón: Clara no dice órdenes ni resultados; el reloj espera la elección", () => {
+  const j = crearJuego(base({ modo: "casa", rondas: 4, simonFamiliar: true }), crearAzar(8));
+  let eligio = 0;
+  const { pedidas } = simular(j, (e, t) => {
+    if (e.esperaFamiliar) {
+      eligio++;
+      j.elegirFamiliar(eligio % 2 === 1, t);
+    }
+    return obediente(e, t);
+  });
+  assert.equal(pedidas[0], "intro-familiar");
+  assert.ok(!pedidas.some((k) => k.startsWith("simon-") || k.startsWith("trap-") || k.startsWith("ok-") || k.startsWith("avoided-")), JSON.stringify(pedidas));
+  assert.equal(pedidas[pedidas.length - 1], "end-familiar");
+  assert.equal(eligio, 4);
+});
+
+test("casa con movimientos nuevos permitidos: suma, sin hablar de niveles ni confeti", () => {
+  const j = crearJuego(base({ modo: "casa", rondas: 12, subirEnCasa: true, trampas: false }), crearAzar(9));
+  let confeti = 0;
+  const { pedidas, e } = simular(j, obediente, { cada: (x) => x.fase !== "terminado" && x.celebrar !== null && (confeti = 1) });
+  assert.ok(pedidas.includes("casa-nuevos-2"));
+  assert.ok(!pedidas.some(EXCLUIDAS_CASA));
+  assert.equal(confeti, 0);
+  assert.equal(e.fraseFinal, "end-nuevos");
+});
+
+test("trampas: medio segundo más de pausa antes de decirlas", () => {
+  // Con voz instantánea, desde que termina el giro hasta la orden.
+  const pausas: { trampa: boolean; s: number }[] = [];
+  const j = crearJuego(base({ nivel: 3, rondas: 20 }), crearAzar(21));
+  let desde = 0;
+  let antes = "";
+  simular(j, obediente, {
+    voz: 0.01,
+    cada: (e, t) => {
+      if (e.fase === "listo" && antes !== "listo") desde = t;
+      if (e.fase === "orden" && antes === "listo") pausas.push({ trampa: !e.esSimon, s: t - desde });
+      antes = e.fase;
+    },
+  });
+  const media = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const conTrampa = pausas.filter((p) => p.trampa).map((p) => p.s);
+  const sin = pausas.filter((p) => !p.trampa).map((p) => p.s);
+  assert.ok(conTrampa.length && sin.length);
+  assert.ok(media(conTrampa) - media(sin) > 0.4, `${media(conTrampa)} vs ${media(sin)}`);
 });

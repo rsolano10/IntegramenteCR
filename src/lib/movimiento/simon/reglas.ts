@@ -37,6 +37,44 @@ export const UMBRALES = {
   rodillaPistaDesde: 0.45,
 } as const;
 
+// Histéresis: para empezar a contar una pieza hace falta el umbral de arriba
+// (UMBRALES); para seguir contándola alcanza con este, más holgado. Así el
+// sostener no se corta cuando la persona tiembla justo en el borde.
+export const SALIDA = {
+  // up: la muñeca puede bajar hasta 0,15 hombros por debajo de la nariz.
+  arribaHolgura: 0.15,
+  costadoAfuera: 0.8,
+  costadoAltura: 0.9,
+  tocarHombro: 0.9,
+  tocarRodilla: 0.92,
+  munecasJuntas: 0.75,
+  manoCabeza: 1.1,
+  palmasJuntas: 0.55,
+  // Grados.
+  inclinacion: 8,
+  // Fracción de la meta de rodilla.
+  rodilla: 0.8,
+} as const;
+
+// Con los puntos 3D del modelo (si los da): elevación del brazo respecto del
+// tronco, en grados (ver elevacionBrazo). Se usan junto con las reglas 2D.
+export const ANGULOS = {
+  // Apagar para volver a las reglas 2D solas (por ejemplo, para comparar
+  // con el script de repetición).
+  usar: true,
+  // Brazo al costado: entre 65° y 120° de elevación, con al menos el 60 % del
+  // brazo hacia afuera (si no, es hacia adelante). Salida: 55° a 130°.
+  costadoMin: 65,
+  costadoMax: 120,
+  costadoLateral: 0.6,
+  costadoMinSalida: 55,
+  costadoMaxSalida: 130,
+  // Brazo arriba: 145° o más, aunque la muñeca no pase la nariz (cabeza
+  // inclinada, cámara baja). Salida: 130°.
+  arriba: 145,
+  arribaSalida: 130,
+} as const;
+
 export interface Tiempos {
   // Para responder, desde que Clara termina (s).
   window: number;
@@ -67,6 +105,22 @@ const CASA: Record<NivelNum, Tiempos> = {
 };
 
 export const tiempos = (modo: Modo, nivel: NivelNum): Tiempos => (modo === "consultorio" ? CONSULTORIO : CASA)[nivel];
+
+// Ritmo de la partida (lo elige la familia en casa; el profesional en el
+// consultorio). Escala la ventana para responder, la pausa antes de la orden
+// y el giro de la ruleta. El sostener no cambia: es lo que mide.
+export type Ritmo = "tranquilo" | "normal" | "animado";
+export const RITMOS: Ritmo[] = ["tranquilo", "normal", "animado"];
+export const RITMO_ETIQUETA: Record<Ritmo, string> = { tranquilo: "Tranquilo", normal: "Normal", animado: "Animado" };
+export const FACTOR_RITMO: Record<Ritmo, { ventana: number; pausa: number; giro: number }> = {
+  tranquilo: { ventana: 1.25, pausa: 1.3, giro: 1 },
+  normal: { ventana: 1, pausa: 1, giro: 1 },
+  animado: { ventana: 0.8, pausa: 0.6, giro: 0.7 },
+};
+// Desde la tercera ronda la ruleta ya no sorprende: gira más corto.
+export const GIRO_DESDE_TERCERA = 0.65;
+// Música de fondo: pulsos por minuto según el nivel (el ritmo la acelera o la frena).
+export const PULSO_NIVEL: Record<NivelNum, number> = { 1: 66, 2: 76, 3: 86 };
 
 // Iguales en los dos modos (como en Swift).
 export const RITMO = {
@@ -100,6 +154,23 @@ export const RITMO = {
   pausaSeguimiento: 1,
   retomaSeguimiento: 0.5,
   pausaLarga: 15,
+  // Trampas más fáciles de reconocer: medio segundo más de pausa antes.
+  pausaTrampa: 0.5,
+  // Arco de la sesión: las 2 primeras rondas son de calentamiento (brazos y
+  // rodillas solos); la última es el «gran final».
+  calentamiento: 2,
+  // En casa, si la clínica lo permite, se suma movimientos nuevos tras 5
+  // aciertos seguidos (en el consultorio, 4).
+  aciertosParaSubirCasa: 5,
+  // «Seguí la secuencia»: desde la tercera ronda, con esta chance, nunca dos
+  // seguidas ni en la última. La ventana se alarga para los dos movimientos.
+  chanceSecuencia: 0.3,
+  ventanaSecuencia: 1.7,
+  // Un familiar hace de Simón: tiempo para leer la orden en voz alta antes
+  // de que empiece a correr el reloj.
+  lecturaFamiliar: 2.5,
+  // Sin voz de resultado (familiar), cuánto se queda el resultado en pantalla.
+  resultadoSinVoz: 1.8,
 } as const;
 
 export const RONDAS = {

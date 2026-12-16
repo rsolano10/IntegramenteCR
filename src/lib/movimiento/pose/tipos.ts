@@ -74,6 +74,13 @@ export interface Punto {
   x: number;
   y: number;
 }
+// Punto 3D en metros (worldLandmarks de MediaPipe), con el origen entre las
+// caderas, y hacia abajo y x ya espejada como la pose 2D.
+export interface Punto3 {
+  x: number;
+  y: number;
+  z: number;
+}
 
 // Una pose ya suavizada, en espacio de pantalla espejado.
 export interface PoseFrame {
@@ -86,6 +93,9 @@ export interface PoseFrame {
   // Articulaciones que no se vieron en este cuadro y se sostienen del
   // anterior (para que el dibujo no parpadee). Nunca se usan para decidir.
   held?: Joint[];
+  // Puntos 3D estimados por el modelo (si los dio). Sirven para medir
+  // ángulos que no cambian con la inclinación de la cámara.
+  mundo?: Partial<Record<Joint, Punto3>>;
 }
 
 export const CONFIANZA_MINIMA = 0.45;
@@ -95,11 +105,15 @@ export const CONFIANZA_MINIMA = 0.45;
 export function confiable(p: PoseFrame, minConfianza = CONFIANZA_MINIMA): PoseFrame {
   const sostenidas = new Set(p.held ?? []);
   const joints: PoseFrame["joints"] = {};
+  const mundo: PoseFrame["mundo"] = p.mundo ? {} : undefined;
   for (const j of JOINTS) {
     const pt = p.joints[j];
-    if (pt && !sostenidas.has(j) && (p.confidence[j] ?? 0) >= minConfianza) joints[j] = pt;
+    if (pt && !sostenidas.has(j) && (p.confidence[j] ?? 0) >= minConfianza) {
+      joints[j] = pt;
+      if (mundo && p.mundo?.[j]) mundo[j] = p.mundo[j];
+    }
   }
-  return { ...p, joints, held: [] };
+  return { ...p, joints, held: [], mundo };
 }
 
 export const punto = (p: PoseFrame, j: Joint): Punto | null => p.joints[j] ?? null;

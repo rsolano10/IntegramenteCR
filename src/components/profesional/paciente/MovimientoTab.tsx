@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { reintentarPendientes, sesionesPendientes, useBaselineMovimiento, usePuedeDirigirMovimiento, useSesionesMovimiento, type SesionMovimiento } from "../../../lib/movimiento/sesiones";
+import { enlaceGrabacion, GRUPOS_EVITAR, gruposDe, reintentarPendientes, sesionesPendientes, useBaselineMovimiento, usePuedeDirigirMovimiento, useSesionesMovimiento, type SesionMovimiento } from "../../../lib/movimiento/sesiones";
 import { SesionConsultorio } from "../../actividades/movimiento/SesionConsultorio";
 import { ResumenSimon } from "../../actividades/movimiento/ResumenSimon";
 
@@ -45,6 +45,16 @@ export function MovimientoTab({ patientId, patientNombre, tareaId }: { patientId
               ? `Calibración de rodillas (v${baseline.version}, ${new Date(baseline.created_at).toLocaleDateString("es-CR")}${baseline.ajustado_a_mano ? ", ajustada a mano" : ""}): derecha ${k?.right ?? "-"}, izquierda ${k?.left ?? "-"} anchos de hombro.`
               : "Todavía no hay calibración de rodillas: se hace al empezar la primera sesión."}
           </p>
+          {!!baseline?.valores.evitar?.length && (
+            <p className="m-0 text-[14px] text-tinta-suave">
+              Movimientos a evitar (también en casa):{" "}
+              {gruposDe(baseline.valores.evitar)
+                .map((id) => GRUPOS_EVITAR.find((g) => g.id === id)?.etiqueta.toLowerCase())
+                .filter(Boolean)
+                .join("; ") || `${baseline.valores.evitar.length} movimientos`}
+              .
+            </p>
+          )}
           {pendientes > 0 && <p className="m-0 text-[14px] font-semibold text-tinta">{pendientes === 1 ? "1 sesión pendiente de guardar" : `${pendientes} sesiones pendientes de guardar`} (sin conexión).</p>}
         </div>
         <button type="button" onClick={() => setAbierta(true)} className="min-h-12 rounded-full border-0 bg-verde-profundo px-6 text-[16px] font-bold text-white cursor-pointer hover:bg-tinta">
@@ -77,6 +87,7 @@ export function MovimientoTab({ patientId, patientNombre, tareaId }: { patientId
                   {abiertaFila && (
                     <div className="border-t border-borde-suave px-4 py-4">
                       {s.nota && <p className="m-0 mb-4 rounded-xl bg-campo px-3 py-2 text-[15px]">{s.nota}</p>}
+                      <DescargarPuntos ruta={(s.telemetria as { grabacion?: string })?.grabacion} />
                       <ResumenSimon rondas={s.rondas} seguimiento={{ valido: s.seguimiento_valido === null ? null : Number(s.seguimiento_valido), pausas: Number((s.telemetria as { pausasSeguimiento?: number })?.pausasSeguimiento ?? 0) }} puntos={s.puntos} detalleAbierto />
                     </div>
                   )}
@@ -100,5 +111,32 @@ export function MovimientoTab({ patientId, patientNombre, tareaId }: { patientId
         />
       )}
     </div>
+  );
+}
+
+// Los puntos del cuerpo de la sesión (si se grabaron), para el script de
+// repetición (scripts/movimiento/repetir.ts). Enlace firmado de 10 minutos.
+function DescargarPuntos({ ruta }: { ruta?: string }) {
+  const [estado, setEstado] = useState<"" | "buscando" | "error">("");
+  if (!ruta) return null;
+  return (
+    <p className="m-0 mb-4 text-[14px] text-tinta-suave">
+      Se guardaron los puntos del cuerpo de esta sesión (sin video).{" "}
+      <button
+        type="button"
+        disabled={estado === "buscando"}
+        onClick={async () => {
+          setEstado("buscando");
+          const url = await enlaceGrabacion(ruta);
+          if (!url) return setEstado("error");
+          setEstado("");
+          window.location.assign(url);
+        }}
+        className="border-0 bg-transparent p-0 text-[14px] font-semibold text-verde-profundo underline cursor-pointer"
+      >
+        {estado === "buscando" ? "Preparando…" : "Descargar puntos"}
+      </button>
+      {estado === "error" && " No pudimos preparar la descarga."}
+    </p>
   );
 }

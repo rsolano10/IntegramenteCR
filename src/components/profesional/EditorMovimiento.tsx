@@ -1,6 +1,6 @@
 import { NIVELES, nivelLabel, type Nivel } from "../../lib/actividades/contrato";
 import { configCasa, SIMON_DEF, type ExtrasMovimiento } from "../../lib/movimiento/simon/def";
-import { RONDAS } from "../../lib/movimiento/simon/reglas";
+import { RITMO_ETIQUETA, RITMOS, RONDAS } from "../../lib/movimiento/simon/reglas";
 
 // Ajustes de Simón dice para casa (solo en su propio recurso). El nivel lo
 // fija la clínica: en casa no se sube de nivel. Siempre exige una sesión
@@ -33,6 +33,24 @@ export function EditorMovimiento({ valor, onChange }: { valor: ExtrasMovimiento;
         Una oportunidad de corregir el lado (solo en suave)
         <input type="checkbox" checked={c.correccionDeLado} onChange={(e) => onChange({ ...valor, correccionDeLado: e.target.checked })} className="h-5 w-5 accent-[#3f6a70]" />
       </label>
+      <label className={`${fila} cursor-pointer`}>
+        A veces, dos movimientos seguidos («Seguí la secuencia»)
+        <input type="checkbox" checked={c.secuencias} onChange={(e) => onChange({ ...valor, secuencias: e.target.checked })} className="h-5 w-5 accent-[#3f6a70]" />
+      </label>
+      <label className={`${fila} cursor-pointer`}>
+        Sumar movimientos nuevos si le salen bien (5 seguidos)
+        <input type="checkbox" checked={c.subirEnCasa} onChange={(e) => onChange({ ...valor, subirEnCasa: e.target.checked })} className="h-5 w-5 accent-[#3f6a70]" />
+      </label>
+      <div className="grid gap-1">
+        <span className="text-[14px] font-semibold text-tinta">Ritmo sugerido (la familia lo puede cambiar)</span>
+        <div className="grid grid-cols-3 gap-2">
+          {RITMOS.map((r) => (
+            <button key={r} type="button" aria-pressed={c.ritmo === r} onClick={() => onChange({ ...valor, ritmo: r })} className={`min-h-11 rounded-xl border-2 text-[15px] font-semibold cursor-pointer ${c.ritmo === r ? "border-verde-profundo bg-verde-tenue text-verde-profundo" : "border-borde bg-white text-tinta"}`}>
+              {RITMO_ETIQUETA[r]}
+            </button>
+          ))}
+        </div>
+      </div>
       {SIMON_DEF.validar(valor).map((e) => (
         <p key={e} className="m-0 text-[14px] text-alerta-texto">{e}</p>
       ))}

@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { crearDetector, FPS_MINIMO_FULL, FPS_MINIMO_LITE, poseDesdeLandmarks, type Detector, type Modelo } from "../../../lib/movimiento/pose/mediapipe";
-import { SuavizadorPose } from "../../../lib/movimiento/pose/suavizado";
+import { crearDetector, FPS_MINIMO_FULL, FPS_MINIMO_HEAVY, FPS_MINIMO_LITE, poseDesdeLandmarks, type Detector, type Modelo } from "../../../lib/movimiento/pose/mediapipe";
+import { evaluarLuz } from "../../../lib/movimiento/pose/luz";
+import { ONE_EURO_VISTA, SuavizadorPose } from "../../../lib/movimiento/pose/suavizado";
 import type { PoseFrame } from "../../../lib/movimiento/pose/tipos";
 
 // La cámara y la pose, en el dispositivo. Ningún fotograma se sube, se graba
 // ni se guarda: el video solo se dibuja en pantalla y se le pasa a MediaPipe.
 //   - Pide la cámara frontal (1280x720, respaldo 640x480).
 //   - Carga MediaPipe recién acá (al tocar «Empezar»).
-//   - En cada cuadro: pose cruda → espejada → suavizada (poseRef).
-//   - Mide fps y, en los primeros 2 s, baja de full a lite si hace falta.
-//   - Mide la luz cada 500 ms (canvas de 32x18).
+//   - En cada cuadro: pose cruda → espejada → suavizada (poseRef, decide) y
+//     una versión casi sin retraso para dibujar las marcas (poseVistaRef).
+//   - Mide fps y, en los primeros 2 s, baja de heavy a full o de full a lite
+//     si hace falta.
+//   - Mide la luz cada 500 ms (canvas de 32x18), y si hay una ventana detrás.
 //   - Detiene todo al salir, al pasar a segundo plano y al desmontar.
 
 export type EstadoCamara = "inactiva" | "pidiendo" | "cargando" | "lista" | "denegada" | "sinCamara" | "error" | "lenta";
@@ -17,11 +20,15 @@ export type EstadoCamara = "inactiva" | "pidiendo" | "cargando" | "lista" | "den
 export interface CamaraPose {
   videoRef: React.RefObject<HTMLVideoElement | null>;
   poseRef: React.RefObject<PoseFrame | null>;
+  // Solo para dibujar: sigue al cuerpo casi sin retraso.
+  poseVistaRef: React.RefObject<PoseFrame | null>;
   estado: EstadoCamara;
   modelo: Modelo | null;
   fps: number;
   fpsMedio: number;
   luz: number | null;
+  // Mucha luz detrás de la persona (una ventana): se le ve oscura.
+  contraluz: boolean;
   aspect: number;
   camaras: MediaDeviceInfo[];
   // La cámara en uso (para el selector) y cómo cambiarla (se recuerda en este dispositivo).
@@ -60,6 +67,8 @@ export function useCamaraPose({ activa, modeloInicial }: { activa: boolean; mode
   }, []);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const poseRef = useRef<PoseFrame | null>(null);
+  const poseVistaRef = useRef<PoseFrame | null>(null);
+  const [contraluz, setContraluz] = useState(false);
   const [estado, setEstado] = useState<EstadoCamara>("inactiva");
   const [modelo, setModelo] = useState<Modelo | null>(null);
   const [fps, setFps] = useState(0);
@@ -84,6 +93,7 @@ export function useCamaraPose({ activa, modeloInicial }: { activa: boolean; mode
     let probado = false;
     const tiempos: number[] = [];
     const suavizador = new SuavizadorPose();
+    const suavizadorVista = new SuavizadorPose(ONE_EURO_VISTA);
     const lienzoLuz = document.createElement("canvas");
     lienzoLuz.width = 32;
     lienzoLuz.height = 18;
@@ -99,6 +109,7 @@ export function useCamaraPose({ activa, modeloInicial }: { activa: boolean; mode
       detector?.cerrar();
       detector = null;
       poseRef.current = null;
+      poseVistaRef.current = null;
     };
     detenerRef.current = () => {
       parar();
@@ -111,10 +122,9 @@ export function useCamaraPose({ activa, modeloInicial }: { activa: boolean; mode
       const ctx = lienzoLuz.getContext("2d", { willReadFrequently: true });
       if (!ctx) return;
       ctx.drawImage(v, 0, 0, 32, 18);
-      const d = ctx.getImageData(0, 0, 32, 18).data;
-      let suma = 0;
-      for (let i = 0; i < d.length; i += 4) suma += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
-      setLuz(suma / (d.length / 4) / 255);
+      const r = evaluarLuz(ctx.getImageData(0, 0, 32, 18).data, 32, 18);
+      setLuz(r.media);
+      setContraluz(r.contraluz);
     };
 
     const cambiarModelo = async (m: Modelo) => {
@@ -139,7 +149,9 @@ export function useCamaraPose({ activa, modeloInicial }: { activa: boolean; mode
       if (v && detector && v.readyState >= 2 && v.videoWidth > 0) {
         const asp = v.videoWidth / v.videoHeight;
         const crudo = detector.detectar(v, ahora);
-        poseRef.current = suavizador.aplicar(poseDesdeLandmarks(crudo, asp, ahora));
+        const pose = poseDesdeLandmarks(crudo?.landmarks, asp, ahora, crudo?.mundo);
+        poseRef.current = suavizador.aplicar(pose);
+        poseVistaRef.current = suavizadorVista.aplicar(pose);
         tiempos.push(ahora);
         while (tiempos.length && ahora - tiempos[0] > VENTANA_FPS_MS) tiempos.shift();
         const f = tiempos.length;
@@ -149,7 +161,10 @@ export function useCamaraPose({ activa, modeloInicial }: { activa: boolean; mode
         // En los primeros 2 s: ¿alcanza el dispositivo?
         if (!probado && ahora - inicioPrueba >= PRUEBA_FPS_MS) {
           probado = true;
-          if (detector.modelo === "full" && f < FPS_MINIMO_FULL) {
+          if (detector.modelo === "heavy" && f < FPS_MINIMO_HEAVY) {
+            probado = false;
+            void cambiarModelo("full");
+          } else if (detector.modelo === "full" && f < FPS_MINIMO_FULL) {
             probado = false;
             void cambiarModelo("lite");
           } else if (detector.modelo === "lite" && f < FPS_MINIMO_LITE) {
@@ -256,5 +271,5 @@ export function useCamaraPose({ activa, modeloInicial }: { activa: boolean; mode
     };
   }, [activa, modeloInicial, deviceId, cambiarCamara]);
 
-  return { videoRef, poseRef, estado, modelo, fps, fpsMedio, luz, aspect, camaras, camaraId, cambiarCamara, detener };
+  return { videoRef, poseRef, poseVistaRef, estado, modelo, fps, fpsMedio, luz, contraluz, aspect, camaras, camaraId, cambiarCamara, detener };
 }

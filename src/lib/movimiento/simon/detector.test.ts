@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SimonDetector } from "./detector";
 import { espejo, lado, MOVIMIENTOS, ruleta, type SimonMove } from "./movimientos";
-import { CUMPLE, espejar, inclinar, manoAHombro, poseDe, REPOSO, brazoArriba, rodillaArriba } from "./poseDe";
+import { CUMPLE, espejar, inclinar, manoAHombro, poseDe, REPOSO, brazoAfuera, brazoArriba, rodillaArriba } from "./poseDe";
 
 // Un detector con la altura de reposo de las rodillas ya tomada (como en el juego).
 function detector(knees: ConstructorParameters<typeof SimonDetector>[0] = null, aspect = 1) {
@@ -105,4 +105,47 @@ test("isAtRest: en reposo sí, con un brazo arriba no", () => {
   assert.equal(d.isAtRest(poseDe()), true);
   assert.equal(d.isAtRest(poseDe(brazoArriba("left"))), false);
   assert.ok(REPOSO.nose);
+});
+
+test("histéresis: el brazo al costado sigue contando si baja un poco, pero no empieza ahí", () => {
+  const justo = { rightWrist: [1.35, 0.1], rightElbow: [0.95, 0.05] } as const;
+  const d = detector();
+  assert.equal(d.detect("rightArmOut", poseDe(brazoAfuera("right"))), true);
+  assert.equal(d.detect("rightArmOut", poseDe({ ...justo })), true, "ya contando: alcanza con el umbral de salida");
+  const nuevo = detector();
+  assert.equal(nuevo.detect("rightArmOut", poseDe({ ...justo })), false, "sin venir de cumplir, no alcanza");
+  // 1,35 - 0,5 = 0,85 hombros: entre la salida (0,8) y la entrada (0,95).
+  assert.equal(detector().detect("rightArmOut", poseDe(brazoAfuera("right"))), true);
+});
+
+test("histéresis: la rodilla que baja apenas no corta el sostener", () => {
+  const d = detector();
+  assert.equal(d.detect("rightKneeUp", poseDe(rodillaArriba("right"))), true);
+  // 0,14 de 0,16: 88 % de la meta (salida en 80 %).
+  assert.equal(d.detect("rightKneeUp", poseDe({ rightKnee: [0.3, 2.01] })), true);
+  assert.equal(d.detect("rightKneeUp", poseDe({ rightKnee: [0.3, 2.1] })), false, "si baja de verdad, se corta");
+  assert.equal(detector().detect("rightKneeUp", poseDe({ rightKnee: [0.3, 2.01] })), false);
+});
+
+test("con 3D: brazo al costado aunque la cámara mire de abajo (la muñeca parece más baja)", () => {
+  // En la imagen la muñeca queda 0,9 hombros por debajo del hombro (más que
+  // los 0,75 de la regla 2D), pero en 3D el brazo está horizontal y afuera.
+  const cambios = { rightWrist: [1.5, 0.9], rightElbow: [1.0, 0.45] } as const;
+  assert.equal(detector().detect("rightArmOut", poseDe({ ...cambios })), false, "solo 2D: no");
+  const mundo = { rightWrist: [1.6, 0, 0], rightElbow: [1.05, 0, 0] } as Record<string, [number, number, number]>;
+  assert.equal(detector().detect("rightArmOut", poseDe({ ...cambios }, { mundo })), true, "con 3D: sí");
+});
+
+test("con 3D: el brazo hacia adelante no es «al costado»", () => {
+  const cambios = brazoAfuera("right");
+  // Hacia la cámara (z negativo), apenas afuera.
+  const mundo = { rightWrist: [0.6, 0, -1.4], rightElbow: [0.55, 0, -0.7] } as Record<string, [number, number, number]>;
+  assert.equal(detector().detect("rightArmOut", poseDe(cambios, { mundo })), false);
+});
+
+test("con 3D: brazo bien elevado cuenta como arriba aunque la muñeca no pase la nariz", () => {
+  const cambios = { rightWrist: [0.7, -0.5], rightElbow: [0.65, -0.2] } as const;
+  assert.equal(detector().detect("rightArmUp", poseDe({ ...cambios })), false, "solo 2D: no");
+  const mundo = { rightWrist: [0.6, -1.5, 0], rightElbow: [0.55, -0.75, 0] } as Record<string, [number, number, number]>;
+  assert.equal(detector().detect("rightArmUp", poseDe({ ...cambios }, { mundo })), true);
 });

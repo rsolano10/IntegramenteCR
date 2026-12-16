@@ -1,6 +1,6 @@
 import type { Campo, Nivel } from "../../actividades/contrato";
 import { NIVELES, nivelLabel } from "../../actividades/contrato";
-import { RONDAS } from "./reglas";
+import { RITMO_ETIQUETA, RITMOS, RONDAS, type Ritmo } from "./reglas";
 
 // Simón dice como recurso de la Biblioteca (modo casa). No usa
 // modo "interactiva": esas viven dentro de Marco.tsx y esta necesita su propio
@@ -18,6 +18,12 @@ export interface ExtrasMovimiento {
   trampas?: boolean;
   // Solo aplica en suave.
   correccionDeLado?: boolean;
+  // Ritmo sugerido por la clínica (la familia lo puede cambiar).
+  ritmo?: Ritmo;
+  // A veces, dos movimientos seguidos («Seguí la secuencia»).
+  secuencias?: boolean;
+  // Sumar movimientos nuevos en casa tras 5 aciertos seguidos.
+  subirEnCasa?: boolean;
   // Siempre: primero una sesión en el consultorio (spec 9.3).
   requiereConsultorio: true;
 }
@@ -29,6 +35,9 @@ export interface ConfigCasa {
   rondas: number;
   trampas: boolean;
   correccionDeLado: boolean;
+  ritmo: Ritmo;
+  secuencias: boolean;
+  subirEnCasa: boolean;
 }
 
 // suave = nivel 1, medio = nivel 2, retador = nivel 3.
@@ -42,6 +51,9 @@ export function configCasa(ex: Partial<ExtrasMovimiento>): ConfigCasa {
     rondas: Number.isFinite(r) ? Math.min(RONDAS.casa.max, Math.max(RONDAS.casa.min, Math.round(r))) : RONDAS.casa.porDefecto,
     trampas: ex.trampas !== false,
     correccionDeLado: ex.correccionDeLado !== false,
+    ritmo: ex.ritmo && RITMOS.includes(ex.ritmo) ? ex.ritmo : "normal",
+    secuencias: ex.secuencias === true,
+    subirEnCasa: ex.subirEnCasa === true,
   };
 }
 
@@ -55,6 +67,9 @@ export const SIMON_DEF = {
     { clave: "rondas", tipo: "numero", etiqueta: "Rondas por sesión", min: RONDAS.casa.min, max: RONDAS.casa.max, ayuda: "Entre 6 y 12. Por defecto, 8." },
     { clave: "trampas", tipo: "booleano", etiqueta: "Con trampas (órdenes sin «Simón dice»)" },
     { clave: "correccionDeLado", tipo: "booleano", etiqueta: "Una oportunidad de corregir el lado", ayuda: "Solo en el nivel suave." },
+    { clave: "ritmo", tipo: "opcion", etiqueta: "Ritmo sugerido", opciones: RITMOS.map((r) => ({ valor: r, etiqueta: RITMO_ETIQUETA[r] })), ayuda: "La familia lo puede cambiar antes de empezar." },
+    { clave: "secuencias", tipo: "booleano", etiqueta: "A veces, dos movimientos seguidos («Seguí la secuencia»)", ayuda: "Trabaja memoria. Desde la tercera ronda, nunca dos seguidas." },
+    { clave: "subirEnCasa", tipo: "booleano", etiqueta: "Sumar movimientos nuevos si le salen bien", ayuda: "Tras 5 aciertos seguidos pasa al nivel siguiente, sin decirle «nivel» a la familia." },
   ] as Campo[],
   validar(ex: Partial<ExtrasMovimiento>): string[] {
     const errores: string[] = [];
@@ -66,7 +81,7 @@ export const SIMON_DEF = {
   resumen(ex: Partial<ExtrasMovimiento>): string {
     const c = configCasa(ex);
     const nivel = nivelLabel[(Object.keys(NIVEL_NUM) as Nivel[]).find((k) => NIVEL_NUM[k] === c.nivel) ?? "suave"];
-    return `${nivel} · ${c.rondas} rondas${c.trampas ? " · con trampas" : ""} · con cámara (o sin cámara)`;
+    return `${nivel} · ${c.rondas} rondas${c.trampas ? " · con trampas" : ""}${c.secuencias ? " · con secuencias" : ""}${c.subirEnCasa ? " · suma movimientos nuevos" : ""} · con cámara (o sin cámara)`;
   },
 };
 

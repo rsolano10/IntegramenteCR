@@ -11,7 +11,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "tsx --test \"src/**/*.test.ts\"",
-    "app:sync": "npm run build && cap sync",
+    "app:sync": "npm run build && node scripts/movimiento/sin-heavy.mjs && cap sync",
     "app:ios": "cap open ios",
     "app:android": "cap open android",
     "app:iconos": "capacitor-assets generate --ios --android --assetPath recursos-app --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#ffffff'",

@@ -5,7 +5,7 @@ import { SimonDetector, type KneeLift } from "./detector";
 import frases from "./frases.json";
 import { articulaciones, espejo, familia, lado, ruleta, type SimonMove } from "./movimientos";
 import { ganancia } from "./puntos";
-import { RITMO, tiempos, type Modo, type NivelNum, type Tiempos } from "./reglas";
+import { FACTOR_RITMO, GIRO_DESDE_TERCERA, RITMO, tiempos, type Modo, type NivelNum, type Ritmo, type Tiempos } from "./reglas";
 
 // Simón dice: máquina de estados pura (sin React ni DOM). Port de
 // SimonGame.swift. Una ruleta elige el movimiento; Clara lo dice. Si empieza
@@ -16,12 +16,22 @@ import { RITMO, tiempos, type Modo, type NivelNum, type Tiempos } from "./reglas
 //     y el resultado de cada ronda para el equipo;
 //   - casa: nada de eso. Reloj interno más largo, sin sonido de error, sin
 //     frases de rachas, velocidad ni marcas, y no se guarda desempeño.
+// Para que dé ganas de jugar (en los dos modos):
+//   - ritmo elegible, intro corta desde la segunda vez y ruleta más corta
+//     desde la tercera ronda;
+//   - arco de sesión: 2 rondas de calentamiento, el cuerpo de la sesión y un
+//     «gran final» con un movimiento festivo;
+//   - movimientos a evitar por persona (los decide la clínica) y ruleta sin
+//     rodillas si la cámara no las ve;
+//   - «Seguí la secuencia»: a veces, dos movimientos seguidos;
+//   - un familiar puede hacer de Simón (elige si dice «Simón dice»).
 // Tiempos en segundos.
 
 export type { Modo, NivelNum };
 export type Fase = "intro" | "subeNivel" | "girando" | "listo" | "orden" | "resultado" | "pausaSeguimiento" | "terminado";
 export type ResultadoRonda = "ok" | "fixed" | "avoided" | "side" | "part" | "caught" | "wrong" | "almost" | "timeout" | "skipped";
 export type Sonido = "spin" | "rep" | "win" | "levelUp" | "oops";
+export type { Ritmo };
 
 // Port de SimonRoundInfo (SimonReport.swift).
 export interface SimonRoundInfo {
@@ -32,6 +42,10 @@ export interface SimonRoundInfo {
   outcome: ResultadoRonda;
   did: string | null;
   reaction: number | null;
+  // «Seguí la secuencia»: los dos movimientos pedidos, en orden.
+  secuencia?: SimonMove[];
+  // Un familiar hizo de Simón en esta ronda.
+  familiar?: boolean;
 }
 
 export interface ConfigSimon {
@@ -51,6 +65,19 @@ export interface ConfigSimon {
   sinCamara?: boolean;
   // Con la capa de depuración, en casa también se devuelven los resultados.
   depurar?: boolean;
+  // Desde la segunda vez: la presentación corta.
+  introCorta?: boolean;
+  ritmo?: Ritmo;
+  // Movimientos que esta persona no hace (los decide la clínica).
+  evitar?: SimonMove[];
+  // La cámara no ve las rodillas: se juega sin movimientos de rodillas.
+  sinRodillas?: boolean;
+  // A veces, dos movimientos seguidos («Seguí la secuencia»).
+  secuencias?: boolean;
+  // En casa: sumar movimientos nuevos tras 5 aciertos seguidos (si la clínica lo permite).
+  subirEnCasa?: boolean;
+  // Un familiar hace de Simón: Clara no dice las órdenes.
+  simonFamiliar?: boolean;
 }
 
 export interface EstadoSimon {
@@ -83,6 +110,15 @@ export interface EstadoSimon {
   // Más de 15 s sin ver bien a la persona.
   pausaLarga: boolean;
   nuevoRecord: boolean;
+  // «Seguí la secuencia»: los dos movimientos y en cuál va (0 o 1).
+  secuencia: SimonMove[] | null;
+  pasoSecuencia: number;
+  // Un familiar hace de Simón y todavía no eligió si dice «Simón dice».
+  esperaFamiliar: boolean;
+  // La última ronda («gran final»).
+  granFinal: boolean;
+  // Frase del cierre (según cómo fue la sesión, nunca con números).
+  fraseFinal: string | null;
 }
 
 export interface JuegoSimon {
@@ -98,6 +134,8 @@ export interface JuegoSimon {
   pausar(now: number): void;
   // «Escuchar otra vez»: Clara repite la orden (el reloj se congela mientras habla).
   repetirOrden(now: number): void;
+  // Un familiar hace de Simón: eligió decir (o no) «Simón dice».
+  elegirFamiliar(conSimon: boolean, now: number): void;
   terminar(now: number): void;
   resultados(): SimonRoundInfo[];
   estado(): EstadoSimon;
@@ -107,17 +145,42 @@ export interface JuegoSimon {
 
 // Frases que en casa no se usan (hablan de rachas, velocidad o marcas).
 export const EXCLUIDAS_CASA = (clave: string) => /^streak-|^fast-/.test(clave) || ["levelup-2", "levelup-3", "timeout-1", "timeout-2", "end-record", "end-ok"].includes(clave);
+
+// Movimiento festivo del «gran final» de cada nivel.
+export const GRAN_FINAL: Record<NivelNum, SimonMove> = { 1: "clapAbove", 2: "bigHeart", 3: "hug" };
+const CON_RODILLAS = (m: SimonMove) => articulaciones(m).some((j) => j === "rightKnee" || j === "leftKnee");
+
+// La ruleta de un nivel sin lo que esta persona no hace. Si quedan menos de
+// 3, se completa con lo permitido de los otros niveles (del más cercano).
+export function ruletaPara(nivel: NivelNum, evitar: SimonMove[] = [], sinRodillas = false): SimonMove[] {
+  const no = new Set(evitar);
+  const sirve = (m: SimonMove) => !no.has(m) && !(sinRodillas && CON_RODILLAS(m));
+  const propia = ruleta(nivel).filter(sirve);
+  if (propia.length >= 3) return propia;
+  const otros = ([1, 2, 3] as NivelNum[]).sort((a, b) => Math.abs(a - nivel) - Math.abs(b - nivel)).flatMap((n) => ruleta(n));
+  const lista = [...propia];
+  for (const m of otros) {
+    if (lista.length >= 6) break;
+    if (sirve(m) && !lista.includes(m)) lista.push(m);
+  }
+  // Nada sirve (no debería pasar): la ruleta del nivel tal cual.
+  return lista.length ? lista : ruleta(nivel);
+}
 export const textoFrase = (clave: string): string => (frases as Record<string, string>)[clave] ?? "";
 
 export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
   const casa = config.modo === "casa";
   const cfg: ConfigSimon = {
     ...config,
-    // En casa no se sube de nivel ni hay marcador.
-    subirSolo: casa ? false : config.subirSolo,
+    // En casa no hay marcador; solo se suman movimientos nuevos si la clínica lo permitió.
+    subirSolo: casa ? !!config.subirEnCasa && !config.sinCamara : config.subirSolo,
     mostrarPuntos: casa ? false : config.mostrarPuntos,
     sinCamara: casa ? !!config.sinCamara : false,
+    // Sin cámara no hay quién mire la secuencia ni al familiar.
+    secuencias: !!config.secuencias && !(casa && config.sinCamara),
+    simonFamiliar: !!config.simonFamiliar && !config.sinCamara,
   };
+  const familiarSimon = !!cfg.simonFamiliar;
   const detector = new SimonDetector(cfg.kneeLift ?? null);
 
   let fase: Fase = "intro";
@@ -126,7 +189,20 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
   let move: SimonMove | null = null;
   let esSimon = true;
   let hold = 0;
-  let wheel = ruleta(nivel);
+  const ruedaDe = (n: NivelNum) => ruletaPara(n, cfg.evitar, cfg.sinRodillas);
+  let wheel = ruedaDe(nivel);
+  // Arco y mecánicas.
+  let proximaTrampa = false;
+  let secuencia: SimonMove[] | null = null;
+  let pasoSecuencia = 0;
+  let previaSecuencia = false;
+  let esperaFamiliar = false;
+  let granFinal = false;
+  let subioEnCasa = false;
+  let corregidas = 0;
+  let atrapadas = 0;
+  let fraseFinal: string | null = null;
+  let colaVoz: string[] = [];
   let anguloRuleta = 0;
   let spinFrom = 0;
   let spinTo = 0;
@@ -197,12 +273,20 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
   let voiceDone = true;
   let voiceDoneAt = 0;
 
-  const reglas = (): Tiempos => tiempos(cfg.modo, nivel);
+  // Tiempos del nivel con el ritmo elegido; desde la tercera ronda, giro más corto.
+  const reglas = (): Tiempos => {
+    const t = tiempos(cfg.modo, nivel);
+    const f = FACTOR_RITMO[cfg.ritmo ?? "normal"];
+    return { ...t, window: t.window * f.ventana, trapWindow: t.trapWindow * f.ventana, gap: t.gap * f.pausa, spin: t.spin * f.giro * (ronda >= 2 ? GIRO_DESDE_TERCERA : 1) };
+  };
 
-  function voz(clave: string) {
+  // Una frase, o varias seguidas (cada una con su ficha; la siguiente sale
+  // cuando termina la anterior). Una frase nueva corta lo que quedaba.
+  function voz(clave: string, ...siguientes: string[]) {
     ficha += 1;
     vozPendiente = { clave, ficha };
     voiceDone = false;
+    colaVoz = siguientes;
   }
   function sonar(nombre: Sonido) {
     if (casa && nombre === "oops") return;
@@ -250,7 +334,15 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     if (prev && options.some((m) => familia(m) !== familia(prev))) {
       options = options.filter((m) => familia(m) !== familia(prev) || azar() < 0.25);
     }
-    const chosen = options.length ? options[Math.floor(azar() * options.length)] : wheel[0];
+    // Calentamiento: brazos y rodillas solos, si hay.
+    if (ronda < RITMO.calentamiento) {
+      const suaves = options.filter((m) => familia(m) === "arms" || familia(m) === "knees");
+      if (suaves.length) options = suaves;
+    }
+    // Gran final: el movimiento festivo del nivel (si se puede hacer y no se repite).
+    granFinal = ronda === cfg.rondas - 1 && cfg.rondas > 1;
+    const festivo = GRAN_FINAL[nivel];
+    const chosen = granFinal && wheel.includes(festivo) && festivo !== prev ? festivo : options.length ? options[Math.floor(azar() * options.length)] : wheel[0];
     const index = Math.max(0, wheel.indexOf(chosen));
     const seg = 360 / wheel.length;
     const current = anguloRuleta % 360;
@@ -264,16 +356,28 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     marcas = null;
     pista = null;
     resultado = null;
-    if (ronda === cfg.rondas - 1) voz("last");
+    // ¿Trampa? Se decide acá para darle medio segundo más de pausa. Las 2
+    // primeras siempre son «Simón dice»; nunca dos trampas seguidas; el gran
+    // final tampoco. Con un familiar como Simón, decide el familiar.
+    proximaTrampa = !familiarSimon && cfg.trampas && ronda >= 2 && !granFinal && !previousTrap && azar() < reglas().trapChance;
+    // ¿Secuencia? Nunca en una trampa, ni dos seguidas, ni en el gran final.
+    secuencia = null;
+    pasoSecuencia = 0;
+    if (cfg.secuencias && !proximaTrampa && !familiarSimon && ronda >= 2 && !granFinal && !previaSecuencia && azar() < RITMO.chanceSecuencia) {
+      const segundas = wheel.filter((m) => m !== chosen && m !== espejo(chosen) && familia(m) !== "combo" && familia(m) !== familia(chosen));
+      if (familia(chosen) !== "combo" && segundas.length) secuencia = [chosen, segundas[Math.floor(azar() * segundas.length)]];
+    }
+    previaSecuencia = !!secuencia;
+    if (granFinal) voz("final");
     enter("girando", now);
   }
 
   function call(now: number) {
     if (!move) return;
-    // Las 2 primeras siempre son «Simón dice»; nunca dos trampas seguidas.
-    const trap = cfg.trampas && ronda >= 2 && !previousTrap && azar() < reglas().trapChance;
+    const trap = proximaTrampa;
     previousTrap = trap;
     esSimon = !trap;
+    detector.olvidar();
     hold = 0;
     peakHold = 0;
     wrongProgress = 0;
@@ -293,15 +397,32 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     listenStart = null;
     callStart = now;
     esperaListo = false;
+    pasoSecuencia = 0;
     enter("orden", now);
-    voz((esSimon ? "simon-" : "trap-") + move);
+    if (familiarSimon) {
+      // Clara no dice la orden: el familiar elige y la lee en voz alta.
+      esperaFamiliar = true;
+      return;
+    }
+    decirOrden();
   }
 
+  function decirOrden() {
+    if (!move) return;
+    if (secuencia) voz("seq-intro", "trap-" + secuencia[0], "seq-despues", "trap-" + secuencia[1]);
+    else voz((esSimon ? "simon-" : "trap-") + move);
+  }
+
+  // Lo que hay que hacer ahora (en una secuencia, el paso en el que va).
+  const objetivo = (): SimonMove | null => (secuencia ? secuencia[pasoSecuencia] : move);
+
   // Ventana total para responder en esta orden.
-  const ventana = () => (esSimon ? reglas().window + extraTime + assist : reglas().trapWindow) + congelado;
+  const ventana = () => (esSimon ? reglas().window * (secuencia ? RITMO.ventanaSecuencia : 1) + extraTime + assist : reglas().trapWindow) + congelado;
 
   function calling(pose: PoseFrame | null, dt: number, now: number, seguimientoOk: boolean) {
     if (!move) return;
+    // Un familiar hace de Simón: el reloj espera a que elija.
+    if (esperaFamiliar) return;
     // Nada se evalúa mientras Clara dice la orden. El reloj arranca 0,2 s
     // después de que termina de hablar.
     if (listenStart === null) {
@@ -342,11 +463,31 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     }
     sinVer = 0;
 
-    const doing = pose ? detector.detect(move, pose) : false;
+    const meta = objetivo() ?? move;
+    const doing = pose ? detector.detect(meta, pose) : false;
     if (doing && firstDetect === null) firstDetect = now;
     const r = reglas();
     hold = doing ? Math.min(1, hold + dt / r.hold) : Math.max(0, hold - dt / r.hold);
     peakHold = Math.max(peakHold, hold);
+
+    // «Seguí la secuencia»: primero uno, después el otro. Sin correcciones de
+    // lado ni pistas (ya es bastante con recordar el orden).
+    if (secuencia && esSimon) {
+      if (hold >= 1) {
+        if (pasoSecuencia === 0) {
+          mark(articulaciones(secuencia[0]), true, now);
+          sonar("rep");
+          pasoSecuencia = 1;
+          hold = 0;
+          detector.olvidar();
+          return;
+        }
+        complete({ tipo: "success", fast: false, corrected: false }, now);
+        return;
+      }
+      if (listenStart !== null && now - listenStart > ventana()) complete({ tipo: pasoSecuencia > 0 || peakHold > 0.35 ? "almost" : "timeout" }, now);
+      return;
+    }
 
     if (esSimon) {
       if (hold >= 1) {
@@ -455,7 +596,8 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
         puntos += lastGain;
         gainAt = now;
       }
-      if (esSimon) mark(articulaciones(move), true, now);
+      if (esSimon) mark(articulaciones(secuencia ? secuencia[1] : move), true, now);
+      if (o.tipo === "success" && o.corrected) corregidas += 1;
       if (!casa && racha >= 3) celebrar = now;
       sonar(!casa && racha >= 3 ? "win" : "rep");
       if (cfg.subirSolo && nivel < 3 && levelStreak >= RITMO.aciertosParaSubir) pendingLevelUp = true;
@@ -468,7 +610,10 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       lastGain = 0;
       sonar("oops");
       if (o.tipo === "mistake") mark(articulaciones(o.hizo), false, now);
-      if (o.tipo === "caught") mark(articulaciones(move), false, now);
+      if (o.tipo === "caught") {
+        mark(articulaciones(move), false, now);
+        atrapadas += 1;
+      }
     }
 
     let outcome: ResultadoRonda;
@@ -497,11 +642,17 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
           did = partError;
         } else outcome = o.tipo;
     }
-    results.push({ round: ronda + 1, level: nivel, simon: esSimon, move, outcome, did, reaction: success && esSimon ? reaction : null });
+    results.push({ round: ronda + 1, level: nivel, simon: esSimon, move, outcome, did, reaction: success && esSimon ? reaction : null, ...(secuencia ? { secuencia: [...secuencia] } : {}), ...(familiarSimon ? { familiar: true } : {}) });
 
     const clave = linea(o);
     resultado = { clave, positivo: success };
-    voz(clave);
+    // Con un familiar como Simón, Clara no habla («¡No te engañé!» no
+    // tendría sentido): queda el sonido y la frase en pantalla.
+    if (familiarSimon) {
+      vozPendiente = null;
+      voiceDone = true;
+      voiceDoneAt = now;
+    } else voz(clave);
     enter("resultado", now);
   }
 
@@ -509,6 +660,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     switch (o.tipo) {
       case "success":
         if (o.corrected) return "fixed";
+        if (secuencia) return "seq-ok";
         if (!casa && racha >= 3 && racha <= 10) return `streak-${racha}`;
         return pick(!casa && o.fast ? ["fast-1", "fast-2", "fast-3"] : ["ok-1", "ok-2", "ok-3", "ok-4", "ok-5", "ok-6"]);
       case "avoided":
@@ -522,7 +674,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       case "almost":
         return "almost";
       case "timeout":
-        return casa ? pick(["next-1", "next-2"]) : pick(["timeout-1", "timeout-2"]);
+        return casa ? pick(["next-1", "next-3"]) : pick(["timeout-1", "timeout-2"]);
     }
   }
 
@@ -536,10 +688,16 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       pendingLevelUp = false;
       levelStreak = 0;
       nivel = Math.min(3, nivel + 1) as NivelNum;
-      wheel = ruleta(nivel);
-      celebrar = now;
+      wheel = ruedaDe(nivel);
       sonar("levelUp");
-      voz(`levelup-${nivel}`);
+      if (casa) {
+        // En casa no se habla de niveles ni hay confeti: «movimientos nuevos».
+        subioEnCasa = true;
+        voz(`casa-nuevos-${nivel}`);
+      } else {
+        celebrar = now;
+        voz(`levelup-${nivel}`);
+      }
       enter("subeNivel", now);
     } else {
       startSpin(now);
@@ -555,12 +713,15 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       mejor = puntos;
     }
     sonar("win");
-    if (casa) voz(cfg.sinCamara ? "end-nocam" : "end-great");
-    else {
+    if (casa) {
+      // Una frase según lo que pasó, sin números ni desempeño.
+      fraseFinal = cfg.sinCamara ? "end-nocam" : familiarSimon ? "end-familiar" : subioEnCasa ? "end-nuevos" : trampasEvitadas > 0 && atrapadas === 0 ? "end-atento" : corregidas > 0 ? "end-corrigio" : "end-great";
+    } else {
       const aciertos = results.filter((r) => ["ok", "fixed", "avoided"].includes(r.outcome)).length;
       const ratio = results.length ? aciertos / results.length : 0;
-      voz(nuevoRecord ? "end-record" : ratio >= 0.7 ? "end-great" : "end-ok");
+      fraseFinal = nuevoRecord ? "end-record" : ratio >= 0.7 ? "end-great" : "end-ok";
     }
+    voz(fraseFinal);
   }
 
   function estado(): EstadoSimon {
@@ -576,7 +737,8 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       nivel,
       ronda,
       rondas: cfg.rondas,
-      movimiento: move,
+      // En una secuencia, el paso actual (para las marcas y el seguimiento).
+      movimiento: fase === "orden" || fase === "pausaSeguimiento" ? objetivo() : move,
       esSimon,
       ruleta: wheel,
       anguloRuleta,
@@ -593,6 +755,11 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       esperaListo,
       pausaLarga: fase === "pausaSeguimiento" && pausaDesde !== null && ahora - pausaDesde > RITMO.pausaLarga,
       nuevoRecord,
+      secuencia: secuencia ? [...secuencia] : null,
+      pasoSecuencia,
+      esperaFamiliar,
+      granFinal,
+      fraseFinal,
     };
   }
 
@@ -603,7 +770,9 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       ahora = now;
       lastUpdate = now;
       enter("intro", now);
-      voz(nivel === 1 ? "intro" : "intro-short");
+      const intro = familiarSimon ? "intro-familiar" : cfg.introCorta || nivel !== 1 ? "intro-short" : "intro-2";
+      if (cfg.sinRodillas && !cfg.sinCamara) voz(intro, "sin-rodillas");
+      else voz(intro);
       return estado();
     },
     actualizar(pose, now, seguimientoOk) {
@@ -629,7 +798,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       switch (fase) {
         case "intro":
           if ((voiceDone && now - voiceDoneAt > 0.6) || elapsed > 22) {
-            voz(`level-${nivel}`);
+            voz(nivel === 1 ? "level-1b" : `level-${nivel}`);
             enter("subeNivel", now);
           }
           break;
@@ -661,10 +830,11 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
           const quiet = cfg.sinCamara || !pose ? true : detector.isAtRest(pose);
           if (quiet) quietSince ??= now;
           else quietSince = null;
-          if (quietSince !== null && now - quietSince >= RITMO.reposo && elapsed >= reglas().gap && voiceDone) call(now);
+          const extra = proximaTrampa ? RITMO.pausaTrampa : 0;
+          if (quietSince !== null && now - quietSince >= RITMO.reposo + extra && elapsed >= reglas().gap + extra && voiceDone) call(now);
           else if (!quiet && elapsed > RITMO.avisoReposo && !restSaid) {
             restSaid = true;
-            voz("rest");
+            voz("rest-2");
           } else if (elapsed > RITMO.topeListo) call(now);
           break;
         }
@@ -685,7 +855,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
           } else viendo = 0;
           break;
         case "resultado":
-          if ((voiceDone && now - voiceDoneAt > 0.35 && elapsed > 1.4) || elapsed > 7) nextRound(now);
+          if (familiarSimon ? elapsed > RITMO.resultadoSinVoz : (voiceDone && now - voiceDoneAt > 0.35 && elapsed > 1.4) || elapsed > 7) nextRound(now);
           break;
         case "terminado":
           break;
@@ -694,6 +864,11 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     },
     vozTermino(f, now) {
       if (f !== ficha) return;
+      const [siguiente, ...resto] = colaVoz;
+      if (siguiente) {
+        voz(siguiente, ...resto);
+        return;
+      }
       voiceDone = true;
       voiceDoneAt = now;
       vozPendiente = null;
@@ -711,8 +886,18 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     },
     repetirOrden(now) {
       ahora = now;
-      if (fase !== "orden" || !move) return;
-      voz((esSimon ? "simon-" : "trap-") + move);
+      if (fase !== "orden" || !move || familiarSimon) return;
+      decirOrden();
+    },
+    elegirFamiliar(conSimon, now) {
+      ahora = now;
+      if (fase !== "orden" || !esperaFamiliar) return;
+      esperaFamiliar = false;
+      esSimon = conSimon;
+      previousTrap = !conSimon;
+      // Tiempo para que lo diga en voz alta; después corre el reloj.
+      callStart = now;
+      listenStart = now + RITMO.lecturaFamiliar;
     },
     pausar(now) {
       if (casa) return;

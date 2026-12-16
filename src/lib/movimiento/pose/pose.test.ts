@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { INDICE_BLAZEPOSE, poseDesdeLandmarks, type LandmarkCrudo } from "./mediapipe";
 import { anchoHombros, confiable, distancia, type PoseFrame } from "./tipos";
 import { OneEuro, SuavizadorPose } from "./suavizado";
-import { inclinacionLateral, palma } from "./metricas";
+import { evaluarLuz } from "./luz";
+import { inclinacionLateral, palma, puntoMarca } from "./metricas";
 import { evaluarEncuadre } from "./encuadre";
 
 // 33 landmarks crudos (imagen de la cámara frontal, sin espejar).
@@ -101,4 +102,41 @@ test("encuadre: sentado y bien ubicado da ok; sin rodillas lo pide", () => {
   const sinRodillas = poseDesdeLandmarks(crudos({ 25: { x: 0.56, y: 0.78, visibility: 0.1 }, 26: { x: 0.44, y: 0.78, visibility: 0.1 } }), 16 / 9, 0);
   assert.equal(evaluarEncuadre(confiable(sinRodillas)).problema, "faltaRodillas");
   assert.equal(evaluarEncuadre(null).problema, "sinPersona");
+});
+
+test("luz: contraluz con ventana detrás y persona oscura; sala pareja no", () => {
+  const W = 32;
+  const H = 18;
+  const cuadro = (f: (x: number, y: number) => number) => {
+    const d = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const v = f(x, y);
+        const i = (y * W + x) * 4;
+        d[i] = d[i + 1] = d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+    return d;
+  };
+  const ventana = evaluarLuz(cuadro((x) => (x >= W / 3 && x < (2 * W) / 3 ? 60 : 250)), W, H);
+  assert.equal(ventana.contraluz, true);
+  const pareja = evaluarLuz(cuadro(() => 150), W, H);
+  assert.equal(pareja.contraluz, false);
+  assert.ok(Math.abs(pareja.media - 150 / 255) < 0.01);
+});
+
+test("marca de la mano: en la palma, no en la muñeca", () => {
+  const p = poseDesdeLandmarks(crudos(), 1, 0);
+  const m = puntoMarca("rightWrist", p)!;
+  assert.deepEqual(m, palma("right", p));
+  assert.deepEqual(puntoMarca("rightKnee", p), p.joints.rightKnee);
+});
+
+test("3D: los puntos del mundo se espejan en x y siguen a la pose", () => {
+  const mundo = crudos().map((l) => ({ x: l.x - 0.5, y: l.y - 0.5, z: 0.1 }));
+  const p = poseDesdeLandmarks(crudos(), 1, 0, mundo);
+  assert.ok(p.mundo?.rightWrist);
+  assert.equal(p.mundo!.rightWrist!.x, -(crudos()[16].x - 0.5));
+  const c = confiable(p);
+  assert.ok(c.mundo?.rightWrist, "confiable conserva los 3D de lo que se ve");
 });

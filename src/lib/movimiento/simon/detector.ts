@@ -1,7 +1,7 @@
-import { cuello, inclinacionLateral, largoTronco, palma, rodillaDe } from "../pose/metricas";
+import { cuello, elevacionBrazo, inclinacionLateral, largoTronco, palma, rodillaDe } from "../pose/metricas";
 import { anchoHombros, distancia, hombro, muneca, punto, rodilla as jointRodilla, type Joint, type PoseFrame, type Punto, type Side } from "../pose/tipos";
 import { espejo, type SimonMove } from "./movimientos";
-import { UMBRALES } from "./reglas";
+import { ANGULOS, SALIDA, UMBRALES } from "./reglas";
 
 // Reconoce los movimientos sobre la pose 2D (espacio espejado). Port de
 // SimonDetector (SimonMoves.swift): mismos umbrales, mismas partes y mismas
@@ -28,9 +28,30 @@ export class SimonDetector {
   kneeNeutral: Partial<Record<Side, number>> = {};
   leanNeutral = 0;
   knees: KneeLift | null;
+  // Histéresis: lo que valía cada pieza en la última consulta («up:right»…).
+  // Dentro de un mismo cuadro da siempre lo mismo: si entró, también sigue.
+  private memoria = new Map<string, boolean>();
 
-  constructor(knees: KneeLift | null = null) {
+  // Una pieza con histéresis: `entra` con el umbral de arriba, `sigue` con
+  // el de salida (más holgado).
+  con(clave: string, entra: () => boolean, sigue: () => boolean): boolean {
+    const antes = this.memoria.get(clave) ?? false;
+    const v = antes ? sigue() : entra();
+    this.memoria.set(clave, v);
+    return v;
+  }
+
+  // Al empezar cada orden (y en las pruebas): sin memoria.
+  olvidar() {
+    this.memoria.clear();
+  }
+
+  // Ángulos 3D (si la pose los trae). Se apaga para comparar con el 2D solo.
+  usarAngulos: boolean;
+
+  constructor(knees: KneeLift | null = null, opciones: { usarAngulos?: boolean } = {}) {
     this.knees = knees;
+    this.usarAngulos = opciones.usarAngulos ?? ANGULOS.usar;
   }
 
   // Port de SimonDetector.kneeGoal: 55 % de su máximo calibrado (con piso
@@ -234,38 +255,74 @@ function partes(pose: PoseFrame, det: SimonDetector) {
   const n = cuello(pose);
   const nose: Punto | null = punto(pose, "nose") ?? (n ? { x: n.x, y: n.y - width * 0.6 } : null);
 
-  // Mano por encima de la nariz.
-  const up = (s: Side) => {
+  const angulo = (s: Side) => (det.usarAngulos ? elevacionBrazo(s, pose) : null);
+  // Mano por encima de la nariz (o, con 3D, el brazo bien elevado).
+  const arribaCon = (s: Side, holgura: number, grados: number) => {
     const w = punto(pose, muneca(s));
-    return !!w && !!nose && w.y < nose.y;
+    if (!!w && !!nose && w.y < nose.y + width * holgura) return true;
+    const a = angulo(s);
+    return !!a && !!w && a.grados >= grados;
   };
+  const up = (s: Side) =>
+    det.con(
+      `up:${s}`,
+      () => arribaCon(s, 0, ANGULOS.arriba),
+      () => arribaCon(s, SALIDA.arribaHolgura, ANGULOS.arribaSalida),
+    );
   // Brazo abierto al costado: muñeca bien afuera del hombro y a su altura.
-  const out = (s: Side) => {
+  // Con 3D, por el ángulo del brazo respecto del tronco (no depende de la
+  // inclinación de la cámara); sin 3D, por la posición en la imagen.
+  const costadoCon = (s: Side, afuera: number, altura: number, min: number, max: number) => {
     const w = punto(pose, muneca(s));
     const sh = punto(pose, hombro(s));
     if (!w || !sh) return false;
     const sign = s === "right" ? 1 : -1;
     const dx = (w.x - sh.x) * pose.aspect * sign;
-    return dx > width * UMBRALES.costadoAfuera && Math.abs(w.y - sh.y) < width * UMBRALES.costadoAltura;
+    const a = angulo(s);
+    if (a) return a.grados >= min && a.grados <= max && a.lateral >= ANGULOS.costadoLateral && dx > width * afuera * 0.7;
+    return dx > width * afuera && Math.abs(w.y - sh.y) < width * altura;
   };
+  const out = (s: Side) =>
+    det.con(
+      `out:${s}`,
+      () => costadoCon(s, UMBRALES.costadoAfuera, UMBRALES.costadoAltura, ANGULOS.costadoMin, ANGULOS.costadoMax),
+      () => costadoCon(s, SALIDA.costadoAfuera, SALIDA.costadoAltura, ANGULOS.costadoMinSalida, ANGULOS.costadoMaxSalida),
+    );
   const palm = (s: Side) => palma(s, pose) ?? punto(pose, muneca(s));
   const near = (a: Punto | null, b: Punto | null, factor: number) => !!a && !!b && distancia(pose, a, b) < width * factor;
+  const cerca = (clave: string, a: Punto | null, b: Punto | null, entra: number, sigue: number) =>
+    det.con(
+      clave,
+      () => near(a, b, entra),
+      () => near(a, b, sigue),
+    );
   const kneeProgress = (s: Side) => det.kneeProgress(s, pose);
-  const knee = (s: Side) => kneeProgress(s) >= 1;
+  const knee = (s: Side) =>
+    det.con(
+      `knee:${s}`,
+      () => kneeProgress(s) >= 1,
+      () => kneeProgress(s) >= SALIDA.rodilla,
+    );
   // Inclinación respecto de su reposo (positivo: hacia su derecha).
   const leanDelta = () => {
     const l = inclinacionLateral(pose);
     return l === null ? null : l - det.leanNeutral;
   };
-  const lean = (s: Side) => {
+  const inclinadoMas = (s: Side, grados: number) => {
     const d = leanDelta();
     if (d === null) return false;
-    return s === "right" ? d > UMBRALES.inclinacion : d < -UMBRALES.inclinacion;
+    return s === "right" ? d > grados : d < -grados;
   };
-  const touchShoulder = (hand: Side, shoulder: Side) => near(palm(hand), punto(pose, hombro(shoulder)), UMBRALES.tocarHombro);
-  const touchKnee = (hand: Side, kn: Side) => near(palm(hand), rodillaDe(kn, pose), UMBRALES.tocarRodilla);
-  const wristsTogether = () => near(punto(pose, "rightWrist"), punto(pose, "leftWrist"), UMBRALES.munecasJuntas);
-  const onHead = (s: Side) => near(palm(s), nose, UMBRALES.manoCabeza) && (punto(pose, muneca(s))?.y ?? 1) < (punto(pose, hombro(s))?.y ?? 0);
+  const lean = (s: Side) =>
+    det.con(
+      `lean:${s}`,
+      () => inclinadoMas(s, UMBRALES.inclinacion),
+      () => inclinadoMas(s, SALIDA.inclinacion),
+    );
+  const touchShoulder = (hand: Side, shoulder: Side) => cerca(`hombro:${hand}:${shoulder}`, palm(hand), punto(pose, hombro(shoulder)), UMBRALES.tocarHombro, SALIDA.tocarHombro);
+  const touchKnee = (hand: Side, kn: Side) => cerca(`rodilla:${hand}:${kn}`, palm(hand), rodillaDe(kn, pose), UMBRALES.tocarRodilla, SALIDA.tocarRodilla);
+  const wristsTogether = () => cerca("munecas", punto(pose, "rightWrist"), punto(pose, "leftWrist"), UMBRALES.munecasJuntas, SALIDA.munecasJuntas);
+  const onHead = (s: Side) => cerca(`cabeza:${s}`, palm(s), nose, UMBRALES.manoCabeza, SALIDA.manoCabeza) && (punto(pose, muneca(s))?.y ?? 1) < (punto(pose, hombro(s))?.y ?? 0);
   const elbowsWideHigh = () => {
     const re = punto(pose, "rightElbow");
     const le = punto(pose, "leftElbow");
@@ -280,7 +337,12 @@ function partes(pose: PoseFrame, det: SimonDetector) {
     const torso = largoTronco(pose);
     if (!r || !l || !neck || torso === null) return 0;
     const mid = { x: (r.x + l.x) / 2, y: (r.y + l.y) / 2 };
-    if (!(distancia(pose, r, l) < width * UMBRALES.palmasJuntas && Math.abs(mid.x - neck.x) * pose.aspect < width * UMBRALES.palmasCentro)) return 0;
+    const juntas = det.con(
+      "palmas",
+      () => distancia(pose, r, l) < width * UMBRALES.palmasJuntas,
+      () => distancia(pose, r, l) < width * SALIDA.palmasJuntas,
+    );
+    if (!(juntas && Math.abs(mid.x - neck.x) * pose.aspect < width * UMBRALES.palmasCentro)) return 0;
     if (mid.y > neck.y && mid.y < neck.y + torso * UMBRALES.palmasPecho) return 1;
     return mid.y >= neck.y + torso * UMBRALES.palmasPecho ? 2 : 0;
   };
