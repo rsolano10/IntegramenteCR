@@ -119,21 +119,4 @@ export function IconoInteractivo({ className = "" }: { className?: string }) {
   );
 }
 
-// Filtro «Solo interactivos» para las listas de recursos.
-export function FiltroInteractivos({ activo, onChange }: { activo: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={activo}
-      onClick={() => onChange(!activo)}
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12.5px] font-semibold border cursor-pointer ${
-        activo ? "bg-mostaza-vital border-mostaza-vital text-tinta" : "bg-white text-tinta-suave border-borde hover:border-verde-serenidad"
-      }`}
-    >
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4.2 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16" />
-      </svg>
-      Solo juegos
-    </button>
-  );
-}
+

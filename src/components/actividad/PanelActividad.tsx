@@ -6,6 +6,7 @@ import { MisionSemana } from "../sesion/ResumenSesion";
 import { IconoActividad } from "./IconoActividad";
 import { CHIP_ESTADO, ETIQUETA_ESTADO } from "../../lib/estadoActividad";
 import { moduloTheme } from "../../lib/modulos";
+import { tieneVideo, tipoDe, tipoFamilia } from "../../lib/mediaResources";
 import { aTenerAMano, guionDe, resumenPasos, type PasoResumen, type Progreso } from "../../lib/sesiones";
 import { cuidadoAplica } from "../../lib/sesiones/cuidados";
 import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
@@ -123,12 +124,18 @@ export function PanelActividad({
         <h1 className={`m-0 font-serif font-normal leading-tight text-tinta ${t.titulo}`}>{task.titulo}</h1>
         {guion?.invitacion && <p className={`m-0 mt-2 max-w-xl font-serif italic leading-snug text-tinta ${large ? "text-[24px]" : "text-[20px]"}`}>«{guion.invitacion}»</p>}
         {frase && <p className={`m-0 mt-2 max-w-xl leading-relaxed text-tinta/80 ${t.cuerpo}`}>{frase}</p>}
-        {task.duracion && (
-          <span className={`mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 font-semibold text-tinta ${large ? "text-[17px]" : "text-[14px]"}`}>
-            <Icono nombre="reloj" className="w-5 h-5" relleno={`${tema.to}80`} />
-            {task.duracion}
-          </span>
-        )}
+        <span className="mt-3 flex flex-wrap gap-2">
+          <span className={`inline-flex items-center rounded-full bg-white/70 px-3 py-1 font-semibold text-tinta ${large ? "text-[17px]" : "text-[14px]"}`}>{tipoFamilia[tipoDe(task.tipo)]}</span>
+          {task.duracion && (
+            <span className={`inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 font-semibold text-tinta ${large ? "text-[17px]" : "text-[14px]"}`}>
+              <Icono nombre="reloj" className="w-5 h-5" relleno={`${tema.to}80`} />
+              {task.duracion}
+            </span>
+          )}
+          {tieneVideo({ media_kind: task.mediaKind, storage_path: task.storagePath, external_url: task.externalUrl }) && (
+            <span className={`inline-flex items-center rounded-full bg-white/70 px-3 py-1 font-semibold text-tinta ${large ? "text-[17px]" : "text-[14px]"}`}>Con video</span>
+          )}
+        </span>
         <span className="block clear-both" aria-hidden="true" />
       </section>
 

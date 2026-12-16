@@ -22,6 +22,9 @@ import {
   type MediaResource,
   type NivelCognitivo,
   type ResourceModulo,
+  TIPOS,
+  tieneVideo,
+  type ResourceTipo,
 } from "../../lib/mediaResources";
 import { ResourceEditor } from "../../components/profesional/ResourceEditor";
 import { contenidoDeRecurso } from "../../lib/contenidoRecurso";
@@ -80,6 +83,8 @@ export function Biblioteca() {
   const [moduloFilter, setModuloFilter] = useState<ResourceModulo | "">("");
   const [nivelFilter, setNivelFilter] = useState<NivelCognitivo | "">("");
   const [duracionFilter, setDuracionFilter] = useState<DuracionBucket | "">("");
+  const [tipoFilter, setTipoFilter] = useState<ResourceTipo | "">("");
+  const [videoFilter, setVideoFilter] = useState<"con" | "sin" | "">("");
   const [editing, setEditing] = useState<MediaResource | "new" | null>(null);
   const [previewing, setPreviewing] = useState<MediaResource | null>(null);
   const [statusMsg, setStatusMsg] = useState<{ text: string; error?: boolean } | null>(null);
@@ -98,12 +103,14 @@ export function Biblioteca() {
       // Los juegos tienen su propia pestaña.
       if ((pestana === "juegos") !== esInteractivo(r.extras)) return false;
       if (moduloFilter && r.modulo !== moduloFilter) return false;
+      if (tipoFilter && r.tipo !== tipoFilter) return false;
+      if (videoFilter && tieneVideo(r) !== (videoFilter === "con")) return false;
       if (nivelFilter && !(r.niveles_cognitivos ?? []).includes(nivelFilter)) return false;
       if (duracionFilter && !matchesDuracionBucket(r, duracionFilter)) return false;
       if (q && !r.titulo.toLowerCase().includes(q) && !(r.detalle ?? "").toLowerCase().includes(q) && !(r.codigo ?? "").toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [resources, search, moduloFilter, nivelFilter, duracionFilter, pestana]);
+  }, [resources, search, moduloFilter, tipoFilter, videoFilter, nivelFilter, duracionFilter, pestana]);
   const nJuegos = (resources ?? []).filter((r) => esInteractivo(r.extras)).length;
   const menuDe = (r: MediaResource) => [
     { label: "Vista previa", onClick: () => (esInteractivo(r.extras) ? setJuegoAbierto(r) : setPreviewing(r)) },
@@ -179,6 +186,22 @@ export function Biblioteca() {
               placeholder={pestana === "juegos" ? "Buscar juego" : "Buscar recurso o código"}
               className="flex-1 min-w-[220px] min-h-11 px-4 rounded-full border-[1.5px] border-borde-control bg-white font-sans text-[15px] text-tinta focus:border-verde-profundo"
             />
+            {pestana === "recursos" && (
+            <FilterDropdown
+              label="Tipo"
+              options={TIPOS.filter((t) => t !== "juego_mente").map((t) => ({ value: t, label: tipoLabel[t] }))}
+              value={tipoFilter}
+              onChange={(v) => setTipoFilter(v as ResourceTipo | "")}
+            />
+            )}
+            {pestana === "recursos" && (
+            <FilterDropdown
+              label="Video"
+              options={[{ value: "con", label: "Con video" }, { value: "sin", label: "Sin video" }]}
+              value={videoFilter}
+              onChange={(v) => setVideoFilter(v as "con" | "sin" | "")}
+            />
+            )}
             {pestana === "recursos" && (
             <FilterDropdown
               label="Módulo"

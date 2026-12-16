@@ -6,8 +6,9 @@ import { supabase } from "./supabase";
 import type { ResourceModulo } from "./modulos";
 import type { EstadoClinico, Supervision } from "./reglasRecursos";
 export type { ResourceModulo } from "./modulos";
-export type ResourceTipo = "video" | "actividad" | "estrategia" | "neuroproteccion";
 export type MediaKind = "video" | "imagen" | "audio" | "documento" | "enlace";
+export { TIPOS, tieneVideo, tipoDe, tipoFamilia, tipoLabel, type ResourceTipo } from "./tiposActividad";
+import type { ResourceTipo } from "./tiposActividad";
 export type NivelCognitivo = "preventivo" | "dcl" | "leve" | "moderada" | "avanzada";
 export type NivelMotor = "verde" | "amarillo" | "rojo";
 
@@ -120,12 +121,6 @@ export async function saveResourceInterno(resourceId: string, campos: Partial<Om
 }
 
 
-export const tipoLabel: Record<ResourceTipo, string> = {
-  video: "Video",
-  actividad: "Actividad",
-  estrategia: "Estrategia",
-  neuroproteccion: "Neuroprotección",
-};
 
 export const mediaKindLabel: Record<MediaKind, string> = {
   video: "Video",

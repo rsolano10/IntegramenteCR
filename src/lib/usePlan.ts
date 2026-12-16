@@ -6,7 +6,7 @@ import { pedirReprogramarAvisos } from "./avisosLocales";
 import { vibrarHecho, vibrarToque } from "./nativo";
 import { useSession } from "./useSession";
 import type { PlanDay, PlanTask, PlanDayStatus } from "./mockData";
-import type { AdaptacionPorEtapa, MediaResource, ResourceExtras } from "./mediaResources";
+import { tipoDe, type AdaptacionPorEtapa, type MediaResource, type ResourceExtras } from "./mediaResources";
 import type { ResourceModulo } from "./modulos";
 import type { Progreso } from "./sesiones/tipos";
 import { useMyPatient } from "./useMyPatient";
@@ -99,7 +99,7 @@ function toPlanTask(row: PlanTaskRow): PlanTask {
     id: row.id,
     hora: row.hora ? formatHora(row.hora) : "",
     titulo: row.titulo,
-    tipo: row.tipo,
+    tipo: tipoDe(row.tipo),
     estado: row.estado,
     duracion: row.duracion ?? undefined,
     detalle: row.detalle ?? undefined,
@@ -144,7 +144,7 @@ export function tareaDeRecurso(r: MediaResource): PlanTask {
     dia: currentDia(),
     hora: null,
     titulo: r.titulo,
-    tipo: r.tipo as PlanTask["tipo"],
+    tipo: tipoDe(r.tipo),
     estado: "futuro",
     duracion: r.duracion,
     detalle: r.detalle,

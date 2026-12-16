@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../../lib/supabase";
-import { moduloLabel, tipoLabel, type MediaResource, type ResourceModulo } from "../../../lib/mediaResources";
+import { TIPOS, moduloLabel, tipoDe, tipoLabel, type MediaResource, type ResourceModulo, type ResourceTipo } from "../../../lib/mediaResources";
 import { Modal } from "../../ui/Modal";
 import { Button } from "../../ui/Button";
 import { PillToggle } from "../../ui/PillToggle";
@@ -10,7 +10,7 @@ import { usePerfilRecursos } from "../../../lib/usePerfilRecursos";
 import { esInteractivo } from "../../../lib/clasificarNumeros";
 import { nivelDe, type Nivel } from "../../../lib/actividades/contrato";
 import type { OrigenNivel } from "../../../lib/actividades/nivelSugerido";
-import { FiltroInteractivos, MarcaInteractivo, NivelInteractivo } from "../NivelInteractivo";
+import { MarcaInteractivo, NivelInteractivo } from "../NivelInteractivo";
 
 export interface DraftTask {
   key: string;
@@ -34,7 +34,6 @@ export interface DraftTask {
   nivelInteractivo?: Nivel | null;
 }
 
-const TIPOS = ["actividad", "video", "estrategia", "neuroproteccion"] as const;
 const modulos = Object.keys(moduloLabel) as ResourceModulo[];
 
 let seq = 0;
@@ -77,7 +76,7 @@ export function TaskEditorModal({
   const [search, setSearch] = useState("");
   const [moduloFiltro, setModuloFiltro] = useState<ResourceModulo | "todos">("todos");
   const [titulo, setTitulo] = useState(initial.mediaResourceId ? "" : (initial.titulo ?? ""));
-  const [tipo, setTipo] = useState(initial.tipo ?? "actividad");
+  const [tipo, setTipo] = useState<ResourceTipo>(tipoDe(initial.tipo));
   const [duracion, setDuracion] = useState(initial.mediaResourceId ? "" : (initial.duracion ?? ""));
   const [detalle, setDetalle] = useState(initial.mediaResourceId ? "" : (initial.detalle ?? ""));
   const [precaucion, setPrecaucion] = useState(initial.mediaResourceId ? "" : (initial.precaucion ?? ""));
@@ -87,7 +86,7 @@ export function TaskEditorModal({
   const [indicacion, setIndicacion] = useState(initial.indicacionIndividual ?? "");
   const [dobleTarea, setDobleTarea] = useState(!!initial.dobleTarea);
   const [nivel, setNivel] = useState<Nivel | null>(initial.nivelInteractivo ?? null);
-  const [soloInteractivos, setSoloInteractivos] = useState(false);
+  const [tipoFiltro, setTipoFiltro] = useState<ResourceTipo | "todos">("todos");
   const { data: perfil } = usePerfilRecursos(patientId);
   const [guardarEnBiblioteca, setGuardarEnBiblioteca] = useState(false);
   const [nuevoModulo, setNuevoModulo] = useState<ResourceModulo>("movimiento");
@@ -134,7 +133,7 @@ export function TaskEditorModal({
   const filtered = (resources ?? []).filter(
     (r) =>
       (moduloFiltro === "todos" || r.modulo === moduloFiltro) &&
-      (!soloInteractivos || esInteractivo(r.extras)) &&
+      (tipoFiltro === "todos" || r.tipo === tipoFiltro) &&
       (!q || r.titulo.toLowerCase().includes(q) || (r.codigo ?? "").toLowerCase().includes(q)),
   );
 
@@ -365,7 +364,21 @@ export function TaskEditorModal({
                   {m === "todos" ? "Todos" : moduloLabel[m]}
                 </button>
               ))}
-              <FiltroInteractivos activo={soloInteractivos} onChange={setSoloInteractivos} />
+            </div>
+            <div className="flex flex-wrap gap-1.5 mb-2.5" role="group" aria-label="Tipo">
+              {(["todos", ...TIPOS] as const).map((x) => (
+                <button
+                  key={x}
+                  type="button"
+                  aria-pressed={tipoFiltro === x}
+                  onClick={() => setTipoFiltro(x)}
+                  className={`px-3 py-1 rounded-full text-[12.5px] font-semibold border cursor-pointer ${
+                    tipoFiltro === x ? "bg-verde-profundo text-white border-verde-profundo" : "bg-white text-tinta-suave border-borde"
+                  }`}
+                >
+                  {x === "todos" ? "Todos los tipos" : tipoLabel[x]}
+                </button>
+              ))}
             </div>
             <div className="grid gap-1.5 max-h-60 overflow-y-auto pr-1">
               {isLoading && <p className="m-0 text-[13px] text-tinta-tenue">Cargando biblioteca…</p>}
@@ -411,7 +424,7 @@ export function TaskEditorModal({
             </label>
             <label className="grid gap-1.5 text-[13px] font-semibold text-tinta-suave">
               Tipo
-              <select value={tipo} onChange={(e) => setTipo(e.target.value)} className={inputCls}>
+              <select value={tipo} onChange={(e) => setTipo(e.target.value as ResourceTipo)} className={inputCls}>
                 {TIPOS.map((t) => (
                   <option key={t} value={t}>
                     {tipoLabel[t]}

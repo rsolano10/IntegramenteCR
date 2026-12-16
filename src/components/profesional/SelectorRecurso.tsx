@@ -1,25 +1,25 @@
 import { useState } from "react";
-import { moduloLabel, type MediaResource } from "../../lib/mediaResources";
+import { TIPOS, moduloLabel, tipoLabel, type MediaResource, type ResourceTipo } from "../../lib/mediaResources";
 import { useCatalogo } from "../../lib/plantillas";
 import type { ResourceModulo } from "../../lib/modulos";
 import { Modal } from "../ui/Modal";
 import { esInteractivo } from "../../lib/clasificarNumeros";
-import { FiltroInteractivos, MarcaInteractivo } from "./NivelInteractivo";
+import { MarcaInteractivo } from "./NivelInteractivo";
 
 // Elegir un recurso del catálogo (plantillas y recursos de bienvenida).
 export function SelectorRecurso({ titulo, onElegir, onClose, excluir }: { titulo: string; onElegir: (r: MediaResource) => void; onClose: () => void; excluir?: (r: MediaResource) => boolean }) {
   const { data: recursos } = useCatalogo();
   const [buscar, setBuscar] = useState("");
   const [modulo, setModulo] = useState<ResourceModulo | "todos">("todos");
-  const [soloInteractivos, setSoloInteractivos] = useState(false);
+  const [tipo, setTipo] = useState<ResourceTipo | "todos">("todos");
   const q = buscar.trim().toLowerCase();
   const lista = (recursos ?? []).filter(
-    (r) => !excluir?.(r) && (modulo === "todos" || r.modulo === modulo) && (!soloInteractivos || esInteractivo(r.extras)) && (!q || r.titulo.toLowerCase().includes(q) || (r.codigo ?? "").toLowerCase().includes(q)),
+    (r) => !excluir?.(r) && (modulo === "todos" || r.modulo === modulo) && (tipo === "todos" || r.tipo === tipo) && (!q || r.titulo.toLowerCase().includes(q) || (r.codigo ?? "").toLowerCase().includes(q)),
   );
   return (
     <Modal onClose={onClose} size="lg">
       <h2 className="m-0 mb-4 font-serif font-normal text-[24px]">{titulo}</h2>
-      <div className="grid gap-2 sm:grid-cols-[1fr_200px] mb-4">
+      <div className="grid gap-2 sm:grid-cols-[1fr_200px_220px] mb-4">
         <input aria-label="Buscar por título o código"
           autoFocus
           value={buscar}
@@ -35,9 +35,14 @@ export function SelectorRecurso({ titulo, onElegir, onClose, excluir }: { titulo
             </option>
           ))}
         </select>
-      </div>
-      <div className="mb-3">
-        <FiltroInteractivos activo={soloInteractivos} onChange={setSoloInteractivos} />
+        <select aria-label="Tipo" value={tipo} onChange={(e) => setTipo(e.target.value as ResourceTipo | "todos")} className="min-h-11 px-3 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[15px]">
+          <option value="todos">Todos los tipos</option>
+          {TIPOS.map((t) => (
+            <option key={t} value={t}>
+              {tipoLabel[t]}
+            </option>
+          ))}
+        </select>
       </div>
       <ul className="list-none m-0 p-0 grid gap-1.5 max-h-[55vh] overflow-y-auto">
         {lista.map((r) => (
@@ -53,7 +58,7 @@ export function SelectorRecurso({ titulo, onElegir, onClose, excluir }: { titulo
               </span>
               <span className="block text-[12.5px] text-tinta-tenue">
                 {r.codigo ? `${r.codigo} · ` : ""}
-                {moduloLabel[r.modulo]}
+                {tipoLabel[r.tipo]} · {moduloLabel[r.modulo]}
                 {r.estado_clinico === "bloqueado" ? " · bloqueado" : ""}
               </span>
             </button>

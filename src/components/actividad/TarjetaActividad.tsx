@@ -4,6 +4,7 @@ import type { PlanTask } from "../../lib/mockData";
 import { CHIP_ESTADO, ETIQUETA_ESTADO, estaRegistrada } from "../../lib/estadoActividad";
 import { duracionCorta } from "../../lib/duracion";
 import { moduloLabel } from "../../lib/modulos";
+import { tieneVideo, tipoDe, tipoFamilia } from "../../lib/mediaResources";
 import { IconoActividad } from "./IconoActividad";
 import { guionDe } from "../../lib/sesiones";
 import { esInteractivo } from "../../lib/clasificarNumeros";
@@ -51,7 +52,8 @@ export function TarjetaActividad({
 }) {
   const registrada = estaRegistrada(task);
   const etiqueta = ETIQUETA_ESTADO[task.estado];
-  const datos = [task.modulo ? moduloLabel[task.modulo] : null, duracionCorta(task.duracion)].filter(Boolean).join(" · ");
+  const conVideo = tieneVideo({ media_kind: task.mediaKind, storage_path: task.storagePath, external_url: task.externalUrl });
+  const datos = [tipoFamilia[tipoDe(task.tipo)], task.modulo ? moduloLabel[task.modulo] : null, duracionCorta(task.duracion), conVideo ? "Con video" : null].filter(Boolean).join(" · ");
 
   // La próxima, si se puede, arranca directo; tocar el resto de la tarjeta
   // abre la pantalla de la actividad, como siempre.

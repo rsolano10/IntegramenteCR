@@ -18,6 +18,8 @@ import {
   nivelMotorLabel,
   removeResourceFile,
   resourceUrl,
+  TIPOS,
+  tipoDe,
   tipoLabel,
   uploadResourceFile,
   type MediaKind,
@@ -38,7 +40,7 @@ import { PistaSubtitulos, conSubtitulos } from "../ui/PistaSubtitulos";
 import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 
 const modulos = Object.keys(moduloLabel) as ResourceModulo[];
-const tipos = Object.keys(tipoLabel) as ResourceTipo[];
+const tipos = TIPOS;
 const nivelesCognitivos = Object.keys(nivelCognitivoLabel) as NivelCognitivo[];
 const nivelesMotores = Object.keys(nivelMotorLabel) as NivelMotor[];
 
@@ -82,7 +84,7 @@ function fromResource(r: MediaResource | null): Form {
     titulo: r?.titulo ?? "",
     detalle: r?.detalle ?? "",
     modulo: r?.modulo ?? "movimiento",
-    tipo: r?.tipo ?? "actividad",
+    tipo: r?.tipo ? tipoDe(r.tipo) : "paso_a_paso",
     tipoIntervencion: r?.tipo_intervencion ?? "",
     dominios: (r?.dominios ?? []).join(", "),
     nivelesCog: r?.niveles_cognitivos ?? [],

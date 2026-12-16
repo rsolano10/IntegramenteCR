@@ -104,7 +104,7 @@ export interface PlanTask {
   id: string;
   hora: string;
   titulo: string;
-  tipo: "video" | "actividad" | "estrategia" | "neuroproteccion";
+  tipo: import("./mediaResources").ResourceTipo;
   estado: PlanDayStatus;
   duracion?: string;
   detalle?: string;
@@ -156,7 +156,7 @@ export const weeklyPlan: PlanDay[] = [
         id: "lun-1",
         hora: "9:00 a.m.",
         titulo: "Movilidad sentada",
-        tipo: "video",
+        tipo: "ejercicio",
         estado: "realizado",
         duracion: "12 min",
         detalle: "Serie de movimientos de brazos y piernas sentada, con apoyo firme.",
@@ -170,7 +170,7 @@ export const weeklyPlan: PlanDay[] = [
         id: "mar-1",
         hora: "10:30 a.m.",
         titulo: "Ordenar fotos de familia",
-        tipo: "actividad",
+        tipo: "paso_a_paso",
         estado: "parcial",
         duracion: "15 min",
         detalle: "Organizar cinco fotografías y conversar sobre cada una.",
@@ -186,7 +186,7 @@ export const weeklyPlan: PlanDay[] = [
         id: "mie-1",
         hora: "9:30 a.m.",
         titulo: "Movilidad sentada",
-        tipo: "video",
+        tipo: "ejercicio",
         estado: "pendiente",
         duracion: "12 min",
         detalle: "Serie de movimientos de brazos y piernas sentada, con apoyo firme.",
@@ -195,7 +195,7 @@ export const weeklyPlan: PlanDay[] = [
         id: "mie-2",
         hora: "3:00 p.m.",
         titulo: "Preparar una merienda",
-        tipo: "actividad",
+        tipo: "habito",
         estado: "pendiente",
         duracion: "15 min",
         detalle: "Cocina · una instrucción por vez.",
@@ -217,7 +217,7 @@ export const weeklyPlan: PlanDay[] = [
         id: "jue-1",
         hora: "9:00 a.m.",
         titulo: "Repetir movilidad sentada",
-        tipo: "video",
+        tipo: "ejercicio",
         estado: "futuro",
         duracion: "12 min",
       },
@@ -225,7 +225,7 @@ export const weeklyPlan: PlanDay[] = [
         id: "jue-2",
         hora: "4:30 p.m.",
         titulo: "Ofrecer agua y merienda ligera",
-        tipo: "neuroproteccion",
+        tipo: "habito",
         estado: "futuro",
         detalle: "Cuidado neuroprotector: hidratación en cada comida y a media tarde.",
       },
@@ -238,7 +238,7 @@ export const weeklyPlan: PlanDay[] = [
         id: "vie-1",
         hora: "10:00 a.m.",
         titulo: "Regar las plantas juntas",
-        tipo: "actividad",
+        tipo: "paso_a_paso",
         estado: "futuro",
         duracion: "10 min",
       },
@@ -252,7 +252,7 @@ export const weeklyPlan: PlanDay[] = [
         id: "dom-1",
         hora: "5:00 p.m.",
         titulo: "Dar una instrucción por vez y evitar corregir innecesariamente",
-        tipo: "estrategia",
+        tipo: "paso_a_paso",
         estado: "futuro",
         detalle: "Estrategia de la semana para toda la familia, no solo para una actividad puntual.",
       },

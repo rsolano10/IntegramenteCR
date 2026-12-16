@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../../lib/supabase";
 import { PillToggle } from "../../ui/PillToggle";
 import { Indicador, Seccion } from "./Piezas";
+import { useCatalogo } from "../../../lib/plantillas";
+import { TIPOS, tipoLabel, type ResourceTipo } from "../../../lib/mediaResources";
 
 // Uso (Administración): cómo les va a las familias con las actividades.
 //   - Finalización: de las actividades de días que ya pasaron, cuántas se
@@ -125,6 +127,8 @@ export function Uso() {
             </ul>
           </Seccion>
 
+          <PorTipo filas={m.por_actividad} />
+
           <Seccion titulo="Por actividad">
             <p className="m-0 -mt-1 text-[13.5px] text-tinta-suave">Primero las que más se dejan a mitad. «Salen en» dice en qué pantalla quedaron.</p>
             {m.por_actividad.length === 0 ? (
@@ -190,5 +194,50 @@ export function Uso() {
         </>
       )}
     </div>
+  );
+}
+
+// Las sesiones del período, sumadas por tipo de actividad.
+function PorTipo({ filas }: { filas: PorActividad[] }) {
+  const { data: catalogo } = useCatalogo();
+  const tipoDeCodigo = new Map((catalogo ?? []).filter((r) => r.codigo).map((r) => [r.codigo as string, r.tipo]));
+  const suma = new Map<ResourceTipo, { sesiones: number; terminadas: number; registradas: number }>();
+  for (const a of filas) {
+    const t = tipoDeCodigo.get(a.codigo);
+    if (!t) continue;
+    const x = suma.get(t) ?? { sesiones: 0, terminadas: 0, registradas: 0 };
+    x.sesiones += a.sesiones;
+    x.terminadas += a.terminadas;
+    x.registradas += a.registradas;
+    suma.set(t, x);
+  }
+  return (
+    <Seccion titulo="Por tipo">
+      <div className="overflow-x-auto rounded-2xl border border-borde bg-white">
+        <table className="w-full border-collapse text-[14px]">
+          <thead>
+            <tr className="text-left text-[12.5px] uppercase tracking-[0.08em] text-tinta-tenue">
+              <th className="px-4 py-2.5 font-semibold">Tipo</th>
+              <th className="px-3 py-2.5 font-semibold text-right">Veces</th>
+              <th className="px-3 py-2.5 font-semibold text-right">Terminaron</th>
+              <th className="px-4 py-2.5 font-semibold text-right">Registradas</th>
+            </tr>
+          </thead>
+          <tbody>
+            {TIPOS.map((t) => {
+              const x = suma.get(t);
+              return (
+                <tr key={t} className="border-t border-borde-suave">
+                  <td className="px-4 py-2.5 font-semibold text-tinta">{tipoLabel[t]}</td>
+                  <td className="px-3 py-2.5 text-right">{x?.sesiones ?? 0}</td>
+                  <td className="px-3 py-2.5 text-right">{x ? pct(x.terminadas, x.sesiones) : "Sin datos"}</td>
+                  <td className="px-4 py-2.5 text-right">{x ? pct(x.registradas, x.sesiones) : "Sin datos"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Seccion>
   );
 }
