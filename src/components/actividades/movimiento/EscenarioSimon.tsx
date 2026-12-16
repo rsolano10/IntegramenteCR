@@ -91,7 +91,7 @@ export function EscenarioSimon({
   return (
     // El video lo pone el contenedor (uno solo, para no cortar la cámara entre
     // la preparación y el juego). Acá va todo lo de encima.
-    <div className="absolute inset-0 overflow-hidden text-tinta" role="application" aria-label="Simón dice">
+    <div className="absolute inset-0 overflow-hidden text-tinta" role="application" aria-label={e.variante === "yiguirro" ? "El yigüirro canta" : "Simón dice"}>
       {!videoRef && <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,#f7f4e9,#ebe6ce)]" aria-hidden="true" />}
       {/* En vertical la franja de abajo tapa rodillas y manos: ahí las marcas van encima (más abajo en el código). */}
       {videoRef && poseRef && !marcasEncima && <MarcasCuerpo e={e} poseRef={poseRef} videoRef={videoRef} />}
@@ -230,9 +230,12 @@ function useOcultarTiempo() {
 }
 
 // Chip no punitivo: cuando la ronda era una trampa, se dice con claridad en pantalla.
-function AvisoTrampa() {
-  return <span className="inline-block w-fit rounded-full bg-tinta px-3 py-1 text-[15px] font-bold text-white">Esta vez Simón no lo dijo: quieto</span>;
+function AvisoTrampa({ e }: { e: EstadoSimon }) {
+  return <span className="inline-block w-fit rounded-full bg-tinta px-3 py-1 text-[15px] font-bold text-white">{e.variante === "yiguirro" ? "Era el zanate: quieto" : "Esta vez Simón no lo dijo: quieto"}</span>;
 }
+
+// Lo que va antes de la orden cuando hay que hacerla.
+const PREFIJO = (e: EstadoSimon) => (e.variante === "yiguirro" ? "Cantó el yigüirro:" : "Simón dice:");
 
 // La orden en una línea, para el modo concentración.
 function OrdenCompacta({ e }: { e: EstadoSimon }) {
@@ -243,18 +246,18 @@ function OrdenCompacta({ e }: { e: EstadoSimon }) {
   return (
     <div className="grid gap-1 rounded-2xl bg-fondo-papel/95 px-4 py-2.5 backdrop-blur-sm" aria-live="polite">
       <p className="m-0 text-[22px] font-bold leading-tight text-tinta">
-        {e.esSimon && !e.esperaFamiliar && <span className="font-serif font-normal text-verde-profundo">Simón dice: </span>}
+        {e.esSimon && !e.esperaFamiliar && <span className="font-serif font-normal text-verde-profundo">{PREFIJO(e)} </span>}
         {e.secuencia ? <Secuencia e={e} /> : consignaMayuscula(e.movimiento!)}
       </p>
       {e.pista && e.fase === "orden" && <p className="m-0 text-[16px] font-bold leading-snug text-tinta">{e.pista.texto}</p>}
-      {e.fase === "resultado" && !e.esSimon && <AvisoTrampa />}
+      {e.fase === "resultado" && !e.esSimon && <AvisoTrampa e={e} />}
       {e.fase === "resultado" && e.resultado && <p className="m-0 text-[16px] font-semibold leading-snug text-verde-profundo">{textoFrase(e.resultado.clave)}</p>}
     </div>
   );
 }
 
 // «Parar» pide confirmación: un toque accidental no termina la sesión.
-function BotonParar({ onParar }: { onParar: () => void }) {
+export function BotonParar({ onParar }: { onParar: () => void }) {
   const [confirmando, setConfirmando] = useState(false);
   useEffect(() => {
     if (!confirmando) return;
@@ -347,7 +350,20 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
   let cuerpo: ReactNode = null;
   switch (e.fase) {
     case "intro":
-      cuerpo = onElegirFamiliar ? (
+      cuerpo = e.variante === "yiguirro" ? (
+        <>
+          <p className={ceja}>El yigüirro canta</p>
+          <p className="m-0 text-[20px] font-semibold leading-snug">Escuchá el pájaro antes de cada movimiento.</p>
+          <ul className="m-0 mt-1 grid list-none gap-1.5 p-0 text-[16px] leading-snug">
+            <li className="rounded-xl bg-[#e7f0f0] px-3 py-2">
+              Canta el <strong>yigüirro</strong> (melodioso) → ✔ lo hacés
+            </li>
+            <li className="rounded-xl bg-mostaza-vital/60 px-3 py-2">
+              Canta el <strong>zanate</strong> (chillón) → ✋ quieto
+            </li>
+          </ul>
+        </>
+      ) : onElegirFamiliar ? (
         <>
           <p className={ceja}>Simón dice en familia</p>
           <p className="m-0 text-[20px] font-semibold leading-snug">Hoy hace de Simón alguien de la familia.</p>
@@ -389,7 +405,7 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
         <>
           <p className={ceja}>{e.granFinal ? "Gran final" : `Ronda ${e.ronda + 1} de ${e.rondas}`}</p>
           {e.movimiento && <p className="m-0 text-[22px] font-bold">{e.secuencia ? "Dos movimientos seguidos" : ETIQUETA[e.movimiento]}</p>}
-          <p className="m-0 text-[17px] font-medium text-tinta-suave">{sinCamara ? "Escuchá a Clara…" : "Manos abajo, con atención…"}</p>
+          <p className="m-0 text-[17px] font-medium text-tinta-suave">{e.variante === "yiguirro" ? "Escuchá el pájaro…" : sinCamara ? "Escuchá a Clara…" : "Manos abajo, con atención…"}</p>
         </>
       );
       break;
@@ -400,13 +416,13 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
       else if (e.movimiento)
         cuerpo = (
           <>
-            {e.esSimon && <p className="m-0 font-serif text-[clamp(22px,2.4vw,30px)] leading-tight text-verde-profundo">Simón dice:</p>}
+            {e.esSimon && <p className="m-0 font-serif text-[clamp(22px,2.4vw,30px)] leading-tight text-verde-profundo">{PREFIJO(e)}</p>}
             <p className={`m-0 font-bold leading-tight ${grande}`}>{e.secuencia ? <Secuencia e={e} /> : consignaMayuscula(e.movimiento)}</p>
             <div aria-live="polite">
               {e.pista && e.fase !== "resultado" && (
                 <p className={`m-0 mt-1 rounded-xl px-3 py-2 text-[16px] font-bold leading-snug ${e.pista.tipo === "falta" ? "text-verde-profundo bg-[#e7f0f0]" : "text-tinta bg-mostaza-vital"}`}>{e.pista.texto}</p>
               )}
-              {e.fase === "resultado" && !e.esSimon && <div className="mt-1"><AvisoTrampa /></div>}
+              {e.fase === "resultado" && !e.esSimon && <div className="mt-1"><AvisoTrampa e={e} /></div>}
               {e.fase === "resultado" && e.resultado && (
                 <p className={`m-0 mt-1 rounded-xl px-3 py-2 text-[18px] font-bold leading-snug ${e.resultado.positivo ? "text-verde-profundo bg-[#e7f0f0]" : "text-tinta bg-mostaza-vital/70"}`}>{textoFrase(e.resultado.clave)}</p>
               )}
@@ -417,7 +433,7 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
                 <button type="button" onClick={onPasar} className={`${MIN_TOQUE} mt-2 rounded-2xl border-0 bg-verde-profundo px-5 text-[19px] font-bold text-white cursor-pointer hover:bg-tinta focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital`}>
                   Listo, siguiente
                 </button>
-                {trampaAyuda && <p className="m-0 text-[14px] leading-snug text-tinta-suave">¿Simón lo dijo? Si no lo dijo, quedarse quieto era lo correcto.</p>}
+                {trampaAyuda && <p className="m-0 text-[14px] leading-snug text-tinta-suave">{e.variante === "yiguirro" ? "Cantó el zanate: quedarse quieto era lo correcto." : "¿Simón lo dijo? Si no lo dijo, quedarse quieto era lo correcto."}</p>}
               </>
             )}
           </>

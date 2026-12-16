@@ -4,7 +4,8 @@ import { supabase } from "../../lib/supabase";
 import { Caja, CajaAviso, CajaBarra, CajaCuerpo, CajaPestanas, Pagina } from "../../components/profesional/Caja";
 import { FichaJuego, GrillaJuegos } from "../../components/profesional/JuegosPueblo";
 import { esInteractivo } from "../../lib/clasificarNumeros";
-import { esMovimiento } from "../../lib/movimiento/simon/def";
+import { conSesionConsultorio, esMovimiento, tipoMovimiento } from "../../lib/movimiento/simon/def";
+import type { Variante } from "../../lib/movimiento/simon/juego";
 import { SesionConsultorio } from "../../components/actividades/movimiento/SesionConsultorio";
 import { Button } from "../../components/ui/Button";
 import { Modal } from "../../components/ui/Modal";
@@ -93,8 +94,9 @@ export function Biblioteca() {
   const [juegoAbierto, setJuegoAbierto] = useState<MediaResource | null>(null);
   // Probar la sesión guiada tal como la recorre la familia (sin guardar nada).
   const [probando, setProbando] = useState<MediaResource | null>(null);
-  // Simón dice: probar el modo consultorio sin paciente (no guarda nada).
-  const [consultorio, setConsultorio] = useState(false);
+  // Simón dice (o El yigüirro canta): probar el modo consultorio sin paciente (no guarda nada).
+  const [consultorio, setConsultorio] = useState<Variante | null>(null);
+  const varianteDe = (ex: MediaResource["extras"]): Variante => (tipoMovimiento(esMovimiento(ex) ? ex : null) === "yiguirro" ? "yiguirro" : "simon");
   const { data: metricas } = useMetricasSesiones();
 
   const filtered = useMemo(() => {
@@ -115,7 +117,7 @@ export function Biblioteca() {
   const menuDe = (r: MediaResource) => [
     { label: "Vista previa", onClick: () => (esInteractivo(r.extras) ? setJuegoAbierto(r) : setPreviewing(r)) },
     ...(guionDe(r.codigo) ? [{ label: "Probar la sesión guiada", onClick: () => setProbando(r) }] : []),
-    ...(esMovimiento(r.extras) ? [{ label: "Probar como en consultorio", onClick: () => setConsultorio(true) }] : []),
+    ...(esMovimiento(r.extras) && conSesionConsultorio(r.extras) ? [{ label: "Probar como en consultorio", onClick: () => setConsultorio(varianteDe(r.extras)) }] : []),
     { label: esInteractivo(r.extras) ? "Ajustes avanzados" : "Editar", onClick: () => setEditing(r) },
     { label: r.activo ? "Desactivar" : "Activar", onClick: () => toggleActivo(r) },
     { label: deleting === r.id ? "Eliminando…" : "Eliminar", danger: true, onClick: () => deleteResource(r) },
@@ -297,7 +299,7 @@ export function Biblioteca() {
         </div>
       )}
 
-      {consultorio && <SesionConsultorio patientId={null} onCerrar={() => setConsultorio(false)} />}
+      {consultorio && <SesionConsultorio patientId={null} variante={consultorio} onCerrar={() => setConsultorio(null)} />}
 
       {previewing && (
         <Modal onClose={() => setPreviewing(null)}>
@@ -328,7 +330,7 @@ export function Biblioteca() {
               </button>
             </div>
           )}
-          {esMovimiento(previewing.extras) && (
+          {esMovimiento(previewing.extras) && conSesionConsultorio(previewing.extras) && (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-verde-tenue border border-verde-serenidad/40 px-4 py-3">
               <p className="m-0 min-w-0 flex-1 text-[14.5px] leading-snug text-tinta">
                 <strong>Con cámara.</strong> «Probar como en casa» es el botón «Empezar» de abajo (sin registro). En consultorio, sin paciente, no se guarda nada.
@@ -336,7 +338,7 @@ export function Biblioteca() {
               <button
                 type="button"
                 onClick={() => {
-                  setConsultorio(true);
+                  setConsultorio(varianteDe(previewing.extras));
                   setPreviewing(null);
                 }}
                 className="shrink-0 min-h-10 px-4 rounded-full border-0 bg-tinta text-white font-semibold text-[14px] cursor-pointer hover:bg-verde-profundo"

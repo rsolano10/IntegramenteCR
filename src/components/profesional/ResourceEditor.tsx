@@ -35,7 +35,7 @@ import type { ExtrasInteractiva } from "../../lib/actividades/contrato";
 import { erroresDeActividad } from "../../lib/actividades/registro";
 import { EditorActividadInteractiva } from "./EditorActividadInteractiva";
 import { EditorMovimiento } from "./EditorMovimiento";
-import { SIMON_DEF, type ExtrasMovimiento } from "../../lib/movimiento/simon/def";
+import { defMovimiento, type ExtrasMovimiento } from "../../lib/movimiento/simon/def";
 import { PistaSubtitulos, conSubtitulos } from "../ui/PistaSubtitulos";
 import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 
@@ -421,9 +421,9 @@ export function ResourceEditor({
       }
     }
     if (movimiento) {
-      const errores = SIMON_DEF.validar(movimiento);
+      const errores = defMovimiento(movimiento).validar(movimiento);
       if (errores.length) {
-        setError(`Revisá los ajustes de Simón dice: ${errores[0]}`);
+        setError(`Revisá los ajustes de ${defMovimiento(movimiento).nombre}: ${errores[0]}`);
         setMobileView("editar");
         return;
       }

@@ -80,8 +80,14 @@ export class Colocador {
   private candidato: Problema = "sinPersona";
   private candidatoDesde = 0;
 
+  // Sin rodillas: juegos que solo usan los brazos (El yigüirro canta).
+  private opciones: { rodillas?: boolean };
+  constructor(opciones: { rodillas?: boolean } = {}) {
+    this.opciones = opciones;
+  }
+
   actualizar(pose: PoseFrame | null, ahoraMs: number): Evaluacion {
-    const fresca = evaluarEncuadre(pose);
+    const fresca = evaluarEncuadre(pose, this.opciones);
     if (fresca.problema !== this.candidato) {
       this.candidato = fresca.problema;
       this.candidatoDesde = ahoraMs;

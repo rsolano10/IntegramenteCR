@@ -39,7 +39,8 @@ export function MovimientoTab({ patientId, patientNombre, tareaId }: { patientId
     <div className="grid gap-5">
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-borde bg-white p-5">
         <div className="grid gap-1">
-          <h3 className="m-0 font-serif text-[22px] font-normal text-tinta">Simón dice con cámara</h3>
+          <h3 className="m-0 font-serif text-[22px] font-normal text-tinta">Juegos de movimiento con cámara</h3>
+          <p className="m-0 text-[14px] text-tinta-suave">Simón dice o El yigüirro canta en el consultorio. La sesión marcada «apta para casa» habilita también El desfile de carretas y La lluvia en el zinc.</p>
           <p className="m-0 text-[14px] text-tinta-suave">
             {baseline
               ? `Calibración de rodillas (v${baseline.version}, ${new Date(baseline.created_at).toLocaleDateString("es-CR")}${baseline.ajustado_a_mano ? ", ajustada a mano" : ""}): derecha ${k?.right ?? "-"}, izquierda ${k?.left ?? "-"} anchos de hombro.`
@@ -75,7 +76,10 @@ export function MovimientoTab({ patientId, patientNombre, tareaId }: { patientId
                 <li key={s.id} className="rounded-[18px] border border-borde bg-white">
                   <button type="button" onClick={() => setVista(abiertaFila ? null : s.id)} aria-expanded={abiertaFila} className="flex w-full flex-wrap items-center justify-between gap-2 border-0 bg-transparent px-4 py-3 text-left cursor-pointer">
                     <span className="grid">
-                      <span className="text-[16px] font-semibold text-tinta">{fecha(s.inicio)}</span>
+                      <span className="text-[16px] font-semibold text-tinta">
+                        {fecha(s.inicio)}
+                        {s.actividad === "yiguirro" ? " · El yigüirro canta" : ""}
+                      </span>
                       <span className="text-[14px] text-tinta-suave">
                         Nivel {s.ajustes?.nivel ?? "-"}
                         {s.nivel_final && s.nivel_final !== s.ajustes?.nivel ? ` → ${s.nivel_final}` : ""} · {aciertos} de {s.rondas.length} rondas bien

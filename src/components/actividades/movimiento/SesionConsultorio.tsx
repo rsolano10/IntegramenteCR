@@ -5,9 +5,9 @@ import { crearAzar, nuevaSemilla } from "../../../lib/actividades/azar";
 import { ClaraAudio, clavesDeNivel, desbloquearAudio } from "../../../lib/movimiento/claraAudio";
 import { GrabadorPose } from "../../../lib/movimiento/grabacion";
 import { modeloConsultorio, tipoDispositivo } from "../../../lib/movimiento/pose/mediapipe";
-import { GRUPOS_EVITAR, gruposDe, guardarBaseline, guardarSesion, movimientosDeGrupos, recordDe, subirGrabacion, useBaselineMovimiento, useSesionesMovimiento, type AjustesSesion, type AptaParaCasa, type SesionParaGuardar } from "../../../lib/movimiento/sesiones";
+import { actividadDe, GRUPOS_EVITAR, gruposDe, guardarBaseline, guardarSesion, movimientosDeGrupos, recordDe, subirGrabacion, useBaselineMovimiento, useSesionesMovimiento, type AjustesSesion, type AptaParaCasa, type SesionParaGuardar } from "../../../lib/movimiento/sesiones";
 import type { KneeLift } from "../../../lib/movimiento/simon/detector";
-import { crearJuego, textoFrase, type EstadoSimon, type JuegoSimon, type SimonRoundInfo } from "../../../lib/movimiento/simon/juego";
+import { crearJuego, textoFrase, type EstadoSimon, type JuegoSimon, type SimonRoundInfo, type Variante } from "../../../lib/movimiento/simon/juego";
 import { ruleta } from "../../../lib/movimiento/simon/movimientos";
 import { RITMO_ETIQUETA, RITMOS, RONDAS } from "../../../lib/movimiento/simon/reglas";
 import { leerMusica } from "../../../lib/movimiento/sonidos";
@@ -31,12 +31,12 @@ import { useCamaraPose } from "./useCamaraPose";
 
 type Paso = "ajustes" | "calibrar" | "seguridad" | "colocar" | "juego" | "resumen";
 
-export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar }: { patientId: string | null; patientNombre?: string; tareaId?: string | null; onCerrar: () => void }) {
+export function SesionConsultorio({ patientId, patientNombre, tareaId, variante = "simon", onCerrar }: { patientId: string | null; patientNombre?: string; tareaId?: string | null; variante?: Variante; onCerrar: () => void }) {
   const qc = useQueryClient();
   const { data: sesiones } = useSesionesMovimiento(patientId ?? undefined);
   const { data: baseline } = useBaselineMovimiento(patientId ?? undefined);
   const [paso, setPaso] = useState<Paso>("ajustes");
-  const [ajustes, setAjustes] = useState<AjustesSesion>(() => ({ nivel: 1, rondas: RONDAS.consultorio.porDefecto, trampas: true, subirSolo: true, puntos: true, ritmo: "normal", musica: leerMusica(), secuencias: false, grabar: false, evitar: [] }));
+  const [ajustes, setAjustes] = useState<AjustesSesion>(() => ({ nivel: 1, rondas: RONDAS.consultorio.porDefecto, trampas: true, subirSolo: true, puntos: true, ritmo: "normal", musica: leerMusica(), secuencias: false, grabar: false, evitar: [], variante }));
   const evitarCargado = useRef(false);
   const [rodillas, setRodillas] = useState<KneeLift | null>(null);
   const [baselineId, setBaselineId] = useState<string | null>(null);
@@ -82,7 +82,7 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
         })
         .catch(() => {});
     }
-    void clara.precargar(clavesDeNivel([...new Set([...ruleta(1), ...ruleta(2), ...ruleta(3)])], "consultorio"));
+    void clara.precargar(clavesDeNivel([...new Set([...ruleta(1), ...ruleta(2), ...ruleta(3)])], "consultorio", false, ajustes.variante));
     setPaso(patientId && !baseline ? "calibrar" : "seguridad");
   }
 
@@ -112,7 +112,7 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
               patientNombre={patientNombre}
               conPaciente={!!patientId}
               calibracion={rodillas}
-              recordAnterior={recordDe(sesiones)}
+              recordAnterior={recordDe(sesiones, ajustes.variante)}
               onCalibrar={() => setPaso("calibrar")}
               onEmpezar={() => void comenzar()}
               onCerrar={cerrar}
@@ -156,7 +156,7 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
             <JuegoConsultorio
               ajustes={ajustes}
               rodillas={rodillas}
-              mejorAnterior={recordDe(sesiones)}
+              mejorAnterior={recordDe(sesiones, ajustes.variante)}
               clara={clara}
               camara={camara}
               recalibrando={recalibrar}
@@ -165,7 +165,7 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
                 const sesion: SesionParaGuardar = {
                   id: f.id,
                   patient_id: patientId ?? "",
-                  actividad: "simon-dice",
+                  actividad: actividadDe(ajustes.variante),
                   actividad_version: 1,
                   baseline_id: baselineId,
                   ajustes,
@@ -222,7 +222,7 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, onCerrar 
                 const r = await guardarSesion({
                   id: fin.id,
                   patient_id: patientId,
-                  actividad: "simon-dice",
+                  actividad: actividadDe(ajustes.variante),
                   actividad_version: 1,
                   baseline_id: baselineId,
                   ajustes,
@@ -283,12 +283,29 @@ function Ajustes({
   onCerrar: () => void;
 }) {
   const fila = "flex min-h-12 items-center justify-between gap-3 rounded-xl border border-borde bg-white px-4 py-2 text-[16px] font-semibold";
+  const yiguirro = ajustes.variante === "yiguirro";
   return (
     <div className="grid w-full max-w-xl gap-4 rounded-[26px] bg-white p-5 sm:p-7 text-tinta shadow-elevada">
       <div>
         <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.16em] text-tinta-tenue">Sesión en consultorio</p>
-        <h2 className="m-0 font-serif text-[28px] font-normal leading-tight">Simón dice{patientNombre ? ` con ${patientNombre.split(" ")[0]}` : ""}</h2>
+        <h2 className="m-0 font-serif text-[28px] font-normal leading-tight">{yiguirro ? "El yigüirro canta" : "Simón dice"}{patientNombre ? ` con ${patientNombre.split(" ")[0]}` : ""}</h2>
         {!conPaciente && <p className="m-0 mt-1 text-[15px] text-tinta-suave">Prueba sin paciente: no se guarda nada.</p>}
+      </div>
+      <div className="grid gap-2">
+        <span className="text-[15px] font-semibold">Juego</span>
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              ["simon", "Simón dice"],
+              ["yiguirro", "El yigüirro canta"],
+            ] as const
+          ).map(([v, t]) => (
+            <button key={v} type="button" aria-pressed={(ajustes.variante ?? "simon") === v} onClick={() => onCambiar({ ...ajustes, variante: v })} className={`min-h-12 rounded-xl border-2 text-[16px] font-semibold cursor-pointer ${(ajustes.variante ?? "simon") === v ? "border-verde-profundo bg-[#e7f0f0] text-verde-profundo" : "border-borde bg-white"}`}>
+              {t}
+            </button>
+          ))}
+        </div>
+        {yiguirro && <p className="m-0 text-[14px] leading-snug text-tinta-suave">Solo brazos. Antes de cada orden canta un pájaro: con el yigüirro se hace, con el zanate se queda quieto. Sin secuencias ni subida de nivel.</p>}
       </div>
       <div className="grid gap-2">
         <span className="text-[15px] font-semibold">Nivel inicial</span>
@@ -306,13 +323,13 @@ function Ajustes({
       </label>
       {(
         [
-          ["trampas", "Con trampas"],
+          ["trampas", yiguirro ? "Con el zanate" : "Con trampas"],
           ["subirSolo", "Subir de nivel solo (4 aciertos seguidos)"],
           ["puntos", "Mostrar puntos"],
           ["secuencias", "A veces, dos movimientos seguidos («Seguí la secuencia»)"],
           ["musica", "Música de fondo"],
         ] as const
-      ).map(([k, t]) => (
+      ).filter(([k]) => !(yiguirro && (k === "subirSolo" || k === "secuencias"))).map(([k, t]) => (
         <label key={k} className={`${fila} cursor-pointer`}>
           {t}
           <input type="checkbox" checked={!!ajustes[k]} onChange={(e) => onCambiar({ ...ajustes, [k]: e.target.checked })} className="h-6 w-6 accent-[#3f6a70]" />
@@ -411,6 +428,7 @@ function JuegoConsultorio({
           secuencias: ajustes.secuencias,
           evitar: ajustes.evitar,
           introCorta: mejorAnterior > 0,
+          variante: ajustes.variante,
         },
         crearAzar(nuevaSemilla()),
       ),

@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { crearAzar, nuevaSemilla } from "../../../lib/actividades/azar";
 import type { ClaraAudio } from "../../../lib/movimiento/claraAudio";
-import { crearJuego, textoFrase, type NivelNum, type Ritmo } from "../../../lib/movimiento/simon/juego";
+import { crearJuego, textoFrase, type NivelNum, type Ritmo, type Variante } from "../../../lib/movimiento/simon/juego";
 import type { SimonMove } from "../../../lib/movimiento/simon/movimientos";
 import { EscenarioSimon } from "./EscenarioSimon";
 import { ahoraSeg, useBucleSimon } from "./useBucleSimon";
@@ -18,7 +18,7 @@ export function SinCamara({
   cierre,
 }: {
   config: { nivel: NivelNum; rondas: number; trampas: boolean; correccionDeLado: boolean };
-  opciones: { ritmo: Ritmo; musica: boolean; evitar: SimonMove[]; introCorta: boolean };
+  opciones: { ritmo: Ritmo; musica: boolean; evitar: SimonMove[]; introCorta: boolean; variante?: Variante };
   clara: ClaraAudio;
   onParar: (rondasJugadas: number) => void;
   onTerminado: (rondasJugadas: number) => void;
@@ -27,7 +27,7 @@ export function SinCamara({
   const juego = useMemo(
     () =>
       crearJuego(
-        { modo: "casa", nivel: config.nivel, rondas: config.rondas, trampas: config.trampas, correccionDeLado: config.correccionDeLado, subirSolo: false, mostrarPuntos: false, sinCamara: true, ritmo: opciones.ritmo, evitar: opciones.evitar, introCorta: opciones.introCorta },
+        { modo: "casa", nivel: config.nivel, rondas: config.rondas, trampas: config.trampas, correccionDeLado: config.correccionDeLado, subirSolo: false, mostrarPuntos: false, sinCamara: true, ritmo: opciones.ritmo, evitar: opciones.evitar, introCorta: opciones.introCorta, variante: opciones.variante },
         crearAzar(nuevaSemilla()),
       ),
     // La configuración se fija al empezar.

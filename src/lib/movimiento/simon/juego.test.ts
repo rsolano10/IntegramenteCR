@@ -417,3 +417,34 @@ test("trampas: medio segundo más de pausa antes de decirlas", () => {
   assert.ok(conTrampa.length && sin.length);
   assert.ok(media(conTrampa) - media(sin) > 0.4, `${media(conTrampa)} vs ${media(sin)}`);
 });
+
+test("el yigüirro canta: solo brazos, canto antes de cada orden, sin gran final ni subir de nivel", () => {
+  for (const semilla of [1, 2, 3, 4]) {
+    const j = crearJuego(base({ modo: "casa", variante: "yiguirro", rondas: 12, subirEnCasa: true, secuencias: true, simonFamiliar: true }), crearAzar(semilla));
+    const { e, pedidas } = simular(j, obediente);
+    assert.equal(e.fase, "terminado");
+    assert.equal(e.variante, "yiguirro");
+    assert.deepEqual(pedidas.slice(0, 5), ["intro-yiguirro", "este-yiguirro", "ave-yiguirro", "este-zanate", "ave-zanate"]);
+    // Nunca «Simón dice» ni secuencias, gran final o movimientos nuevos.
+    assert.ok(!pedidas.some((k) => /^simon-|^seq-|^final$|^casa-nuevos|^level-/.test(k)), pedidas.join(","));
+    // Cada orden: primero el pájaro y después el movimiento (sin «Simón dice»).
+    pedidas.forEach((k, i) => {
+      if (i > 4 && (k === "ave-yiguirro" || k === "ave-zanate")) assert.match(pedidas[i + 1], /^trap-(rightArmUp|leftArmUp|bothArmsUp)$/);
+    });
+    assert.equal(e.fraseFinal, "end-yiguirro");
+    assert.ok(e.ruleta.every((m) => ["rightArmUp", "leftArmUp", "bothArmsUp"].includes(m)));
+  }
+});
+
+test("el yigüirro canta: el zanate es la trampa y sus frases son propias", () => {
+  const j = crearJuego(base({ variante: "yiguirro", rondas: 30 }), crearAzar(11));
+  const { pedidas } = simular(j, obediente);
+  const r = j.resultados();
+  assert.ok(r.some((x) => !x.simon), "hubo zanates");
+  assert.ok(r.filter((x) => !x.simon).every((x) => x.outcome === "avoided"));
+  assert.ok(pedidas.some((k) => k.startsWith("ave-quieto-")));
+  assert.ok(!pedidas.some((k) => k.startsWith("avoided-")));
+  // Con los movimientos a evitar, quedan al menos dos brazos.
+  assert.deepEqual(ruletaPara(1, ["leftArmUp"], false, "yiguirro"), ["rightArmUp", "bothArmsUp"]);
+  assert.deepEqual(ruletaPara(1, ["leftArmUp", "rightArmUp"], false, "yiguirro"), ["rightArmUp", "leftArmUp", "bothArmsUp"]);
+});

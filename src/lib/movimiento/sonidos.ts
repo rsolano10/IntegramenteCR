@@ -159,3 +159,107 @@ export function guardarMusica(si: boolean) {
     // Sin almacenamiento: vale para esta vez.
   }
 }
+
+// Cantos de pájaro sintetizados (Fase 2, «El yigüirro canta»). No imitan una
+// grabación: tienen que distinguirse a la primera, también con poco oído.
+//   - yigüirro: frases melodiosas que suben y bajan, redondas (seno con vibrato);
+//   - zanate: silbidos metálicos que suben en escalón y un «chuí» áspero.
+// Devuelven cuánto duran (segundos), para avisar el final como una frase.
+export type Ave = "yiguirro" | "zanate";
+const VOLUMEN_AVE = 0.12;
+
+function silbido(ctx: AudioContext, destino: AudioNode, t: number, dur: number, desde: number, hasta: number, tipo: OscillatorType, vol: number, vibrato = 0) {
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = tipo;
+  o.frequency.setValueAtTime(desde, t);
+  o.frequency.exponentialRampToValueAtTime(hasta, t + dur);
+  if (vibrato) {
+    const lfo = ctx.createOscillator();
+    const lg = ctx.createGain();
+    lfo.frequency.value = 28;
+    lg.gain.value = vibrato;
+    lfo.connect(lg);
+    lg.connect(o.frequency);
+    lfo.start(t);
+    lfo.stop(t + dur + 0.02);
+  }
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur / 3));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g);
+  g.connect(destino);
+  o.start(t);
+  o.stop(t + dur + 0.02);
+}
+
+export function cantarAve(ave: Ave): number {
+  const ctx = audioContexto();
+  if (!ctx || ctx.state !== "running") return 0;
+  const t = ctx.currentTime + 0.02;
+  if (ave === "yiguirro") {
+    // Cinco notas que cantan: sube, baja, un trino y cierra arriba.
+    const notas: [number, number, number, number][] = [
+      [0, 0.22, 1700, 2300],
+      [0.26, 0.2, 2500, 1900],
+      [0.5, 0.12, 2100, 2600],
+      [0.64, 0.12, 2100, 2600],
+      [0.82, 0.34, 1800, 2700],
+    ];
+    for (const [d, dur, a, b] of notas) silbido(ctx, ctx.destination, t + d, dur, a, b, "sine", VOLUMEN_AVE, 60);
+    return 1.25;
+  }
+  // Zanate: tres «tic» metálicos que suben y un «chuíii» áspero.
+  const pasos: [number, number, number, number][] = [
+    [0, 0.07, 3200, 3400],
+    [0.12, 0.07, 3600, 3800],
+    [0.24, 0.07, 4000, 4300],
+    [0.4, 0.5, 1200, 3800],
+  ];
+  for (const [d, dur, a, b] of pasos) silbido(ctx, ctx.destination, t + d, dur, a, b, "sawtooth", VOLUMEN_AVE * 0.45);
+  // Un segundo armónico desafinado le da lo áspero.
+  silbido(ctx, ctx.destination, t + 0.4, 0.5, 1260, 3700, "square", VOLUMEN_AVE * 0.25);
+  return 1.0;
+}
+
+// El tambor de la carreta (Fase 2, «El desfile de carretas»): un golpe grave
+// en cada pulso; el primero de cada cuatro, un poco más fuerte.
+export function golpeTambor(fuerte = false) {
+  const ctx = audioContexto();
+  if (!ctx || ctx.state !== "running") return;
+  const t = ctx.currentTime;
+  nota(ctx, 110, t, 0.22, "sine", VOLUMEN * (fuerte ? 2.4 : 1.7), 60);
+  nota(ctx, 220, t, 0.05, "triangle", VOLUMEN * 0.6);
+}
+
+// Un paso contado: el «tac» de la rueda de madera.
+export function pasoCarreta() {
+  const ctx = audioContexto();
+  if (!ctx || ctx.state !== "running") return;
+  nota(ctx, 330, ctx.currentTime, 0.08, "square", VOLUMEN * 0.35, 280);
+}
+
+// Una gota en el techo de zinc (Fase 2, «La lluvia en el zinc»): un ruido
+// muy corto filtrado y un «ting» metálico. Cada lado suena un poco distinto.
+export function gotaZinc(lado: "left" | "right") {
+  const ctx = audioContexto();
+  if (!ctx || ctx.state !== "running") return;
+  const t = ctx.currentTime;
+  const largo = Math.floor(ctx.sampleRate * 0.06);
+  const b = ctx.createBuffer(1, largo, ctx.sampleRate);
+  const d = b.getChannelData(0);
+  for (let i = 0; i < largo; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / largo, 3);
+  const s = ctx.createBufferSource();
+  s.buffer = b;
+  const f = ctx.createBiquadFilter();
+  f.type = "bandpass";
+  f.frequency.value = lado === "right" ? 3400 : 2600;
+  f.Q.value = 6;
+  const g = ctx.createGain();
+  g.gain.value = VOLUMEN * 3;
+  s.connect(f);
+  f.connect(g);
+  g.connect(ctx.destination);
+  s.start(t);
+  nota(ctx, lado === "right" ? 1760 : 1320, t, 0.25, "triangle", VOLUMEN * 0.5);
+}

@@ -3,12 +3,13 @@ import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { crearAzar, nuevaSemilla } from "../../../lib/actividades/azar";
 import { RegistroJuegoContexto } from "../../../lib/actividades/registroJuego";
-import { ClaraAudio, clavesDeNivel, desbloquearAudio } from "../../../lib/movimiento/claraAudio";
+import { ClaraAudio, CLAVES_CARRETAS, CLAVES_LLUVIA, clavesDeNivel, desbloquearAudio } from "../../../lib/movimiento/claraAudio";
 import { modeloInicial, tipoDispositivo } from "../../../lib/movimiento/pose/mediapipe";
+import type { PoseFrame } from "../../../lib/movimiento/pose/tipos";
 import { movimientoParaCasa } from "../../../lib/movimiento/sesiones";
 import type { KneeLift } from "../../../lib/movimiento/simon/detector";
-import { configCasa, type ExtrasMovimiento } from "../../../lib/movimiento/simon/def";
-import { crearJuego, textoFrase } from "../../../lib/movimiento/simon/juego";
+import { configCasa, defMovimiento, tipoMovimiento, type ExtrasMovimiento } from "../../../lib/movimiento/simon/def";
+import { crearJuego, RUEDA_YIGUIRRO, textoFrase, type Variante } from "../../../lib/movimiento/simon/juego";
 import { ruleta, type SimonMove } from "../../../lib/movimiento/simon/movimientos";
 import { RITMO_ETIQUETA, RITMOS, type Ritmo } from "../../../lib/movimiento/simon/reglas";
 import { guardarMusica, leerMusica } from "../../../lib/movimiento/sonidos";
@@ -19,7 +20,8 @@ import { useMyPatient } from "../../../lib/useMyPatient";
 import { useSession } from "../../../lib/useSession";
 import { Depuracion, type FilaBitacora } from "./Depuracion";
 import { EscenarioSimon, VideoEspejo } from "./EscenarioSimon";
-import { PortadaSimon } from "./PortadaSimon";
+import { JuegoCarretas, JuegoLluvia } from "./JuegosFase2";
+import { PortadaMovimiento } from "./PortadaFase2";
 import { Colocacion, Seguridad } from "./Preparar";
 import { RegistroCasa } from "./RegistroCasa";
 import { SinCamara } from "./SinCamara";
@@ -37,6 +39,10 @@ import { useCamaraPose } from "./useCamaraPose";
 // Antes de empezar se elige el ritmo, la música y quién hace de Simón (Clara
 // o alguien de la familia). La intro larga solo la primera vez.
 // MediaPipe y los audios se descargan recién al tocar «Empezar».
+// Los juegos de la Fase 2 usan el mismo recorrido: El yigüirro canta es el
+// motor de Simón dice con otra señal (solo brazos: no pide las rodillas);
+// El desfile de carretas y La lluvia en el zinc tienen su propio motor y
+// necesitan ver las rodillas (si no se ven, sin cámara).
 
 type Paso = "inicio" | "aviso" | "seguridad" | "preparar" | "calibrar" | "juego" | "sinCamara" | "registro";
 
@@ -92,6 +98,10 @@ const guardarAviso = (v: "camara" | "sin") => {
 export default function ActividadMovimiento({ extras, size = "compact" }: { extras: ExtrasMovimiento; size?: "compact" | "large" }) {
   const registro = useContext(RegistroJuegoContexto);
   const config = useMemo(() => configCasa(extras), [extras]);
+  const tipo = tipoMovimiento(extras);
+  const def = defMovimiento(extras);
+  const variante: Variante = tipo === "yiguirro" ? "yiguirro" : "simon";
+  const conMotorSimon = tipo === "simon-dice" || tipo === "yiguirro";
   const [paso, setPaso] = useState<Paso>("inicio");
   const [conCamara, setConCamara] = useState(true);
   const [rodillas, setRodillas] = useState<KneeLift | null>(null);
@@ -147,7 +157,8 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
         })
         .catch(() => {});
     setCargandoClara(0);
-    void clara.precargar(clavesDeNivel(ruleta(config.nivel), "casa"), (h, t) => setCargandoClara(t ? h / t : 1)).then(() => setCargandoClara(1));
+    const claves = tipo === "carretas" ? CLAVES_CARRETAS : tipo === "lluvia" ? CLAVES_LLUVIA : clavesDeNivel(tipo === "yiguirro" ? RUEDA_YIGUIRRO : ruleta(config.nivel), "casa", false, variante);
+    void clara.precargar(claves, (h, t) => setCargandoClara(t ? h / t : 1)).then(() => setCargandoClara(1));
     const elegido = leerAviso();
     if (elegido === null) setPaso("aviso");
     else {
@@ -171,7 +182,15 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
     setSinRodillas(sinRod);
     tel.current.sinRodillas = sinRod;
     const calibrada = !!rodillas || leerRodillasCasa(miPaciente?.id) !== null;
-    setPaso(!sinRod && !calibrada ? "calibrar" : "juego");
+    // Solo los juegos que miden cuánto sube la rodilla piden la prueba.
+    const usaRodillas = tipo === "simon-dice" || tipo === "carretas";
+    setPaso(usaRodillas && !sinRod && !calibrada ? "calibrar" : "juego");
+  }
+
+  // Fin de las carretas o la lluvia: `jugadas` son pasos o patrones.
+  function terminarFase2(jugadas: number, paradaAntes: boolean) {
+    camara.detener();
+    terminarTelemetria({ rondasJugadas: jugadas, paradaAntes });
   }
 
   function irSinCamara(motivo: TelemetriaCasa["camara"]) {
@@ -183,7 +202,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
 
   const cierre = (alSeguir: () => void, frase: string): ReactNode => (
     <div className="grid w-full max-w-md justify-items-center gap-4 rounded-[28px] bg-fondo-papel p-6 text-center text-tinta shadow-elevada">
-      <PortadaSimon conEtiqueta={false} className="w-full" />
+      <PortadaMovimiento tipo={tipo} conEtiqueta={false} className="w-full" />
       <p className="m-0 font-serif text-[28px] leading-tight text-verde-profundo">{frase}</p>
       <button type="button" onClick={alSeguir} className="min-h-14 w-full rounded-full border-0 bg-verde-profundo px-6 text-[18px] font-bold text-white cursor-pointer">
         Seguir
@@ -197,8 +216,8 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
         return (
           <Centro>
             <div className="mx-auto grid w-full max-w-lg gap-4 rounded-[26px] bg-fondo-papel p-6 text-tinta shadow-elevada">
-              <h2 className="m-0 font-serif text-[28px] font-normal leading-tight">Simón dice con la cámara</h2>
-              <p className="m-0 text-[17px] leading-relaxed">Clara te va a decir qué movimiento hacer y la cámara la ayuda a ver si salió. La cámara solo mira tus movimientos. No se graba nada y la imagen no sale de este dispositivo.</p>
+              <h2 className="m-0 font-serif text-[28px] font-normal leading-tight">{def.nombre} con la cámara</h2>
+              <p className="m-0 text-[17px] leading-relaxed">Clara te va a decir qué hacer y la cámara la ayuda a ver si salió. La cámara solo mira tus movimientos. No se graba nada y la imagen no sale de este dispositivo.</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 <button
                   type="button"
@@ -260,6 +279,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
               }}
               onSinCamara={() => irSinCamara(camara.estado === "denegada" ? "denegada" : camara.estado === "lenta" ? "lenta" : "no")}
               contraluz={camara.contraluz}
+              rodillas={tipo === "yiguirro" ? "no" : conMotorSimon ? "si" : "necesarias"}
               onEmpezar={(igual, seg, op) => {
                 tel.current.camara = "si";
                 tel.current.empezoIgual = igual;
@@ -293,12 +313,19 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
           </>
         );
       case "juego":
+        if (tipo === "carretas" || tipo === "lluvia")
+          return (
+            <>
+              <VideoEspejo videoRef={camara.videoRef} />
+              <JuegoFase2 tipo={tipo} config={config} ritmo={ritmo} rodillas={rodillas} clara={clara} poseRef={camara.poseRef} onFin={terminarFase2} cierre={cierre} />
+            </>
+          );
         return (
           <>
             <VideoEspejo videoRef={camara.videoRef} />
             <JuegoConCamara
               config={config}
-              opciones={{ ritmo, musica, familiar, evitar, sinRodillas, introCorta: yaJugo.current }}
+              opciones={{ ritmo, musica, familiar, evitar, sinRodillas, introCorta: yaJugo.current, variante }}
               rodillas={rodillas}
               clara={clara}
               camara={camara}
@@ -310,10 +337,11 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
           </>
         );
       case "sinCamara":
+        if (tipo === "carretas" || tipo === "lluvia") return <JuegoFase2 tipo={tipo} config={config} ritmo={ritmo} rodillas={null} clara={clara} poseRef={null} onFin={terminarFase2} cierre={cierre} />;
         return (
           <SinCamara
             config={config}
-            opciones={{ ritmo, musica, evitar, introCorta: yaJugo.current }}
+            opciones={{ ritmo, musica, evitar, introCorta: yaJugo.current, variante }}
             clara={clara}
             onParar={(jugadas) => terminarTelemetria({ rondasJugadas: jugadas, paradaAntes: true })}
             onTerminado={(jugadas) => terminarTelemetria({ rondasJugadas: jugadas })}
@@ -342,8 +370,8 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
   return (
     <>
       <div className="grid gap-3">
-        <PortadaSimon />
-        <p className={`m-0 leading-relaxed text-tinta-suave ${large ? "text-[19px]" : "text-[16px]"}`}>Clara dice qué movimiento hacer. Solo se hace si dice «Simón dice». Siempre con la espalda apoyada y con calma.</p>
+        <PortadaMovimiento tipo={tipo} />
+        <p className={`m-0 leading-relaxed text-tinta-suave ${large ? "text-[19px]" : "text-[16px]"}`}>{def.explicacion}</p>
         <fieldset className="m-0 grid gap-2 border-0 p-0">
           <legend className={`mb-1 p-0 font-semibold text-tinta ${large ? "text-[18px]" : "text-[16px]"}`}>Ritmo</legend>
           <div className="grid grid-cols-3 gap-2">
@@ -363,7 +391,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
             ))}
           </div>
         </fieldset>
-        <label className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-borde bg-white px-4 font-semibold text-tinta ${large ? "text-[18px]" : "text-[16px]"}`}>
+        {conMotorSimon && <label className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-borde bg-white px-4 font-semibold text-tinta ${large ? "text-[18px]" : "text-[16px]"}`}>
           <input
             type="checkbox"
             checked={musica}
@@ -374,17 +402,17 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
             className="h-6 w-6 accent-[#3f6a70]"
           />
           Música de fondo
-        </label>
+        </label>}
         <button type="button" onClick={() => void empezar()} className={`rounded-full border-0 bg-verde-profundo px-6 font-bold text-white cursor-pointer hover:bg-tinta ${large ? "min-h-16 text-[21px]" : "min-h-14 text-[18px]"}`}>
           Empezar
         </button>
-        <button
+        {tipo === "simon-dice" && <button
           type="button"
           onClick={() => void empezar(true)}
           className={`rounded-full border-[1.5px] border-borde bg-white px-6 font-semibold text-tinta cursor-pointer ${large ? "min-h-16 text-[19px]" : "min-h-14 text-[17px]"}`}
         >
           Jugar con alguien de la familia como Simón
-        </button>
+        </button>}
         {leerAviso() === "sin" && (
           <button
             type="button"
@@ -429,7 +457,7 @@ function JuegoConCamara({
   cierre,
 }: {
   config: ReturnType<typeof configCasa>;
-  opciones: { ritmo: Ritmo; musica: boolean; familiar: boolean; evitar: SimonMove[]; sinRodillas: boolean; introCorta: boolean };
+  opciones: { ritmo: Ritmo; musica: boolean; familiar: boolean; evitar: SimonMove[]; sinRodillas: boolean; introCorta: boolean; variante: Variante };
   rodillas: KneeLift | null;
   clara: ClaraAudio;
   camara: ReturnType<typeof useCamaraPose>;
@@ -458,6 +486,7 @@ function JuegoConCamara({
           sinRodillas: opciones.sinRodillas,
           simonFamiliar: opciones.familiar,
           introCorta: opciones.introCorta,
+          variante: opciones.variante,
         },
         crearAzar(nuevaSemilla()),
       ),
@@ -552,4 +581,28 @@ function JuegoConCamara({
       )}
     </>
   );
+}
+
+// El desfile de carretas o La lluvia en el zinc (con cámara si hay `poseRef`).
+function JuegoFase2({
+  tipo,
+  config,
+  ritmo,
+  rodillas,
+  clara,
+  poseRef,
+  onFin,
+  cierre,
+}: {
+  tipo: "carretas" | "lluvia";
+  config: ReturnType<typeof configCasa>;
+  ritmo: Ritmo;
+  rodillas: KneeLift | null;
+  clara: ClaraAudio;
+  poseRef: React.RefObject<PoseFrame | null> | null;
+  onFin: (jugadas: number, paradaAntes: boolean) => void;
+  cierre: (alSeguir: () => void, frase: string) => ReactNode;
+}) {
+  if (tipo === "carretas") return <JuegoCarretas pasos={config.pasos} ritmo={ritmo} rodillas={rodillas} poseRef={poseRef} clara={clara} onParar={(n) => onFin(n, true)} onFin={(n) => onFin(n, false)} cierre={cierre} />;
+  return <JuegoLluvia patrones={config.patrones} nivel={config.nivel} ritmo={ritmo} poseRef={poseRef} clara={clara} onParar={(n) => onFin(n, true)} onFin={(n) => onFin(n, false)} cierre={cierre} />;
 }

@@ -21,7 +21,7 @@ export function Seguridad({ variante, onListo, onVolver }: { variante: "casa" | 
   return (
     <div className="mx-auto grid w-full max-w-xl gap-4 rounded-[26px] bg-fondo-papel p-5 sm:p-7 text-tinta shadow-elevada">
       <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.16em] text-tinta-tenue">Antes de empezar</p>
-      <h2 className="m-0 font-serif text-[28px] font-normal leading-tight">Siempre sentado y con calma</h2>
+      <h2 className="m-0 font-serif text-[28px] font-normal leading-tight">Siempre en la silla y con calma</h2>
       {variante === "casa" ? (
         <>
           <ul className="m-0 grid list-none gap-2 p-0">
@@ -100,8 +100,12 @@ export function Colocacion({
   camaras = [],
   camaraId = null,
   onCambiarCamara,
+  rodillas = "si",
 }: {
   variante: "casa" | "consultorio";
+  // "si": hacen falta (con la opción de jugar sin ellas); "no": no se piden
+  // (solo brazos); "necesarias": el juego no anda sin ellas (sin la opción).
+  rodillas?: "si" | "no" | "necesarias";
   estado: EstadoCamara;
   luz: number | null;
   // Mucha luz detrás de la persona.
@@ -138,7 +142,7 @@ export function Colocacion({
   }, []);
 
   useEffect(() => {
-    const c = new Colocador();
+    const c = new Colocador({ rodillas: rodillas !== "no" });
     let id = 0;
     const paso = () => {
       const now = performance.now();
@@ -158,7 +162,7 @@ export function Colocacion({
     };
     id = requestAnimationFrame(paso);
     return () => cancelAnimationFrame(id);
-  }, [poseRef, tam.w, tam.h]);
+  }, [poseRef, tam.w, tam.h, rodillas]);
 
   const segundos = () => Math.round((performance.now() - inicio.current) / 1000);
   const casa = variante === "casa";
@@ -215,7 +219,11 @@ export function Colocacion({
           {!casa && ev && !listo && <p className="m-0 text-[15px] text-tinta-suave">{ev.textoProfesional}</p>}
           {oscuro && <p className="m-0 rounded-xl bg-mostaza-vital/70 px-3 py-2 text-[16px] font-semibold">Hace falta un poco más de luz. Prendé una lámpara o abrí la cortina.</p>}
           {!oscuro && contraluz && <p className="m-0 rounded-xl bg-mostaza-vital/70 px-3 py-2 text-[16px] font-semibold">Hay mucha luz detrás (una ventana). Girá la silla para que la luz quede de frente, o cerrá la cortina.</p>}
-          {sinRodillas && !listo && <p className="m-0 text-[16px] leading-snug text-tinta-suave">No llego a ver las rodillas. Podés inclinar el teléfono un poco hacia abajo, o jugar igual con los brazos y el tronco.</p>}
+          {sinRodillas && !listo && (
+            <p className="m-0 text-[16px] leading-snug text-tinta-suave">
+              {rodillas === "necesarias" ? "No llego a ver las rodillas, y en este juego hacen falta. Podés inclinar el teléfono un poco hacia abajo o alejar la silla, o jugar sin cámara." : "No llego a ver las rodillas. Podés inclinar el teléfono un poco hacia abajo, o jugar igual con los brazos y el tronco."}
+            </p>
+          )}
           {estado === "lenta" && !casa && <p className="m-0 rounded-xl bg-mostaza-vital/70 px-3 py-2 text-[16px] font-semibold">El equipo va lento para la cámara (menos de 10 cuadros por segundo): probá con otra compu o cerrá otras pestañas.</p>}
           {casa && (
             <ul className="m-0 grid list-disc gap-1 pl-5 text-[15px] leading-relaxed text-tinta-suave">
@@ -235,7 +243,7 @@ export function Colocacion({
                 Jugar sin cámara
               </button>
             )}
-            {sinRodillas && !listo && (
+            {sinRodillas && !listo && rodillas !== "necesarias" && (
               <button type="button" onClick={() => onEmpezar(false, segundos(), { sinRodillas: true })} className="min-h-14 flex-1 rounded-full border-0 bg-verde-profundo px-6 text-[18px] font-bold text-white cursor-pointer">
                 Jugar sin las rodillas
               </button>

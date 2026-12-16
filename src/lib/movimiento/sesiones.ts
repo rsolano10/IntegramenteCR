@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../supabase";
 import type { KneeLift } from "./simon/detector";
-import type { SimonRoundInfo } from "./simon/juego";
+import type { SimonRoundInfo, Variante } from "./simon/juego";
 import { MOVIMIENTOS, type SimonMove } from "./simon/movimientos";
 import type { Ritmo } from "./simon/reglas";
 import { record } from "./simon/puntos";
@@ -26,6 +26,8 @@ export interface AjustesSesion {
   grabar?: boolean;
   // Movimientos que esta persona no hace (también valen para casa).
   evitar?: SimonMove[];
+  // «El yigüirro canta» en vez de Simón dice (se guarda como otra actividad).
+  variante?: Variante;
 }
 
 // Grupos de movimientos a evitar, como los piensa la clínica.
@@ -105,7 +107,9 @@ export function usePuedeDirigirMovimiento(patientId?: string | null) {
 }
 
 // El récord del paciente: el máximo de puntos de sus sesiones con puntos.
-export const recordDe = (sesiones: SesionMovimiento[] | undefined) => record(sesiones ?? []);
+// El récord de cada juego por separado (el yigüirro tiene menos movimientos).
+export const actividadDe = (variante: Variante | undefined) => (variante === "yiguirro" ? "yiguirro" : "simon-dice");
+export const recordDe = (sesiones: SesionMovimiento[] | undefined, variante?: Variante) => record((sesiones ?? []).filter((s) => (s.actividad ?? "simon-dice") === actividadDe(variante)));
 
 // Una versión nueva de la calibración (rodillas y movimientos a evitar).
 export async function guardarBaseline(patientId: string, kneeLift: KneeLift | null, anchoHombros: number | null, ajustadoAMano: boolean, evitar: SimonMove[] = []): Promise<string> {
