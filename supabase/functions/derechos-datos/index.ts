@@ -60,7 +60,7 @@ async function enviar(para: string, asunto: string, html: string) {
 }
 
 const QUE_SE_BORRA =
-  "las conversaciones y la memoria de Clara y del asistente, tu número de WhatsApp y el registro de avisos. También retiramos los permisos opcionales y cerramos tu cuenta. El expediente de salud (cuestionario, planes, registros y notas del equipo) se conserva bloqueado el plazo que exige la ley y después se elimina.";
+  "las conversaciones y la memoria de Clara y del asistente, lo que guardaste en el álbum (textos y notas de voz), tu número de WhatsApp y el registro de avisos. También retiramos los permisos opcionales y cerramos tu cuenta. El expediente de salud (cuestionario, planes, registros y notas del equipo) se conserva bloqueado el plazo que exige la ley y después se elimina.";
 
 async function tick() {
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -87,7 +87,17 @@ async function tick() {
       );
     }
   }
-  return { ok: true, hechas };
+  return { ok: true, hechas, audios: await barrerAudios(admin) };
+}
+
+// Notas de voz del álbum que ya no tienen recuerdo (se borró la fila al
+// eliminar datos, una persona o una cuenta). Desde SQL no se pueden borrar.
+async function barrerAudios(admin: ReturnType<typeof createClient>) {
+  const { data, error } = await admin.rpc("recuerdos_audios_huerfanos");
+  const nombres = ((data ?? []) as unknown[]).map((n) => (typeof n === "string" ? n : (n as Record<string, string>).recuerdos_audios_huerfanos)).filter(Boolean);
+  if (error || nombres.length === 0) return 0;
+  const { error: e } = await admin.storage.from("recuerdos").remove(nombres);
+  return e ? 0 : nombres.length;
 }
 
 Deno.serve(async (req) => {

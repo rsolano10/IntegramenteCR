@@ -169,7 +169,7 @@ Decisiones de Rodolfo: la voz no se pregenera; el umbral y los textos usan el no
 - **«Así va a ser»:** sale del tablero de la actividad y es siempre la primera pantalla de la sesión (`Portada`), también al entrar desde el tablero.
 - **Nombre:** `DatosSesion.nombre` (de `useMyPatient`); `conNombre` cambia «tu familiar» por el primer nombre en todo el guion y el mapa. A la persona (participante) no se la nombra.
 - **Álbum:** tabla `recuerdos` y bucket privado `recuerdos` (`<patient_id>/<archivo>`), solo para cuentas vinculadas (`vinculado_a`, `vinculado_a_ruta`); el equipo no lo ve. La escena `recuerdo` guarda texto y/o nota de voz (`Grabadora.tsx`, hasta 3 minutos) al tocar «Guardar y seguir». Página `/app/album`, enlazada desde Mi semana cuando hay algo guardado. Si se repite la actividad del plan, el recuerdo nuevo reemplaza al anterior.
-- **Pendiente legal:** las notas de voz son datos personales sensibles (Ley 8968): revisar si el consentimiento actual las cubre. Al borrar una cuenta, los audios del bucket no se borran solos.
+- **Pendiente legal:** las notas de voz son datos personales sensibles (Ley 8968): revisar si el consentimiento actual las cubre. Al eliminar datos se borra el álbum: lo que guardó esa cuenta, y todo el de la persona si no queda otra cuenta activa de la familia; los audios sin recuerdo se quitan del bucket cada hora (derechos-datos).
 - **Revisión de textos:** unos 160 textos reescritos para que sean directos (sin «step», «series», «disfagia», «estímulos»; cierres concretos en vez de frases poéticas; mapa y teléfono más claros). Necesitan la misma revisión clínica que el resto.
 
 ## 7. Cómo probar cada tanda

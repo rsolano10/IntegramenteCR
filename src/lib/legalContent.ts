@@ -190,7 +190,7 @@ export const legalContent: Record<"condiciones" | "privacidad" | "emergencias", 
         body: [
           "Tenés derecho a acceder a tus datos, a corregirlos, a pedir que se eliminen y a oponerte a un uso determinado. También podés retirar tus autorizaciones en cualquier momento.",
           "En Mis datos y permisos lo hacés vos, al instante: ver un informe con todos tus datos (incluidas las notas del equipo), corregirlos, retirar autorizaciones o pedir la eliminación. Para cualquier otra consulta, escribí a " + RESPONSABLE.correo + ". Respondemos en un máximo de 5 días hábiles.",
-          "La eliminación se ejecuta 7 días después de pedirla, para que puedas cancelarla si cambiás de idea; te avisamos por correo al pedirla y al hacerla. Borramos lo que no forma parte del expediente de salud (conversaciones, memoria del asistente, teléfono, avisos), retiramos las autorizaciones opcionales y cerramos la cuenta. El expediente se conserva bloqueado durante el plazo legal y después se elimina.",
+          "La eliminación se ejecuta 7 días después de pedirla, para que puedas cancelarla si cambiás de idea; te avisamos por correo al pedirla y al hacerla. Borramos lo que no forma parte del expediente de salud (conversaciones, memoria del asistente, el álbum, teléfono, avisos), retiramos las autorizaciones opcionales y cerramos la cuenta. El expediente se conserva bloqueado durante el plazo legal y después se elimina.",
           "Si considerás que no atendimos bien tu solicitud, podés acudir a la Agencia de Protección de Datos de los Habitantes (PRODHAB).",
         ],
       },

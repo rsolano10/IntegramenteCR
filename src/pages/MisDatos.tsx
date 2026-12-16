@@ -236,7 +236,7 @@ function Eliminar({ uid }: { uid: string | null }) {
           <div className="grid gap-2.5 sm:grid-cols-2">
             <div className="rounded-2xl bg-alerta/60 px-4 py-3 text-base leading-relaxed text-tinta">
               <p className="m-0 mb-1 font-semibold">Se borra</p>
-              Tus conversaciones y lo que recuerdan Clara y el asistente, tu WhatsApp y los avisos. Se retiran los permisos opcionales y se cierra tu cuenta.
+              Tus conversaciones y lo que recuerdan Clara y el asistente, lo que guardaste en el álbum, tu WhatsApp y los avisos. Se retiran los permisos opcionales y se cierra tu cuenta.
             </div>
             <div className="rounded-2xl bg-fondo-papel px-4 py-3 text-base leading-relaxed text-tinta">
               <p className="m-0 mb-1 font-semibold">Se conserva</p>

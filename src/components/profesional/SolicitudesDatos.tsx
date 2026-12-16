@@ -124,7 +124,7 @@ function Fila({ s, onListo }: { s: Solicitud; onListo: (t: string) => void }) {
             <label className="flex items-start gap-2 text-[14px] text-tinta-suave">
               <input type="checkbox" checked={borrar} onChange={(e) => setBorrar(e.target.checked)} className="mt-1" />
               <span>
-                Borrar lo no clínico de la cuenta: conversaciones y memoria de Clara y del asistente, avisos de WhatsApp, borradores y teléfono. También se retiran los permisos opcionales (Clara, IA para el equipo, voz natural y WhatsApp). Para cerrar la cuenta, desactivala desde Cuentas.
+                Borrar lo no clínico de la cuenta: conversaciones y memoria de Clara y del asistente, el álbum de la familia, avisos de WhatsApp, borradores y teléfono. También se retiran los permisos opcionales (Clara, IA para el equipo, voz natural y WhatsApp). Para cerrar la cuenta, desactivala desde Cuentas.
               </span>
             </label>
           )}
