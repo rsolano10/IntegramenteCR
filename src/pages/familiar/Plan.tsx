@@ -5,6 +5,8 @@ import { usePendingReviews, usePlanActual } from "../../lib/usePlan";
 import { weekDays } from "../../lib/planWeek";
 import type { PlanDay } from "../../lib/mockData";
 import { useSemanasAnteriores } from "../../lib/semanasAnteriores";
+import { useRecuerdos } from "../../lib/recuerdos";
+import { nombrePila } from "../../lib/sesiones";
 import { Cargando } from "../../components/ui/Cargando";
 import { ErrorDeCarga } from "../../components/ui/ErrorDeCarga";
 import { CajaProximaSemana } from "../../components/hoy/CajaProximaSemana";
@@ -57,6 +59,7 @@ export function Plan() {
 
       {aviso}
 
+      {myPatient?.id && <EnlaceAlbum patientId={myPatient.id} nombre={myPatient.nombre} />}
       {myPatient?.id && <SemanasAnteriores patientId={myPatient.id} />}
 
 
@@ -182,6 +185,32 @@ function EnlaceResumen({ planId, texto, className = "" }: { planId: string; text
       className={`flex items-center justify-between gap-2 min-h-12 rounded-2xl border-[1.5px] border-borde bg-white px-4 text-base font-semibold text-verde-profundo no-underline hover:border-verde-serenidad focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo ${className}`}
     >
       {texto} <span aria-hidden="true">→</span>
+    </Link>
+  );
+}
+
+// El álbum: lo que contó en las actividades. Solo si ya hay algo guardado.
+function EnlaceAlbum({ patientId, nombre }: { patientId: string; nombre: string }) {
+  const { data } = useRecuerdos(patientId);
+  if (!data?.length) return null;
+  const n = data.length;
+  const quien = nombrePila(nombre);
+  return (
+    <Link
+      to="/app/album"
+      className="flex items-center gap-4 rounded-[22px] border border-borde bg-white px-5 py-4 no-underline text-tinta hover:border-verde-serenidad focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+    >
+      <span aria-hidden="true" className="shrink-0 w-14 h-14 rounded-2xl bg-campo flex items-center justify-center text-verde-profundo">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="4" y="3" width="16" height="18" rx="2.5" />
+          <path d="M8 3v18M11.5 8.5h5M11.5 12h5" />
+        </svg>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-serif text-[21px] leading-tight">{quien ? `El álbum de ${quien}` : "El álbum"}</span>
+        <span className="block mt-0.5 text-base text-tinta-suave">{n === 1 ? "1 recuerdo guardado" : `${n} recuerdos guardados`}</span>
+      </span>
+      <span aria-hidden="true" className="text-verde-profundo text-xl">→</span>
     </Link>
   );
 }

@@ -11,6 +11,7 @@ import { guionDeJuego } from "../../lib/sesiones/juego";
 import { datosDeTarea } from "../../lib/sesiones/datos";
 import { SesionGuiada } from "../sesion/SesionGuiada";
 import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
+import { guardarRecuerdo, useInvalidarRecuerdos } from "../../lib/recuerdos";
 import { guiaDeTarea } from "../../lib/pasoAPaso";
 import { nivelCognitivoLabel, resourceUrl, type NivelCognitivo } from "../../lib/mediaResources";
 import { moduloLabelFamilia } from "../../lib/modulos";
@@ -66,6 +67,7 @@ export function StepByStepActivity({
   const { data: perfil } = usePerfilRecursos();
   const markRegistro = useMarkRegistro(myPatient?.id);
   const guardarProgreso = useGuardarProgreso(myPatient?.id);
+  const invalidarRecuerdos = useInvalidarRecuerdos(myPatient?.id);
 
   const task = tarea !== undefined ? tarea : (days?.flatMap((d) => d.tasks).find((t) => t.id === taskId) ?? null);
 
@@ -143,11 +145,16 @@ export function StepByStepActivity({
     return (
       <SesionGuiada
         guion={guion}
-        datos={{ ...datosDeTarea(task), nutricion: perfil?.nutricion ?? null }}
+        datos={{ ...datosDeTarea(task), nutricion: perfil?.nutricion ?? null, nombre: myPatient?.nombre ?? null }}
         etapas={perfil?.etapas ?? []}
-        // Desde el tablero de la actividad, sin repetir la portada; desde un
-        // enlace directo (WhatsApp), con portada.
-        inicio={desdeTablero ? 0 : -1}
+        onRecuerdo={
+          myPatient?.id
+            ? async (r) => {
+                await guardarRecuerdo({ patientId: myPatient.id, planTaskId: tarea ? null : task.id, codigo: task.codigo ?? null, titulo: task.titulo, ...r });
+                await invalidarRecuerdos();
+              }
+            : undefined
+        }
         size={size}
         participante={large}
         singular={paraMi}

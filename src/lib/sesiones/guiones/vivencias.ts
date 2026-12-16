@@ -57,7 +57,7 @@ const presentacionArea = (codigo: string, area: string, frase: string, icono: No
 
 const conDuracion = (d: string, g: Guion): Guion => ({ ...g, etiquetas: [d, ...g.etiquetas.slice(1)] });
 
-export const bie004 = presentacionArea("BIE-004", "la estimulación cognitiva", "Qué es la estimulación cognitiva y cómo la van a practicar en casa.", "estrella", [
+export const bie004 = presentacionArea("BIE-004", "la estimulación cognitiva", "Qué es ejercitar la mente y cómo lo van a hacer en casa.", "estrella", [
   { icono: "estrella", texto: "Actividades y juegos para la atención, la memoria y el lenguaje." },
   { icono: "casa", texto: "Conectadas con la vida de todos los días." },
   { icono: "reloj", texto: "Mejor un rato corto y seguido que mucho de una vez." },
@@ -82,8 +82,8 @@ export const bie002 = guion({
   etiquetas: ["4 minutos", "Un video"],
   escenas: [
     { tipo: "video", titulo: "Nuestro equipo" },
-    consigna("Quién acompaña cada área", "Cognición, movimiento y nutrición tienen su profesional.", "corazon"),
-    { tipo: "cierre", texto: "Saber quién está detrás de cada actividad genera confianza." },
+    consigna("Quién acompaña cada área", "Cada área tiene su profesional: memoria, movimiento y comida.", "corazon"),
+    { tipo: "cierre", texto: "Conocer al equipo da confianza." },
   ],
 });
 
@@ -165,7 +165,7 @@ export const cog002 = guion({
     consigna("Las fotos", "Si tienen fotos, mírenlas juntos.", "foto", "Conversen sobre lo que reconoce."),
     decir("Antes y ahora", "¿Qué ha cambiado?", { otras: ["¿Qué sigue parecido?"], nota: "Si no lo sabe, sigan con los recuerdos." }),
     consigna("Para cerrar", "Vuelvan a un detalle que disfrutó contar.", "corazon"),
-    { tipo: "cierre", texto: "Los lugares siguen vivos en las historias que contamos." },
+    { tipo: "cierre", texto: "Contar de un lugar lo trae de vuelta." },
   ],
 });
 
@@ -208,7 +208,7 @@ export const cog003 = guion({
         { etiqueta: "El día", clave: "orden" },
       ],
     },
-    { tipo: "cierre", texto: "Cada oficio guarda saberes que vale la pena contar." },
+    { tipo: "cierre", texto: "Lo que sabía hacer en su trabajo vale la pena contarlo." },
   ],
 });
 
@@ -224,19 +224,19 @@ export const cog004 = guion({
   mapa: {
     antes: { momento: "vos", texto: "Leés cómo es. Un minuto." },
     durante: { momento: "pantalla", texto: "Tu familiar elige cartas con dichos de antes y conversan." },
-    despues: { momento: "pantalla", texto: "Si quieren, guardan algo que contó." },
+    despues: { momento: "pantalla", texto: "Si quieren, guardan algo que contó, escrito o con su voz." },
   },
   ayuda: ["No hace falta acertar: lo valioso es lo que recuerda.", "Si una carta no le dice nada, pasen a otra."],
   escenas: [
     {
       tipo: "antes",
       momento: "vos",
-      titulo: "Antes de llamarle",
+      titulo: "Antes de llamar a tu familiar",
       items: [
         { icono: "conversar", texto: "Vas a hacerle preguntas cortas. No hay respuestas correctas." },
         { icono: "reloj", texto: "Con tres o cuatro cartas alcanza." },
       ],
-      telefono: "Sentate al lado, con el teléfono entre los dos: las cartas las elige tu familiar.",
+      telefono: "Sentate al lado, con el teléfono entre los dos. Que tu familiar elija las cartas.",
     },
     {
       tipo: "cartas",
@@ -278,11 +278,11 @@ export const cog004 = guion({
       tipo: "recuerdo",
       momento: "pantalla",
       clave: "recuerdo",
-      titulo: "Lo de hoy",
-      nota: "Esto salió en la conversación. Si contó algo lindo, pueden guardarlo.",
+      titulo: "Para el álbum",
+      nota: "De esto hablaron hoy. Si contó algo lindo, guárdenlo en el álbum.",
       desde: ["dichos", "refranes"],
     },
-    { tipo: "cierre", texto: "Las palabras de antes guardan la forma de ver el mundo." },
+    { tipo: "cierre", texto: "Las palabras de antes traen recuerdos de cómo se vivía." },
   ],
 });
 
@@ -330,7 +330,7 @@ export const cog006 = guion({
         { etiqueta: "La canasta", clave: "canasta" },
       ],
     },
-    { tipo: "cierre", texto: "Las costumbres de antes también cuentan quiénes somos." },
+    { tipo: "cierre", texto: "Las costumbres de antes cuentan mucho de su vida." },
   ],
 });
 
@@ -590,10 +590,10 @@ export const mus001 = guion({
   ayuda: ["Hacé preguntas de sí o no, o comentá vos.", "Cantar, moverse o sonreír también es responder."],
   escenas: [
     consigna("La canción", "Pongan un pedacito de una canción que le guste de verdad.", "musica", "No basta con que sea «de su época»."),
-    decir("Primero, sentir", "¿Qué sentís al escucharla?", { nota: "Primero la sensación, después los recuerdos." }),
+    decir("Primero, sentir", "¿Qué sentís al escucharla?", { nota: "Primero cómo le hace sentir; después, los recuerdos." }),
     decir("Los recuerdos", "¿Dónde la escuchabas?", { otras: ["¿Con quién?", "¿Qué hacías en esa época?"] }),
     consigna("Sin exigir", "Si no recuerda, contale vos y sigan escuchando.", "corazon"),
-    { tipo: "cierre", texto: "Una canción puede abrir la puerta a una historia." },
+    { tipo: "cierre", texto: "Una canción puede traer una historia." },
   ],
 });
 
@@ -625,7 +625,7 @@ export const mus003 = guion({
       nota: "Hacelo vos con palmas y que lo imite. La raya es una pausa.",
       patrones: ["x x", "x x x", "x - x x", "x x - x", "x - x - x"],
     },
-    { tipo: "cierre", texto: "Escuchar y repetir: el ritmo ordena la atención." },
+    { tipo: "cierre", texto: "Escuchar y repetir un ritmo ayuda a concentrarse." },
   ],
 });
 
@@ -641,14 +641,14 @@ export const mus004 = guion({
   mapa: {
     antes: { momento: "vos", texto: "Subís el volumen y buscás dónde apoyar el teléfono." },
     durante: { momento: "mesa", texto: "La app pone la música y dice qué hacer: palmas, brazos y el juego del alto." },
-    despues: { momento: "pantalla", texto: "Cómo les fue, con un toque." },
+    despues: { momento: "pantalla", texto: "Marcan cómo salió, con un toque." },
   },
   ayuda: ["Si le cuesta estar de pie, todo sentado.", "Que imite al mismo tiempo que vos.", "Si va rápido, tocá «Pausa» y retomen cuando quieran."],
   escenas: [
     {
       tipo: "antes",
       momento: "vos",
-      titulo: "Antes de llamarle",
+      titulo: "Antes de llamar a tu familiar",
       items: [
         { icono: "volumen", texto: "Subí el volumen del teléfono." },
         { icono: "silla", texto: "Una silla cerca, por si prefieren sentarse." },
@@ -686,7 +686,7 @@ export const mus005 = guion({
       pulso: true,
     },
     consigna("Cambiar", "Después de un rato, cambien de categoría.", "estrella"),
-    { tipo: "cierre", texto: "El ritmo puede ordenar las palabras." },
+    { tipo: "cierre", texto: "Con el ritmo, las palabras salen más fácil." },
   ],
 });
 
@@ -747,7 +747,7 @@ export const mus007 = guion({
         o("cambio", "Pasar a otra actividad", "reloj", "pasar a otra actividad"),
       ],
     },
-    consigna("Escuchar", "Pongan una y observá antes, durante y después.", "lupa"),
+    consigna("Escuchar", "Pongan una y fijate cómo está antes, durante y después.", "lupa"),
     { tipo: "elegir", clave: "efecto", titulo: "¿Qué notaste?", nota: "Queda guardado para su equipo.", opciones: respuestasMusica },
     {
       tipo: "repaso",
@@ -824,7 +824,7 @@ export const rem002 = guion({
     decir("Presentala", "Esta es Ana, tu hermana, en el paseo al río.", { nota: "Es un ejemplo. Evitá empezar con «¿quién es?»." }),
     decir("Conversemos", "¿Qué hacían ese día?", { otras: ["¿Cómo era ese lugar?", "¿Qué costumbres tenían?"], nota: "Un gesto o una sonrisa también es una respuesta." }),
     decir("Para cerrar", "Qué bonito recordar este paseo juntos."),
-    { tipo: "cierre", texto: "Una foto compartida es un momento compartido." },
+    { tipo: "cierre", texto: "Mirar fotos juntos también es pasar un buen rato." },
   ],
 });
 
@@ -853,7 +853,7 @@ export const rem003 = guion({
     decir("¿Para qué?", "¿Para qué se usaba esto?", { nota: "Primero para qué, no cómo se llama. Si no aparece, mostrá el gesto." }),
     decir("Su historia", "¿Quién lo usaba?", { otras: ["¿Dónde?", "¿En qué época?"] }),
     decir("Reconocé su papel", "Vos cocinabas mucho para tu familia.", { nota: "Es un ejemplo. Adaptalo a lo que contó." }),
-    { tipo: "cierre", texto: "Los objetos guardan las manos que los usaron." },
+    { tipo: "cierre", texto: "Los objetos de antes traen sus historias." },
   ],
 });
 
@@ -889,7 +889,7 @@ export const rem004 = guion({
         { etiqueta: "Los pasos", clave: "pasos" },
       ],
     },
-    { tipo: "cierre", texto: "Una receta de familia es una historia que se come." },
+    { tipo: "cierre", texto: "Cada receta de familia trae su historia." },
   ],
 });
 
@@ -903,8 +903,8 @@ export const rem005 = guion({
     consigna("La canción", "Pongan una canción ligada a una etapa que conozca.", "musica"),
     decir("Primero, sentir", "¿Cómo te hace sentir?"),
     decir("Los recuerdos", "¿Te acordás de alguien o de algún lugar?"),
-    { tipo: "elegir", clave: "efecto", titulo: "¿Qué notaste?", nota: "Queda guardado para su perfil musical.", opciones: respuestasMusica },
-    { tipo: "cierre", texto: "La música conoce caminos que las palabras no." },
+    { tipo: "elegir", clave: "efecto", titulo: "¿Qué notaste?", nota: "Queda guardado para elegir música la próxima vez.", opciones: respuestasMusica },
+    { tipo: "cierre", texto: "La música trae recuerdos que a veces las palabras no." },
   ],
 });
 
@@ -927,7 +927,7 @@ export const rem006 = guion({
     decir("Sentir", "¿Qué sentís?"),
     decir("Los detalles", "¿Qué ves? ¿Qué escuchás?", { otras: ["¿Quién está ahí?"] }),
     decir("Volver al presente", "Estamos acá juntos. Podemos volver a esto cuando quieras."),
-    { tipo: "cierre", texto: "Un buen recuerdo puede ser un lugar al que volver." },
+    { tipo: "cierre", texto: "A un buen recuerdo se puede volver cuando haga falta." },
   ],
 });
 
@@ -952,7 +952,7 @@ export const rem008 = guion({
   frase: "Recordar cómo se celebraba una fiesta o tradición.",
   icono: "torta",
   etiquetas: ["10 a 15 minutos", "Fotos, música u objetos", "Para conversar"],
-  ayuda: ["Cuenten juntos la historia, con pocos estímulos."],
+  ayuda: ["Cuenten juntos la historia, sin mucho a la vez."],
   escenas: [
     {
       tipo: "elegir",
@@ -1069,7 +1069,7 @@ export const sen002 = guion({
     consigna("Dos aromas", "Ofrecé dos aromas, uno después del otro.", "nariz"),
     decir("¿Iguales?", "¿Son iguales o diferentes?", { otras: ["¿En qué se parecen?", "¿En qué se diferencian?"] }),
     consigna("Otra ronda", "Mezclen pares iguales y diferentes.", "frasco"),
-    { tipo: "cierre", texto: "Comparar con atención afina los sentidos." },
+    { tipo: "cierre", texto: "Comparar aromas despierta el olfato." },
   ],
 });
 
@@ -1108,7 +1108,7 @@ export const sen004 = guion({
     decir("Sentir", "¿Qué sentís?"),
     decir("Un recuerdo", "¿Te lleva a algún lugar o a alguien?", { pista: "«Este era el café que tomábamos en casa…»" }),
     consigna("Todo vale", "Un gesto, una emoción o una palabra también valen.", "corazon"),
-    { tipo: "cierre", texto: "Los aromas guardan recuerdos que esperan ser contados." },
+    { tipo: "cierre", texto: "Un aroma puede traer un recuerdo." },
   ],
 });
 
@@ -1163,11 +1163,11 @@ export const sen006 = guion({
 
 export const sen007 = guion({
   codigo: "SEN-007",
-  frase: "Sumar de a uno la imagen, la lluvia, la taza y el café.",
+  frase: "Una escena de a poco: imagen, lluvia, taza y café.",
   icono: "lluvia",
-  etiquetas: ["8 a 10 minutos", "Cuatro estímulos", "De a uno"],
-  cuidado: "Más no es mejor: de a uno, y paren si se satura.",
-  ayuda: ["Con dos estímulos alcanza.", "Valen las respuestas con gestos o emociones."],
+  etiquetas: ["8 a 10 minutos", "Cuatro cosas", "De a uno"],
+  cuidado: "Más no es mejor: de a uno, y paren si se agobia.",
+  ayuda: ["Con dos cosas alcanza.", "Valen las respuestas con gestos o emociones."],
   escenas: [
     decir("La imagen", "¿Qué te sugiere esta cocina?", { icono: "foto", nota: "Mostrá solo una imagen de una cocina o mesa tradicional." }),
     consigna("La lluvia", "Sumen el sonido de lluvia.", "lluvia", "Observá qué cambia en lo que cuenta."),
@@ -1180,10 +1180,10 @@ export const sen007 = guion({
 
 export const sen008 = guion({
   codigo: "SEN-008",
-  frase: "Armar una escena con hasta tres estímulos de su historia.",
+  frase: "Armar una escena con hasta tres cosas de su historia: una imagen, un sonido, un aroma.",
   icono: "flor",
-  etiquetas: ["10 a 15 minutos", "Hasta 3 estímulos", "Sin exigir"],
-  ayuda: ["Con uno o dos estímulos alcanza; voz calmada y tiempo."],
+  etiquetas: ["10 a 15 minutos", "Hasta 3 cosas", "Sin exigir"],
+  ayuda: ["Con una o dos cosas alcanza; voz calmada y sin apuro."],
   escenas: [
     {
       tipo: "elegir",
@@ -1196,7 +1196,7 @@ export const sen008 = guion({
     {
       tipo: "lista",
       clave: "estimulos",
-      titulo: "Hasta tres estímulos",
+      titulo: "Hasta tres cosas",
       nota: "Que tengan que ver con la escena.",
       minimo: 1,
       sugerencias: [o("aroma", "Un aroma", "nariz"), o("sonido", "Un sonido", "volumen"), o("textura", "Una textura", "manta"), o("imagen", "Una imagen", "foto"), o("cancion", "Una canción", "musica")],

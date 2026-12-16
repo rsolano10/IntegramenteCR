@@ -18,14 +18,14 @@ export function guionDeJuego(t: { codigo?: string | null; intro?: string | null;
     mapa: {
       antes: { momento: "vos", texto: "Buscás un lugar cómodo para los dos. Un minuto." },
       durante: { momento: "pantalla", texto: "Juegan juntos en la pantalla, a su ritmo." },
-      despues: { momento: "pantalla", texto: "Cómo les fue, con un toque." },
+      despues: { momento: "pantalla", texto: "Marcan cómo salió, con un toque." },
     },
     escenas: [
       {
         tipo: "antes",
         momento: "vos",
         parte: "antes",
-        titulo: "Antes de llamarle",
+        titulo: "Antes de llamar a tu familiar",
         items: [
           { icono: "silla", texto: "Un lugar cómodo, con buena luz." },
           { icono: "lentes", texto: "Los lentes, si los usa." },

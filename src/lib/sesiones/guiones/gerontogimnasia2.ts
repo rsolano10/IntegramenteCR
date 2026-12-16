@@ -88,7 +88,7 @@ const PASOS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
 
 const reto = (cada: string, x: { categorias?: Categoria[]; secuencia?: string[]; titulo?: string; nota?: string }): Escena => ({
   tipo: "reto",
-  titulo: x.titulo ?? "Sumale un reto",
+  titulo: x.titulo ?? "Un reto más",
   cada,
   ...(x.nota ? { nota: x.nota } : {}),
   ...(x.categorias ? { categorias: x.categorias } : {}),
@@ -109,7 +109,7 @@ export const ger011 = ejercicio({
   codigo: "GER-011",
   frase: "Caminar dando toques suaves a un globo, sin perder el equilibrio.",
   icono: "globo",
-  etiquetas: ["3 series de 20 a 30 s", "Un globo", "Espacio despejado"],
+  etiquetas: ["3 veces, de 20 a 30 segundos", "Un globo", "Espacio despejado"],
   cuidado: "No persigan el globo si se aleja ni dejen sus ayudas para caminar.",
   ayuda: ["Puede caminar con el globo en las dos manos, sin darle toques.", "Si necesita las manos para levantarse, que se apoye antes de tomar el globo."],
   preparar: [sillaFirme, { icono: "globo", texto: "Un globo inflado" }, suelo, calzado],
@@ -128,7 +128,7 @@ export const ger011 = ejercicio({
       minimo: 20,
       intentos: 3,
       descansoEntre: 45,
-      recordatorios: ["Ritmo cómodo.", "La estabilidad antes que la velocidad.", "Si el globo se aleja, dejalo ir."],
+      recordatorios: ["Ritmo cómodo.", "Mejor firme que rápido.", "Si el globo se aleja, dejalo ir."],
     },
   ],
   reto: reto("mientras camina", { categorias: [CAT.frutas, CAT.animales] }),
@@ -174,7 +174,7 @@ export const ger012 = ejercicio({
   ],
   reto: reto("con cada toque", { categorias: [CAT.cocina, CAT.casa] }),
   descanso: 60,
-  cierre: "Pasos precisos para esquivar objetos y moverse con seguridad.",
+  cierre: "Así practica esquivar cosas en la casa.",
 });
 
 export const ger013 = ejercicio({
@@ -183,8 +183,8 @@ export const ger013 = ejercicio({
   icono: "figura-gira",
   etiquetas: ["2 series", "6 a 8 giros por lado", "Sentado"],
   cuidado: "Con osteoporosis o problemas de columna, consulten antes de girar con peso.",
-  ayuda: ["En una silla firme, sin peso y con los brazos cerca del cuerpo.", "El balón grande, solo con experiencia y alguien al lado."],
-  preparar: [sillaFirme, { icono: "pesa", texto: "Mancuerna liviana o botella pequeña de agua" }, { icono: "pelota", texto: "Balón grande, solo si ya lo usan con experiencia" }],
+  ayuda: ["En una silla firme, sin peso y con los brazos cerca del cuerpo.", "El balón grande, solo si ya lo usan y con alguien al lado."],
+  preparar: [sillaFirme, { icono: "pesa", texto: "Mancuerna liviana o botella pequeña de agua" }, { icono: "pelota", texto: "Balón grande, solo si ya lo usan" }],
   consignas: [
     { titulo: "Pies firmes", texto: "Sentate con los pies apoyados y un poco separados.", icono: "figura-sentada" },
     { titulo: "Girar", texto: "Con el peso al frente, girá el tronco despacio hacia un lado.", icono: "figura-gira" },
@@ -203,19 +203,19 @@ export const ger013 = ejercicio({
       recordatorios: ["Los pies siempre apoyados.", "Despacio, sin forzar.", respirar, "Empezá sin peso o con poco."],
     },
   ],
-  reto: reto("con cada giro", { secuencia: DIAS, titulo: "Sumale un reto: los días" }),
+  reto: reto("con cada giro", { secuencia: DIAS, titulo: "Reto: decir los días" }),
   descanso: 60,
   cierre: "Girar con control ayuda a alcanzar cosas, vestirse y conversar.",
 });
 
 export const ger014 = ejercicio({
   codigo: "GER-014",
-  frase: "Caminar pisando referencias de colores, una por paso.",
+  frase: "Caminar pisando hojas de colores, una por paso.",
   icono: "marcas",
   etiquetas: ["4 a 6 recorridos", "Colores en el suelo", "Ritmo cómodo"],
-  cuidado: "Nada que se deslice. Plataformas altas, solo con acompañamiento capacitado.",
+  cuidado: "Nada que se deslice. En casa, nada alto para subirse.",
   ayuda: ["Usen hojas de colores pegadas al suelo, sin desniveles y a una distancia cómoda."],
-  preparar: [{ icono: "marcas", texto: "Seis hojas o plataformas de colores, bien fijas" }, { icono: "suelo", texto: "Espacio amplio y despejado" }, { icono: "apoyo", texto: "Un apoyo firme, si lo necesita" }, calzado],
+  preparar: [{ icono: "marcas", texto: "Seis hojas de colores, bien pegadas al suelo" }, { icono: "suelo", texto: "Espacio amplio y despejado" }, { icono: "apoyo", texto: "Un apoyo firme, si lo necesita" }, calzado],
   consignas: [
     { titulo: "Mirar el camino", texto: "Miren juntos el recorrido de colores antes de empezar.", icono: "marcas" },
     { titulo: "Pisar", texto: "Poné un pie sobre cada color, a un ritmo cómodo.", icono: "figura-camina" },
@@ -271,7 +271,7 @@ export const ger015 = ejercicio({
 
 export const ger016 = ejercicio({
   codigo: "GER-016",
-  frase: "Tocar conos con el pie, del mismo lado y del contrario, bien agarrado.",
+  frase: "Tocar conos con el pie, a un lado y al otro, bien agarrado.",
   icono: "cono",
   etiquetas: ["2 series", "4 a 6 por pie", "Dos manos en el apoyo"],
   cuidado: "Conos bajos y flexibles. Sin cruzar de más las piernas ni apoyarse en los conos.",
@@ -302,24 +302,24 @@ export const ger016 = ejercicio({
 
 export const ger017 = ejercicio({
   codigo: "GER-017",
-  frase: "Mantenerse firme sobre una superficie que se mueve un poco, bien agarrado.",
+  frase: "Estar firme de pie sobre un cojín, bien agarrado.",
   icono: "balancin",
   etiquetas: ["3 series", "15 a 20 segundos", "Con apoyo"],
-  cuidado: "Las dos manos siempre en el apoyo, sin cerrar los ojos. Con cojín, alguien al lado.",
+  cuidado: "Las dos manos en el apoyo y los ojos abiertos. Con cojín, siempre alguien al lado.",
   ayuda: ["Háganlo en el suelo, con los pies al ancho de la cadera."],
   antes: [
     {
       tipo: "elegir",
       clave: "superficie",
       titulo: "¿Sobre qué lo hacen hoy?",
-      nota: "Con caídas previas o poco equilibrio, en el suelo.",
+      nota: "Si se ha caído antes o le cuesta el equilibrio, sin cojín.",
       opciones: [
         { id: "suelo", texto: "En el suelo", icono: "suelo" },
         { id: "cojin", texto: "Cojín firme o balancín", icono: "balancin" },
       ],
     },
   ],
-  preparar: [{ icono: "apoyo", texto: "Barra o superficie fija y resistente" }, { icono: "balancin", texto: "Cojín firme y delgado o balancín, que no se deslice" }, calzado],
+  preparar: [{ icono: "apoyo", texto: "Una barra o un mueble firme" }, { icono: "balancin", texto: "Cojín firme y delgado o balancín, que no se deslice" }, calzado],
   consignas: [
     { titulo: "Agarrarse", texto: "Las dos manos en el apoyo, pies al ancho de la cadera.", icono: "figura-de-pie" },
     { titulo: "Subir", texto: "Subí al cojín un pie a la vez, con alguien al lado.", icono: "balancin", si: { clave: "superficie", es: ["cojin"] } },
@@ -329,7 +329,7 @@ export const ger017 = ejercicio({
     {
       tipo: "tiempo",
       modo: "sostener",
-      titulo: "3 series de 15 a 20 segundos",
+      titulo: "3 veces, de 15 a 20 segundos",
       nota: "Sostengan hasta 20 segundos. Pueden bajar antes.",
       segundos: 20,
       intentos: 3,
@@ -337,9 +337,9 @@ export const ger017 = ejercicio({
       recordatorios: ["Bien agarrado.", "Mirá al frente.", respirar],
     },
   ],
-  reto: reto("mientras se sostiene", { secuencia: ATRAS, titulo: "Sumale un reto: del 10 al 1", nota: "Primero en el suelo firme. Si le quita estabilidad, dejen el reto." }),
+  reto: reto("mientras se sostiene", { secuencia: ATRAS, titulo: "Reto: contar del 10 al 1", nota: "Primero en el suelo firme. Si le quita estabilidad, dejen el reto." }),
   descanso: 60,
-  cierre: "Adaptarse a superficies distintas ayuda a vestirse y caminar seguro.",
+  cierre: "Así practica estar firme en pisos distintos.",
 });
 
 export const ger018 = ejercicio({
@@ -369,7 +369,7 @@ export const ger018 = ejercicio({
       recordatorios: ["Movimiento fluido.", "Sin subir mucho los brazos.", respirar],
     },
   ],
-  reto: reto("con cada pase", { secuencia: DE_DOS, titulo: "Sumale un reto: de dos en dos" }),
+  reto: reto("con cada pase", { secuencia: DE_DOS, titulo: "Reto: contar de dos en dos" }),
   descanso: 60,
   cierre: "Manos coordinadas para vestirse, cocinar y doblar la ropa.",
 });
@@ -401,7 +401,7 @@ export const ger019 = ejercicio({
       recordatorios: ["Despacio, sin lanzar.", "Sin despegarse del asiento.", "Un pie siempre en el suelo.", respirar],
     },
   ],
-  reto: reto("con cada pase", { secuencia: MESES, titulo: "Sumale un reto: los meses" }),
+  reto: reto("con cada pase", { secuencia: MESES, titulo: "Reto: decir los meses" }),
   descanso: 60,
   cierre: "Brazos y piernas juntos, como al ponerse el pantalón o las medias.",
 });
@@ -441,20 +441,20 @@ export const ger020 = ejercicio({
 
 export const ger021 = ejercicio({
   codigo: "GER-021",
-  frase: "Subir y bajar un step pasando de un color a otro, con apoyo.",
+  frase: "Subir y bajar un escalón bajo, de un color a otro, con apoyo.",
   icono: "figura-escalon",
-  etiquetas: ["4 a 6 recorridos", "Step bajo", "Con apoyo"],
-  cuidado: "Nunca cajas, libros ni bancos como step. Con alguien al lado.",
-  ayuda: ["Sin step: tres marcas de colores en el suelo, con una pausa en cada una."],
+  etiquetas: ["4 a 6 recorridos", "Escalón bajo", "Con apoyo"],
+  cuidado: "Nunca cajas, libros ni bancos como escalón. Con alguien al lado.",
+  ayuda: ["Sin escalón: tres marcas de colores en el suelo, con una pausa en cada una."],
   preparar: [
-    { icono: "escalon", texto: "Step bajo, firme y antideslizante" },
+    { icono: "escalon", texto: "Escalón bajo de ejercicio, firme y que no se deslice" },
     { icono: "aro", texto: "Dos aros o marcas de colores que no se deslicen" },
     { icono: "apoyo", texto: "Barra lateral o superficie fija" },
     calzado,
   ],
   consignas: [
     { titulo: "Empezar", texto: "Poné los dos pies dentro del primer color.", icono: "aro" },
-    { titulo: "Subir", texto: "Agarrado del apoyo, subí al step un pie a la vez.", icono: "figura-escalon" },
+    { titulo: "Subir", texto: "Agarrado del apoyo, subí al escalón un pie a la vez.", icono: "figura-escalon" },
     { titulo: "Bajar", texto: "Una pausa, mirá el otro color y bajá un pie a la vez.", icono: "figura-de-pie" },
   ],
   trabajo: [
@@ -467,7 +467,7 @@ export const ger021 = ejercicio({
       recordatorios: ["Bien agarrado al subir y al bajar.", "Una pausa arriba.", "Un pie a la vez.", "Sin apuro."],
     },
   ],
-  reto: reto("con cada paso", { secuencia: PASOS, titulo: "Sumale un reto: contar los pasos", nota: "Primero en el suelo firme y después con el step." }),
+  reto: reto("con cada paso", { secuencia: PASOS, titulo: "Reto: contar los pasos", nota: "Primero en el suelo y después con el escalón." }),
   descanso: 60,
   cierre: "Mirar antes de bajar ayuda con escalones y desniveles.",
 });
@@ -505,7 +505,7 @@ export const ger022 = ejercicio({
 
 export const ger023 = ejercicio({
   codigo: "GER-023",
-  frase: "Dar un paso adelante y volver, sintiendo cada momento del paso.",
+  frase: "Dar un paso adelante y volver, despacio y con atención.",
   icono: "figura-tandem",
   etiquetas: ["2 series", "6 a 8 por pierna", "Con apoyo"],
   cuidado: "Las dos manos siempre en el apoyo. Pasos cortos, sin movimientos bruscos.",
@@ -529,7 +529,7 @@ export const ger023 = ejercicio({
       recordatorios: ["Talón, punta, adelante, talón.", "Las manos en el apoyo.", "Sin apuro.", respirar],
     },
   ],
-  reto: reto("con cada ida y vuelta", { categorias: [CAT.frutas, CAT.animales], nota: "Lo más importante es la calidad del movimiento. Si le quita estabilidad, dejen el reto." }),
+  reto: reto("con cada ida y vuelta", { categorias: [CAT.frutas, CAT.animales], nota: "Importa hacerlo bien, no rápido. Si le quita estabilidad, dejen el reto." }),
   descanso: 60,
   cierre: "Pensar cada paso ayuda a caminar con más control.",
 });
@@ -547,7 +547,7 @@ const OBJETOS: Opcion[] = [
 
 export const ger024 = ejercicio({
   codigo: "GER-024",
-  frase: "Recordar los objetos de la mesa mientras se trabajan los brazos.",
+  frase: "Recordar las cosas de la mesa mientras mueve los brazos.",
   icono: "mesa",
   etiquetas: ["2 o 3 rondas", "10 extensiones", "Con acompañante"],
   cuidado: "Peso ligero, codos sin trabar y los brazos nunca por encima de los hombros.",
@@ -588,7 +588,7 @@ export const ger025 = ejercicio({
     },
   ],
   preparar: [{ icono: "marcas", texto: "Cuatro marcas planas de colores, bien fijas" }, sillaRespaldo, acompanante, calzado],
-  consignas: [{ titulo: "Girar seguro", texto: "Pasos cortos al girar. Responder solo cuando esté quieto.", icono: "figura-de-pie", si: { clave: "forma", es: ["pie"] } }],
+  consignas: [{ titulo: "Girar seguro", texto: "Pasos cortos al girar. Que responda cuando ya no esté girando.", icono: "figura-de-pie", si: { clave: "forma", es: ["pie"] } }],
   trabajo: [
     { tipo: "orientacion", titulo: "¿Qué color quedó al frente?", colores: ["rojo", "azul", "amarillo", "verde"], cambios: 4, si: { clave: "forma", es: ["pie"] } },
     { tipo: "orientacion", titulo: "¿Qué color estaba ahí?", colores: ["rojo", "azul", "amarillo"], sentado: true, cambios: 4, si: { clave: "forma", es: ["sentado"] } },
@@ -603,7 +603,7 @@ export const ger026 = ejercicio({
   frase: "Alcanzar objetos de colores desde la silla, siguiendo una secuencia.",
   icono: "figura-alcance",
   etiquetas: ["2 series", "4 alcances por mano", "Sentado"],
-  cuidado: "Pies y glúteos siempre apoyados. Nada tan lejos que obligue a levantarse.",
+  cuidado: "Pies y cadera siempre apoyados en la silla. Nada tan lejos que tenga que levantarse.",
   ayuda: ["Dos objetos sobre una mesa, a una distancia cómoda, de a uno."],
   preparar: [
     { icono: "silla", texto: "Silla firme con respaldo, contra la pared" },
@@ -619,7 +619,7 @@ export const ger026 = ejercicio({
     {
       tipo: "colores",
       titulo: "La secuencia de colores",
-      nota: "Primero la derecha; después la izquierda, al revés. «De memoria»: recordar el orden sin mirar.",
+      nota: "Primero con la mano derecha y después con la izquierda. Reto: recordar el orden sin mirar.",
       colores: ["morado", "celeste", "rojo", "verde"],
       fijas: [
         { etiqueta: "Mano derecha", colores: ["morado", "celeste", "rojo", "verde"] },
@@ -638,7 +638,7 @@ export const ger026 = ejercicio({
 
 export const ger027 = ejercicio({
   codigo: "GER-027",
-  frase: "Devolver el globo con la mano indicada, atentos a cada pase.",
+  frase: "Devolver el globo con la mano que le digan.",
   icono: "globo",
   etiquetas: ["3 series", "30 a 45 segundos", "Con acompañante"],
   cuidado: "Pases suaves y cerca. No persigan el globo. Con alergia al látex, usen otra pelota.",
@@ -647,33 +647,33 @@ export const ger027 = ejercicio({
   consignas: [
     { titulo: "Sentarse", texto: "Sentate con los dos pies bien apoyados.", icono: "figura-sentada" },
     { titulo: "Mirar", texto: "Seguí el globo con la mirada mientras viene.", icono: "globo" },
-    { titulo: "Devolver", texto: "Devolvelo con un toque suave de la mano indicada.", icono: "mano" },
+    { titulo: "Devolver", texto: "Devolvelo con un toque suave, con la mano que te digan.", icono: "mano" },
   ],
   trabajo: [{ tipo: "reaccion", modo: "manos", titulo: "Los pases", series: 3, min: 30, max: 45 }],
   descanso: 60,
-  cierre: "Atentos y coordinados, para responder a lo inesperado.",
+  cierre: "Así practica reaccionar rápido sin perder el equilibrio.",
 });
 
 export const ger028 = ejercicio({
   codigo: "GER-028",
-  frase: "Pasos al costado para ganar fuerza y control al cambiar de nivel.",
+  frase: "Pasos al costado, para tener más fuerza en gradas y escalones.",
   icono: "figura-escalon",
   etiquetas: ["2 series", "6 a 8 por pierna", "Con apoyo"],
-  cuidado: "Nunca cajas ni bancos como step. No suban altura, peso y reto a la vez.",
+  cuidado: "Nunca cajas ni bancos como escalón. Agreguen una sola dificultad a la vez.",
   ayuda: ["En el suelo, frente al mostrador, con pasos cortos al costado.", "Las pesas en los tobillos son opcionales."],
   antes: [
     {
       tipo: "elegir",
       clave: "nivel",
-      titulo: "¿En el suelo o con step?",
-      nota: "El step, solo si ya sube gradas sin ayuda y con alguien al lado.",
+      titulo: "¿En el suelo o con escalón?",
+      nota: "El escalón, solo si ya sube gradas sin ayuda y con alguien al lado.",
       opciones: [
         { id: "plano", texto: "En el suelo", icono: "suelo" },
-        { id: "step", texto: "Con step y barras", icono: "escalon" },
+        { id: "step", texto: "Con escalón y barras", icono: "escalon" },
       ],
     },
   ],
-  preparar: [{ icono: "apoyo", texto: "Dos barras fijas o un mostrador firme" }, { icono: "escalon", texto: "Step bajo y antideslizante, si lo usan" }, acompanante, calzado],
+  preparar: [{ icono: "apoyo", texto: "Dos barras fijas o un mostrador firme" }, { icono: "escalon", texto: "Escalón bajo de ejercicio, que no se deslice, si lo tienen" }, acompanante, calzado],
   consignas: [
     { titulo: "Agarrarse", texto: "Las dos manos en el apoyo y los dos pies firmes.", icono: "figura-de-pie" },
     { titulo: "Paso al costado", texto: "Dá un paso corto al costado y volvé al centro.", icono: "figura-lado", si: { clave: "nivel", es: ["plano"] } },
@@ -692,7 +692,7 @@ export const ger028 = ejercicio({
       recordatorios: ["Lento al bajar y al subir.", "Rodillas en línea con los pies.", "Bien agarrado.", respirar],
     },
   ],
-  reto: reto("al volver al centro", { categorias: [CAT.paises, CAT.frutas, CAT.transporte], nota: "Responder con los dos pies apoyados y estable." }),
+  reto: reto("al volver al centro", { categorias: [CAT.paises, CAT.frutas, CAT.transporte], nota: "Que responda con los dos pies apoyados." }),
   descanso: 60,
   cierre: "Fuerza y control para escalones y desniveles de todos los días.",
 });
@@ -723,7 +723,7 @@ export const ger029 = ejercicio({
       recordatorios: ["Apretá 3 segundos.", respirar, "Aflojá despacio.", "No hace falta apretar al máximo."],
     },
   ],
-  reto: reto("cada vez que afloja", { categorias: [CAT.farmacia, CAT.cocina, CAT.ropa], nota: "Sin repetir respuestas y respirando con naturalidad." }),
+  reto: reto("cada vez que afloja", { categorias: [CAT.farmacia, CAT.cocina, CAT.ropa], nota: "Sin repetir respuestas y respirando normal." }),
   descanso: 60,
   cierre: "Piernas fuertes para levantarse, caminar y cambiar de posición.",
 });
@@ -731,7 +731,7 @@ export const ger029 = ejercicio({
 export const ger030 = ejercicio({
   codigo: "GER-030",
   sentado: true,
-  frase: "Atrapar una pelota que se suelta sobre las manos, siempre sentado.",
+  frase: "Atrapar una pelota que le sueltan sobre las manos, siempre sentado.",
   icono: "figura-atrapa",
   etiquetas: ["2 series", "8 a 10 intentos", "Con acompañante"],
   cuidado: "Siempre sentado. Si la pelota cae, la recoge quien acompaña.",

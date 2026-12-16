@@ -78,14 +78,14 @@ export const ger001: Guion = {
   mapa: {
     antes: { momento: "vos", texto: "Acomodás la silla, repasás cuándo parar y miran cómo se hace." },
     durante: { momento: "mesa", texto: "El teléfono cuenta en voz alta y vos acompañás el movimiento." },
-    despues: { momento: "pantalla", texto: "Cómo se siente y cómo les fue, con un toque." },
+    despues: { momento: "pantalla", texto: "Marcan cómo se siente y cómo salió." },
   },
   escenas: [
     { tipo: "seguridad", momento: "vos" },
     {
       tipo: "antes",
       momento: "vos",
-      titulo: "Antes de llamarle",
+      titulo: "Antes de llamar a tu familiar",
       items: [
         { icono: "silla", texto: "Una silla firme con respaldo." },
         { icono: "luz", texto: "Buena luz y el suelo despejado." },
@@ -98,7 +98,7 @@ export const ger001: Guion = {
       tipo: "manosLibres",
       momento: "mesa",
       titulo: "5 veces con cada pierna",
-      nota: "Apoyá el teléfono frente a la silla. La app cuenta en voz alta; vos acompañás el movimiento, sin tocarla.",
+      nota: "Apoyá el teléfono frente a la silla. La app cuenta en voz alta; vos acompañás el movimiento, sin tocar la pantalla.",
       veces: 5,
       lados: { primero: "la pierna derecha", segundo: "la pierna izquierda" },
       fases: [
@@ -171,7 +171,7 @@ export const ger004 = ejercicio({
     recordatorios: ["Primero, la estabilidad.", "Bien agarrado del pasamanos.", "Despacio al bajar.", "Descansen antes de la siguiente."],
   },
   descanso: 60,
-  cierre: "En cada cambio de nivel, la estabilidad va primero.",
+  cierre: "En gradas y escalones, primero la seguridad.",
 });
 
 export const ger005 = ejercicio({
@@ -198,7 +198,7 @@ export const ger005 = ejercicio({
     recordatorios: ["Bien agarrado.", "Mirá al frente.", respirar],
   },
   descanso: 60,
-  cierre: "Un apoyo adecuado forma parte del ejercicio.",
+  cierre: "Agarrarse bien también es parte del ejercicio.",
 });
 
 export const ger006 = ejercicio({
@@ -225,7 +225,7 @@ export const ger006 = ejercicio({
     recordatorios: ["Bien agarrado.", "Los pies no tienen que tocarse.", respirar],
   },
   descanso: 60,
-  cierre: "La posición más estrecha no es siempre la más adecuada.",
+  cierre: "No hace falta juntar los pies: lo importante es estar firme.",
 });
 
 export const ger007 = ejercicio({
@@ -257,7 +257,7 @@ export const ger007 = ejercicio({
     recordatorios: ["Giros amplios.", "Sin apuro.", "Mirá el camino."],
   },
   descanso: 60,
-  cierre: "Un recorrido claro permite concentrarse en caminar.",
+  cierre: "Con el camino despejado, es más fácil caminar seguro.",
 });
 
 export const ger008 = ejercicio({
@@ -283,12 +283,12 @@ export const ger008 = ejercicio({
     recordatorios: ["El tronco derecho.", "Solo un poco hacia el lado.", "Volvé despacio.", respirar],
   },
   descanso: 60,
-  cierre: "La resistencia se elige según la persona, no según el color de la banda.",
+  cierre: "La banda se elige por cómo se siente, no por su color.",
 });
 
 export const ger009 = ejercicio({
   codigo: "GER-009",
-  frase: "Tocar la pelota con un pie, coordinando la vista y el equilibrio.",
+  frase: "Tocar una pelota con el pie, mirando y sin perder el equilibrio.",
   icono: "figura-pelota",
   etiquetas: ["3 por pie", "Apoyo fijo", "Con alguien al lado"],
   cuidado: "Siempre con alguien al lado y la pelota quieta contra la pared.",
@@ -300,7 +300,7 @@ export const ger009 = ejercicio({
       nota: "Este ejercicio no se hace a solas.",
       items: [
         { icono: "apoyo", texto: "Alguien al lado todo el tiempo, listo para sostener." },
-        { icono: "pelota", texto: "No se apoya peso sobre la pelota ni se hace rodar." },
+        { icono: "pelota", texto: "No pisar la pelota ni hacerla rodar." },
         { icono: "silla", texto: "Nunca una silla con ruedas como soporte." },
         { icono: "rechazo", texto: "Si el material se mueve, paren." },
       ],
@@ -326,14 +326,14 @@ export const ger009 = ejercicio({
     recordatorios: ["Sin cargar peso en la pelota.", "Despacio.", "Los dos pies antes de cambiar."],
   },
   descanso: 60,
-  cierre: "La superficie y el apoyo se revisan antes de empezar.",
+  cierre: "Antes de empezar, revisen el piso y el apoyo.",
 });
 
 // La introducción no es un ejercicio: es el video para ver juntos.
 export const ger010: Guion = {
   codigo: "GER-010",
   revisado: true,
-  frase: "Conozcan de qué se trata el ejercicio físico antes de empezar.",
+  frase: "Un video corto sobre por qué moverse hace bien.",
   icono: "corazon",
   etiquetas: ["Un video", "Sin ejercicios", "Para ver juntos"],
   ayuda: ["Pausá el video y explicá una idea a la vez.", "Podés verlo vos primero y contarle lo principal, sin pedirle que lo recuerde."],

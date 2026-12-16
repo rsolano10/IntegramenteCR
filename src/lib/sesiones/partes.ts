@@ -11,10 +11,9 @@ import type { Escena, Guion, Momento, Parte } from "./tipos";
 
 export const PARTES: Parte[] = ["antes", "durante", "despues"];
 
-export const NOMBRE_PARTE: Record<Parte, string> = { antes: "Antes", durante: "Durante", despues: "Después" };
-
-// Qué hace cada parte, en dos palabras (para el mapa y el umbral).
-export const LEMA_PARTE: Record<Parte, string> = { antes: "Preparar", durante: "Hacer", despues: "Cerrar" };
+// El nombre dice qué se hace en cada parte: alistarse (solo la familia),
+// hacer la actividad, y ver cómo les fue.
+export const NOMBRE_PARTE: Record<Parte, string> = { antes: "Alistarse", durante: "Manos a la obra", despues: "Cómo nos fue" };
 
 const DE_ANTES = new Set<Escena["tipo"]>(["seguridad", "preparar", "antes", "cuidados", "video", "pasos", "grupo"]);
 const DE_DESPUES = new Set<Escena["tipo"]>(["repaso", "recuerdo", "sentir", "cierre"]);
@@ -74,9 +73,9 @@ export function avanceDeParte(escenas: Escena[], idx: number): { parte: Parte; n
 }
 
 const HACER: Partial<Record<Escena["tipo"], string>> = {
-  manosLibres: "El ejercicio, con la app contando en voz alta.",
-  repeticiones: "El ejercicio, contando las veces.",
-  tiempo: "El ejercicio, con el tiempo en pantalla.",
+  manosLibres: "Hacen el ejercicio; la app cuenta en voz alta.",
+  repeticiones: "Hacen el ejercicio y tocás la pantalla en cada vuelta.",
+  tiempo: "Hacen el ejercicio; la pantalla marca el tiempo.",
   musica: "La app pone la música y dice qué hacer.",
   ritmo: "Ritmos para escuchar e imitar.",
   cartas: "Conversan con cartas que la persona da vuelta.",
@@ -86,7 +85,7 @@ const HACER: Partial<Record<Escena["tipo"], string>> = {
   objetos: "Recordar qué cambió en la mesa.",
   reaccion: "Reaccionar a lo que marca la pantalla.",
   reto: "Moverse y pensar a la vez.",
-  mision: "La misión de la semana: marcar cada vez que lo hagan.",
+  mision: "Marcan cada vez que lo hagan esta semana.",
   lista: "Arman juntos una lista en pantalla.",
   ordenar: "Ordenan juntos los pasos en pantalla.",
   elegir: "Eligen y conversan, con la app sugiriendo qué preguntar.",
@@ -124,7 +123,7 @@ export function mapaDe(g: Guion, escenas: Escena[] = g.escenas): EntradaMapa[] {
     if (tiene(antes, "preparar") || tiene(antes, "antes")) xs.push("qué tener a mano");
     if (tiene(antes, "cuidados")) xs.push("los cuidados");
     if (tiene(antes, "video") || tiene(antes, "pasos")) xs.push("cómo se hace");
-    if (!xs.length) return "Leés de qué se trata.";
+    if (!xs.length) return "Leés de qué se trata y te sentás al lado.";
     const t = xs.join(", ").replace(/, ([^,]*)$/, " y $1");
     return `Repasás ${t}.`;
   };
@@ -136,7 +135,7 @@ export function mapaDe(g: Guion, escenas: Escena[] = g.escenas): EntradaMapa[] {
     if (!mejor && tiene(durante, "video")) return "Miran el video y lo hacen juntos.";
     return (mejor && HACER[mejor]) ?? "La actividad, paso a paso.";
   };
-  const textoDespues = () => (tiene(despues, "recuerdo") ? "Cómo les fue, y algo para guardar." : "Cómo les fue, con un toque.");
+  const textoDespues = () => (tiene(despues, "recuerdo") ? "Marcan cómo salió y guardan algo que contó." : "Marcan cómo salió, con un toque.");
 
   return [
     { parte: "antes", momento: momentoDe(antes, "vos"), texto: textoAntes(), ...g.mapa?.antes },

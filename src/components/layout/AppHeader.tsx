@@ -55,7 +55,7 @@ const crumbs: [string, string][] = [
 ];
 
 // Las pantallas de la app de la familia (con su propio encabezado).
-const RUTAS_FAMILIA = ["/app/cuenta", "/app/contacto", "/app/mis-datos", "/app/hoy", "/app/plan", "/app/historial", "/app/ayuda", "/app/emergencia", "/app/revision", "/app/resumen", "/app/resumen-medico"];
+const RUTAS_FAMILIA = ["/app/cuenta", "/app/contacto", "/app/mis-datos", "/app/hoy", "/app/plan", "/app/historial", "/app/album", "/app/ayuda", "/app/emergencia", "/app/revision", "/app/resumen", "/app/resumen-medico"];
 
 function crumbFor(pathname: string): string {
   const hit = crumbs.find(([prefix]) => pathname.startsWith(prefix));

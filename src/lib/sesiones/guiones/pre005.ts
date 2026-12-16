@@ -60,7 +60,7 @@ export const pre005: Guion = {
     {
       tipo: "mision",
       clave: "comidas",
-      titulo: "La misión de la semana",
+      titulo: "Para esta semana",
       texto: "Hojas verdes en 3 comidas.",
       veces: 3,
       nota: "Marcá cada comida cuando la sirvan. Podés volver a marcarla cualquier día de esta semana.",

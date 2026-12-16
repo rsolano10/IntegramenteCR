@@ -85,7 +85,7 @@ export const INVITACIONES: Record<string, string> = {
   "GER-018": "¿Nos pasamos la pelota de una mano a la otra?",
   "GER-019": "¿Pasamos la pelota por debajo de las piernas?",
   "GER-020": "¿Caminamos por la escalerilla, cuadro a cuadro?",
-  "GER-021": "¿Subimos al step siguiendo los colores?",
+  "GER-021": "¿Subimos al escalón siguiendo los colores?",
   "GER-022": "¿Caminamos de costado con la banda?",
   "GER-023": "¿Damos un paso adelante y volvemos?",
   "GER-024": "¿Nos movemos y adivinamos qué cambió en la mesa?",

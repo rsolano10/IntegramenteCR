@@ -20,7 +20,7 @@ export const cog007: Guion = {
       tipo: "elegir",
       clave: "pista",
       titulo: "¿Qué buscamos?",
-      nota: "Elegí una pista con respuestas a la vista.",
+      nota: "Elegí una pista de algo que tengan a la vista.",
       opciones: [o("color", "Un color", "flor"), o("forma", "Una forma", "pelota"), o("uso", "Para qué sirve", "silla")],
     },
     {
@@ -50,7 +50,7 @@ export const cog007: Guion = {
       contar: "Encontró uno",
       nota: "Puede señalarlo, nombrarlo o describirlo. No hace falta levantarse.",
     },
-    { tipo: "cierre", texto: "Mirar con atención lo de siempre también es descubrir." },
+    { tipo: "cierre", texto: "Mirar con atención lo de siempre ayuda a concentrarse." },
   ],
 };
 
@@ -91,14 +91,14 @@ export const cog008: Guion = {
       otras: ["¿Por qué van juntas?", "¿Se te ocurre otra manera de ordenarlas?"],
       nota: "Si fue fácil, cambien la regla y vuelvan a ordenar.",
     },
-    { tipo: "cierre", texto: "Ordenar juntos también es pensar juntos." },
+    { tipo: "cierre", texto: "Ordenar por grupos ejercita el pensamiento." },
   ],
 };
 
 export const cog010: Guion = {
   codigo: "COG-010",
   revisado: true,
-  frase: "Ubicar palabras en lugares de la casa con escenas divertidas, para recordarlas.",
+  frase: "Recordar palabras imaginándolas en lugares de la casa.",
   icono: "casa",
   etiquetas: ["10 a 15 minutos", "Sin materiales", "Con imaginación"],
   ayuda: ["Si necesita ayuda, contá parte de la escena y armenla juntos."],
@@ -134,7 +134,7 @@ export const cog010: Guion = {
       nota: "Con calma, en su imaginación.",
     },
     { tipo: "repaso", titulo: "Nuestro recorrido", partes: [{ etiqueta: "Los lugares", clave: "lugares" }] },
-    { tipo: "cierre", texto: "Una escena exagerada es difícil de olvidar." },
+    { tipo: "cierre", texto: "Lo exagerado se recuerda más fácil." },
   ],
 };
 
@@ -165,7 +165,7 @@ export const cog012: Guion = {
       nota: "Dale tiempo. Toda idea útil vale.",
       pista: "Dale dos opciones: «¿Una sombrilla o una toalla de baño?».",
     },
-    { tipo: "material", titulo: "Opciones para ofrecer", nota: "Si necesita ayuda, ofrecé las dos de la columna de apoyo." },
+    { tipo: "material", titulo: "Opciones para ofrecer", nota: "Si necesita ayuda, ofrecé dos opciones." },
     {
       tipo: "decir",
       titulo: "¿Para qué sirve?",
@@ -173,7 +173,7 @@ export const cog012: Guion = {
       otras: ["¿Qué más llevaríamos?"],
       nota: "Comentá su elección: «Sí, eso nos ayuda».",
     },
-    { tipo: "cierre", texto: "Pensar en lo que vamos a necesitar nos prepara para salir." },
+    { tipo: "cierre", texto: "Pensar qué llevar ayuda a salir sin olvidar nada." },
   ],
 };
 
@@ -383,7 +383,7 @@ export const cog019: Guion = {
       nota: "Si no lo recuerda, destápenlo y armen juntos la relación.",
     },
     { tipo: "repaso", titulo: "Nuestros objetos", partes: [{ etiqueta: "Los objetos", clave: "objetos" }] },
-    { tipo: "cierre", texto: "Una historia une lo que parecía suelto." },
+    { tipo: "cierre", texto: "Unir dos cosas en una historia ayuda a recordarlas." },
   ],
 };
 
@@ -412,7 +412,7 @@ export const cog020: Guion = {
       nota: "Si pierde la regla, recordala y sigan.",
     },
     { tipo: "decir", titulo: "Conversemos", frase: "¿Qué pasaba en la historia?", nota: "Sin contar errores." },
-    { tipo: "cierre", texto: "Escuchar con atención es un regalo para quien habla." },
+    { tipo: "cierre", texto: "Escuchar con atención también se practica." },
   ],
 };
 
@@ -490,7 +490,7 @@ export const cog023: Guion = {
       tipo: "elegir",
       clave: "decision",
       titulo: "¿Qué vamos a elegir?",
-      nota: "Algo que se pueda respetar de verdad.",
+      nota: "Dos opciones que de verdad puedan cumplir.",
       opciones: [
         o("musica", "Qué música escuchar", "musica"),
         o("ropa", "Qué ropa ponerse", "ropa"),
@@ -502,7 +502,7 @@ export const cog023: Guion = {
     { tipo: "decir", titulo: "Confirmá", frase: "Entiendo que preferís esta. ¿La elegimos?", nota: "Si la respuesta no es clara, no supongás: probá de nuevo más tarde." },
     { tipo: "decir", titulo: "Si quiere conversar", frase: "¿Qué te gusta de esta?" },
     { tipo: "consigna", titulo: "¡A hacerlo!", texto: "Hagan lo que eligió, cuando sea posible.", icono: "estrella" },
-    { tipo: "cierre", texto: "Elegir es una forma de decir quién soy." },
+    { tipo: "cierre", texto: "Elegir le da voz en su propio día." },
   ],
 };
 
@@ -534,7 +534,7 @@ export const cog024: Guion = {
       otras: ["Poné el vaso en la bandeja y después la cuchara sobre la servilleta."],
       nota: "Solo si la primera resultó cómoda.",
     },
-    { tipo: "cierre", texto: "Escuchar, hacer y revisar: tres pasos que ordenan." },
+    { tipo: "cierre", texto: "Escuchar, hacer y revisar ayuda a no perderse." },
   ],
 };
 
@@ -547,10 +547,10 @@ export const cog025: Guion = {
   ayuda: [],
   escenas: [
     { tipo: "decir", titulo: "Presentala", frase: "Ella se llama Rosa.", nota: "Con su foto o en persona. Rosa es un ejemplo." },
-    { tipo: "decir", titulo: "Una conexión", frase: "Rosa, como las rosas del jardín.", icono: "flor", nota: "Busquen algo que tenga sentido para quien aprende." },
+    { tipo: "decir", titulo: "Una conexión", frase: "Rosa, como las rosas del jardín.", icono: "flor", nota: "Busquen algo que le resulte conocido." },
     { tipo: "decir", titulo: "En la conversación", frase: "Rosa viene a acompañarnos hoy.", nota: "Usen el nombre con naturalidad." },
     { tipo: "decir", titulo: "Después de un rato", frase: "Su nombre es como una flor del jardín…", nota: "Si no lo recuerda, decíselo y repitan la conexión." },
-    { tipo: "cierre", texto: "Una buena pista convierte un nombre en un recuerdo." },
+    { tipo: "cierre", texto: "Con una pista, un nombre se recuerda mejor." },
   ],
 };
 
@@ -658,7 +658,7 @@ export const cog028: Guion = {
         { etiqueta: "Elegimos", clave: "elegidos" },
       ],
     },
-    { tipo: "cierre", texto: "Mirar con un propósito ayuda a encontrar." },
+    { tipo: "cierre", texto: "Saber qué se busca ayuda a encontrarlo." },
   ],
 };
 
@@ -674,7 +674,7 @@ export const cog029: Guion = {
     { tipo: "leer", titulo: "El mensaje", texto: "Para la merienda de hoy vamos a poner el pan y las servilletas en la mesa.", icono: "pan" },
     { tipo: "decir", titulo: "Preguntale", frase: "¿Qué tenemos que preparar?", nota: "Con sus palabras. Pueden repetirlo juntos." },
     { tipo: "consigna", titulo: "Pasalo", texto: "Si hay alguien más, que le cuente el mensaje.", icono: "conversar", nota: "También pueden cambiar los papeles." },
-    { tipo: "cierre", texto: "Un mensaje bien contado llega lejos." },
+    { tipo: "cierre", texto: "Contar con sus palabras ayuda a entender y recordar." },
   ],
 };
 
@@ -716,7 +716,7 @@ export const cog030: Guion = {
         { etiqueta: "Y siguió", clave: "cadena" },
       ],
     },
-    { tipo: "cierre", texto: "Las ideas se conectan de maneras sorprendentes." },
+    { tipo: "cierre", texto: "Una palabra lleva a otra: así se ejercita el lenguaje." },
   ],
 };
 
@@ -740,7 +740,7 @@ export const cog031: Guion = {
     { tipo: "consigna", titulo: "Presentalo", texto: "Decile su nombre y para qué sirve. Que lo mire y lo toque.", icono: "batidor" },
     { tipo: "decir", titulo: "Compararlos", frase: "¿En qué se parecen?", otras: ["¿Podemos usarlos para algo parecido?"], nota: "Mostrá también una diferencia importante." },
     { tipo: "decir", titulo: "Una frase", frase: "Este batidor se parece al tenedor: los dos nos ayudan a mezclar.", nota: "Armen la suya con sus objetos." },
-    { tipo: "cierre", texto: "Lo nuevo se entiende mejor cuando lo unimos a lo conocido." },
+    { tipo: "cierre", texto: "Lo nuevo se entiende mejor si se parece a algo conocido." },
   ],
 };
 
@@ -765,7 +765,7 @@ export const cog032: Guion = {
     { tipo: "decir", titulo: "Imaginemos", frase: "Imaginemos que {situacion}. ¿Cómo lo pedimos?", nota: "Dale un ejemplo: «Tengo frío» o señalar la manta." },
     { tipo: "decir", titulo: "Otra manera", frase: "¿De qué otra forma lo podríamos decir?", nota: "Palabras, gestos o señalar: todo vale." },
     { tipo: "consigna", titulo: "Actuémoslo", texto: "Uno pide y el otro responde. Después cambien.", icono: "conversar" },
-    { tipo: "cierre", texto: "Hay muchas formas de pedir, y todas merecen ser escuchadas." },
+    { tipo: "cierre", texto: "Hay muchas formas de pedir, y todas valen." },
   ],
 };
 
@@ -822,7 +822,7 @@ export const cog034: Guion = {
     { tipo: "consigna", titulo: "¡A hacerla!", texto: "Hagan la tarea: {tarea}.", icono: "estrella" },
     { tipo: "preparar", titulo: "Ahora, marcarla", nota: "Tocá el cuadro, como en la hoja.", items: [{ icono: "lista", texto: "¡Ya está hecha!" }] },
     { tipo: "decir", titulo: "Miremos la hoja", frase: "Acá podemos ver lo que ya hicimos.", nota: "Para otra práctica, usen una hoja nueva." },
-    { tipo: "cierre", texto: "Marcar lo hecho nos deja ver lo logrado." },
+    { tipo: "cierre", texto: "Marcar lo hecho ayuda a ver lo logrado." },
   ],
 };
 
@@ -852,7 +852,7 @@ export const cog035: Guion = {
     },
     { tipo: "decir", titulo: "Ahora, contalo", frase: "Con estas palabras, ¿cómo se prepara la ensalada?", nota: "No hace falta repetirlo igual." },
     { tipo: "repaso", titulo: "Las palabras clave", partes: [{ etiqueta: "Nuestra guía", clave: "claves" }] },
-    { tipo: "cierre", texto: "Pocas palabras bien elegidas ordenan una idea." },
+    { tipo: "cierre", texto: "Con pocas palabras clave se cuenta mejor." },
   ],
 };
 

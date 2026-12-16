@@ -16,14 +16,14 @@ const general: Opcion[] = [
 export const cog005: Guion = {
   codigo: "COG-005",
   revisado: true,
-  frase: "Imaginamos juntos una salida y organizamos los pasos, sin salir de casa.",
+  frase: "Imaginar juntos una salida y ordenar los pasos, sin salir de casa.",
   icono: "mapa",
   etiquetas: ["10 a 15 minutos", "Sin materiales", "Para conversar"],
   ayuda: ["Hacé preguntas cortas, de una en una.", "Si no se le ocurre nada, dale dos opciones para elegir.", "No corrijás: lo importante es conversar."],
   ayudaPorEtapa: {
     preventivo: "Pedile que proponga más pasos o más cosas para llevar.",
     dcl: "Pedile que proponga más pasos o más cosas para llevar.",
-    leve: "Preguntas breves y tu guía en cada paso.",
+    leve: "Preguntas cortas, y vos guiás cada paso.",
     moderada: "Acompañá de cerca. Si el tema le angustia, cambien de salida o de tema.",
   },
   escenas: [

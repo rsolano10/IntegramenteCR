@@ -112,7 +112,7 @@ export function describirEscena(e: Escena, g: Guion, r: Respuestas = {}): string
     case "recuerdo":
       return `${p(e.titulo)} Pueden escribir algo que contó, si quieren (opcional).${nota}`;
     case "umbral":
-      return "El umbral entre «antes» y «durante»: ya está todo preparado; es el momento de llamar a la persona y empezar la actividad.";
+      return "El paso de «Alistarse» a «Manos a la obra»: ya está todo preparado; es el momento de llamar a la persona y empezar la actividad.";
   }
 }
 

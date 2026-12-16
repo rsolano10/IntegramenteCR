@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useContext, useEffect, useMemo, useRef, us
 import type { ExtrasInteractiva } from "../../lib/actividades/contrato";
 import { cuandoParar } from "../../lib/bloquesGerontogimnasia";
 import { moduloLabelFamilia } from "../../lib/modulos";
-import { LIBRE, cuidadosQueAplican, esDesafio, opcionDe, opcionesSegun, plantilla, puedeSeguir, valorLista, valorUno, type Escena, type Opcion, type PasoGuia } from "../../lib/sesiones";
+import { LIBRE, cuidadosQueAplican, nombrePila, esDesafio, opcionDe, opcionesSegun, plantilla, puedeSeguir, valorLista, valorUno, type Escena, type Opcion, type PasoGuia } from "../../lib/sesiones";
 import type { NombreIcono } from "../../lib/sesiones/iconos";
 import { Icono } from "./Icono";
 import { lecturaDisponible, leerEnVoz } from "../../lib/voz";
@@ -70,33 +70,50 @@ function Grilla({ n, children, className = "mt-5" }: { n: number; children: Reac
   );
 }
 
-// ─── Portada ───
+// ─── Portada: «Así va a ser», siempre la primera pantalla ───
+// Las tres partes de la actividad, qué pasa en cada una y dónde va el
+// teléfono. El título y la invitación ya se vieron en el tablero (y la
+// invitación vuelve en el umbral, al llamar a la persona).
 export function Portada() {
   const { guion, datos, tema, leerSiempre, alternarLeer, large, participante, mapa } = useSesion();
   const t = useTam();
   return (
     <>
-      <div className="flex flex-col items-center text-center pt-4 sm:pt-8">
-        {/* La imagen de la categoría, la misma que en Hoy y en el tablero. */}
-        <div className="ses-sube">
-          <IconoActividad modulo={datos.modulo} lado={large ? 184 : 156} />
+      <div className="flex flex-col pt-2 sm:pt-6">
+        <div className="ses-sube flex items-center gap-3.5">
+          <IconoActividad modulo={datos.modulo} lado={large ? 72 : 60} />
+          <span className="min-w-0">
+            {datos.modulo && (
+              <span className={`block tracking-[0.14em] uppercase font-semibold ${t.ceja}`} style={{ color: tema.tinta }}>
+                {moduloLabelFamilia[datos.modulo]}
+              </span>
+            )}
+            <span className={`block font-serif leading-tight text-tinta ${large ? "text-[24px]" : "text-[21px]"}`}>{datos.titulo}</span>
+          </span>
         </div>
-        {datos.modulo && (
-          <p className={`m-0 mt-6 mb-2 tracking-[0.16em] uppercase font-semibold ${t.ceja}`} style={{ color: tema.tinta }}>
-            {moduloLabelFamilia[datos.modulo]}
+        <div className="mt-6">
+          <Titulo>Así va a ser</Titulo>
+          <p className={`m-0 mt-1.5 leading-snug text-tinta-suave ${t.chico}`}>Tres partes, siempre en este orden.</p>
+        </div>
+        <div className="mt-4 w-full">
+          <MapaPartes mapa={mapa} propia={participante} large={large} titulo={null} />
+        </div>
+        {guion.cuidado && (
+          <p className={`m-0 mt-4 flex items-start gap-2.5 rounded-2xl bg-aviso px-4 py-3 leading-snug text-semaforo-amarillo-texto ${t.chico}`}>
+            <svg className="shrink-0 mt-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M12 4l9 16H3z" />
+              <path d="M12 10v4M12 17v.1" />
+            </svg>
+            {guion.cuidado}
           </p>
         )}
-        <Titulo>{datos.titulo}</Titulo>
-        {guion.invitacion && <p className={`m-0 mt-3 max-w-md font-serif italic leading-snug text-tinta ${t.grande}`}>«{guion.invitacion}»</p>}
-        <p className={`m-0 mt-3 max-w-md leading-relaxed text-tinta-suave ${t.cuerpo}`}>{guion.frase}</p>
-
         {LEER_CADA_PANTALLA && lecturaDisponible && (
           <button
             type="button"
             role="switch"
             aria-checked={leerSiempre}
             onClick={alternarLeer}
-            className={`mt-5 inline-flex items-center gap-2.5 min-h-11 pl-3 pr-4 rounded-full border-[1.5px] font-semibold cursor-pointer transition-colors ${t.chico} ${
+            className={`mt-5 self-center inline-flex items-center gap-2.5 min-h-11 pl-3 pr-4 rounded-full border-[1.5px] font-semibold cursor-pointer transition-colors ${t.chico} ${
               leerSiempre ? "border-verde-profundo bg-verde-tenue text-verde-profundo" : "border-borde bg-white text-tinta-suave"
             }`}
           >
@@ -106,18 +123,6 @@ export function Portada() {
             Leer cada pantalla en voz alta
           </button>
         )}
-        {guion.cuidado && (
-          <p className={`m-0 mt-6 max-w-md flex items-start gap-2.5 text-left rounded-2xl bg-aviso px-4 py-3 leading-snug text-semaforo-amarillo-texto ${t.chico}`}>
-            <svg className="shrink-0 mt-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M12 4l9 16H3z" />
-              <path d="M12 10v4M12 17v.1" />
-            </svg>
-            {guion.cuidado}
-          </p>
-        )}
-        <div className="mt-6 w-full max-w-md">
-          <MapaPartes mapa={mapa} propia={participante} large={large} />
-        </div>
       </div>
       <Pie etiqueta="Empezar" solo />
     </>
@@ -1273,7 +1278,7 @@ export function Cuidados({ e }: { e: De<"cuidados"> }) {
   return (
     <>
       <Titulo>{e.titulo}</Titulo>
-      {(conPerfil || e.nota) && <Nota className="mt-2">{conPerfil ? (participante ? "Por lo que tu equipo sabe de vos:" : "Por lo que su equipo sabe de tu familiar:") : e.nota}</Nota>}
+      {(conPerfil || e.nota) && <Nota className="mt-2">{conPerfil ? (participante ? "Por lo que tu equipo sabe de vos:" : `Por lo que su equipo sabe de ${nombrePila(datos.nombre) ?? "tu familiar"}:`) : e.nota}</Nota>}
       <ul className="m-0 mt-5 p-0 list-none grid gap-2.5">
         {items.map((it, i) => (
           <li key={it.texto} className="ses-sube flex items-center gap-4 rounded-[22px] bg-white border border-borde px-4 py-4" style={{ animationDelay: `${i * 70}ms` }}>
@@ -1660,9 +1665,10 @@ function Grupo({ e }: { e: De<"grupo"> }) {
 
 // ─── El umbral: de «antes» a «durante», el momento de llamar a la persona ───
 function Umbral({ e }: { e: De<"umbral"> }) {
-  const { mapa, participante, guion } = useSesion();
+  const { mapa, participante, guion, datos } = useSesion();
   const t = useTam();
   const durante = mapa[1];
+  const quien = nombrePila(datos.nombre) ?? "tu familiar";
   const m = MOMENTO[durante.momento];
   // Si lo que sigue también es solo de la familia (cocinar), no hay a quién
   // llamar todavía: «manos a la obra».
@@ -1674,7 +1680,7 @@ function Umbral({ e }: { e: De<"umbral"> }) {
           <DibujoMomento m={durante.momento} className="w-14 h-14" />
         </span>
         <Ceja>{llamar ? "Todo listo" : "Parte 2 de 3"}</Ceja>
-        <Titulo>{llamar ? "Ahora sí: llamá a tu familiar" : durante.momento === "vos" ? "Ahora sí, manos a la obra" : e.titulo}</Titulo>
+        <Titulo>{llamar ? `Ahora sí: llamá a ${quien}` : durante.momento === "vos" ? "Ahora sí, manos a la obra" : e.titulo}</Titulo>
         <p className={`m-0 mt-3 max-w-sm font-semibold ${t.cuerpo}`} style={{ color: m.tinta }}>
           {participante ? m.propia : m.etiqueta}
         </p>

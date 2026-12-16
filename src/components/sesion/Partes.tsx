@@ -1,4 +1,4 @@
-import { LEMA_PARTE, NOMBRE_PARTE, PARTES, type Momento, type Parte } from "../../lib/sesiones";
+import { NOMBRE_PARTE, PARTES, type Momento, type Parte } from "../../lib/sesiones";
 import type { EntradaMapa } from "../../lib/sesiones/partes";
 import { DibujoMomento } from "./Momentos";
 import { COLOR_PARTE, MOMENTO } from "../../lib/sesiones/estilosPartes";
@@ -51,10 +51,10 @@ export function FilaParte({ parte, momento, propia = false, large = false }: { p
 }
 
 // El mapa: las tres partes con lo que pasa en cada una y dónde va el teléfono.
-export function MapaPartes({ mapa, propia = false, large = false, titulo = "Así va a ser", hecha }: { mapa: EntradaMapa[]; propia?: boolean; large?: boolean; titulo?: string; hecha?: Parte }) {
+export function MapaPartes({ mapa, propia = false, large = false, titulo = "Así va a ser", hecha }: { mapa: EntradaMapa[]; propia?: boolean; large?: boolean; titulo?: string | null; hecha?: Parte }) {
   return (
     <section className="w-full rounded-[22px] bg-white border border-borde px-4 pt-4 pb-3 text-left">
-      <h2 className={`m-0 mb-3 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${large ? "text-[15px]" : "text-[14px]"}`}>{titulo}</h2>
+      {titulo && <h2 className={`m-0 mb-3 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${large ? "text-[15px]" : "text-[14px]"}`}>{titulo}</h2>}
       <ol className="m-0 p-0 list-none grid gap-3">
         {mapa.map((x) => {
           const c = COLOR_PARTE[x.parte];
@@ -68,7 +68,6 @@ export function MapaPartes({ mapa, propia = false, large = false, titulo = "Así
               <span className="min-w-0 pt-0.5">
                 <span className={`flex flex-wrap items-center gap-x-2 font-semibold ${large ? "text-[16px]" : "text-[14px]"}`} style={{ color: c.tinta }}>
                   {NOMBRE_PARTE[x.parte]}
-                  <span className="font-normal text-tinta-tenue">· {LEMA_PARTE[x.parte]}</span>
                   <span className="inline-flex items-center gap-1 font-normal text-tinta-suave">
                     <DibujoMomento m={x.momento} className="w-4 h-4" />
                     {propia ? m.propia : m.etiqueta}

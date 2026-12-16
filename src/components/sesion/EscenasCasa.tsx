@@ -10,6 +10,8 @@ import { Nota, Pie, Titulo } from "./comun";
 import { useSesion, useTam } from "./contexto";
 import { DibujoMomento } from "./Momentos";
 import { Repeticiones } from "./Escenas";
+import { Grabadora, type NotaDeVoz } from "./Grabadora";
+import { hayRecuerdo } from "../../lib/recuerdos";
 
 // Escenas del formato nuevo de actividades en casa: el teléfono avisa en
 // qué momento está (solo vos, en la mesa o en la pantalla) y, cuando queda
@@ -526,8 +528,13 @@ export function Musica({ e }: { e: De<"musica"> }) {
 
 // ─── Lo que quieran guardar de hoy ───
 export function Recuerdo({ e }: { e: De<"recuerdo"> }) {
-  const { guion, respuestas, responder } = useSesion();
+  const { guion, respuestas, responder, guardarRecuerdo, siguiente, large } = useSesion();
   const t = useTam();
+  const [voz, setVoz] = useState<NotaDeVoz | null>(null);
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState(false);
+  // Lo ya guardado (para no repetirlo si vuelven atrás y adelante).
+  const guardado = useRef<string | null>(null);
   const salieron = e.desde.flatMap((clave) => {
     const mazo = guion.escenas.find((x) => x.tipo === "cartas" && x.clave === clave);
     if (mazo?.tipo !== "cartas") return [];
@@ -537,6 +544,23 @@ export function Recuerdo({ e }: { e: De<"recuerdo"> }) {
       .map((c) => plantilla(c.etiqueta ?? (c.final ? `${c.texto} ${c.final}` : c.texto), guion, respuestas));
   });
   const nota = valorUno(respuestas, e.clave) ?? "";
+  const seguir = async () => {
+    const firma = `${nota.trim()}|${voz ? voz.blob.size : 0}`;
+    if (guardarRecuerdo && hayRecuerdo(nota, voz?.blob ?? null) && guardado.current !== firma) {
+      setGuardando(true);
+      setError(false);
+      try {
+        await guardarRecuerdo({ texto: nota, salieron, audio: voz });
+        guardado.current = firma;
+      } catch {
+        setError(true);
+        setGuardando(false);
+        return;
+      }
+      setGuardando(false);
+    }
+    siguiente();
+  };
   return (
     <>
       <Titulo>{e.titulo}</Titulo>
@@ -560,7 +584,19 @@ export function Recuerdo({ e }: { e: De<"recuerdo"> }) {
           className={`mt-2 block w-full rounded-[18px] border-[1.5px] border-borde-campo bg-white px-4 py-3 font-normal leading-snug text-tinta placeholder:text-tinta-tenue focus:outline-none focus:border-verde-serenidad ${t.cuerpo}`}
         />
       </label>
-      <Pie etiqueta="Siguiente" />
+      {guardarRecuerdo && (
+        <>
+          <p className={`m-0 mt-4 text-tinta-suave ${t.chico}`}>O grabalo con su voz:</p>
+          <Grabadora nota={voz} onNota={setVoz} large={large} />
+          <p className={`m-0 mt-3 text-tinta-suave ${t.chico}`}>Lo que guarden queda en el álbum, en Mi semana. Solo lo ve la familia.</p>
+        </>
+      )}
+      {error && (
+        <p role="alert" className={`m-0 mt-3 text-alerta-texto ${t.chico}`}>
+          No se pudo guardar. Revisá la conexión y probá de nuevo.
+        </p>
+      )}
+      <Pie etiqueta={guardando ? "Guardando…" : hayRecuerdo(nota, voz?.blob ?? null) && guardarRecuerdo ? "Guardar y seguir" : "Siguiente"} habilitado={!guardando} onClick={seguir} />
     </>
   );
 }

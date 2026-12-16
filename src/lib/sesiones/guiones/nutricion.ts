@@ -46,7 +46,7 @@ function receta(r: Receta): Guion {
             {
               tipo: "mision",
               clave: "veces",
-              titulo: "La misión de la semana",
+              titulo: "Para esta semana",
               texto: r.mision.texto,
               veces: r.mision.veces,
               icono: r.marcaElegida ? undefined : r.icono,
@@ -62,7 +62,7 @@ function receta(r: Receta): Guion {
 // Cuidados que se repiten en muchas fichas.
 const tragar: Item = { icono: "cuchara", texto: "Si le cuesta masticar o tragar, con la textura que ya usan en casa." };
 const alergiaPescado: Item = { icono: "pescado", texto: "Con alergia al pescado, no lo ofrezcás." };
-const renalPescado: Item = { icono: "rinon", texto: "Con gota, enfermedad renal o disfagia, adaptá tipo, cantidad y textura." };
+const renalPescado: Item = { icono: "rinon", texto: "Con gota, enfermedad renal o si le cuesta tragar, adaptá tipo, cantidad y textura." };
 const lavarFruta = (texto = "Lavá bien la fruta antes de cortarla."): Escena => paso("Primero, lavar", texto, "lavar");
 const coccion = [o("horno", "Al horno", "sarten"), o("plancha", "A la plancha", "sarten"), o("guisado", "Guisado", "sopa")];
 
@@ -149,7 +149,7 @@ export const pre006 = receta({
   cuidado: "Solo si mastica y traga con seguridad.",
   elegir: [elegir("fruto", "¿Cuáles le damos?", [o("nueces", "Nueces", "nuez"), o("almendras", "Almendras", "nuez"), o("maranon", "Semillas de marañón", "nuez")], "Sin sal.")],
   cuidados: [
-    { icono: "cuchara", texto: "Con disfagia o problemas para masticar, nada de frutos secos enteros." },
+    { icono: "cuchara", texto: "Si le cuesta tragar o masticar, nada de frutos secos enteros." },
     { icono: "rechazo", texto: "Con alergia, evitalos." },
     { icono: "rinon", texto: "Con restricciones renales, consultá la cantidad." },
   ],
@@ -197,12 +197,12 @@ export const pre008 = receta({
   cuidados: [
     { icono: "etiqueta", texto: "Miligramos y porcentaje del valor diario no son lo mismo." },
     { icono: "lista", texto: "Si tiene que comer con poco sodio o tomar pocos líquidos, respetá eso primero." },
-    { icono: "rechazo", texto: "El sodio bajo en sangre no se trata cambiando la sal por cuenta propia." },
+    { icono: "rechazo", texto: "Si tiene el sodio bajo en sangre, no cambien la sal por su cuenta." },
   ],
   pasos: [
     paso("La porción", "Buscá en cada etiqueta cuánto es una porción.", "etiqueta"),
     paso("El sodio", "Compará el sodio para la misma cantidad.", "etiqueta"),
-    paso("La compra", "Para la compra de siempre, preferí el de menos sodio.", "bolso", { nota: "Si se ajusta a sus indicaciones." }),
+    paso("La compra", "En la compra de siempre, elegí el de menos sodio.", "bolso", { nota: "Si va con sus indicaciones." }),
   ],
   cierre: "Un minuto frente a la etiqueta puede orientar una compra.",
 });
@@ -253,7 +253,7 @@ export const pre011 = receta({
   elegir: [elegir("legumbre", "¿Cuál preparamos?", [o("sopa", "Sopa negra", "sopa"), o("lentejas", "Lentejas", "frijol"), o("garbanzos", "Garbanzos", "frijol")])],
   cuidados: [
     { icono: "rinon", texto: "Con restricciones renales o molestias digestivas, adaptá la cantidad." },
-    { icono: "cuchara", texto: "Con disfagia, la sopa con trozos puede no servir: la consistencia indicada." },
+    { icono: "cuchara", texto: "Si le cuesta tragar, la sopa con trozos puede no servir: usá la textura que le indicaron." },
   ],
   pasos: [
     paso("Remojar", "Si usás granos secos, remojalos en la refri.", "frijol"),
@@ -303,13 +303,13 @@ export const pre013 = receta({
   cuidados: [
     { icono: "rechazo", texto: "Si algo le cae mal, cambialo por otro." },
     { icono: "lista", texto: "Respetá su indicación de sodio." },
-    { icono: "sarten", texto: "Acompañalo con cuchillos y calor cuando lo necesite." },
+    { icono: "sarten", texto: "Ayudale con los cuchillos y con lo caliente." },
   ],
   pasos: [
     paso("Sin cubito", "Usá los olores en lugar del cubito o el consomé.", "cebolla"),
     paso("La sal", "Probá antes de agregar sal.", "cuchara"),
   ],
-  cierre: "Conservar el sabor facilita probar un cambio.",
+  cierre: "Si sabe rico, es más fácil cambiar.",
 });
 
 export const pre014 = receta({
@@ -345,7 +345,7 @@ export const pre015 = receta({
     { icono: "vaso", texto: "La fruta ayuda, pero no reemplaza las bebidas." },
     { icono: "lista", texto: "Con restricción de líquidos o potasio, diabetes o problemas para tragar, ajustá cantidad y tipo." },
   ],
-  pasos: [lavarFruta(), paso("La porción", "Serví la cantidad de sus indicaciones.", "plato"), paso("Lo que sobra", "Guardá el resto tapado en la refri.", "frasco")],
+  pasos: [lavarFruta(), paso("La porción", "Serví la cantidad que le indicaron.", "plato"), paso("Lo que sobra", "Guardá el resto tapado en la refri.", "frasco")],
   mision: { texto: "Fruta fresca en una merienda.", veces: 1 },
   cierre: "Dar a elegir también forma parte del cuidado.",
 });
@@ -363,7 +363,7 @@ export const pre016 = receta({
   ],
   pasos: [
     paso("Prepararla", "Prepará avena sin azúcar, como dice el paquete.", "taza", { nota: "Con agua o leche, según lo que le va bien." }),
-    paso("Una proteína", "Sumale una fuente de proteína adecuada.", "huevo"),
+    paso("Una proteína", "Acompañala con una proteína, como huevo o leche, si le va bien.", "huevo"),
   ],
   mision: { texto: "Avena en 2 desayunos.", veces: 2 },
   cierre: "Variar el desayuno puede empezar con una receta sencilla.",
@@ -471,7 +471,7 @@ export const pre023 = receta({
   cuidado: "Si tose, se atraganta o se cansa, paren y consulten.",
   cuidados: [
     { icono: "urgente", texto: "Si aparece tos, atragantamiento o cansancio, paren y consulten." },
-    { icono: "cuchara", texto: "Comer despacio no trata la dificultad para tragar." },
+    { icono: "cuchara", texto: "Comer despacio no resuelve la dificultad para tragar." },
     { icono: "plato", texto: "Con bajo peso, las pausas no son para que coma menos." },
   ],
   pasos: [
@@ -512,9 +512,9 @@ export const pre025 = receta({
   frase: "Pejibaye en una merienda, en lugar de repostería.",
   icono: "fruta",
   etiquetas: ["1 merienda", "Bien cocido", "Si le gusta"],
-  cuidado: "Con boca seca, problemas dentales o para tragar, solo con la adaptación indicada.",
+  cuidado: "Con boca seca, problemas en los dientes o si le cuesta tragar, solo como se lo indicaron.",
   cuidados: [
-    { icono: "cuchara", texto: "Con boca seca, problemas dentales o disfagia, solo con la adaptación indicada." },
+    { icono: "cuchara", texto: "Con boca seca, problemas en los dientes o si le cuesta tragar, solo como se lo indicaron." },
     { icono: "lista", texto: "Ajustá la cantidad por diabetes, energía o sodio." },
   ],
   pasos: [
@@ -585,7 +585,7 @@ export const pre028 = receta({
   ],
   cuidados: [
     { icono: "rinon", texto: "Con restricción de potasio, confirmá la preparación y no reusés el agua." },
-    { icono: "cuchara", texto: "Con disfagia, suave no alcanza: la textura indicada." },
+    { icono: "cuchara", texto: "Si le cuesta tragar, no basta con que esté suave: usá la textura que le indicaron." },
   ],
   pasos: [
     paso("Preparar", "Lavá y cortá los vegetales.", "lavar"),
@@ -617,7 +617,7 @@ export const pre029 = receta({
 
 export const pre030 = receta({
   codigo: "PRE-030",
-  frase: "Organizar el plato del almuerzo como una guía flexible.",
+  frase: "Armar el plato del almuerzo por partes, sin reglas rígidas.",
   icono: "plato",
   etiquetas: ["1 almuerzo", "Una guía", "Esta semana"],
   cuidados: [
@@ -645,7 +645,7 @@ export const pre031 = receta({
   ],
   pasos: [
     paso("Prepararla", "Lavá la cáscara, abrila y serví la pulpa.", "lavar"),
-    paso("La porción", "La de sus indicaciones.", "plato"),
+    paso("La porción", "La que le indicaron.", "plato"),
     paso("Un aviso", "Puede poner roja la orina o las heces.", "lupa", { nota: "Si el cambio es dudoso o dura, consultá." }),
   ],
   mision: { texto: "Pitahaya en una merienda.", veces: 1 },
@@ -654,7 +654,7 @@ export const pre031 = receta({
 
 export const pre034 = receta({
   codigo: "PRE-034",
-  frase: "Comparar dos acompañamientos del café y elegir mejor.",
+  frase: "Comparar dos acompañamientos del café y elegir el más sano.",
   icono: "taza",
   etiquetas: ["Para el café", "Dos etiquetas", "Sin perder el gusto"],
   cuidados: [
@@ -713,9 +713,9 @@ export const pre038 = receta({
   frase: "Una granadilla para la merienda, con cuchara.",
   icono: "fruta",
   etiquetas: ["2 meriendas", "Con cuchara", "Si le gusta"],
-  cuidado: "Con disfagia o riesgo de atragantarse, solo adaptada.",
+  cuidado: "Si le cuesta tragar o se atraganta, solo adaptada.",
   cuidados: [
-    { icono: "cuchara", texto: "Con disfagia o riesgo de atragantarse, no la ofrezcás sin adaptar." },
+    { icono: "cuchara", texto: "Si le cuesta tragar o se atraganta, no la ofrezcás sin adaptar." },
     { icono: "lista", texto: "Respetá si tiene una dieta baja en residuos." },
     { icono: "urgente", texto: "Estreñimiento que dura, dolor o sangrado: consultá." },
   ],
@@ -734,7 +734,7 @@ export const pre039 = receta({
   icono: "aceite",
   etiquetas: ["Hoy", "1 comida", "Medido"],
   cuidados: [
-    { icono: "aceite", texto: "Con indicación de menos grasa, confirmá la cantidad." },
+    { icono: "aceite", texto: "Si le indicaron menos grasa, confirmá la cantidad." },
     { icono: "lista", texto: "No sumés una cucharada diaria a lo que ya come." },
     { icono: "frasco", texto: "Guardalo tapado, lejos de la luz y el calor." },
   ],
@@ -837,7 +837,7 @@ export const pre046 = receta({
     ),
   ],
   cuidados: [
-    { icono: "cuchara", texto: "Con disfagia, la textura indicada: cocida no siempre es segura." },
+    { icono: "cuchara", texto: "Si le cuesta tragar, usá la textura que le indicaron: cocida no siempre es segura." },
     { icono: "urgente", texto: "Si tose o se atraganta, paren y consulten." },
     { icono: "molestia", texto: "Revisá si hay dolor dental o prótesis flojas." },
   ],
@@ -888,7 +888,7 @@ export const pre049 = receta({
   cuidados: [
     { icono: "lista", texto: "Con diabetes o restricción de potasio, ajustá cantidad y preparación." },
     { icono: "plato", texto: "Los tubérculos no son iguales entre sí." },
-    { icono: "cuchara", texto: "Con disfagia, la textura indicada." },
+    { icono: "cuchara", texto: "Si le cuesta tragar, usá la textura que le indicaron." },
   ],
   pasos: [
     paso("Cocinar", "Pelalo y cocinalo por completo.", "sopa", { nota: "Nunca yuca cruda ni a medio cocinar." }),

@@ -161,6 +161,17 @@ Textos nuevos que escribió Claude y necesitan revisión clínica: las 162 invit
 
 Para revisar en pantalla: `scripts/sesiones/recorrer.mjs` (ver el encabezado del archivo).
 
+## 6 ter. Tanda 6 y revisión (16 de diciembre de 2026)
+
+Decisiones de Rodolfo: la voz no se pregenera; el umbral y los textos usan el nombre de la persona; al cierre, escrito y nota de voz; álbum de la familia.
+
+- **Nombres de las partes:** Alistarse · Manos a la obra · Cómo nos fue (`NOMBRE_PARTE`). Ya no hay lema aparte.
+- **«Así va a ser»:** sale del tablero de la actividad y es siempre la primera pantalla de la sesión (`Portada`), también al entrar desde el tablero.
+- **Nombre:** `DatosSesion.nombre` (de `useMyPatient`); `conNombre` cambia «tu familiar» por el primer nombre en todo el guion y el mapa. A la persona (participante) no se la nombra.
+- **Álbum:** tabla `recuerdos` y bucket privado `recuerdos` (`<patient_id>/<archivo>`), solo para cuentas vinculadas (`vinculado_a`, `vinculado_a_ruta`); el equipo no lo ve. La escena `recuerdo` guarda texto y/o nota de voz (`Grabadora.tsx`, hasta 3 minutos) al tocar «Guardar y seguir». Página `/app/album`, enlazada desde Mi semana cuando hay algo guardado. Si se repite la actividad del plan, el recuerdo nuevo reemplaza al anterior.
+- **Pendiente legal:** las notas de voz son datos personales sensibles (Ley 8968): revisar si el consentimiento actual las cubre. Al borrar una cuenta, los audios del bucket no se borran solos.
+- **Revisión de textos:** unos 160 textos reescritos para que sean directos (sin «step», «series», «disfagia», «estímulos»; cierres concretos en vez de frases poéticas; mapa y teléfono más claros). Necesitan la misma revisión clínica que el resto.
+
 ## 7. Cómo probar cada tanda
 
 1. Correr `scripts/sesiones/recorrer.mjs` sobre la tanda y mirar las capturas: ninguna pantalla con solo una frase y un botón; ningún «Siguiente» que no cambie nada; el umbral aparece una vez.

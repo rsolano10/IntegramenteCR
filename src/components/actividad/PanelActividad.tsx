@@ -6,8 +6,7 @@ import { MisionSemana } from "../sesion/ResumenSesion";
 import { IconoActividad } from "./IconoActividad";
 import { CHIP_ESTADO, ETIQUETA_ESTADO } from "../../lib/estadoActividad";
 import { moduloTheme } from "../../lib/modulos";
-import { MapaPartes } from "../sesion/Partes";
-import { aTenerAMano, guionDe, mapaDe, resumenPasos, type PasoResumen, type Progreso } from "../../lib/sesiones";
+import { aTenerAMano, guionDe, resumenPasos, type PasoResumen, type Progreso } from "../../lib/sesiones";
 import { cuidadoAplica } from "../../lib/sesiones/cuidados";
 import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
 import { useParaMi } from "../../lib/useParaMi";
@@ -182,8 +181,6 @@ export function PanelActividad({
         </section>
       )}
 
-      {/* Las tres partes: qué pasa en cada una y dónde va el teléfono. */}
-      {guion && <MapaPartes mapa={mapaDe(guion)} propia={deVos} large={large} />}
 
       {/* Cómo va a ser: plegado en una línea; al abrirlo, la línea de tiempo.
           Solo donde el guion no escribió su mapa (el resumen automático es

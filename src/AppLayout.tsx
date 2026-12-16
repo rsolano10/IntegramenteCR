@@ -30,6 +30,7 @@ import { Extras, Sugerida, SugeridaPasos } from "./pages/familiar/Sugerida";
 import { ActividadPasos } from "./pages/familiar/ActividadPasos";
 import { Plan } from "./pages/familiar/Plan";
 import { HistorialSemanas } from "./pages/familiar/HistorialSemanas";
+import { Album } from "./pages/familiar/Album";
 import { Revision } from "./pages/familiar/Revision";
 import { Resumen } from "./pages/familiar/Resumen";
 import { ResumenMedico } from "./pages/familiar/ResumenMedico";
@@ -315,6 +316,7 @@ export default function AppLayout() {
               «Volver» y el menú inferior saben que se vino de ahí. */}
           <Route path="plan/actividad/:taskId" element={<Actividad />} />
           <Route path="historial" element={<HistorialSemanas />} />
+          <Route path="album" element={<Album />} />
           {/* Reorganización del menú familiar: Plan+Semana → Mi semana,
               Dudas+Mensajes → Ayuda, Actividades → dentro de Mi semana
               (filtradas por perfil). Las rutas viejas redirigen para no

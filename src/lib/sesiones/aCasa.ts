@@ -158,12 +158,12 @@ function juntar(es: Escena[], familia: Familia): Escena[] {
 const TELEFONO: Record<Familia, string> = {
   GER: "Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.",
   MOV: "Apoyalo donde los dos lo vean y lo escuchen. Subí el volumen.",
-  COG: "Sentate al lado, con el teléfono entre los dos: las cartas y las opciones las puede tocar tu familiar.",
-  REM: "Sentate al lado, con el teléfono entre los dos: las cartas y las opciones las puede tocar tu familiar.",
+  COG: "Sentate al lado, con el teléfono entre los dos. Que tu familiar toque las cartas y las opciones.",
+  REM: "Sentate al lado, con el teléfono entre los dos. Que tu familiar toque las cartas y las opciones.",
   MUS: "Sentate al lado, con el teléfono entre los dos y el volumen alto.",
   SEN: "Sentate al lado, con el teléfono entre los dos y lo que van a usar a mano.",
   PRE: "Dejalo en la cocina, a la vista: los pasos van todos en una pantalla.",
-  BIE: "Leelo con calma; si quieren, juntos.",
+  BIE: "Leelo con calma, solo o con tu familiar.",
 };
 const CONSEJO: Record<Familia, Item> = {
   GER: { icono: "corazon", texto: "Hacé el movimiento vos primero y esperá." },
@@ -171,8 +171,8 @@ const CONSEJO: Record<Familia, Item> = {
   COG: { icono: "conversar", texto: "No hay respuestas correctas: lo valioso es conversar." },
   REM: { icono: "conversar", texto: "No hay respuestas correctas: lo valioso es lo que recuerda." },
   MUS: { icono: "musica", texto: "No importa cantar bien: importa disfrutarlo." },
-  SEN: { icono: "nariz", texto: "Sesiones cortas: los sentidos se cansan rápido." },
-  PRE: { icono: "lista", texto: "Revisá que tengan lo necesario antes de empezar." },
+  SEN: { icono: "nariz", texto: "Mejor un rato corto: los sentidos se cansan rápido." },
+  PRE: { icono: "lista", texto: "Revisá que tengan todo antes de empezar." },
   BIE: { icono: "estrella", texto: "Es un recorrido corto, para conocer el programa." },
 };
 
@@ -201,7 +201,7 @@ function ordenarAntes(es: Escena[], familia: Familia): { antes: Escena[]; resto:
   const masPreparar = fijas.filter((e) => e.tipo === "preparar" && e !== preparar);
   const antes: Escena = {
     tipo: "antes",
-    titulo: familia === "PRE" ? "Antes de cocinar" : familia === "BIE" ? "Antes de empezar" : "Antes de llamarle",
+    titulo: familia === "PRE" ? "Antes de cocinar" : familia === "BIE" ? "Antes de empezar" : "Antes de llamar a tu familiar",
     items: preparar?.tipo === "preparar" ? preparar.items : [CONSEJO[familia]],
     telefono: TELEFONO[familia],
     ...(preparar ? { aMano: true } : {}),
@@ -241,30 +241,30 @@ function mapaDeFamilia(familia: Familia, es: Escena[], antes: Escena[]): Guion["
   const durante = es.filter((e) => e.parte === "durante");
   const momentoDurante = durante.find((e) => DE_TRABAJO.has(e.tipo) || e.tipo === "pasos")?.momento ?? durante[0]?.momento ?? "pantalla";
   const despues = hay("recuerdo")
-    ? "Si quieren, guardan algo que contó."
+    ? "Si quieren, guardan algo que contó, escrito o con su voz."
     : hay("repaso")
-      ? "Repasan juntos lo que armaron y cómo les fue."
+      ? "Repasan lo que armaron y marcan cómo salió."
       : hay("sentir")
-        ? "Cómo se siente y cómo les fue, con un toque."
-        : "Cómo les fue, con un toque.";
+        ? "Marcan cómo se siente y cómo salió."
+        : "Marcan cómo salió, con un toque.";
   const textoDurante = (): string => {
     if (hay("manosLibres")) return "El teléfono cuenta en voz alta y vos acompañás el movimiento.";
-    if (hay("colores") || hay("orientacion") || hay("objetos") || hay("reaccion")) return "El ejercicio, con un juego en pantalla para hacer juntos.";
-    if (hay("repeticiones")) return "El ejercicio, contando las veces en pantalla.";
-    if (hay("tiempo")) return "El ejercicio, con el tiempo en pantalla.";
-    if (familia === "PRE") return hay("mision") ? "Cocinás con los pasos a la vista y marcan la misión de la semana." : "Cocinás con los pasos a la vista, todos en una pantalla.";
+    if (hay("colores") || hay("orientacion") || hay("objetos") || hay("reaccion")) return "Hacen el ejercicio con un juego en pantalla.";
+    if (hay("repeticiones")) return "Hacen el ejercicio y tocás la pantalla en cada vuelta.";
+    if (hay("tiempo")) return "Hacen el ejercicio; la pantalla marca el tiempo.";
+    if (familia === "PRE") return hay("mision") ? "Cocinás con los pasos a la vista. Después marcan cada vez que lo hagan esta semana." : "Cocinás con los pasos a la vista, todos en una pantalla.";
     if (familia === "BIE") return "Un recorrido corto para conocer el programa.";
     if (hay("ritmo")) return "Escuchan ritmos en el teléfono y los imitan.";
     if (hay("cartas")) return "Tu familiar elige cartas con preguntas y conversan.";
     if (hay("lista") || hay("ordenar")) return "Arman juntos en pantalla lo que va contando.";
     if (hay("leer")) return "Leen un texto corto en voz alta y conversan.";
-    return "Siguen los pasos juntos, con la app guiando.";
+    return "Siguen juntos los pasos de la pantalla.";
   };
   const textoAntes = (): string => {
     if (MOVER.has(familia)) return hay("seguridad") ? (conVideo ? "Repasás cuándo parar y qué tener, y miran cómo se hace." : "Repasás cuándo parar y qué tener a mano.") : "Preparás el lugar y miran cómo se hace.";
     if (familia === "PRE") return antes.some((e) => e.tipo === "elegir") ? "Elegís qué preparar y repasás los cuidados." : "Repasás los cuidados y qué tener a mano.";
     if (familia === "BIE") return "Un minuto para leer de qué se trata.";
-    return "Leés cómo es y te sentás al lado. Un minuto.";
+    return "Leés de qué se trata y te sentás al lado.";
   };
   return {
     antes: { momento: "vos", texto: textoAntes() },
@@ -295,7 +295,7 @@ export function aCasa(g: Guion): Guion {
   const mazos = es.filter((e) => e.tipo === "cartas").map((e) => (e.tipo === "cartas" ? e.clave : ""));
   if (mazos.length && CONVERSAR.has(familia) && !es.some((e) => e.tipo === "repaso")) {
     const k = es.findIndex((e) => e.tipo === "cierre");
-    es.splice(k < 0 ? es.length : k, 0, { tipo: "recuerdo", clave: "_recuerdo", titulo: "Lo de hoy", nota: "Esto salió en la conversación. Si contó algo lindo, pueden guardarlo.", desde: mazos });
+    es.splice(k < 0 ? es.length : k, 0, { tipo: "recuerdo", clave: "_recuerdo", titulo: "Para el álbum", nota: "De esto hablaron hoy. Si contó algo lindo, guárdenlo en el álbum.", desde: mazos });
   }
   // Después: lo que cierra, al final y seguido.
   let k = es.length;

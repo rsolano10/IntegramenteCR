@@ -14,7 +14,7 @@ import { cuidadosQueAplican } from "./cuidados";
 import { aCasa } from "./aCasa";
 
 export type { Carta, Escena, Guion, Momento, Opcion, Parte, PasoGuia, Progreso, Respuestas, UsoSesion } from "./tipos";
-export { NOMBRE_PARTE, LEMA_PARTE, PARTES, avanceDeParte, conUmbral, mapaDe, parteEn, partesDe } from "./partes";
+export { NOMBRE_PARTE, PARTES, avanceDeParte, conUmbral, mapaDe, parteEn, partesDe } from "./partes";
 export { cuidadosQueAplican } from "./cuidados";
 
 // Recursos con sesión guiada propia. Los demás usan el paso a paso
@@ -352,4 +352,24 @@ export function resumenPasos(g: Guion, conVideo: boolean): PasoResumen[] {
 export function aTenerAMano(g: Guion) {
   const e = g.escenas.find((x) => x.tipo === "preparar" || (x.tipo === "antes" && x.aMano));
   return e?.tipo === "preparar" || e?.tipo === "antes" ? e.items : [];
+}
+
+// «tu familiar» → el nombre de la persona, en todos los textos del guion
+// (sustantivo por sustantivo: «llamá a tu familiar» → «llamá a Ana»).
+// Sin nombre, el guion queda igual.
+export function nombrePila(nombre: string | null | undefined): string | null {
+  const n = nombre?.trim().split(/\s+/)[0];
+  return n ? n.charAt(0).toUpperCase() + n.slice(1) : null;
+}
+
+export function conNombre<T>(g: T, nombre: string | null | undefined): T {
+  const n = nombrePila(nombre);
+  if (!n) return g;
+  const cambiar = (v: unknown): unknown => {
+    if (typeof v === "string") return v.replace(/\b([Tt])u familiar\b(?!es)/g, n);
+    if (Array.isArray(v)) return v.map(cambiar);
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cambiar(x)]));
+    return v;
+  };
+  return cambiar(g) as T;
 }

@@ -25,6 +25,9 @@ export interface DatosSesion {
   dobleTarea?: boolean;
   // Perfil de nutrición de la persona: filtra los cuidados (null = sin datos).
   nutricion?: NutricionFlags | null;
+  // El nombre de la persona (el primero), para hablarle a la familia de
+  // ella: «Llamá a Ana» en vez de «llamá a tu familiar».
+  nombre?: string | null;
 }
 
 export interface Tema {
@@ -72,6 +75,15 @@ export interface CtxSesion {
   // «¿Qué tan fácil les resultó?» (esfuerzo, CES): solo en una de cada
   // cuatro sesiones, para no preguntar siempre.
   preguntarFacil: boolean;
+  // Guarda lo que contó (escrito o nota de voz) en el álbum de la familia.
+  // null: sin cuenta o sin persona (el ejemplo del home).
+  guardarRecuerdo: ((r: RecuerdoSesion) => Promise<void>) | null;
+}
+
+export interface RecuerdoSesion {
+  texto: string;
+  salieron: string[];
+  audio: { blob: Blob; segundos: number } | null;
 }
 
 // «Leer cada pantalla en voz alta» (lectura automática al llegar a cada

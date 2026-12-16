@@ -3,12 +3,12 @@ import { Link } from "react-router-dom";
 import type { NivelCognitivo } from "../../lib/mediaResources";
 import { nivelCognitivoLabel } from "../../lib/mediaResources";
 import { moduloTheme } from "../../lib/modulos";
-import { aTenerAMano, agruparEscenas, avanceDeParte, ayudaDeEtapa, conUmbral, escenasVisibles, mapaDe, opcionDe, plantilla, textoDeVoz, valorUno, type Guion, type Progreso, type Respuestas, type UsoSesion } from "../../lib/sesiones";
+import { aTenerAMano, agruparEscenas, conNombre, avanceDeParte, ayudaDeEtapa, conUmbral, escenasVisibles, mapaDe, opcionDe, plantilla, textoDeVoz, valorUno, type Guion, type Progreso, type Respuestas, type UsoSesion } from "../../lib/sesiones";
 import { BarraPartes, COLOR_PARTE, FilaParte } from "./Partes";
 import { detenerVoz, leerEnVoz } from "../../lib/voz";
 import { guionEnSingular } from "../../lib/sesiones/singular";
 import { BotonVoz, Hoja } from "./comun";
-import { LEER_CADA_PANTALLA, SesionContexto, type CtxSesion, type DatosSesion, type RegistroSesion } from "./contexto";
+import { LEER_CADA_PANTALLA, SesionContexto, type CtxSesion, type DatosSesion, type RecuerdoSesion, type RegistroSesion } from "./contexto";
 import { Portada, VistaEscena } from "./Escenas";
 import { ClaraActividad } from "../clara/ClaraActividad";
 
@@ -33,7 +33,7 @@ export function SesionGuiada({
 }
 
 function SesionGuiadaInterna({
-  guion,
+  guion: guionBase,
   datos,
   etapas,
   size = "compact",
@@ -48,6 +48,7 @@ function SesionGuiadaInterna({
   inicio = -1,
   conClara = true,
   guardaProgreso = true,
+  onRecuerdo,
 }: {
   guion: Guion;
   datos: DatosSesion;
@@ -71,8 +72,13 @@ function SesionGuiadaInterna({
   // Una actividad suelta (extra) no tiene dónde guardar el avance: al salir
   // a mitad de camino se pide confirmación.
   guardaProgreso?: boolean;
+  // Guarda lo que contó en el álbum (escena «recuerdo»).
+  onRecuerdo?: (r: RecuerdoSesion) => Promise<void>;
 }) {
   const large = size === "large";
+  // Con el nombre de la persona donde decía «tu familiar» (a la familia;
+  // a la persona misma se le habla de vos y no se la nombra).
+  const guion = useMemo(() => (deVos ? guionBase : conNombre(guionBase, datos.nombre)), [guionBase, deVos, datos.nombre]);
   const [idx, setIdx] = useState(inicio); // -1: portada
   const [respuestas, setRespuestas] = useState<Respuestas>(() => progreso?.respuestas ?? {});
   const escenaMision = guion.escenas.find((e) => e.tipo === "mision");
@@ -241,6 +247,7 @@ function SesionGuiadaInterna({
     },
     registro,
     preguntarFacil,
+    guardarRecuerdo: onRecuerdo ?? null,
     paradaAntes,
     leerSiempre,
     alternarLeer: () => {
