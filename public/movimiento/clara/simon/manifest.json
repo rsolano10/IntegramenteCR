@@ -4,6 +4,21 @@
   "text": "¡Casi! Faltó sostenerlo un poquito más.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
+ "ave-atrapado": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Uy! Ese era el zanate, no el yigüirro.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "ave-quieto-1": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Bien! Era el zanate y no te moviste.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "ave-quieto-2": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Qué buen oído! Ese era el zanate.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
  "avoided-1": {
   "model": "eleven_multilingual_v2",
   "text": "¡No te engañé! Simón no lo dijo.",
@@ -17,6 +32,36 @@
  "avoided-3": {
   "model": "eleven_multilingual_v2",
   "text": "¡Qué concentración! Simón no dijo nada.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "carretas-cantones": {
+  "model": "eleven_multilingual_v2",
+  "text": "Y en cada paso, decí en voz alta el nombre de un cantón de Costa Rica.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "carretas-casi": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Ya casi llegamos!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "carretas-mitad": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Vamos por la mitad del camino!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "carretas-otra": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ahora la otra rodilla.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "casa-nuevos-2": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Qué bien te salen! Ahora vienen movimientos nuevos.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "casa-nuevos-3": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Muy bien! Ahora vamos con movimientos combinados.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
  "caught-1": {
@@ -34,14 +79,44 @@
   "text": "¡Casi te salvás! Pero Simón no lo dijo.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
+ "end-atento": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Terminamos! Simón no te pudo engañar. ¡Qué atención!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "end-carretas": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡La carreta llegó a Sarchí! Gracias por marchar conmigo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "end-corrigio": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Terminamos! Cuando algo no salía, lo corregiste. ¡Muy bien!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "end-familiar": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Terminamos! Gracias por jugar en familia.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
  "end-great": {
   "model": "eleven_multilingual_v2",
   "text": "¡Terminamos! Jugaste muy bien. ¡Gracias por jugar conmigo!",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
+ "end-lluvia": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Escampó! Gracias por jugar con la lluvia.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
  "end-nocam": {
   "model": "eleven_multilingual_v2",
   "text": "¡Terminamos! Gracias por jugar conmigo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "end-nuevos": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Terminamos! Hoy probaste movimientos nuevos. ¡Bien hecho!",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
  "end-ok": {
@@ -52,6 +127,21 @@
  "end-record": {
   "model": "eleven_multilingual_v2",
   "text": "¡Terminamos! Y hoy hiciste tu mejor marca. ¡Felicitaciones!",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "end-yiguirro": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Terminamos! Qué buen oído para el yigüirro.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "este-yiguirro": {
+  "model": "eleven_multilingual_v2",
+  "text": "Así canta el yigüirro.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "este-zanate": {
+  "model": "eleven_multilingual_v2",
+  "text": "Y así suena el zanate.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
  "fast-1": {
@@ -67,6 +157,11 @@
  "fast-3": {
   "model": "eleven_multilingual_v2",
   "text": "¡Qué rápido! Muy bien.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "final": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Gran final! El último movimiento de hoy.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
  "fix-left": {
@@ -264,9 +359,34 @@
   "text": "¡Hola! Soy Clara. Jugamos a Simón dice. Mirá la ruleta: cuando pare, te digo qué hacer. Pero ojo: solo lo hacés si digo «Simón dice». Si no lo digo, te quedás quieto.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
+ "intro-2": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Hola! Soy Clara. Jugamos a Simón dice. Mirá la ruleta: cuando pare, te digo qué hacer. Pero ojo: solo lo hacés si digo «Simón dice». Si no lo digo, no te movés.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "intro-carretas": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Hola! Soy Clara. Vamos a llevar la carreta hasta Sarchí. Marchá en la silla: una rodilla arriba, después la otra, al ritmo del tambor.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "intro-familiar": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Hola! Soy Clara. Hoy hace de Simón alguien de tu familia. Escuchá bien: solo se hace si dice «Simón dice». Si no lo dice, no te movés.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "intro-lluvia": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Hola! Soy Clara. Empieza a llover en el zinc. Mirá y escuchá dónde cae la lluvia, y después repetilo con palmadas en tus rodillas.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
  "intro-short": {
   "model": "eleven_multilingual_v2",
   "text": "¡Hola! Soy Clara. ¿Jugamos a Simón dice? Solo hacé lo que Simón dice.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "intro-yiguirro": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Hola! Soy Clara. Jugamos a «El yigüirro canta». Te digo un movimiento y canta un pájaro. Si canta el yigüirro, lo hacés. Si canta el zanate, no te movés.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
  "last": {
@@ -277,6 +397,11 @@
  "level-1": {
   "model": "eleven_multilingual_v2",
   "text": "Empezamos en el nivel uno. Tranquilo, sin apuro.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "level-1b": {
+  "model": "eleven_multilingual_v2",
+  "text": "Empezamos en el nivel uno, con calma y sin apuro.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
  "level-2": {
@@ -299,6 +424,36 @@
   "text": "¡Nivel tres! Ahora combinamos movimientos. ¡Vos podés!",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
+ "lluvia-bien-1": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Eso! Igualito a la lluvia.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "lluvia-bien-2": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Muy bien! Ahora un poquito más largo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "lluvia-cruzado": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ahora también cruzamos: la mano derecha a la rodilla izquierda, o al revés.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "lluvia-mas-corto": {
+  "model": "eleven_multilingual_v2",
+  "text": "Probemos uno más corto.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "lluvia-otra-vez": {
+  "model": "eleven_multilingual_v2",
+  "text": "Casi. Mirá otra vez.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "lluvia-tu-turno": {
+  "model": "eleven_multilingual_v2",
+  "text": "Ahora vos.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
  "next-1": {
   "model": "eleven_multilingual_v2",
   "text": "Vamos con otra. ¡Esta sale!",
@@ -307,6 +462,11 @@
  "next-2": {
   "model": "eleven_multilingual_v2",
   "text": "Tranquilo, seguimos con otra.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "next-3": {
+  "model": "eleven_multilingual_v2",
+  "text": "Sin apuro, seguimos con otra.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
  "nocam-ready": {
@@ -429,6 +589,26 @@
   "text": "Bajá los brazos, listo para la próxima.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
+ "rest-2": {
+  "model": "eleven_multilingual_v2",
+  "text": "Bajá los brazos y esperá la próxima.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "seq-despues": {
+  "model": "eleven_multilingual_v2",
+  "text": "Y después:",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "seq-intro": {
+  "model": "eleven_multilingual_v2",
+  "text": "Simón dice: dos movimientos, uno después del otro. Primero:",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "seq-ok": {
+  "model": "eleven_multilingual_v2",
+  "text": "¡Los dos, en orden! Muy bien.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
  "simon-armsOut": {
   "model": "eleven_multilingual_v2",
   "text": "Simón dice: abrí los dos brazos a los costados, como un avión.",
@@ -542,6 +722,11 @@
  "simon-rightUpLeftOut": {
   "model": "eleven_multilingual_v2",
   "text": "Simón dice: brazo derecho arriba y brazo izquierdo al costado.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "sin-rodillas": {
+  "model": "eleven_multilingual_v2",
+  "text": "Hoy no veo bien tus rodillas, así que jugamos con los brazos y el tronco.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
  "streak-10": {

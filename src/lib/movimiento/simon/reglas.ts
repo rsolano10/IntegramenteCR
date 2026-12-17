@@ -1,6 +1,7 @@
 // Umbrales y tiempos de Simón dice, en un solo lugar para ajustarlos con los
-// datos de la validación (spec sección 11.3). Los umbrales son los del Swift
-// sin cambios (SimonMoves.swift); no se toca ninguno antes de medir.
+// datos de la validación (spec sección 11.3). Partieron de la app de iOS en
+// Swift, que ya está deprecada: esta es la fuente de verdad y se ajustan con
+// las grabaciones del consultorio (scripts/movimiento/repetir.ts).
 
 export type Modo = "consultorio" | "casa";
 export type NivelNum = 1 | 2 | 3;

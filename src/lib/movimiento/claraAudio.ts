@@ -82,7 +82,7 @@ export class ClaraAudio {
   // Descarga los audios de estas claves (sin decodificar). Los que falten
   // quedan para la voz del dispositivo.
   async precargar(claves: string[], alAvanzar?: (hechas: number, total: number) => void) {
-    const lista = [...new Set(claves)].filter((k) => !k.startsWith("ave-") && !this.crudos.has(k) && !this.faltantes.has(k));
+    const lista = [...new Set(claves)].filter((k) => k !== "ave-yiguirro" && k !== "ave-zanate" && !this.crudos.has(k) && !this.faltantes.has(k));
     let hechas = 0;
     await Promise.all(
       lista.map(async (k) => {
