@@ -63,22 +63,31 @@ function Marco({ conCamara, titulo, onParar, arriba, abajo, terminado, cierre, c
       {!conCamara && <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,#f7f4e9,#ebe6ce)]" aria-hidden="true" />}
       <Confeti desde={celebrar} />
       {terminado ? (
-        <div className="absolute inset-0 flex items-center justify-center p-6 pb-[max(24px,env(safe-area-inset-bottom))]">{cierre}</div>
+        <div className="absolute inset-0 flex overflow-y-auto p-6 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]"><div className="m-auto flex w-full justify-center">{cierre}</div></div>
       ) : (
-        <div className="absolute inset-0 flex flex-col justify-between gap-3 p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]">
-          <div className="grid gap-3">
+        // Celular acostado (variante «bajo»): dos columnas a los costados y el
+        // centro libre para la persona; cada columna con su propio scroll.
+        <div className="absolute inset-0 flex flex-col justify-between gap-3 p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))] bajo:flex-row bajo:items-stretch">
+          <div className={`grid gap-3 bajo:-m-4 bajo:min-h-0 bajo:content-start bajo:overflow-y-auto bajo:p-4 ${conCamara ? "bajo:w-[34%]" : "bajo:flex-1"}`}>
             <div className="flex items-start justify-between gap-3">
               <p className="m-0 rounded-full bg-fondo-papel/95 px-4 py-2 text-[16px] font-semibold text-tinta shadow-elevada">{titulo}</p>
-              <BotonParar onParar={onParar} />
+              <div className="bajo:hidden">
+                <BotonParar onParar={onParar} />
+              </div>
             </div>
             {arriba}
           </div>
           {aviso && (
-            <div className="flex justify-center" role="status" aria-live="polite">
+            <div className="flex justify-center bajo:absolute bajo:inset-x-[35%] bajo:top-1/2 bajo:-translate-y-1/2 bajo:pointer-events-none" role="status" aria-live="polite">
               {aviso}
             </div>
           )}
-          <div className={conCamara ? "max-w-xl" : "mx-auto w-full max-w-xl"}>{abajo}</div>
+          <div className={`bajo:-m-4 bajo:flex bajo:min-h-0 bajo:flex-col bajo:items-end bajo:gap-3 bajo:overflow-y-auto bajo:p-4 ${conCamara ? "max-w-xl bajo:w-[34%]" : "mx-auto w-full max-w-xl bajo:mx-0 bajo:w-[44%]"}`}>
+            <div className="hidden bajo:block">
+              <BotonParar onParar={onParar} />
+            </div>
+            <div className="w-full bajo:my-auto">{abajo}</div>
+          </div>
         </div>
       )}
     </div>
@@ -160,7 +169,7 @@ function Camino({ progreso, pulso, marchando, pasos, meta }: { progreso: number;
   const x = 12 + progreso * 236;
   return (
     <div className="rounded-[22px] bg-fondo-papel/95 p-3 shadow-elevada">
-      <svg viewBox="0 0 320 76" className="block h-auto w-full max-h-[22vh]" role="img" aria-label={`La carreta va por el paso ${pasos} de ${meta}, camino a Sarchí`}>
+      <svg viewBox="0 0 320 76" className="block h-auto w-full max-h-[22vh] bajo:max-h-[30vh]" role="img" aria-label={`La carreta va por el paso ${pasos} de ${meta}, camino a Sarchí`}>
         <path d="M8 56 H300" stroke={P.tierra} strokeOpacity="0.3" strokeWidth="3" strokeDasharray="8 8" />
         <g transform="translate(282 22)">
           <rect x="0" y="12" width="26" height="22" fill={P.cal} stroke={P.tierra} strokeWidth="1.5" />
@@ -333,7 +342,7 @@ function Techos({ cayendo, cruzadas, ronda, rondas }: { cayendo: { n: number; go
           const g = cayendo && cayendo.golpe.rodilla === lado ? cayendo : null;
           return (
             <div key={lado} className="grid justify-items-center gap-1">
-              <svg viewBox="0 0 140 80" className="block h-auto w-full max-h-[18vh]" aria-hidden="true">
+              <svg viewBox="0 0 140 80" className="block h-auto w-full max-h-[18vh] bajo:max-h-[26vh]" aria-hidden="true">
                 <path d="M6 70 L70 30 L134 70 Z" fill={g ? P.profundo : P.serenidad} stroke={P.tierra} strokeWidth="2" style={{ transition: "fill 150ms" }} />
                 {Array.from({ length: 7 }, (_, i) => {
                   const x = 16 + i * 18;

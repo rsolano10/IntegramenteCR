@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Celular acostado: poca altura. Los juegos de movimiento pasan a columnas a los costados. */
+@custom-variant bajo (@media (orientation: landscape) and (max-height: 540px));
+
 /* Caprasimo (SIL Open Font License), alojada en el proyecto. No trae ₡: los montos van con la voz de lectura. */
 @font-face {
   font-family: "Caprasimo";

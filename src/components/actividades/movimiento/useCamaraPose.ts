@@ -1,3 +1,4 @@
+import { activarAudioJuego } from "../../../lib/movimiento/audioNativo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { crearDetector, FPS_MINIMO_FULL, FPS_MINIMO_HEAVY, FPS_MINIMO_LITE, poseDesdeLandmarks, type Detector, type Modelo } from "../../../lib/movimiento/pose/mediapipe";
 import { evaluarLuz } from "../../../lib/movimiento/pose/luz";
@@ -141,6 +142,8 @@ export function useCamaraPose({ activa, modeloInicial }: { activa: boolean; mode
       tiempos.length = 0;
       inicioPrueba = performance.now();
       setEstado("lista");
+      // La cámara ya está encendida: el audio vuelve a poder salir por AirPlay (iPhone).
+      activarAudioJuego();
     };
 
     const paso = (ahora: number) => {

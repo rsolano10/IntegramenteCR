@@ -28,7 +28,7 @@ export function PortadaMovimiento({ tipo, className = "", conEtiqueta = true }: 
 
 function Yiguirro() {
   return (
-    <svg viewBox="0 0 320 180" className="block h-auto w-full" role="img" aria-label="El yigüirro canta: un pájaro café en una rama, con notas que salen de su pico">
+    <svg viewBox="0 0 320 180" className="block h-auto w-full bajo:max-h-[40vh]" role="img" aria-label="El yigüirro canta: un pájaro café en una rama, con notas que salen de su pico">
       <rect width="320" height="180" fill={P.cal} />
       <path d="M20 128 C90 118 170 130 300 112" stroke={P.madera} strokeWidth="9" strokeLinecap="round" fill="none" />
       <path d="M232 116 l18 -22 M90 122 l-10 -18" stroke={P.madera} strokeWidth="5" strokeLinecap="round" />
@@ -71,7 +71,7 @@ function Rueda({ x, y, r }: { x: number; y: number; r: number }) {
 
 function Carretas() {
   return (
-    <svg viewBox="0 0 320 180" className="block h-auto w-full" role="img" aria-label="El desfile de carretas: una carreta pintada camino a Sarchí">
+    <svg viewBox="0 0 320 180" className="block h-auto w-full bajo:max-h-[40vh]" role="img" aria-label="El desfile de carretas: una carreta pintada camino a Sarchí">
       <rect width="320" height="180" fill={P.cal} />
       <path d="M0 120 Q80 100 160 116 T320 108 V180 H0 Z" fill={P.beige} />
       <path d="M0 150 H320" stroke={P.tierra} strokeOpacity="0.25" strokeWidth="2" strokeDasharray="10 10" />
@@ -94,7 +94,7 @@ function Carretas() {
 
 function Lluvia() {
   return (
-    <svg viewBox="0 0 320 180" className="block h-auto w-full" role="img" aria-label="La lluvia en el zinc: gotas que caen en un techo de zinc">
+    <svg viewBox="0 0 320 180" className="block h-auto w-full bajo:max-h-[40vh]" role="img" aria-label="La lluvia en el zinc: gotas que caen en un techo de zinc">
       <rect width="320" height="180" fill={P.cal} />
       {/* Techo de zinc ondulado */}
       <path d="M30 118 L160 70 L290 118 Z" fill={P.serenidad} stroke={P.tierra} strokeWidth="2.5" />

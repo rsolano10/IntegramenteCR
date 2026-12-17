@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { crearAzar, nuevaSemilla } from "../../../lib/actividades/azar";
+import { desactivarAudioJuego } from "../../../lib/movimiento/audioNativo";
 import { ClaraAudio, clavesDeNivel, desbloquearAudio } from "../../../lib/movimiento/claraAudio";
 import { GrabadorPose } from "../../../lib/movimiento/grabacion";
 import { modeloConsultorio, tipoDispositivo } from "../../../lib/movimiento/pose/mediapipe";
@@ -65,11 +66,12 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, variante 
     return () => {
       document.body.style.overflow = antes;
       clara.detener();
+      desactivarAudioJuego();
     };
   }, [clara]);
 
-  async function comenzar() {
-    await desbloquearAudio();
+  function comenzar() {
+    desbloquearAudio(ajustes.variante === "yiguirro" ? "yiguirro" : "simon");
     // Si cambiaron los movimientos a evitar, queda una versión nueva de la
     // calibración (con las mismas rodillas): así también vale para casa.
     const antes = [...(baseline?.valores.evitar ?? [])].sort().join();
@@ -114,7 +116,7 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, variante 
               calibracion={rodillas}
               recordAnterior={recordDe(sesiones, ajustes.variante)}
               onCalibrar={() => setPaso("calibrar")}
-              onEmpezar={() => void comenzar()}
+              onEmpezar={comenzar}
               onCerrar={cerrar}
             />
           </Centro>
@@ -258,7 +260,7 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, variante 
 type FinSesion = { rondas: SimonRoundInfo[]; puntos: number | null; nivelFinal: number; seguimiento: { valido: number | null; pausas: number }; id: string; inicio: string; fin: string; telemetria: Record<string, unknown>; grabacion?: { blob: Blob; gzip: boolean } };
 
 function Centro({ children }: { children: ReactNode }) {
-  return <div className="absolute inset-0 overflow-auto bg-fondo-papel p-4 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] flex items-start sm:items-center justify-center">{children}</div>;
+  return <div className="absolute inset-0 overflow-auto bg-fondo-papel p-4 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] flex">{children ? <div className="m-auto flex w-full justify-center">{children}</div> : null}</div>;
 }
 
 function Ajustes({

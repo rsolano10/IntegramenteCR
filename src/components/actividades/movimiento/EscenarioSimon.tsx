@@ -70,8 +70,8 @@ export function EscenarioSimon({
   const consultorio = modo === "consultorio";
   const sinCamara = !videoRef;
   const terminado = e.fase === "terminado";
-  const col = Math.round(w * 0.22);
-  const diametro = horizontal ? Math.min(col * 0.86, h * 0.36) : Math.min(w * 0.3, h * 0.17);
+  const col = Math.round(w * (h < 540 ? 0.26 : 0.22));
+  const diametro = horizontal ? Math.min(col * 0.86, h * (h < 540 ? 0.3 : 0.36)) : Math.min(w * 0.3, h * 0.17);
   const { ocultarTiempo, alternarTiempo } = useOcultarTiempo();
   // Modo concentración (solo con cámara): casi nada encima del video.
   const { concentracion: concentracionGuardada, alternarConcentracion } = useConcentracion(consultorio ? "consultorio" : "casa");
@@ -99,17 +99,19 @@ export function EscenarioSimon({
       {capaExtra}
 
       {terminado ? (
-        <div className="absolute inset-0 flex items-center justify-center p-6 pb-[max(24px,env(safe-area-inset-bottom))]">{cierre}</div>
+        <div className="absolute inset-0 flex overflow-y-auto p-6 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]"><div className="m-auto flex w-full justify-center">{cierre}</div></div>
       ) : sinCamara ? (
         // Sin cámara no hay a quién tapar: la ruleta y la orden, grandes y al centro.
-        <div className="absolute inset-0 flex flex-col gap-4 p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))]">
+        <div className="absolute inset-0 flex flex-col gap-4 overflow-y-auto p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]">
           <div className="flex items-start justify-between gap-3">
             <Ronda e={e} />
             <BotonParar onParar={onParar} />
           </div>
-          <div className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center gap-4">
-            <Ruleta e={e} diametro={Math.min(w * 0.62, h * 0.32, 300)} />
-            <div className="w-full">
+          <div className={`mx-auto flex w-full flex-1 items-center justify-center gap-4 ${horizontal ? "max-w-4xl flex-row" : "max-w-lg flex-col"}`}>
+            <div className="shrink-0">
+              <Ruleta e={e} diametro={horizontal ? Math.min(w * 0.3, h * 0.55, 300) : Math.min(w * 0.62, h * 0.32, 300)} />
+            </div>
+            <div className={horizontal ? "min-w-0 max-w-lg flex-1" : "w-full"}>
               <TarjetaOrden e={e} modo={modo} sinCamara onPasar={onPasar} ocultarTiempo={ocultarTiempo} onElegirFamiliar={onElegirFamiliar} />
             </div>
           </div>
@@ -128,11 +130,11 @@ export function EscenarioSimon({
         </>
       ) : horizontal || consultorio ? (
         <div className="absolute inset-0 flex justify-between gap-4 p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]">
-          <div className="flex flex-col gap-3 min-w-0" style={{ width: col }}>
+          <div className="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto" style={{ width: col }}>
             <Ruleta e={e} diametro={diametro} centro={consultorio ? String(e.nivel) : undefined} />
             <TarjetaOrden e={e} modo={modo} sinCamara={sinCamara} onPasar={onPasar} ocultarTiempo={ocultarTiempo} onElegirFamiliar={onElegirFamiliar} />
           </div>
-          <div className="flex flex-col items-end gap-3 min-w-0" style={{ width: col }}>
+          <div className="flex min-h-0 min-w-0 flex-col items-end gap-3 overflow-y-auto" style={{ width: col }}>
             <div className="flex flex-wrap items-center justify-end gap-2">
               <BotonConcentracion activo={false} onAlternar={alternarConcentracion} />
               <BotonParar onParar={onParar} />
@@ -176,7 +178,7 @@ export function EscenarioSimon({
       {/* Perder el seguimiento nunca es un fallo: aviso arriba, solo en pantalla. */}
       {e.fase === "pausaSeguimiento" && (
         <div className="absolute inset-x-0 top-[max(16px,env(safe-area-inset-top))] flex flex-col items-center gap-3 px-4" role="status" aria-live="polite">
-          <p className="m-0 rounded-full bg-fondo-papel px-5 py-3 text-[20px] font-semibold text-tinta shadow-elevada">No te veo bien, esperame un momento.</p>
+          <p className="m-0 rounded-full bg-fondo-papel px-5 py-3 text-center text-[20px] font-semibold text-tinta shadow-elevada bajo:max-w-[44%] bajo:rounded-3xl bajo:text-[18px]">No te veo bien, esperame un momento.</p>
           {e.pausaLarga && pausaLarga}
         </div>
       )}
@@ -336,7 +338,7 @@ const TEXTO_NIVEL: Record<number, string> = { 1: "Movimientos simples, sin apuro
 
 function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onElegirFamiliar }: { e: EstadoSimon; modo: Modo; sinCamara: boolean; onPasar: () => void; ocultarTiempo?: boolean; onElegirFamiliar?: (conSimon: boolean) => void }) {
   const consultorio = modo === "consultorio";
-  const grande = consultorio ? "text-[clamp(28px,3.4vw,44px)]" : "text-[clamp(26px,3.2vw,38px)]";
+  const grande = consultorio ? "text-[clamp(28px,3.4vw,44px)]" : sinCamara ? "text-[clamp(26px,3.2vw,38px)]" : "text-[clamp(26px,3.2vw,38px)] bajo:text-[22px]";
   const ceja = "m-0 text-[15px] font-semibold uppercase tracking-[0.14em] text-tinta-suave";
   const [trampaAyuda, setTrampaAyuda] = useState(false);
   // Sin cámara, en las trampas: a los 3 s, una ayuda chica.
@@ -353,8 +355,8 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
       cuerpo = e.variante === "yiguirro" ? (
         <>
           <p className={ceja}>El yigüirro canta</p>
-          <p className="m-0 text-[20px] font-semibold leading-snug">Escuchá el pájaro antes de cada movimiento.</p>
-          <ul className="m-0 mt-1 grid list-none gap-1.5 p-0 text-[16px] leading-snug">
+          <p className="m-0 text-[20px] font-semibold leading-snug bajo:text-[17px]">Escuchá el pájaro antes de cada movimiento.</p>
+          <ul className="m-0 mt-1 grid list-none gap-1.5 p-0 text-[16px] leading-snug bajo:text-[15px]">
             <li className="rounded-xl bg-[#e7f0f0] px-3 py-2">
               Canta el <strong>yigüirro</strong> (melodioso) → ✔ lo hacés
             </li>
@@ -366,14 +368,14 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
       ) : onElegirFamiliar ? (
         <>
           <p className={ceja}>Simón dice en familia</p>
-          <p className="m-0 text-[20px] font-semibold leading-snug">Hoy hace de Simón alguien de la familia.</p>
+          <p className="m-0 text-[20px] font-semibold leading-snug bajo:text-[17px]">Hoy hace de Simón alguien de la familia.</p>
           <p className="m-0 text-[16px] leading-snug">En cada ronda aparece el movimiento. Quien hace de Simón elige si lo dice con «Simón dice» o sin, y lo lee en voz alta. La cámara mira si salió.</p>
         </>
       ) : (
         <>
           <p className={ceja}>Simón dice</p>
-          <p className="m-0 text-[20px] font-semibold leading-snug">Hacé lo que dice Simón. Si no lo dice, ¡quedate quieto!</p>
-          <ul className="m-0 mt-1 grid list-none gap-1.5 p-0 text-[16px] leading-snug">
+          <p className="m-0 text-[20px] font-semibold leading-snug bajo:text-[17px]">Hacé lo que dice Simón. Si no lo dice, ¡quedate quieto!</p>
+          <ul className="m-0 mt-1 grid list-none gap-1.5 p-0 text-[16px] leading-snug bajo:text-[15px]">
             <li className="rounded-xl bg-[#e7f0f0] px-3 py-2">
               <span className="font-serif text-verde-profundo">Simón dice:</span> <strong>levantá el brazo</strong> → ✔ lo hacés
             </li>
@@ -388,7 +390,7 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
       cuerpo = (
         <>
           {consultorio && <p className={ceja}>Nivel {e.nivel}</p>}
-          <p className="m-0 text-[20px] font-semibold leading-snug">{TEXTO_NIVEL[e.nivel]}</p>
+          <p className="m-0 text-[20px] font-semibold leading-snug bajo:text-[17px]">{TEXTO_NIVEL[e.nivel]}</p>
         </>
       );
       break;
@@ -416,7 +418,7 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
       else if (e.movimiento)
         cuerpo = (
           <>
-            {e.esSimon && <p className="m-0 font-serif text-[clamp(22px,2.4vw,30px)] leading-tight text-verde-profundo">{PREFIJO(e)}</p>}
+            {e.esSimon && <p className={`m-0 font-serif text-[clamp(22px,2.4vw,30px)] leading-tight text-verde-profundo ${sinCamara ? "" : "bajo:text-[19px]"}`}>{PREFIJO(e)}</p>}
             <p className={`m-0 font-bold leading-tight ${grande}`}>{e.secuencia ? <Secuencia e={e} /> : consignaMayuscula(e.movimiento)}</p>
             <div aria-live="polite">
               {e.pista && e.fase !== "resultado" && (

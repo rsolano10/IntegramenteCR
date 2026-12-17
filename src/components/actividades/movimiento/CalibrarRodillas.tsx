@@ -134,13 +134,13 @@ export function CalibrarRodillas({
             : "Calibración de rodillas";
 
   return (
-    <div className="absolute inset-x-0 bottom-0 flex justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))]">
-      <div className="grid w-full max-w-2xl gap-3 rounded-[24px] bg-fondo-papel/95 p-5 text-tinta shadow-elevada">
+    <div className="absolute inset-x-0 bottom-0 flex justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))] bajo:inset-x-auto bajo:top-0 bajo:right-0 bajo:w-[38%] bajo:items-center bajo:overflow-auto bajo:pr-[max(16px,env(safe-area-inset-right))]">
+      <div className="grid w-full max-w-2xl gap-3 rounded-[24px] bg-fondo-papel/95 p-5 text-tinta shadow-elevada bajo:gap-2 bajo:p-4">
         <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.16em] text-tinta-tenue">{casa ? "Probemos las rodillas" : "Calibración de rodillas"}</p>
-        <p className="m-0 text-[26px] font-bold leading-tight" aria-live="polite">{titulo}</p>
+        <p className="m-0 text-[26px] font-bold leading-tight bajo:text-[20px]" aria-live="polite">{titulo}</p>
         {etapa.tipo !== "resultado" && (
           <div className="flex items-center gap-4 text-[17px]">
-            <span className="text-[34px] font-extrabold tabular-nums text-verde-profundo">{restante}</span>
+            <span className="text-[34px] font-extrabold tabular-nums text-verde-profundo bajo:text-[28px]">{restante}</span>
             {etapa.tipo === "registro" && !casa && <span className="tabular-nums">Elevación: {actual.toFixed(2).replace(".", ",")} anchos de hombro</span>}
             {etapa.tipo === "registro" && casa && <span className="text-[17px] text-tinta-suave">Hasta donde sea cómodo, sin forzar.</span>}
           </div>

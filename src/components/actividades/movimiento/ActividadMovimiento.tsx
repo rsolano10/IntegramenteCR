@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { crearAzar, nuevaSemilla } from "../../../lib/actividades/azar";
 import { RegistroJuegoContexto } from "../../../lib/actividades/registroJuego";
+import { desactivarAudioJuego, ultimaSalida } from "../../../lib/movimiento/audioNativo";
 import { ClaraAudio, CLAVES_CARRETAS, CLAVES_LLUVIA, clavesDeNivel, desbloquearAudio } from "../../../lib/movimiento/claraAudio";
 import { modeloInicial, tipoDispositivo } from "../../../lib/movimiento/pose/mediapipe";
 import type { PoseFrame } from "../../../lib/movimiento/pose/tipos";
@@ -126,7 +127,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
   const large = size === "large";
   const pantallaCompleta = paso !== "inicio";
 
-  const camara = useCamaraPose({ activa: conCamara && (paso === "preparar" || paso === "juego"), modeloInicial: modeloInicial(dispositivo) });
+  const camara = useCamaraPose({ activa: conCamara && (paso === "preparar" || paso === "calibrar" || paso === "juego"), modeloInicial: modeloInicial(dispositivo) });
 
   // Sin scroll de la página detrás de la pantalla completa.
   useEffect(() => {
@@ -140,9 +141,14 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
 
   // Al salir: voz y cámara apagadas.
   useEffect(() => () => clara.detener(), [clara]);
+  // Fuera de la pantalla completa, el audio de la app vuelve a como estaba.
+  useEffect(() => {
+    if (!pantallaCompleta) return;
+    return () => desactivarAudioJuego();
+  }, [pantallaCompleta]);
 
   async function empezar(conFamiliar = false) {
-    await desbloquearAudio();
+    desbloquearAudio(tipo === "simon-dice" ? "simon" : tipo);
     setFamiliar(conFamiliar);
     setSinRodillas(false);
     // La meta de rodillas y los movimientos a evitar de la última sesión del
@@ -169,7 +175,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
   }
 
   function terminarTelemetria(parcial: Partial<TelemetriaCasa>) {
-    Object.assign(tel.current, parcial, { ritmo, musica, familiar: familiar && conCamara });
+    Object.assign(tel.current, parcial, { ritmo, musica, familiar: familiar && conCamara, juego: tipo, ...(ultimaSalida ? { salidaAudio: ultimaSalida } : {}) });
     tel.current.seguimientoValido = redondear(tel.current.seguimientoValido);
     if (camara.modelo) tel.current.modelo = camara.modelo;
     if (camara.fpsMedio) tel.current.fpsMedio = camara.fpsMedio;
@@ -432,7 +438,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
 }
 
 function Centro({ children }: { children: ReactNode }) {
-  return <div className="absolute inset-0 overflow-auto bg-fondo-papel p-4 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] flex items-center justify-center">{children}</div>;
+  return <div className="absolute inset-0 overflow-auto bg-fondo-papel p-4 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] flex">{children ? <div className="m-auto flex w-full justify-center">{children}</div> : null}</div>;
 }
 
 function AvisoCargaClara({ progreso }: { progreso: number | null }) {

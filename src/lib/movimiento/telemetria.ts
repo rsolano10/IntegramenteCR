@@ -24,6 +24,10 @@ export interface TelemetriaCasa {
   familiar?: boolean;
   sinRodillas?: boolean;
   calibracionCasa?: boolean;
+  // Qué juego (simon-dice, yiguirro, carretas, lluvia) y, en el iPhone, por
+  // dónde salió el sonido (parlante, airplay…).
+  juego?: string;
+  salidaAudio?: string;
 }
 
 export const telemetriaInicial = (plataforma: TelemetriaCasa["plataforma"], dispositivo: TipoDispositivo): TelemetriaCasa => ({

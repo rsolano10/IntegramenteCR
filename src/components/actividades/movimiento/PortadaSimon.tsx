@@ -7,7 +7,7 @@ import { P } from "../pueblo/paleta";
 export function PortadaSimon({ className = "", conEtiqueta = true }: { className?: string; conEtiqueta?: boolean }) {
   return (
     <div className={`relative overflow-hidden rounded-[22px] ${className}`} style={{ background: P.cal }}>
-      <svg viewBox="0 0 320 180" className="block h-auto w-full" role="img" aria-label="Simón dice: una persona sentada levanta un brazo junto a una ruleta">
+      <svg viewBox="0 0 320 180" className="block h-auto w-full bajo:max-h-[40vh]" role="img" aria-label="Simón dice: una persona sentada levanta un brazo junto a una ruleta">
         <rect width="320" height="180" fill={P.cal} />
         <rect y="138" width="320" height="42" fill={P.beige} />
         <path d="M0 138h320" stroke={P.tierra} strokeOpacity="0.25" strokeWidth="2" />

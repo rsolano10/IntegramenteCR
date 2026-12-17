@@ -166,6 +166,7 @@ export function Colocacion({
 
   const segundos = () => Math.round((performance.now() - inicio.current) / 1000);
   const casa = variante === "casa";
+  const acostado = useAcostado();
   const oscuro = luz !== null && luz < LUZ_MINIMA;
   const mensaje = estado === "pidiendo" ? "Pidiendo la cámara…" : estado === "cargando" ? "Preparando la cámara…" : listo ? "¡Listo! Ya te veo bien." : ev?.texto ?? "Sentate frente a la cámara";
 
@@ -174,8 +175,8 @@ export function Colocacion({
     const titulo =
       estado === "denegada" ? "La cámara está bloqueada" : estado === "lenta" ? "Este dispositivo va un poco lento para la cámara" : estado === "sinCamara" ? "No encontramos una cámara" : "No pudimos abrir la cámara";
     return (
-      <div className="absolute inset-0 flex items-center justify-center bg-fondo-papel p-5">
-        <div className="grid w-full max-w-lg gap-4 text-tinta">
+      <div className="absolute inset-0 flex overflow-auto bg-fondo-papel p-5 pt-[max(20px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
+        <div className="m-auto grid w-full max-w-lg gap-4 text-tinta">
           <h2 className="m-0 font-serif text-[28px] font-normal leading-tight">{titulo}</h2>
           <p className="m-0 text-[17px] leading-relaxed text-tinta-suave">
             {estado === "denegada" ? `Para usarla: ${comoHabilitar()} ` : ""}
@@ -203,10 +204,10 @@ export function Colocacion({
       <div className="absolute inset-0 bg-tinta/25" aria-hidden="true" />
       <Silueta w={tam.w} h={tam.h} ok={listo} />
       {onCambiarCamara && <SelectorCamara camaras={camaras} camaraId={camaraId} onCambiar={onCambiarCamara} className="absolute left-[max(16px,env(safe-area-inset-left))] top-[max(16px,env(safe-area-inset-top))] z-20" />}
-      <div className="absolute inset-x-0 bottom-0 flex justify-center p-4 pb-[max(16px,env(safe-area-inset-bottom))]">
-        <div className="grid w-full max-w-2xl gap-3 rounded-[24px] bg-fondo-papel/95 p-4 sm:p-5 text-tinta shadow-elevada">
+      <div className="absolute inset-x-0 bottom-0 flex max-h-full justify-center overflow-auto p-4 pb-[max(16px,env(safe-area-inset-bottom))] bajo:inset-x-auto bajo:top-0 bajo:right-0 bajo:w-[36%] bajo:min-w-[300px] bajo:items-start bajo:pt-[max(16px,env(safe-area-inset-top))] bajo:pr-[max(16px,env(safe-area-inset-right))]">
+        <div className="grid w-full max-w-2xl gap-3 rounded-[24px] bg-fondo-papel/95 p-4 sm:p-5 text-tinta shadow-elevada bajo:my-auto bajo:gap-2 bajo:p-4">
           <div className="flex items-start justify-between gap-3">
-            <p className={`m-0 text-[24px] sm:text-[28px] font-bold leading-tight ${listo ? "text-verde-profundo" : ""}`} aria-live="polite">
+            <p className={`m-0 text-[24px] sm:text-[28px] font-bold leading-tight bajo:text-[20px] ${listo ? "text-verde-profundo" : ""}`} aria-live="polite">
               {mensaje}
             </p>
             {!listo && estado === "lista" && (
@@ -226,11 +227,20 @@ export function Colocacion({
           )}
           {estado === "lenta" && !casa && <p className="m-0 rounded-xl bg-mostaza-vital/70 px-3 py-2 text-[16px] font-semibold">El equipo va lento para la cámara (menos de 10 cuadros por segundo): probá con otra compu o cerrá otras pestañas.</p>}
           {casa && (
-            <ul className="m-0 grid list-disc gap-1 pl-5 text-[15px] leading-relaxed text-tinta-suave">
-              <li>Apoyá el teléfono acostado (horizontal) a la altura del pecho, por ejemplo en una mesa con libros. Que la persona se siente a 2 o 3 pasos, de frente.</li>
-              <li>Si tienen tablet o compu, mejor: se ve más grande.</li>
-              <li>Mejor con ropa que deje ver codos y rodillas.</li>
-            </ul>
+            <>
+            {!acostado && <p className="m-0 text-[16px] font-semibold leading-snug text-tinta">Mejor con el teléfono acostado (horizontal): se ve más grande y la cámara encuadra mejor.</p>}
+            <details className="group text-[15px] leading-relaxed text-tinta-suave">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 font-semibold text-tinta [&::-webkit-details-marker]:hidden">
+                <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">›</span>
+                Cómo acomodar el teléfono
+              </summary>
+              <ul className="m-0 grid list-disc gap-1 pl-5">
+                <li>Apoyá el teléfono acostado a la altura del pecho, por ejemplo en una mesa con libros. Que la persona se siente a 2 o 3 pasos, de frente.</li>
+                <li>Si tienen tablet o compu, mejor: se ve más grande.</li>
+                <li>Mejor con ropa que deje ver codos y rodillas.</li>
+              </ul>
+            </details>
+            </>
           )}
           <div className="flex flex-wrap gap-2">
             {onVolver && (
@@ -261,4 +271,18 @@ export function Colocacion({
       </div>
     </div>
   );
+}
+
+// Teléfono acostado y con poca altura (la misma regla que la variante «bajo» de index.css).
+function useAcostado() {
+  const consulta = "(orientation: landscape) and (max-height: 540px)";
+  const [v, setV] = useState(() => typeof window !== "undefined" && window.matchMedia?.(consulta).matches);
+  useEffect(() => {
+    const m = window.matchMedia?.(consulta);
+    if (!m) return;
+    const f = () => setV(m.matches);
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+  return v;
 }
