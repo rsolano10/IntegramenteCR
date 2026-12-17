@@ -193,8 +193,11 @@ public class AudioJuegoPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegat
         // Sin .mixWithOthers: el audio mezclable es «secundario» y iOS no lo
         // manda por AirPlay (queda en el parlante). La cámara no usa la
         // sesión de audio, así que no se corta.
-        if s.category != .playback || !s.categoryOptions.isEmpty || s.mode != .default {
-            try? s.setCategory(.playback, mode: .default, options: [])
+        // Y como audio «largo» (.longFormAudio, igual que la música o la voz de
+        // Clara en las demás actividades): al elegir la TV como salida, iOS
+        // manda ahí solo el audio largo; el resto se queda en el teléfono.
+        if s.category != .playback || !s.categoryOptions.isEmpty || s.mode != .default || s.routeSharingPolicy != .longFormAudio {
+            try? s.setCategory(.playback, mode: .default, policy: .longFormAudio, options: [])
         }
         try? s.setActive(true)
     }
@@ -212,6 +215,7 @@ public class AudioJuegoPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegat
             default: return salida.portType.rawValue
             }
         }
-        return ["categoria": s.category.rawValue, "salidas": salidas]
+        let politica = s.routeSharingPolicy == .longFormAudio ? "largo" : "comun"
+        return ["categoria": "\(s.category.rawValue)/\(politica)", "salidas": salidas]
     }
 }
