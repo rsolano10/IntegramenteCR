@@ -49,7 +49,7 @@ public class AudioJuegoPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegat
     // El sonido de los juegos de movimiento lo reproduce la app (no la página):
     // con la cámara prendida, WebKit pasa el audio de la página a un modo de
     // grabación que iOS deja en el teléfono, y no sale por AirPlay. Acá la
-    // sesión queda en «reproducción» (mezclable, para no cortar la cámara)
+    // sesión queda en «reproducción» (no mezclable, como el resto de la app)
     // y sigue la salida del sistema: AirPlay, parlante o Bluetooth.
     // Canales: «efecto» (varios a la vez), «voz» (una frase; avisa al
     // terminar con su ficha) y «musica» (en bucle).
@@ -190,8 +190,11 @@ public class AudioJuegoPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegat
     private func asegurar() {
         guard activo else { return }
         let s = AVAudioSession.sharedInstance()
-        if s.category != .playback || !s.categoryOptions.contains(.mixWithOthers) {
-            try? s.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        // Sin .mixWithOthers: el audio mezclable es «secundario» y iOS no lo
+        // manda por AirPlay (queda en el parlante). La cámara no usa la
+        // sesión de audio, así que no se corta.
+        if s.category != .playback || !s.categoryOptions.isEmpty || s.mode != .default {
+            try? s.setCategory(.playback, mode: .default, options: [])
         }
         try? s.setActive(true)
     }
