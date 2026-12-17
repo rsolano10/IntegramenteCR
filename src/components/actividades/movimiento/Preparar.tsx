@@ -19,30 +19,32 @@ export function Seguridad({ variante, onListo, onVolver }: { variante: "casa" | 
   const [okConsultorio, setOkConsultorio] = useState(false);
   const todas = variante === "casa" ? marcadas.every(Boolean) : okConsultorio;
   return (
-    <div className="mx-auto grid w-full max-w-xl gap-4 rounded-[26px] bg-fondo-papel p-5 sm:p-7 text-tinta shadow-elevada">
-      <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.16em] text-tinta-tenue">Antes de empezar</p>
-      <h2 className="m-0 font-serif text-[28px] font-normal leading-tight">Siempre en la silla y con calma</h2>
+    // Celular acostado: dos columnas (título, nota y botones a la izquierda;
+    // las casillas a la derecha) para que todo entre sin bajar.
+    <div className="mx-auto grid w-full max-w-xl gap-4 rounded-[26px] bg-fondo-papel p-5 sm:p-7 text-tinta shadow-elevada bajo:max-w-4xl bajo:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] bajo:content-start bajo:gap-x-6 bajo:gap-y-3 bajo:p-5">
+      <div className="grid gap-4 bajo:gap-2">
+        <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.16em] text-tinta-tenue">Antes de empezar</p>
+        <h2 className="m-0 font-serif text-[28px] font-normal leading-tight bajo:text-[24px]">Siempre en la silla y con calma</h2>
+      </div>
       {variante === "casa" ? (
-        <>
-          <ul className="m-0 grid list-none gap-2 p-0">
-            {CASILLAS.map((c, i) => (
-              <li key={c}>
-                <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-borde bg-white px-4 py-3 text-[17px] font-semibold">
-                  <input type="checkbox" checked={marcadas[i]} onChange={(ev) => setMarcadas((m) => m.map((v, k) => (k === i ? ev.target.checked : v)))} className="h-6 w-6 accent-[#3f6a70]" />
-                  {c}
-                </label>
-              </li>
-            ))}
-          </ul>
-          <p className="m-0 text-[15px] leading-relaxed text-tinta-suave">Recomendado: alguien de la familia cerca la primera vez. Si algo duele o marea, paren.</p>
-        </>
+        <ul className="m-0 grid list-none content-center gap-2 p-0 bajo:col-start-2 bajo:row-span-3 bajo:row-start-1">
+          {CASILLAS.map((c, i) => (
+            <li key={c}>
+              <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-borde bg-white px-4 py-3 text-[17px] font-semibold">
+                <input type="checkbox" checked={marcadas[i]} onChange={(ev) => setMarcadas((m) => m.map((v, k) => (k === i ? ev.target.checked : v)))} className="h-6 w-6 shrink-0 accent-[#3f6a70]" />
+                {c}
+              </label>
+            </li>
+          ))}
+        </ul>
       ) : (
-        <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-borde bg-white px-4 py-3 text-[17px] font-semibold">
-          <input type="checkbox" checked={okConsultorio} onChange={(ev) => setOkConsultorio(ev.target.checked)} className="h-6 w-6 accent-[#3f6a70]" />
+        <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-borde bg-white px-4 py-3 text-[17px] font-semibold bajo:col-start-2 bajo:row-span-3 bajo:row-start-1 bajo:self-center">
+          <input type="checkbox" checked={okConsultorio} onChange={(ev) => setOkConsultorio(ev.target.checked)} className="h-6 w-6 shrink-0 accent-[#3f6a70]" />
           Silla firme y espacio despejado.
         </label>
       )}
-      <div className="flex flex-wrap gap-2">
+      {variante === "casa" && <p className="m-0 text-[15px] leading-relaxed text-tinta-suave">Recomendado: alguien de la familia cerca la primera vez. Si algo duele o marea, paren.</p>}
+      <div className="flex flex-wrap gap-2 bajo:self-end">
         {onVolver && (
           <button type="button" onClick={onVolver} className="min-h-14 rounded-full border-[1.5px] border-borde bg-white px-6 text-[17px] font-semibold text-tinta cursor-pointer">
             Volver

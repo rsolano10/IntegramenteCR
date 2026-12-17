@@ -244,14 +244,16 @@ export function StepByStepActivity({
     if (!registra) setSaved("practica");
     setScreen("registro");
   };
-  const navegacion = (etiqueta: string) => (
+  // «suave»: cuando la pantalla ya tiene su propia acción principal (el
+  // «Empezar» del juego de movimiento), el avance queda en segundo plano.
+  const navegacion = (etiqueta: string, tono: "principal" | "suave" = "principal") => (
     <div className="flex gap-3 mt-8">
       {faseIdx > 0 && (
         <Button variant="secondary" onClick={() => setFaseIdx((i) => i - 1)}>
           Anterior
         </Button>
       )}
-      <Button variant="principal" fullWidth onClick={siguiente}>
+      <Button variant={tono === "suave" ? "secondary" : "principal"} fullWidth onClick={siguiente}>
         {etiqueta}
       </Button>
     </div>
@@ -394,7 +396,7 @@ export function StepByStepActivity({
           >
             <MaterialDeApoyo extras={task.extras} large={large} />
           </RegistroJuegoContexto.Provider>
-          {!(conCamara && registra) && navegacion(fases[faseIdx + 1] ? "Siguiente" : registra ? "Registrar cómo les fue" : "Terminar")}
+          {!(conCamara && registra) && navegacion(fases[faseIdx + 1] ? "Siguiente" : registra ? "Registrar cómo les fue" : "Terminar", task.extras.modo === "movimiento" ? "suave" : "principal")}
         </div>,
         progreso,
       );
