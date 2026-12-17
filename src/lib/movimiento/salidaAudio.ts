@@ -10,6 +10,11 @@
 //   - Los elementos se «desbloquean» al tocar «Empezar» (iOS y Android
 //     piden un toque antes del primer sonido).
 //   - Varios efectos a la vez: un grupo chico de elementos que se turnan.
+//   - En la app del iPhone no alcanza: con la cámara prendida WebKit deja el
+//     audio de la página en el teléfono. Ahí todo lo reproduce la app
+//     (audioNativo.ts) con los mismos archivos.
+
+import { alFinDeVozNativa, audioNativo, cargarNativo, pararNativo, tocarNativo, volumenNativo } from "./audioNativo";
 
 const TASA = 22050;
 
@@ -63,7 +68,9 @@ export function clip(nombre: string, segundos: number, dibujar: Dibujo): Promise
       try {
         dibujar(ctx);
         const b = await ctx.startRendering();
-        return URL.createObjectURL(aWav(b.getChannelData(0), b.sampleRate));
+        const u = URL.createObjectURL(aWav(b.getChannelData(0), b.sampleRate));
+        if (audioNativo) void cargarNativo(u);
+        return u;
       } catch {
         return null;
       }
@@ -99,11 +106,11 @@ function grupo(): HTMLAudioElement[] {
   if (!efectos.length) efectos = Array.from({ length: 5 }, nuevo).filter((a): a is HTMLAudioElement => !!a);
   return efectos;
 }
-export function elementoVoz(): HTMLAudioElement | null {
+function elementoVoz(): HTMLAudioElement | null {
   voz ??= nuevo();
   return voz;
 }
-export function elementoMusica(): HTMLAudioElement | null {
+function elementoMusica(): HTMLAudioElement | null {
   if (!musica) {
     musica = nuevo();
     if (musica) musica.loop = true;
@@ -113,6 +120,7 @@ export function elementoMusica(): HTMLAudioElement | null {
 
 // Llamar SIN await antes, dentro del toque en «Empezar».
 export function desbloquearSalida() {
+  if (audioNativo) return;
   for (const a of [...grupo(), elementoVoz(), elementoMusica()]) {
     if (!a) continue;
     try {
@@ -127,6 +135,10 @@ export function desbloquearSalida() {
 // Un efecto corto (se superpone con la voz y con otros efectos).
 export function tocar(url: string | null, volumen = 1) {
   if (!url) return;
+  if (audioNativo) {
+    void tocarNativo(url, "efecto", volumen);
+    return;
+  }
   const lista = grupo();
   if (!lista.length) return;
   const a = lista[turno % lista.length];
@@ -139,4 +151,87 @@ export function tocar(url: string | null, volumen = 1) {
   } catch {
     // Sin audio: sigue.
   }
+}
+
+// ——— La voz (una frase a la vez) ———
+let fichaVoz = 0;
+
+// Dice el audio y llama a `alTerminar` una vez (al terminar o si no puede
+// sonar). Devuelve la duración en segundos, si se conoce, para el respaldo.
+export function decirAudio(url: string, alTerminar: () => void): Promise<number | null> {
+  pararAudioVoz();
+  const ficha = ++fichaVoz;
+  let hecho = false;
+  const fin = () => {
+    if (hecho || ficha !== fichaVoz) return;
+    hecho = true;
+    alTerminar();
+  };
+  if (audioNativo) {
+    alFinDeVozNativa((f) => {
+      if (f === ficha) fin();
+    });
+    return tocarNativo(url, "voz", 1, ficha).then((d) => {
+      if (d === null) fin();
+      return d;
+    });
+  }
+  const a = elementoVoz();
+  if (!a) {
+    fin();
+    return Promise.resolve(null);
+  }
+  return new Promise((resolver) => {
+    a.onended = fin;
+    a.onerror = () => {
+      fin();
+      resolver(null);
+    };
+    a.onloadedmetadata = () => resolver(Number.isFinite(a.duration) ? a.duration : null);
+    a.src = url;
+    a.volume = 1;
+    a.play().catch(() => {
+      fin();
+      resolver(null);
+    });
+  });
+}
+
+export function pararAudioVoz() {
+  fichaVoz++;
+  if (audioNativo) {
+    pararNativo("voz");
+    return;
+  }
+  const a = voz;
+  if (!a) return;
+  a.onended = null;
+  a.onerror = null;
+  a.onloadedmetadata = null;
+  a.pause();
+}
+
+// ——— La música de fondo (en bucle) ———
+export function ponerMusica(url: string) {
+  if (audioNativo) {
+    void tocarNativo(url, "musica", 1);
+    return;
+  }
+  const a = elementoMusica();
+  if (!a) return;
+  a.src = url;
+  a.loop = true;
+  a.volume = 1;
+  void a.play().catch(() => {});
+}
+
+// En el iPhone (por la app) sí se puede bajar; en un <audio> de iOS, no.
+export function volumenMusica(v: number) {
+  if (audioNativo) volumenNativo("musica", v);
+  else if (musica) musica.volume = v;
+}
+
+export function pararMusica() {
+  if (audioNativo) pararNativo("musica");
+  else musica?.pause();
 }

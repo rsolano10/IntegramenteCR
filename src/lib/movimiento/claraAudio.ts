@@ -1,6 +1,6 @@
 import { detenerVoz, leerEnVoz } from "../voz";
-import { activarAudioJuego } from "./audioNativo";
-import { elementoVoz } from "./salidaAudio";
+import { activarAudioJuego, audioNativo, cargarNativo } from "./audioNativo";
+import { decirAudio, pararAudioVoz } from "./salidaAudio";
 import { DURACION_AVE, prepararSonidos, urlAve, type Ave } from "./sonidos";
 import { textoFrase } from "./simon/juego";
 import FRASES from "./simon/frases.json";
@@ -66,7 +66,10 @@ export class ClaraAudio {
         try {
           const r = await fetch(`${CARPETA}/clara-${k}.mp3`);
           if (!r.ok) throw new Error(String(r.status));
-          this.urls.set(k, URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: "audio/mpeg" })));
+          const u = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: "audio/mpeg" }));
+          this.urls.set(k, u);
+          // En la app del iPhone: que la app ya lo tenga (sin demora la primera vez).
+          if (audioNativo) void cargarNativo(u);
         } catch {
           this.faltantes.add(k);
         }
@@ -105,13 +108,7 @@ export class ClaraAudio {
     void this.url(clave).then((r) => {
       // Si mientras tanto se pidió otra frase, esta ya no va.
       if (this.actual?.ficha !== ficha) return;
-      const a = elementoVoz();
-      if (r && a) {
-        a.onended = () => this.terminar(ficha);
-        a.onerror = () => this.terminar(ficha);
-        a.src = r.url;
-        a.volume = 1;
-        a.play().catch(() => this.terminar(ficha));
+      if (r) {
         // Respaldo: si el aviso de fin no llega (pestaña en segundo plano,
         // etc.). Con la duración real en cuanto se conoce.
         const respaldo = (seg: number) => {
@@ -119,9 +116,9 @@ export class ClaraAudio {
           this.reloj = window.setTimeout(() => this.terminar(ficha), (seg + 1.5) * 1000);
         };
         respaldo(r.dur ?? 25);
-        a.onloadedmetadata = () => {
-          if (this.actual?.ficha === ficha && Number.isFinite(a.duration)) respaldo(a.duration);
-        };
+        void decirAudio(r.url, () => this.terminar(ficha)).then((d) => {
+          if (d !== null && this.actual?.ficha === ficha) respaldo(d);
+        });
         return;
       }
       if (esAve(clave)) {
@@ -142,13 +139,7 @@ export class ClaraAudio {
   detener() {
     window.clearTimeout(this.reloj);
     this.actual = null;
-    const a = elementoVoz();
-    if (a) {
-      a.onended = null;
-      a.onerror = null;
-      a.onloadedmetadata = null;
-      a.pause();
-    }
+    pararAudioVoz();
     detenerVoz();
   }
 

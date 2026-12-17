@@ -1,4 +1,4 @@
-import { clip, desbloquearSalida, elementoMusica, tocar } from "./salidaAudio";
+import { clip, desbloquearSalida, pararMusica, ponerMusica, tocar, volumenMusica } from "./salidaAudio";
 
 // Sonidos cortos (earcons) con osciladores, a volumen bajo, como en
 // IntegraMovimiento: el clic de la ruleta, el acierto, la racha, la subida de
@@ -59,8 +59,8 @@ export function sonarPaso(n: number) {
 // Música de fondo: un pulso suave de marimba (nota con ataque corto y caída,
 // más un armónico) sobre un ostinato pentatónico. Muy bajo. Se dibuja una
 // vuelta del ostinato por cada tempo y suena en bucle. Mientras Clara habla,
-// más bajo (donde el sistema deja cambiar el volumen de un <audio>: en el
-// iPhone no, y ahí queda igual de suave).
+// más bajo (en el navegador del iPhone un <audio> no deja cambiar el
+// volumen: ahí queda igual de suave; en la app sí baja).
 const OSTINATO = [196, 262, 294, 262, 196, 330, 294, 262];
 const VOLUMEN_MUSICA = 0.035;
 
@@ -109,24 +109,20 @@ export class Musica {
     const bpm = this.bpm;
     this.actual = bpm;
     void vueltaMusica(bpm).then((u) => {
-      const a = elementoMusica();
-      if (!u || !a || !this.sonando || this.actual !== bpm) return;
-      a.src = u;
-      a.loop = true;
-      void a.play().catch(() => {});
+      if (!u || !this.sonando || this.actual !== bpm) return;
+      ponerMusica(u);
     });
   }
 
   bajar(si: boolean) {
-    const a = elementoMusica();
-    if (a && this.sonando) a.volume = si ? 0.3 : 1;
+    if (this.sonando) volumenMusica(si ? 0.3 : 1);
   }
 
   parar() {
     if (!this.sonando) return;
     this.sonando = false;
     this.actual = 0;
-    elementoMusica()?.pause();
+    pararMusica();
   }
 }
 
