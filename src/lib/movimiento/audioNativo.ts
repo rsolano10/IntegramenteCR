@@ -28,9 +28,14 @@ const AudioJuego = registerPlugin<AudioJuegoPlugin>("AudioJuego");
 export const audioNativo = plataforma === "ios" && Capacitor.isPluginAvailable("AudioJuego");
 
 // Por dónde sale el sonido (para la telemetría técnica): «playback:airplay»…
+// También la última salida de la voz de Clara y cuántas frases no pudo
+// reproducir la app (para ver si la voz va por otro lado que los efectos).
 export let ultimaSalida: string | null = null;
+export let salidaVoz: string | null = null;
+export let fallosVoz = 0;
+const texto = (e: EstadoAudio) => `${e.categoria.replace("AVAudioSessionCategory", "")}:${e.salidas.join(",") || "-"}`;
 const anotar = (e: EstadoAudio) => {
-  ultimaSalida = `${e.categoria.replace("AVAudioSessionCategory", "")}:${e.salidas.join(",") || "-"}`;
+  ultimaSalida = texto(e);
 };
 
 export function activarAudioJuego() {
@@ -67,12 +72,17 @@ export function cargarNativo(url: string): Promise<boolean> {
 
 // Reproduce; devuelve la duración en segundos (null si no sonó).
 export async function tocarNativo(url: string, canal: Canal, volumen = 1, ficha = 0): Promise<number | null> {
-  if (!(await cargarNativo(url))) return null;
+  if (!(await cargarNativo(url))) {
+    if (canal === "voz") fallosVoz++;
+    return null;
+  }
   try {
     const r = await AudioJuego.tocar({ id: url, canal, volumen, ficha });
     anotar(r);
+    if (canal === "voz") salidaVoz = texto(r);
     return r.duracion;
   } catch {
+    if (canal === "voz") fallosVoz++;
     return null;
   }
 }

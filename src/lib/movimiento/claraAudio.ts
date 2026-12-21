@@ -1,6 +1,6 @@
 import { detenerVoz, leerEnVoz } from "../voz";
 import { activarAudioJuego, audioNativo, cargarNativo } from "./audioNativo";
-import { decirAudio, pararAudioVoz } from "./salidaAudio";
+import { aWavDesde, decirAudio, pararAudioVoz } from "./salidaAudio";
 import { DURACION_AVE, prepararSonidos, urlAve, type Ave } from "./sonidos";
 import { textoFrase } from "./simon/juego";
 import FRASES from "./simon/frases.json";
@@ -55,6 +55,9 @@ export class ClaraAudio {
   private actual: { ficha: number; alTerminar: (ficha: number) => void } | null = null;
   // Respaldo por si el <audio> no avisa que terminó.
   private reloj = 0;
+  // Si alguna frase usó la voz del teléfono (falta su audio): solo entonces
+  // hay que callarla al cambiar de frase.
+  private usoVozDispositivo = false;
   silenciada = false;
 
   // Descarga los audios de estas claves. Los que falten quedan para la voz del dispositivo.
@@ -66,9 +69,12 @@ export class ClaraAudio {
         try {
           const r = await fetch(`${CARPETA}/clara-${k}.mp3`);
           if (!r.ok) throw new Error(String(r.status));
-          const u = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: "audio/mpeg" }));
+          const datos = await r.arrayBuffer();
+          // En la app del iPhone la voz va en WAV, igual que los efectos (que
+          // sí salen por AirPlay), y la app ya lo tiene antes de jugar.
+          const wav = audioNativo ? await aWavDesde(datos.slice(0)) : null;
+          const u = URL.createObjectURL(wav ?? new Blob([datos], { type: "audio/mpeg" }));
           this.urls.set(k, u);
-          // En la app del iPhone: que la app ya lo tenga (sin demora la primera vez).
           if (audioNativo) void cargarNativo(u);
         } catch {
           this.faltantes.add(k);
@@ -132,6 +138,7 @@ export class ClaraAudio {
         this.terminar(ficha);
         return;
       }
+      this.usoVozDispositivo = true;
       leerEnVoz(texto, () => this.terminar(ficha), { soloDispositivo: true });
     });
   }
@@ -140,7 +147,9 @@ export class ClaraAudio {
     window.clearTimeout(this.reloj);
     this.actual = null;
     pararAudioVoz();
-    detenerVoz();
+    // En el iPhone, tocar el motor de voz del teléfono antes de cada frase
+    // puede mover la sesión de audio justo cuando arranca Clara.
+    if (this.usoVozDispositivo || !audioNativo) detenerVoz();
   }
 
   get claveFaltantes() {

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { crearAzar, nuevaSemilla } from "../../../lib/actividades/azar";
 import { RegistroJuegoContexto } from "../../../lib/actividades/registroJuego";
-import { desactivarAudioJuego, ultimaSalida } from "../../../lib/movimiento/audioNativo";
+import { desactivarAudioJuego, fallosVoz, salidaVoz, ultimaSalida } from "../../../lib/movimiento/audioNativo";
 import { ClaraAudio, CLAVES_CARRETAS, CLAVES_LLUVIA, clavesDeNivel, desbloquearAudio } from "../../../lib/movimiento/claraAudio";
 import { modeloInicial, tipoDispositivo } from "../../../lib/movimiento/pose/mediapipe";
 import type { PoseFrame } from "../../../lib/movimiento/pose/tipos";
@@ -175,7 +175,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
   }
 
   function terminarTelemetria(parcial: Partial<TelemetriaCasa>) {
-    Object.assign(tel.current, parcial, { ritmo, musica, familiar: familiar && conCamara, juego: tipo, ...(ultimaSalida ? { salidaAudio: ultimaSalida } : {}) });
+    Object.assign(tel.current, parcial, { ritmo, musica, familiar: familiar && conCamara, juego: tipo, ...(ultimaSalida ? { salidaAudio: ultimaSalida } : {}), ...(salidaVoz ? { salidaVoz } : {}), ...(fallosVoz ? { fallosVoz } : {}) });
     tel.current.seguimientoValido = redondear(tel.current.seguimientoValido);
     if (camara.modelo) tel.current.modelo = camara.modelo;
     if (camara.fpsMedio) tel.current.fpsMedio = camara.fpsMedio;

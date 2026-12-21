@@ -80,6 +80,23 @@ export function clip(nombre: string, segundos: number, dibujar: Dibujo): Promise
   return p;
 }
 
+// Un audio comprimido (la voz de Clara, mp3) pasado a WAV de un canal a
+// 22 kHz, como los efectos. En la app del iPhone la voz va así, por el mismo
+// camino que los efectos que ya salen por AirPlay. null si no se pudo.
+export async function aWavDesde(datos: ArrayBuffer): Promise<Blob | null> {
+  const ctx = contextoOffline(0.1);
+  if (!ctx) return null;
+  try {
+    const b = await new Promise<AudioBuffer>((ok, mal) => {
+      const p = ctx.decodeAudioData(datos, ok, mal);
+      if (p && typeof p.then === "function") p.then(ok, mal);
+    });
+    return aWav(b.getChannelData(0), b.sampleRate);
+  } catch {
+    return null;
+  }
+}
+
 // Medio segundo de silencio: para desbloquear cada elemento con el toque.
 let silencio: string | null = null;
 function urlSilencio(): string {

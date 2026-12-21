@@ -28,6 +28,9 @@ export interface TelemetriaCasa {
   // dónde salió el sonido (parlante, airplay…).
   juego?: string;
   salidaAudio?: string;
+  // La voz de Clara en la app del iPhone: por dónde salió y cuántas frases no sonaron.
+  salidaVoz?: string;
+  fallosVoz?: number;
 }
 
 export const telemetriaInicial = (plataforma: TelemetriaCasa["plataforma"], dispositivo: TipoDispositivo): TelemetriaCasa => ({
