@@ -30,7 +30,7 @@ export function EjesRojosSinRevisar() {
   if (!data || data.length === 0) return aviso ? <CajaAviso texto={aviso} onCerrar={() => setAviso(null)} /> : null;
 
   return (
-    <Caja nivel={2} eyebrow="Valoración" titulo="Ejes en rojo sin revisar" descripcion="Nadie del área los confirmó todavía. Pedile la revisión a quien corresponde.">
+    <Caja nivel={2} eyebrow="Valoración" titulo="Valoraciones en rojo sin confirmar" descripcion="El cuestionario marcó un área en rojo y nadie del equipo la confirmó todavía. Pedile la revisión a quien corresponde.">
       {aviso && <CajaAviso texto={aviso} onCerrar={() => setAviso(null)} />}
       <CajaCuerpo>
         <ul className="m-0 p-0 list-none rounded-[20px] border border-borde bg-white divide-y divide-borde-suave overflow-hidden">

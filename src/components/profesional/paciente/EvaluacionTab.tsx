@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { describeAnswer, groupAnswerableByModule, resolveText, type Answers } from "../../../lib/onboardingSchema";
 import { computeActiveAlerts } from "../../../lib/alertsEngine";
-import { buildFinalSummary } from "../../../lib/finalSummary";
+import { buildFinalSummary, buildResumenClinico } from "../../../lib/finalSummary";
 import { Button } from "../../ui/Button";
 import { RejectPanel } from "./RejectPanel";
 import type { PatientRow } from "../../../lib/patients";
@@ -89,10 +89,22 @@ export function EvaluacionTab({
 
 function ResumenPerfil({ answers }: { answers: Answers }) {
   const resumen = useMemo(() => buildFinalSummary(answers), [answers]);
+  const clinico = useMemo(() => buildResumenClinico(answers), [answers]);
   return (
     <section className="bg-verde-tenue border border-borde rounded-3xl p-5 sm:p-7">
-      <p className="m-0 mb-2 text-[12px] tracking-[0.14em] uppercase text-verde-profundo font-semibold">Resumen del perfil</p>
-      <p className="m-0 text-[16px] leading-relaxed text-tinta">{resumen}</p>
+      <p className="m-0 mb-3 text-[12px] tracking-[0.14em] uppercase text-verde-profundo font-semibold">Resumen del perfil</p>
+      <dl className="m-0 grid gap-2.5 sm:grid-cols-[150px_1fr] sm:gap-x-5">
+        {clinico.map((f) => (
+          <div key={f.etiqueta} className="contents">
+            <dt className="text-[13.5px] font-bold text-tinta-suave">{f.etiqueta}</dt>
+            <dd className="m-0 -mt-1.5 sm:mt-0 text-[15px] leading-relaxed text-tinta">{f.texto}.</dd>
+          </div>
+        ))}
+      </dl>
+      <details className="mt-4">
+        <summary className="cursor-pointer text-[13.5px] font-semibold text-verde-profundo">Lo que leyó la familia al terminar el cuestionario</summary>
+        <p className="m-0 mt-2 text-[14.5px] leading-relaxed text-tinta-suave">{resumen}</p>
+      </details>
     </section>
   );
 }
@@ -118,7 +130,7 @@ function AlertasActivas({ answers }: { answers: Answers }) {
         {activas.map((alerta) => (
           <div key={alerta.codigo} className="rounded-2xl bg-riesgo border border-riesgo-borde p-4">
             <p className="m-0 mb-1 text-[15px] font-bold text-riesgo-texto">{alerta.etiqueta}</p>
-            <p className="m-0 mb-2 text-[12px] text-riesgo-texto">Origen: {alerta.origenPantalla}</p>
+            <p className="m-0 mb-2 text-[12px] text-riesgo-texto" title={`Pantalla ${alerta.origenPantalla}`}>Detectada en el cuestionario</p>
             <ul className="m-0 pl-4 text-[13.5px] text-riesgo-texto leading-relaxed">
               {alerta.acciones.map((accion) => (
                 <li key={accion}>{accion}</li>

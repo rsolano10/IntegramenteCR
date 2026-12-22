@@ -70,6 +70,7 @@ export function PerfilRecursosCard({ patientId }: { patientId: string }) {
   }
 
   if (isLoading || !perfil) return null;
+  const RUTA: Record<string, string> = { verde: "verde", amarillo: "amarilla", rojo: "roja" };
   const derivadas = perfil.etapas.map((e) => nivelCognitivoLabel[e]).join(" o ");
 
   return (
@@ -77,7 +78,7 @@ export function PerfilRecursosCard({ patientId }: { patientId: string }) {
       <summary className="cursor-pointer text-[15.5px] font-semibold text-tinta">
         Perfil para recursos
         <span className="ml-2 font-normal text-[13.5px] text-tinta-tenue">
-          {derivadas} · ruta {perfil.ruta ?? "sin dato"} · {supervision ? supervisionLabel[supervision as Supervision] : "supervisión sin dato"}
+          {derivadas} · {perfil.ruta ? `recursos de ruta ${RUTA[perfil.ruta] ?? perfil.ruta}` : "ruta sin definir"} · {supervision ? supervisionLabel[supervision as Supervision] : "falta saber cuánta supervisión necesita"}
         </span>
       </summary>
       <div className="grid gap-5 mt-4">

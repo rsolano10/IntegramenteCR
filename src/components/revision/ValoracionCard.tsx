@@ -55,7 +55,7 @@ export function ValoracionCard({
       return { eje: e, valor, fuente: v.etapa.ajuste ? "Ajuste de la clínica" : "Del cuestionario", ajuste: v.etapa.ajuste };
     }
     const x = v.ejes[e.id as Exclude<Eje, "etapa">];
-    return { eje: e, valor: x.ajuste ?? x.motor, fuente: x.ajuste ? "Ajuste de la clínica" : x.motor ? "Motor (cuestionario)" : "Sin dato", ajuste: x.ajuste };
+    return { eje: e, valor: x.ajuste ?? x.motor, fuente: x.ajuste ? "Ajuste de la clínica" : x.motor ? "Calculado del cuestionario" : "Sin dato", ajuste: x.ajuste };
   });
 
   return (

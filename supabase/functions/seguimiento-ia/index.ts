@@ -124,13 +124,17 @@ async function recolectar(admin: Admin, patientId: string) {
     });
 
   return {
-    paciente: { nombre: patient?.nombre ?? "", edad: patient?.edad ?? null, programa: patient?.modalidad ?? null },
+    // El nombre del programa como lo ve la clínica (no el id: el modelo
+    // escribía «del programa orientado»).
+    paciente: { nombre: patient?.nombre ?? "", edad: patient?.edad ?? null, programa: PROGRAMA[patient?.modalidad as string] ?? patient?.modalidad ?? null },
     semanas,
     notas_clinica: (notas ?? []).map((n) => ({ fecha: fechaCorta(n.created_at as string), texto: n.texto })),
     mensajes_familia: mensajesFamilia,
     avisos_riesgo: (alertas ?? []).map((a) => ({ tipo: ALERTA[a.tipo as string] ?? a.tipo, fecha: fechaCorta(a.created_at as string), atendido: !!a.atendida_at })),
   };
 }
+
+const PROGRAMA: Record<string, string> = { autoguiado: "Autoguiado", orientado: "Con sesiones profesionales", clinico: "Clínico" };
 
 type Datos = Awaited<ReturnType<typeof recolectar>>;
 
@@ -198,7 +202,7 @@ ${JSON.stringify(paraModelo(d))}`;
     // servidor, para que la clínica lea «Esteban» y no «la persona participante».
     const primerNombre = (d.paciente.nombre || "").trim().split(/\s+/)[0];
     const conNombre = (t: string) =>
-      primerNombre ? t.replace(/\b(la persona participante)\b/gi, primerNombre).replace(/\b(el|del) paciente\b/gi, (m) => (m.toLowerCase().startsWith("del") ? `de ${primerNombre}` : primerNombre)) : t;
+      primerNombre ? t.replace(/\b(la persona participante|la participante|el participante)\b/gi, primerNombre).replace(/\b(el|del) paciente\b/gi, (m) => (m.toLowerCase().startsWith("del") ? `de ${primerNombre}` : primerNombre)) : t;
     return {
       resumen: conNombre(parsed.resumen.trim()),
       tendencias: (parsed.tendencias as Tendencia[])

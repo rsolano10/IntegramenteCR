@@ -117,6 +117,21 @@ export function buildFinalSummary(a: Answers): string {
   return [s1, s2, s3, s4, s5, s6].filter((x): x is string => !!x).join(" ");
 }
 
+// La misma información, para el equipo: en tercera persona y por partes
+// (la versión de arriba está escrita para la familia: «Nos encantó conocer…»).
+export function buildResumenClinico(a: Answers): { etiqueta: string; texto: string }[] {
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  const intereses = pickIntereses(a);
+  const seguridad = pickSeguridad(a, false);
+  return [
+    { etiqueta: "Le gusta", texto: intereses ? cap(intereses) : "Sin datos todavía" },
+    { etiqueta: "Fortalezas", texto: cap(pickFortaleza(a, false)) },
+    { etiqueta: "Necesita apoyo", texto: cap(pickNecesidadApoyo(a, false)) },
+    ...(seguridad ? [{ etiqueta: "Seguridad", texto: cap(seguridad) }] : []),
+    { etiqueta: "Acompañamiento", texto: cap(pickAcompanamiento(a, false)) },
+  ];
+}
+
 const FORBIDDEN_PATTERNS = [
   /\bverde\b/i,
   /\bamarillo\b/i,
