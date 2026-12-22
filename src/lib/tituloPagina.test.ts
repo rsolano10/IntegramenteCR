@@ -16,3 +16,11 @@ describe("título de cada pantalla", () => {
     assert.equal(tituloDeRuta("/otra"), "IntegraMente en Casa · Estimulación cognitiva en el hogar");
   });
 });
+
+describe("clínica", () => {
+  it("cada pantalla de la clínica tiene su título", () => {
+  assert.equal(tituloDeRuta("/app/profesional/usuarios"), "Usuarios · Clínica · IntegraMente en Casa");
+  assert.equal(tituloDeRuta("/app/profesional/paciente/abc"), "Ficha del paciente · Clínica · IntegraMente en Casa");
+  assert.equal(tituloDeRuta("/app/profesional/otra"), "Clínica · IntegraMente en Casa");
+});
+});

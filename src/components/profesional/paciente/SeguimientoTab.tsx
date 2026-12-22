@@ -244,7 +244,8 @@ function PanoramaIA({ patientId }: { patientId: string }) {
             {p.voz_familia.length > 0 && (
               <div className="mt-5">
                 <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase text-[#e6f0f0] font-semibold">Lo que dice la familia</p>
-                <div className="flex gap-3 overflow-x-auto pb-1 -mx-1 px-1 snap-x">
+                {/* Se desplaza con las flechas: recibe el foco y tiene nombre (WCAG 2.1.1). */}
+                <div tabIndex={0} role="region" aria-label="Lo que dice la familia" className="flex gap-3 overflow-x-auto pb-1 -mx-1 px-1 snap-x rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                   {p.voz_familia.map((v, i) => (
                     <figure key={i} className="m-0 snap-start shrink-0 w-[260px] rounded-2xl bg-white text-tinta p-4">
                       <blockquote className="m-0 text-[14px] leading-relaxed">“{v.texto}”</blockquote>

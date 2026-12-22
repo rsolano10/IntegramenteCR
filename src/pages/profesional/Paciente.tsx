@@ -32,6 +32,7 @@ import { NuevaTareaModal } from "../../components/profesional/tareas/NuevaTareaM
 import { ValoracionCard } from "../../components/revision/ValoracionCard";
 import { PermisosPaciente } from "../../components/profesional/paciente/PermisosPaciente";
 import { textoEdad } from "../../lib/edad";
+import { MARCA } from "../../lib/tituloPagina";
 
 type Tab = "evaluacion" | "semana" | "planificar" | "asistente" | "movimiento" | "cuentas";
 
@@ -100,6 +101,12 @@ export function Paciente() {
     },
     enabled: !!id && !pendiente,
   });
+
+  // La pestaña del navegador dice de quién es la ficha (WCAG 2.4.2).
+  const nombreFicha = patient?.nombre;
+  useEffect(() => {
+    if (nombreFicha) document.title = `${nombreFicha} · Ficha · ${MARCA}`;
+  }, [nombreFicha]);
 
   if (loadingPatients) return <div className="min-h-[50vh]" />;
   if (!patient) {
