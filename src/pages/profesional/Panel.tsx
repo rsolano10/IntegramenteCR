@@ -253,7 +253,8 @@ export function Panel() {
         titulo={
           <>
             {saludo()}
-            {nombre ? `, ${nombre.split(" ")[0]}` : ""}
+            {/* La cuenta del programa no es una persona: sin nombre en el saludo. */}
+            {nombre && !/integramente/i.test(nombre) ? `, ${nombre.split(" ")[0]}` : ""}
           </>
         }
         descripcion={

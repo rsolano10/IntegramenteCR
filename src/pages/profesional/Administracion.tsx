@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { useSession } from "../../lib/useSession";
@@ -116,7 +116,15 @@ export function Administracion() {
   if (!esAdmin) {
     return (
       <Pagina>
-        <Caja titulo="Administración" descripcion="Esta sección es solo para la administración del programa." />
+        <Caja
+          titulo="Administración"
+          descripcion="Esta sección es solo para la administración del programa. Si necesitás algo de acá, pedíselo a quien administra."
+          acciones={
+            <Link to="/app/profesional/panel" className="inline-flex items-center min-h-11 px-4 rounded-full bg-tinta text-white font-semibold text-[15px] no-underline hover:bg-verde-profundo">
+              Volver al panel
+            </Link>
+          }
+        />
       </Pagina>
     );
   }
