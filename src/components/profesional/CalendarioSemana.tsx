@@ -14,6 +14,9 @@ export interface ColumnaCalendario {
 // editor de plantillas: columnas por día, filas por hora más "sin hora
 // fija". Tocar una celda vacía (o el + de una con contenido) pide agregar
 // en ese día y hora.
+// Para lectores de pantalla es una tabla (role table / row / columnheader /
+// rowheader / cell): las filas usan display: contents para no romper la
+// cuadrícula visual.
 export function CalendarioSemana({
   columnas,
   celda,
@@ -28,11 +31,14 @@ export function CalendarioSemana({
 }) {
   return (
     <div className="overflow-x-auto">
-      <div className="grid min-w-[760px]" style={{ gridTemplateColumns: `64px repeat(${columnas.length}, minmax(112px, 1fr))` }} role="grid" aria-label={etiqueta}>
+      <div className="grid min-w-[760px]" style={{ gridTemplateColumns: `64px repeat(${columnas.length}, minmax(112px, 1fr))` }} role="table" aria-label={etiqueta}>
         {/* Encabezados */}
-        <div className="sticky left-0 z-[1] bg-campo border-b border-borde-suave" />
+        <div role="row" className="contents">
+        <div role="columnheader" className="sticky left-0 z-[1] bg-campo border-b border-borde-suave">
+          <span className="sr-only">Hora</span>
+        </div>
         {columnas.map((c) => (
-          <div key={c.key} className={`px-2.5 py-3 border-b border-l border-borde-suave text-center ${c.cantidad === 0 ? "bg-aviso/60" : "bg-campo"}`}>
+          <div key={c.key} role="columnheader" className={`px-2.5 py-3 border-b border-l border-borde-suave text-center ${c.cantidad === 0 ? "bg-aviso/60" : "bg-campo"}`}>
             <p className={`m-0 text-[13px] font-semibold ${c.resaltado ? "text-verde-profundo" : "text-tinta"}`}>{c.titulo}</p>
             {c.detalle && <p className="m-0 text-[12px] text-tinta-tenue">{c.detalle}</p>}
             <p className={`m-0 mt-1 text-[14px] font-semibold ${c.cantidad === 0 ? "text-aviso-texto" : "text-tinta-tenue"}`}>
@@ -40,6 +46,7 @@ export function CalendarioSemana({
             </p>
           </div>
         ))}
+        </div>
 
         {/* Filas por hora, más "sin hora fija" */}
         {[null, ...HORAS].map((fila) => (
@@ -47,7 +54,7 @@ export function CalendarioSemana({
             {columnas.map((c) => {
               const { contenido, vacia } = celda(c.key, fila);
               return (
-                <div key={c.key} className={`group relative border-l border-t border-borde-suave p-1 ${fila === null ? "min-h-[52px] bg-campo/50" : "min-h-[48px]"}`}>
+                <div key={c.key} role="cell" className={`group relative border-l border-t border-borde-suave p-1 ${fila === null ? "min-h-[52px] bg-campo/50" : "min-h-[48px]"}`}>
                   <div className="grid gap-1">{contenido}</div>
                   <button
                     type="button"
@@ -69,11 +76,11 @@ export function CalendarioSemana({
 
 function Fila({ hora, children }: { hora: number | null; children: ReactNode }) {
   return (
-    <>
-      <div className={`sticky left-0 z-[1] border-t border-borde-suave px-2 py-1.5 text-right text-[14px] text-tinta-tenue ${hora === null ? "bg-campo" : "bg-white"}`}>
+    <div role="row" className="contents">
+      <div role="rowheader" className={`sticky left-0 z-[1] border-t border-borde-suave px-2 py-1.5 text-right text-[14px] text-tinta-tenue ${hora === null ? "bg-campo" : "bg-white"}`}>
         {hora === null ? "Sin hora fija" : `${hora % 12 === 0 ? 12 : hora % 12} ${hora < 12 ? "a.m." : "p.m."}`}
       </div>
       {children}
-    </>
+    </div>
   );
 }
