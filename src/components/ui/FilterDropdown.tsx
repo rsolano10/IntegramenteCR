@@ -21,15 +21,19 @@ export function FilterDropdown({
   onChange: (value: string) => void;
   allLabel?: string;
 }) {
+  // Compacto: el nombre del filtro va dentro del menú («Tipo: todos»), para
+  // que los filtros entren en una sola fila junto a la búsqueda.
   return (
-    <label className="grid gap-1.5 text-base font-semibold text-tinta-tenue">
-      <span className="tracking-[0.08em] uppercase">{label}</span>
+    <label className="inline-flex">
+      <span className="sr-only">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-h-11 px-3 rounded-lg border-[1.5px] border-borde-campo bg-white font-sans text-base font-semibold text-tinta cursor-pointer"
+        className={`min-h-11 pl-3.5 pr-8 rounded-full border-[1.5px] bg-white font-sans text-[15px] font-semibold cursor-pointer ${value ? "border-verde-profundo text-verde-profundo" : "border-borde-control text-tinta"}`}
       >
-        <option value="">{allLabel}</option>
+        <option value="">
+          {label}: {allLabel.toLowerCase()}
+        </option>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}

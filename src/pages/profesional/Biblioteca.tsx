@@ -150,6 +150,15 @@ export function Biblioteca() {
     invalidate();
   }
 
+  // Los filtros elegidos, como chips que se pueden quitar uno por uno.
+  const filtrosActivos = [
+    pestana === "recursos" && tipoFilter && { nombre: "Tipo", valor: tipoLabel[tipoFilter], quitar: () => setTipoFilter("") },
+    pestana === "recursos" && videoFilter && { nombre: "Video", valor: videoFilter === "con" ? "Con video" : "Sin video", quitar: () => setVideoFilter("") },
+    pestana === "recursos" && moduloFilter && { nombre: "Módulo", valor: moduloLabel[moduloFilter], quitar: () => setModuloFilter("") },
+    nivelFilter && { nombre: "Nivel cognitivo", valor: nivelCognitivoLabel[nivelFilter], quitar: () => setNivelFilter("") },
+    pestana === "recursos" && duracionFilter && { nombre: "Duración", valor: duracionBucketLabel[duracionFilter], quitar: () => setDuracionFilter("") },
+  ].filter((f): f is { nombre: string; valor: string; quitar: () => void } => !!f);
+
   return (
     <Pagina>
       <Caja
@@ -186,7 +195,7 @@ export function Biblioteca() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={pestana === "juegos" ? "Buscar juego" : "Buscar recurso o código"}
-              className="flex-1 min-w-[220px] min-h-11 px-4 rounded-full border-[1.5px] border-borde-control bg-white font-sans text-[15px] text-tinta focus:border-verde-profundo"
+              className="flex-1 min-w-[220px] basis-full sm:basis-auto min-h-11 px-4 rounded-full border-[1.5px] border-borde-control bg-white font-sans text-[15px] text-tinta focus:border-verde-profundo"
             />
             {pestana === "recursos" && (
             <FilterDropdown
@@ -227,6 +236,26 @@ export function Biblioteca() {
             />
             )}
         </CajaBarra>
+        {filtrosActivos.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 px-5 sm:px-8 py-3 border-b border-borde-suave">
+            <span className="text-[13.5px] text-tinta-suave">Filtrando por:</span>
+            {filtrosActivos.map((f) => (
+              <button
+                key={f.nombre}
+                type="button"
+                onClick={f.quitar}
+                aria-label={`Quitar el filtro ${f.nombre}: ${f.valor}`}
+                className="inline-flex items-center gap-1.5 min-h-9 pl-3 pr-2.5 rounded-full border border-borde bg-campo text-[13.5px] font-semibold text-tinta cursor-pointer hover:border-verde-serenidad"
+              >
+                {f.valor}
+                <span aria-hidden="true" className="text-tinta-tenue">✕</span>
+              </button>
+            ))}
+            <button type="button" onClick={() => filtrosActivos.forEach((f) => f.quitar())} className="min-h-9 px-2 bg-transparent border-0 text-[13.5px] font-bold text-verde-profundo underline underline-offset-4 cursor-pointer">
+              Limpiar filtros
+            </button>
+          </div>
+        )}
 
         <CajaCuerpo>
           {isLoading && <p className="m-0 text-sm text-tinta-tenue">Cargando…</p>}
