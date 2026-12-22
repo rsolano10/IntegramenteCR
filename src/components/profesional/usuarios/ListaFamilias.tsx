@@ -11,6 +11,7 @@ import { Pagination } from "../../ui/Pagination";
 import { RowMenu } from "../../ui/RowMenu";
 import { AlDia, Avatar, BotonPaso, CuentaCelda, EjesChips, FamiliaAvatares, SemanaCelda } from "./piezas";
 import { useFamiliaAcciones } from "./useFamiliaAcciones";
+import { textoEdad } from "../../../lib/edad";
 
 // Familias de la clínica: vistas rápidas con conteo (lo urgente primero),
 // una fila por familia con su siguiente paso, y la vista rápida al tocarla.
@@ -82,7 +83,7 @@ export function ListaFamilias({
   const pagina = Math.min(page, pageCount);
   const visibles = lista.slice((pagina - 1) * pageSize, pagina * pageSize);
 
-  const meta = (p: PatientRow) => `${p.edad ? `${p.edad} años` : "Edad sin registrar"} · ${modalidad[p.modalidad] ?? p.modalidad}`;
+  const meta = (p: PatientRow) => `${textoEdad(p.edad)} · ${modalidad[p.modalidad] ?? p.modalidad}`;
 
   return (
     <>

@@ -4,6 +4,7 @@ import { moodMeta } from "../../lib/seguimiento";
 import { planTiers } from "../../lib/mockData";
 import { rangoSemana } from "../../lib/planWeek";
 import { Logo } from "../ui/Logo";
+import { textoEdad } from "../../lib/edad";
 
 // Resumen de seguimiento en casa: lo que ve el médico (por enlace o
 // impreso), el profesional que refirió (con permiso), el equipo clínico en
@@ -80,7 +81,7 @@ export function ResumenSeguimiento({ datos, para = "medico" }: { datos: ResumenD
           <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#e6f0f0]">Resumen de seguimiento en casa</p>
           <h1 className="m-0 mt-1.5 font-serif font-normal text-[31px] sm:text-[36px] leading-tight">{persona.nombre}</h1>
           <div className="mt-4 flex flex-wrap gap-2 text-[13px] font-semibold">
-            {persona.edad && <span className={chip}>{persona.edad} años</span>}
+            {persona.edad && <span className={chip}>{textoEdad(persona.edad)}</span>}
             {programa && <span className={chip}>Programa {programa}</span>}
             <span className={chip}>En el programa desde el {fecha(persona.desde)}</span>
             {periodo && <span className="rounded-full bg-mostaza-vital text-tinta px-3 py-1.5">Período: {periodo}</span>}

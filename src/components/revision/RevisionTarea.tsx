@@ -15,6 +15,7 @@ import { PanelRevision } from "./PanelRevision";
 import { SugerirModal, type Objetivo } from "./SugerirModal";
 import { ValoracionCard } from "./ValoracionCard";
 import { EstadoRevisionChip } from "./EstadoRevision";
+import { textoEdad } from "../../lib/edad";
 
 // Una revisión abierta en modo revisión: el mismo calendario que usó la
 // clínica (plantilla, borrador o semana publicada) o la valoración del
@@ -287,7 +288,7 @@ function PerfilAlCostado({ p }: { p: NonNullable<Contexto["perfil"]> }) {
       <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-verde-profundo">Perfil</p>
       <p className="m-0 font-serif text-[19px] text-tinta">
         {p.nombre}
-        {p.edad ? `, ${p.edad} años` : ""}
+        {p.edad ? `, ${textoEdad(p.edad)}` : ""}
       </p>
       <div className="flex flex-wrap gap-1.5">
         {etapas.map((e) => (

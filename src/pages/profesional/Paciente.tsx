@@ -31,6 +31,7 @@ import { ResumenModal } from "../../components/resumen/ResumenModal";
 import { NuevaTareaModal } from "../../components/profesional/tareas/NuevaTareaModal";
 import { ValoracionCard } from "../../components/revision/ValoracionCard";
 import { PermisosPaciente } from "../../components/profesional/paciente/PermisosPaciente";
+import { textoEdad } from "../../lib/edad";
 
 type Tab = "evaluacion" | "semana" | "planificar" | "asistente" | "movimiento" | "cuentas";
 
@@ -169,7 +170,7 @@ export function Paciente() {
         inicio={<Avatar id={patient.id} nombre={patient.nombre} size={56} />}
         titulo={patient.nombre}
         descripcion={[
-          patient.edad ? `${patient.edad} años` : null,
+          textoEdad(patient.edad),
           // Con cuenta propia no hace falta un familiar: la persona es el paciente.
           familiar ? `Familiar: ${familiar.nombre}` : patient.links.some((l) => l.relation === "participante") ? "Con cuenta propia" : "Sin cuenta vinculada",
           rol ? `Respondió ${respondenteLabel[rol] ?? rol}` : null,

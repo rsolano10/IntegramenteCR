@@ -5,6 +5,7 @@ import { Button } from "../../ui/Button";
 import { Modal } from "../../ui/Modal";
 import { PillToggle } from "../../ui/PillToggle";
 import { FormField } from "../../ui/FormField";
+import { problemaEdad } from "../../../lib/edad";
 
 export function NewPatientModal({ onClose, onCreated, onError }: { onClose: () => void; onCreated: () => void; onError: (msg: string) => void }) {
   const [nombre, setNombre] = useState("");
@@ -17,6 +18,11 @@ export function NewPatientModal({ onClose, onCreated, onError }: { onClose: () =
     setLocalError("");
     if (!nombre.trim()) {
       setLocalError("Ingresá el nombre del paciente.");
+      return;
+    }
+    const malEdad = problemaEdad(edad, { opcional: true });
+    if (malEdad) {
+      setLocalError(malEdad);
       return;
     }
     setLoading(true);
@@ -34,11 +40,11 @@ export function NewPatientModal({ onClose, onCreated, onError }: { onClose: () =
   return (
     <Modal onClose={onClose}>
       <h2 className="font-serif font-normal text-2xl m-0 mb-1.5">Nuevo paciente</h2>
-      <p className="m-0 mb-5 text-sm text-tinta-tenue">Podés vincular cuentas (familiar/participante) después, desde "Ver detalle".</p>
+      <p className="m-0 mb-5 text-sm text-tinta-tenue">Podés vincular cuentas (familiar/participante) después, desde su ficha, en Cuentas.</p>
       <div className="grid grid-cols-1 gap-4.5">
         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3">
           <FormField label="Nombre" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} />
-          <FormField label="Edad" type="text" value={edad} onChange={(e) => setEdad(e.target.value)} />
+          <FormField label="Edad" type="text" inputMode="numeric" value={edad} onChange={(e) => setEdad(e.target.value)} />
         </div>
         <div>
           <p className="m-0 mb-2 text-[15px] font-semibold text-tinta-suave">Modalidad</p>

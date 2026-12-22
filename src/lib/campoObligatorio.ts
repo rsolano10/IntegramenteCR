@@ -1,4 +1,5 @@
 import { normalizeCrPhone } from "./phone";
+import { problemaEdad } from "./edad";
 
 // Qué falta para seguir en las preguntas de texto del cuestionario (D2):
 // - el nombre y la edad son obligatorios (la edad admite un aproximado o
@@ -12,7 +13,7 @@ export function faltaEnCampo(id: string, texto: string, opciones: { quiereWhatsA
     case "nombre_participante":
       return valor ? null : "Escribí el nombre para seguir.";
     case "edad":
-      return valor ? null : "Escribí la edad para seguir. Puede ser aproximada, o «No lo sé».";
+      return problemaEdad(valor);
     case "whatsapp_telefono":
       if (!valor) return opciones.quiereWhatsApp ? "Escribí el número para recibir los recordatorios, o desmarcá la casilla." : null;
       return normalizeCrPhone(valor) ? null : "Revisá el número: son 8 dígitos, por ejemplo 8888 8888.";

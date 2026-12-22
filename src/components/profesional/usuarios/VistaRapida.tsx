@@ -15,6 +15,7 @@ import { RowMenu, type RowMenuItem } from "../../ui/RowMenu";
 import { AlDia, Avatar, BotonPaso, EjesDetalle, Seccion } from "./piezas";
 import { estadoFamiliar, textoEstadoFamiliar } from "../../../lib/usuariosVista";
 import { useFocoAtrapado } from "../../../lib/useFocoAtrapado";
+import { textoEdad } from "../../../lib/edad";
 
 // Vista rápida de una familia, en un panel lateral sobre la lista: el
 // siguiente paso (con lo que hay que revisar antes de aprobar), el recorrido
@@ -103,7 +104,7 @@ export function VistaRapida({
               {p.nombre}
             </h2>
             <p className="m-0 mt-1 text-[14px] text-tinta-suave">
-              {p.edad ? `${p.edad} años` : "Edad sin registrar"} · {modalidad[p.modalidad] ?? p.modalidad} · desde el{" "}
+              {textoEdad(p.edad)} · {modalidad[p.modalidad] ?? p.modalidad} · desde el{" "}
               {new Date(p.created_at).toLocaleDateString("es-CR", { day: "numeric", month: "long" })}
             </p>
           </div>
