@@ -43,8 +43,6 @@ import { ParticipanteActividadPasos } from "./pages/participante/ActividadPasos"
 import { Ayuda } from "./pages/participante/Ayuda";
 
 import { Panel } from "./pages/profesional/Panel";
-import { Ficha } from "./pages/profesional/Ficha";
-import { Editor } from "./pages/profesional/Editor";
 import { ProfesionalAlerta } from "./pages/profesional/Alerta";
 import { Usuarios } from "./pages/profesional/Usuarios";
 import { Administracion } from "./pages/profesional/Administracion";
@@ -350,8 +348,9 @@ export default function AppLayout() {
           <Route path="admin" element={<Administracion />} />
           <Route path="biblioteca" element={<Biblioteca />} />
           <Route path="paciente/:id" element={<Paciente />} />
-          <Route path="ficha" element={<Ficha />} />
-          <Route path="editor" element={<Editor />} />
+          {/* Las pantallas de demostración /ficha y /editor ya no existen: la ficha real es paciente/:id. */}
+          <Route path="ficha" element={<Navigate to="/app/profesional/usuarios" replace />} />
+          <Route path="editor" element={<Navigate to="/app/profesional/usuarios" replace />} />
           <Route path="alerta" element={<ProfesionalAlerta />} />
         </Route>
 

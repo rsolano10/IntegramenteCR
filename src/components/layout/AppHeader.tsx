@@ -41,8 +41,6 @@ const crumbs: [string, string][] = [
   ["/app/profesional/plantillas", "Plantillas"],
   ["/app/profesional/admin", "Administración"],
   ["/app/profesional/paciente", "Ficha del paciente"],
-  ["/app/profesional/ficha", "Ficha"],
-  ["/app/profesional/editor", "Editor"],
   ["/app/profesional/alerta", "Alerta"],
   ["/app/alerta/ideacion", "Urgencia"],
   ["/app/alerta/maltrato", "Protección"],
