@@ -28,6 +28,8 @@ function Contador({ n, activo }: { n: number; activo: boolean }) {
 
 interface NavItem {
   label: string;
+  // Nombre corto para la barra inferior del celular.
+  corto?: string;
   to: string;
   match: (pathname: string) => boolean;
   icon: (active: boolean) => React.ReactNode;
@@ -41,6 +43,7 @@ const iconProps = { width: 20, height: 20, viewBox: "0 0 20 20", fill: "none" as
 // Solo para la administración: primero en el menú (es su inicio).
 const itemAdministracion: NavItem = {
   label: "Administración",
+  corto: "Admin",
   to: "/app/profesional/admin",
   match: (p) => p.startsWith("/app/profesional/admin"),
   icon: (active) => (
@@ -92,6 +95,7 @@ const items: NavItem[] = [
   },
   {
     label: "Tareas del equipo",
+    corto: "Tareas",
     conTareas: true,
     to: "/app/profesional/tareas",
     match: (p) => p.startsWith("/app/profesional/tareas"),
@@ -146,23 +150,34 @@ export function ProfesionalNav() {
         })}
       </nav>
 
-      {/* Phone / small tablet: horizontal pill row under the header */}
-      <nav className="lg:hidden flex items-center gap-2 px-4 sm:px-6 py-3 border-b border-borde bg-white overflow-x-auto">
+      {/* Celular y tableta: barra inferior fija con todas las secciones a la
+          vista (antes era una fila que se cortaba en «Bibl…»). */}
+      <nav
+        data-menu-inferior
+        aria-label="Secciones"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-20 bg-white border-t border-borde grid"
+        style={{ gridTemplateColumns: `repeat(${menu.length}, minmax(0, 1fr))`, paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
         {menu.map((item) => {
           const active = item.match(pathname);
+          const n = cuenta(item);
           return (
             <Link
               key={item.to}
               to={item.to}
-              className={`inline-flex items-center gap-2 shrink-0 px-4 py-2 rounded-full font-sans text-base font-semibold whitespace-nowrap ${
-                active ? "bg-tinta text-white" : "bg-campo text-tinta-tenue"
-              }`}
+              aria-current={active ? "page" : undefined}
+              aria-label={n > 0 ? `${item.label}, ${n} pendientes` : item.label}
+              className={`relative flex flex-col items-center justify-center gap-1 min-h-16 px-0.5 no-underline ${active ? "text-verde-profundo" : "text-tinta-suave"}`}
             >
-              {item.icon(active)}
-              {item.label}
-              {cuenta(item) > 0 && (
-                <span className={`min-w-[20px] h-5 px-1 rounded-full inline-flex items-center justify-center text-[14px] font-bold ${active ? "bg-white text-tinta" : "bg-mostaza-vital text-tinta"}`}>{cuenta(item)}</span>
-              )}
+              <span className={`relative inline-flex items-center justify-center w-12 h-8 rounded-full transition-colors ${active ? "bg-verde-serenidad/20" : ""}`}>
+                {item.icon(active)}
+                {n > 0 && (
+                  <span aria-hidden="true" className="absolute -top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full inline-flex items-center justify-center text-[12px] font-bold bg-mostaza-vital text-tinta">
+                    {n}
+                  </span>
+                )}
+              </span>
+              <span className={`text-[13px] leading-none truncate max-w-full ${active ? "font-bold" : "font-semibold"}`}>{item.corto ?? item.label}</span>
             </Link>
           );
         })}
