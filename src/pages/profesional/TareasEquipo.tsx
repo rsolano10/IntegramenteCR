@@ -98,7 +98,7 @@ export function TareasEquipo() {
                           <span className="flex items-center gap-2">
                             {t.aportes > 0 && <span className="text-[12.5px] font-semibold text-[#6e521c]">{t.aportes} {t.aportes === 1 ? "aporte" : "aportes"}</span>}
                             {dondeVive(t) && (
-                              <Link to={dondeVive(t)!} className="text-[13px] font-semibold text-verde-profundo">
+                              <Link to={dondeVive(t)!} className="inline-flex items-center min-h-11 px-3 rounded-full border-[1.5px] border-borde text-[13.5px] font-semibold text-verde-profundo no-underline hover:border-verde-serenidad">
                                 Abrir
                               </Link>
                             )}
