@@ -42,20 +42,9 @@ export function ResourceCard({
 
   return (
     <div
+      // Con el mouse se toca toda la tarjeta; con teclado y lector, el título
+      // es el botón (sin botones anidados: el menú ⋯ queda aparte).
       onClick={onClick}
-      role={onClick ? "button" : undefined}
-      tabIndex={onClick ? 0 : undefined}
-      onKeyDown={
-        onClick
-          ? (e) => {
-              if (e.target !== e.currentTarget) return;
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onClick();
-              }
-            }
-          : undefined
-      }
       className={`group relative flex flex-col rounded-[22px] border overflow-hidden transition-all duration-200 ${
         r.activo ? "border-borde bg-white" : "border-borde-suave bg-campo/60 opacity-70"
       } ${onClick ? "cursor-pointer hover:-translate-y-[3px] hover:shadow-elevada" : "hover:shadow-[0_20px_44px_-32px_rgba(31,51,56,0.5)]"}`}
@@ -139,7 +128,22 @@ export function ResourceCard({
 
       <div className="flex flex-col gap-1.5 p-4 flex-1">
         <p className="m-0 text-[14px] uppercase tracking-[0.08em] text-tinta-tenue font-semibold">{tipoLabel[r.tipo]}</p>
-        <h3 className="m-0 font-serif font-normal text-[18px] leading-snug text-tinta line-clamp-2">{r.titulo}</h3>
+        <h3 className="m-0 font-serif font-normal text-[18px] leading-snug text-tinta line-clamp-2">
+          {onClick ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onClick();
+              }}
+              className="text-left bg-transparent border-0 p-0 m-0 font-[inherit] text-[inherit] leading-[inherit] cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+            >
+              {r.titulo}
+            </button>
+          ) : (
+            r.titulo
+          )}
+        </h3>
         {r.detalle && <p className="m-0 text-base text-tinta-suave leading-snug line-clamp-2">{r.detalle}</p>}
 
         <div className="flex flex-wrap items-center gap-1.5 mt-auto pt-2.5">

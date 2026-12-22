@@ -453,16 +453,9 @@ function ListaPlantillas({ verArchivadas, busqueda, onEditar, onAviso }: { verAr
         return (
           <article
             key={p.id}
-            role="button"
-            tabIndex={0}
+            // Toda la tarjeta con el mouse; con teclado, el botón del título.
             onClick={() => onEditar(p)}
-            onKeyDown={(e) => {
-              if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
-                e.preventDefault();
-                onEditar(p);
-              }
-            }}
-            className={`group relative flex flex-col rounded-[22px] border overflow-hidden cursor-pointer transition-all duration-200 hover:-translate-y-[3px] hover:shadow-elevada focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo ${
+            className={`group relative flex flex-col rounded-[22px] border overflow-hidden cursor-pointer transition-all duration-200 hover:-translate-y-[3px] hover:shadow-elevada ${
               p.archivada ? "border-borde-suave bg-campo/60 opacity-80" : "border-borde bg-white"
             }`}
           >
@@ -481,7 +474,7 @@ function ListaPlantillas({ verArchivadas, busqueda, onEditar, onAviso }: { verAr
               </span>
             </div>
             <div className="flex flex-col flex-1 gap-2 p-4.5">
-              <h3 className="m-0 text-[17px] font-bold leading-snug text-tinta group-hover:text-verde-profundo">{p.nombre}</h3>
+              <h3 className="m-0 text-[17px] font-bold leading-snug text-tinta group-hover:text-verde-profundo"><button type="button" onClick={(e) => { e.stopPropagation(); onEditar(p); }} className="text-left bg-transparent border-0 p-0 m-0 font-[inherit] text-[inherit] leading-[inherit] cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo">{p.nombre}</button></h3>
               {p.perfil_objetivo && <p className="m-0 text-[13.5px] font-semibold text-verde-profundo">{p.perfil_objetivo}</p>}
               <div>
                 <EstadoRevisionChip estado={estados?.get(p.id)} compacto />

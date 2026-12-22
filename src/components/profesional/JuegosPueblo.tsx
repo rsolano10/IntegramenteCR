@@ -30,16 +30,9 @@ export function GrillaJuegos({ juegos, onAbrir, menu }: { juegos: MediaResource[
         return (
           <article
             key={r.id}
-            role="button"
-            tabIndex={0}
+            // Toda la tarjeta con el mouse; con teclado, el botón del título.
             onClick={() => onAbrir(r)}
-            onKeyDown={(e) => {
-              if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
-                e.preventDefault();
-                onAbrir(r);
-              }
-            }}
-            className={`group relative flex flex-col rounded-[22px] border overflow-hidden cursor-pointer transition-all duration-200 hover:-translate-y-[3px] hover:shadow-elevada focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo ${
+            className={`group relative flex flex-col rounded-[22px] border overflow-hidden cursor-pointer transition-all duration-200 hover:-translate-y-[3px] hover:shadow-elevada ${
               r.activo ? "border-borde bg-white" : "border-borde-suave bg-campo/60 opacity-70"
             }`}
           >
@@ -63,7 +56,7 @@ export function GrillaJuegos({ juegos, onAbrir, menu }: { juegos: MediaResource[
               </span>
             </div>
             <div className="flex flex-col flex-1 gap-1.5 p-4.5">
-              <h3 className="m-0 font-serif font-normal text-[21px] leading-tight text-tinta group-hover:text-verde-profundo">{r.titulo}</h3>
+              <h3 className="m-0 font-serif font-normal text-[21px] leading-tight text-tinta group-hover:text-verde-profundo"><button type="button" onClick={(e) => { e.stopPropagation(); onAbrir(r); }} className="text-left bg-transparent border-0 p-0 m-0 font-[inherit] text-[inherit] leading-[inherit] cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo">{r.titulo}</button></h3>
               {def && (
                 <p className="m-0 text-[13.5px] leading-snug text-tinta-suave">
                   {def.area}: {def.funcion.toLowerCase()}
