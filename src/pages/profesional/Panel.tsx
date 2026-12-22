@@ -102,7 +102,7 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
   revisar: {
     titulo: "Semanas por revisar",
     corto: "Revisar semana",
-    desc: "Registraron toda la semana: mirá cómo les fue.",
+    desc: "Su semana terminó y falta tu revisión: mirá cómo les fue.",
     vista: "revisar",
     tinta: "bg-aviso text-aviso-texto",
     icono: (

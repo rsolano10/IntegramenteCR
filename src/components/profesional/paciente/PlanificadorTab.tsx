@@ -614,7 +614,7 @@ export function PlanificadorTab({
             </p>
             <h3 className="font-serif font-normal text-[24px] m-0">{formatWeekRange(days)}</h3>
             <p className="m-0 mt-1 text-[13.5px] text-tinta-tenue">
-              {visibleDesde ? `La familia la ve desde el ${fechaLarga(visibleDesde)}.` : "La familia ya la está viendo."}
+              {visibleDesde ? `La familia la ve desde el ${fechaLarga(visibleDesde)}.` : target.kind === "plan" ? "La familia ya la está viendo." : "La familia la ve apenas la publiqués."}
               {days.length < 7 && ` Cubre de ${days[0].dia.toLowerCase()} a ${days[days.length - 1].dia.toLowerCase()} (los planes van de domingo a domingo).`}
             </p>
           </div>
