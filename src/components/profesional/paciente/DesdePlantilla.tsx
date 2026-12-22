@@ -50,7 +50,8 @@ export function DesdePlantilla({ patientId, days, onCargar }: { patientId: strin
     },
   });
   const [plantillaId, setPlantillaId] = useState("");
-  const [conIA, setConIA] = useState(true);
+  // Apagado por defecto: la plantilla se carga tal cual salvo que la clínica pida ajustarla.
+  const [conIA, setConIA] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
   const activas = (plantillas ?? []).filter((p) => !p.archivada && p.tareas.length > 0);
