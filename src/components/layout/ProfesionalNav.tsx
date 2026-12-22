@@ -67,7 +67,7 @@ const items: NavItem[] = [
   },
   {
     label: "Usuarios",
-    conPendientes: true,
+    // Los pendientes se cuentan una sola vez, en el Panel (eran el mismo número).
     to: "/app/profesional/usuarios",
     match: (p) => p.startsWith("/app/profesional/usuarios"),
     icon: (active) => (

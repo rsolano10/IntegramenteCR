@@ -23,7 +23,7 @@ const hace = (d: number | null) => (d === null ? "" : d <= 0 ? "hoy" : d === 1 ?
 export const ORDEN_PASOS: TipoPaso[] = ["aprobar", "duplicado", "sin_semana", "pagar", "evaluar", "revisar", "asignar", "contactar"];
 
 // «22 nov» (el día siguiente al fin de la última semana).
-const diaCorto = (fecha: string) => {
+export const diaCorto = (fecha: string) => {
   const d = new Date(`${fecha}T12:00:00`);
   d.setDate(d.getDate() + 1);
   return d.toLocaleDateString("es-CR", { day: "numeric", month: "short" }).replace(".", "");
@@ -58,7 +58,7 @@ export function siguientePaso(
     if (d !== null && d <= 2) return { tipo: "pagar", label: "Marcar pagada", porque: d <= 0 ? "La semana gratis termina hoy" : d === 1 ? "La semana gratis termina mañana" : "La semana gratis termina en 2 días", tono: "aviso" };
   }
   if (p.plan_status === "pendiente") return { tipo: "evaluar", label: "Evaluar", porque: "Completó el cuestionario: falta su evaluación", tono: "secundario" };
-  if (p.needs_review) return { tipo: "revisar", label: "Revisar semana", porque: "Registró toda la semana", tono: "aviso" };
+  if (p.needs_review) return { tipo: "revisar", label: "Revisar semana", porque: "Su semana terminó: falta tu revisión", tono: "aviso" };
   if (p.needs_assignment)
     return {
       tipo: "asignar",

@@ -4,7 +4,7 @@ import { estadoFamiliar, iniciales, textoEstadoFamiliar, type EstadoFamiliar } f
 import { relationLabel } from "../../../lib/adminAccounts";
 import { detalleCuenta, estadoInfo, type FilaCuenta } from "../../../lib/cuentas";
 import type { PatientRow } from "../../../lib/patients";
-import type { Paso } from "../../../lib/siguientePaso";
+import { diaCorto, type Paso } from "../../../lib/siguientePaso";
 
 // Piezas de la página de Usuarios (lista, tarjetas y vista rápida).
 
@@ -109,8 +109,19 @@ export function FamiliaAvatares({ p, cuentas }: { p: PatientRow; cuentas: Map<st
 // La última semana publicada: avance y si la familia la evaluó (o que no
 // tiene semana).
 export function SemanaCelda({ p }: { p: PatientRow }) {
+  // Sin semana en curso: cuándo terminó la última (el «por qué» del siguiente
+  // paso ya no lo repite).
   if (p.sin_semana)
-    return <span className="text-[13px] font-semibold text-alerta-texto leading-snug">{p.semana_total ? "Sin semana en curso" : "Todavía sin semana"}</span>;
+    return (
+      <span className="grid gap-0.5 min-w-0">
+        <span className="text-[13px] font-semibold text-alerta-texto leading-snug">{p.semana_fin ? `Terminó el ${diaCorto(p.semana_fin)}` : "Todavía sin semana"}</span>
+        {!!p.semana_total && (
+          <span className="text-[12.5px] text-tinta-suave">
+            {p.semana_hechas ?? 0} de {p.semana_total} {p.semana_total === 1 ? "hecha" : "hechas"}
+          </span>
+        )}
+      </span>
+    );
   if (!p.semana_total) return <span className="text-[13px] text-tinta-suave">Sin actividades</span>;
   return (
     <span className="grid gap-0.5 min-w-0">

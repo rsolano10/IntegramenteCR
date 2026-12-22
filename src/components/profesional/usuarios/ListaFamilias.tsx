@@ -62,8 +62,8 @@ export function ListaFamilias({
   // Cada familia con su siguiente paso.
   const filas = useMemo(() => (patients ?? []).map((p) => ({ p, f: cuentas.get(p.id), paso: siguientePaso(p, cuentas.get(p.id)) })), [patients, cuentas]);
   const conteo = useMemo(() => Object.fromEntries(VISTAS.map((v) => [v.id, filas.filter((x) => enVista(v.id, x.paso, x.f)).length])) as Record<Vista, number>, [filas]);
-  // Se abre en «Necesitan acción» si hay algo; si no, en «Todas».
-  const vistaActual: Vista = vista ?? (conteo.accion > 0 ? "accion" : "todas");
+  // Se abre en «Necesitan acción» si hay algo y no es lo mismo que «Todas».
+  const vistaActual: Vista = vista ?? (conteo.accion > 0 && conteo.accion < conteo.todas ? "accion" : "todas");
 
   useEffect(() => setPage(1), [search, vistaActual, orden]);
 
@@ -90,7 +90,8 @@ export function ListaFamilias({
       {/* Vistas rápidas y orden */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div role="group" aria-label="Vistas" className="flex gap-2 overflow-x-auto -mx-5 px-5 sm:mx-0 sm:px-0 sm:flex-wrap pb-1 sm:pb-0 [scrollbar-width:none]">
-          {VISTAS.filter((v) => v.id === "accion" || v.id === "todas" || conteo[v.id] > 0).map((v) => {
+          {/* Sin vistas que repitan a «Todas» (mismo número) ni vacías. */}
+          {VISTAS.filter((v) => v.id === "todas" || v.id === vistaActual || (conteo[v.id] > 0 && conteo[v.id] < conteo.todas)).map((v) => {
             const activa = vistaActual === v.id && !search.trim();
             const aviso = v.aviso && conteo[v.id] > 0;
             return (
@@ -139,7 +140,7 @@ export function ListaFamilias({
       {!isLoading && visibles.length > 0 && (
         <section aria-label="Familias" className="bg-white border border-borde rounded-[20px] overflow-hidden">
           {/* Encabezado de la tabla (escritorio) */}
-          <div className="hidden lg:grid grid-cols-[minmax(0,2.1fr)_minmax(0,1.9fr)_minmax(0,1.4fr)_minmax(0,1.5fr)_minmax(0,1.15fr)_minmax(0,1.4fr)_40px] gap-4 px-5 py-3 bg-[#fbf9f1] border-b border-borde-suave text-[12.5px] font-bold text-tinta-suave">
+          <div className="hidden lg:grid grid-cols-[minmax(0,2.6fr)_minmax(0,1.7fr)_minmax(0,1.3fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)_44px] gap-4 px-5 py-3 bg-[#fbf9f1] border-b border-borde-suave text-[12.5px] font-bold text-tinta-suave">
             <span>Paciente</span>
             <span>Siguiente paso</span>
             <span>Última semana</span>
@@ -152,19 +153,19 @@ export function ListaFamilias({
             {visibles.map(({ p, f, paso }) => (
               <li key={p.id} className="border-b border-borde-suave last:border-b-0">
                 {/* Escritorio: una fila */}
-                <div className="hidden lg:grid grid-cols-[minmax(0,2.1fr)_minmax(0,1.9fr)_minmax(0,1.4fr)_minmax(0,1.5fr)_minmax(0,1.15fr)_minmax(0,1.4fr)_40px] gap-4 items-center px-5 py-3.5 hover:bg-[#fcfbf6]">
+                <div className="hidden lg:grid grid-cols-[minmax(0,2.6fr)_minmax(0,1.7fr)_minmax(0,1.3fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)_44px] gap-4 items-center px-5 py-3.5 hover:bg-[#fcfbf6]">
                   <button type="button" onClick={() => fam.abrir(p.id)} className="flex items-center gap-3 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer font-sans group">
                     <Avatar id={p.id} nombre={p.nombre} />
                     <span className="min-w-0">
-                      <span className="block font-serif text-[18px] leading-tight text-tinta group-hover:text-verde-profundo group-hover:underline decoration-1 underline-offset-4 truncate">{p.nombre}</span>
-                      <span className="block text-[13px] text-tinta-suave truncate">{meta(p)}</span>
+                      <span className="block font-serif text-[18px] leading-tight text-tinta group-hover:text-verde-profundo group-hover:underline decoration-1 underline-offset-4 line-clamp-2">{p.nombre}</span>
+                      <span className="block text-[13px] text-tinta-suave">{meta(p)}</span>
                     </span>
                   </button>
                   <div className="min-w-0">
                     {paso ? (
                       <>
                         <BotonPaso paso={paso} onClick={() => accion(paso, p, f)} ocupado={fam.ocupado === p.id} />
-                        <span className="block mt-1 text-[12.5px] text-tinta-suave leading-snug">{paso.porque}</span>
+                        {paso.tipo !== "sin_semana" && <span className="block mt-1 text-[12.5px] text-tinta-suave leading-snug">{paso.porque}</span>}
                       </>
                     ) : (
                       <AlDia />
@@ -198,7 +199,7 @@ export function ListaFamilias({
                   {paso ? (
                     <div className="grid gap-1">
                       <BotonPaso paso={paso} onClick={() => accion(paso, p, f)} ocupado={fam.ocupado === p.id} grande />
-                      <span className="text-[12.5px] text-tinta-suave text-center">{paso.porque}</span>
+                      {paso.tipo !== "sin_semana" && <span className="text-[12.5px] text-tinta-suave text-center">{paso.porque}</span>}
                     </div>
                   ) : (
                     <AlDia />
