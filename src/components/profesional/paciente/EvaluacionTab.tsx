@@ -118,7 +118,7 @@ function AlertasActivas({ answers }: { answers: Answers }) {
         {activas.map((alerta) => (
           <div key={alerta.codigo} className="rounded-2xl bg-riesgo border border-riesgo-borde p-4">
             <p className="m-0 mb-1 text-[15px] font-bold text-riesgo-texto">{alerta.etiqueta}</p>
-            <p className="m-0 mb-2 text-[12px] text-riesgo-texto/75">Origen: {alerta.origenPantalla}</p>
+            <p className="m-0 mb-2 text-[12px] text-riesgo-texto">Origen: {alerta.origenPantalla}</p>
             <ul className="m-0 pl-4 text-[13.5px] text-riesgo-texto leading-relaxed">
               {alerta.acciones.map((accion) => (
                 <li key={accion}>{accion}</li>

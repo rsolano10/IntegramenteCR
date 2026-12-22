@@ -8,7 +8,7 @@ import type { Paso } from "../../../lib/siguientePaso";
 
 // Piezas de la página de Usuarios (lista, tarjetas y vista rápida).
 
-const COLORES_AVATAR = ["#3f6a70", "#8a5a36", "#5f7f84", "#9a4a3a", "#6b4f7a", "#5e3b22"];
+const COLORES_AVATAR = ["#3f6a70", "#8a5a36", "#4f6e73", "#9a4a3a", "#6b4f7a", "#5e3b22"];
 
 function colorDe(id: string) {
   let h = 0;

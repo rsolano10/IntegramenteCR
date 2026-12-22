@@ -192,12 +192,12 @@ function PanoramaIA({ patientId }: { patientId: string }) {
 
   return (
     <section className="relative overflow-hidden rounded-3xl bg-verde-profundo text-white">
-      <div aria-hidden="true" className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-verde-serenidad/35" />
+      <div aria-hidden="true" className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-verde-serenidad/20" />
       <div aria-hidden="true" className="absolute right-20 -bottom-28 w-56 h-56 rounded-full bg-mostaza-vital/15" />
       <div className="relative p-5 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[12px] font-semibold tracking-wide">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1 text-[12px] font-semibold tracking-wide">
               <span aria-hidden="true">✦</span> Panorama del caso · IA
             </span>
             {guardado && (
@@ -211,7 +211,7 @@ function PanoramaIA({ patientId }: { patientId: string }) {
             type="button"
             onClick={() => actualizar(true)}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 rounded-full px-3 py-1.5 cursor-pointer border-none disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white bg-black/20 hover:bg-black/30 rounded-full px-3 py-1.5 cursor-pointer border-none disabled:opacity-60"
           >
             <span aria-hidden="true" className={refreshing ? "inline-block motion-safe:animate-spin" : ""}>↻</span>
             {refreshing ? "Analizando…" : "Actualizar"}
@@ -257,10 +257,10 @@ function PanoramaIA({ patientId }: { patientId: string }) {
 
             {p.datos_faltantes.length > 0 && (
               <p className="m-0 mt-4 text-[13px] text-[#e6f0f0]">
-                <strong className="text-white/90">Falta información:</strong> {p.datos_faltantes.join(" · ")}
+                <strong className="text-white">Falta información:</strong> {p.datos_faltantes.join(" · ")}
               </p>
             )}
-            <p className="m-0 mt-4 text-[14px] text-white/85">
+            <p className="m-0 mt-4 text-[14px] text-white">
               {guardado?.fuente === "llm" ? "Generado con IA" : "Resumen automático"} a partir de los registros, evaluaciones, mensajes de la familia y tus notas. Es
               un apoyo: verificá antes de decidir.
             </p>
@@ -273,7 +273,7 @@ function PanoramaIA({ patientId }: { patientId: string }) {
 
 function Columna({ titulo, icono, items, tono }: { titulo: string; icono: string; items: string[]; tono?: "atencion" }) {
   return (
-    <div className="rounded-2xl bg-white/10 p-3.5">
+    <div className="rounded-2xl bg-black/15 p-3.5">
       <p className="m-0 mb-2 flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.08em]">
         <span aria-hidden="true" className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-[14px] ${tono === "atencion" ? "bg-mostaza-vital text-tinta" : "bg-white/20"}`}>
           {icono}
@@ -281,11 +281,11 @@ function Columna({ titulo, icono, items, tono }: { titulo: string; icono: string
         {titulo}
       </p>
       {items.length === 0 ? (
-        <p className="m-0 text-[13px] text-white/85">—</p>
+        <p className="m-0 text-[13px] text-white">—</p>
       ) : (
         <ul className="m-0 pl-0 list-none grid gap-1.5">
           {items.map((t, i) => (
-            <li key={i} className="text-[13.5px] leading-snug text-white/90">
+            <li key={i} className="text-[13.5px] leading-snug text-white">
               {t}
             </li>
           ))}
