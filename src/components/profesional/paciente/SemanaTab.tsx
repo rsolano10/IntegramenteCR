@@ -46,32 +46,9 @@ export function SemanaDetalle({
               <p className="m-0 mb-1.5 text-[12.5px] font-semibold text-tinta-suave">
                 {dia}
                 {fecha && <span className="font-normal text-tinta-tenue"> · {fecha.toLocaleDateString("es-CR", { day: "numeric", month: "short" })}</span>}
+                <span className="font-normal text-tinta-tenue"> · {resumenDia(list)}</span>
               </p>
-              <div className="grid gap-1.5">
-                {list.map((t) => (
-                  <div key={t.id} className="rounded-xl bg-campo border border-borde-suave px-3.5 py-2.5">
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="m-0 text-[14.5px] text-tinta">
-                        {t.titulo}
-                        {t.hora && <span className="text-[12.5px] text-tinta-tenue"> · {formatHora(t.hora)}</span>}
-                      </p>
-                      <span className="shrink-0 flex flex-wrap justify-end gap-1">
-                        {t.dificultad_percibida && (
-                          <span className="text-[14px] font-semibold rounded-full px-2 py-0.5 bg-white border border-borde text-tinta-suave" title="Cómo le resultó el juego, según la familia">
-                            Le resultó {dificultadLabel[t.dificultad_percibida].toLowerCase()}
-                          </span>
-                        )}
-                        <span className={`text-[14px] font-semibold rounded-full px-2 py-0.5 ${estadoMeta[t.estado].chip}`}>{estadoMeta[t.estado].label}</span>
-                      </span>
-                    </div>
-                    {t.comentario && (
-                      <p className="m-0 mt-1.5 text-[13px] leading-relaxed text-aviso-texto">
-                        <strong>Ayuda que necesitó:</strong> {t.comentario}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
+              <DiaActividades list={list} />
             </div>
           );
         })}
@@ -81,6 +58,72 @@ export function SemanaDetalle({
         <EvaluacionFamilia plan={plan} stats={weekStats(tasks)} />
         <RevisionClinica plan={plan} stats={weekStats(tasks)} patientId={patientId} patientNombre={patientNombre} />
       </div>
+    </div>
+  );
+}
+
+// «2 hechas · 5 sin registrar»: el día de un vistazo.
+function resumenDia(list: TaskRow[]): string {
+  const n = (e: TaskRow["estado"]) => list.filter((t) => t.estado === e).length;
+  const partes = [
+    n("realizado") && `${n("realizado")} ${n("realizado") === 1 ? "hecha" : "hechas"}`,
+    n("parcial") && `${n("parcial")} en parte`,
+    n("no") && `${n("no")} no se ${n("no") === 1 ? "hizo" : "hicieron"}`,
+    n("pendiente") && `${n("pendiente")} sin registrar`,
+    n("futuro") && `${n("futuro")} por venir`,
+  ].filter(Boolean);
+  return partes.join(" · ") || "sin actividades";
+}
+
+// Lo registrado (o con comentario) a la vista; lo que no se registró, en
+// una línea plegada (antes era una tarjeta por actividad: 49 «Sin registrar»).
+function DiaActividades({ list }: { list: TaskRow[] }) {
+  const sinRegistro = list.filter((t) => (t.estado === "pendiente" || t.estado === "futuro") && !t.comentario);
+  const visibles = list.filter((t) => !sinRegistro.includes(t));
+  return (
+    <div className="grid gap-1.5">
+      {visibles.map((t) => (
+        <TarjetaTarea key={t.id} t={t} />
+      ))}
+      {sinRegistro.length > 0 && (
+        <details className="group rounded-xl border border-dashed border-borde-suave px-3.5 py-2">
+          <summary className="cursor-pointer text-[13.5px] text-tinta-suave marker:text-tinta-tenue">
+            {sinRegistro.length} {sinRegistro.length === 1 ? "actividad" : "actividades"} {sinRegistro[0].estado === "futuro" ? "por venir" : "sin registrar"}:{" "}
+            <span className="text-tinta-tenue">{sinRegistro.map((t) => t.titulo).join(", ")}</span>
+          </summary>
+          <div className="grid gap-1.5 mt-2">
+            {sinRegistro.map((t) => (
+              <TarjetaTarea key={t.id} t={t} />
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function TarjetaTarea({ t }: { t: TaskRow }) {
+  return (
+    <div className="rounded-xl bg-campo border border-borde-suave px-3.5 py-2.5">
+      <div className="flex items-start justify-between gap-3">
+        <p className="m-0 text-[14.5px] text-tinta">
+          {t.titulo}
+          {t.hora && <span className="text-[12.5px] text-tinta-tenue"> · {formatHora(t.hora)}</span>}
+        </p>
+        <span className="shrink-0 flex flex-wrap justify-end gap-1">
+          {t.dificultad_percibida && (
+            <span className="text-[14px] font-semibold rounded-full px-2 py-0.5 bg-white border border-borde text-tinta-suave" title="Cómo le resultó el juego, según la familia">
+              Le resultó {dificultadLabel[t.dificultad_percibida].toLowerCase()}
+            </span>
+          )}
+          <span className={`text-[14px] font-semibold rounded-full px-2 py-0.5 ${estadoMeta[t.estado].chip}`}>{estadoMeta[t.estado].label}</span>
+        </span>
+      </div>
+      {t.comentario && (
+        <p className="m-0 mt-1.5 text-[13px] leading-relaxed text-aviso-texto">
+          <strong>Ayuda que necesitó:</strong> {t.comentario}
+        </p>
+      )}
     </div>
   );
 }
