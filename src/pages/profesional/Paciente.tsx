@@ -19,7 +19,8 @@ import { ContactoWhatsApp } from "../../components/profesional/paciente/Contacto
 import { AsistenteTab } from "../../components/profesional/paciente/AsistenteTab";
 import { usePendientesAsistente } from "../../lib/asistenteRevision";
 import { VinculosTab } from "../../components/profesional/paciente/VinculosTab";
-import { Caja, CajaAviso, CajaPestanas, Pagina } from "../../components/profesional/Caja";
+import { Caja, CajaAviso, CajaCuerpo, CajaPestanas, Pagina } from "../../components/profesional/Caja";
+import { RowMenu } from "../../components/ui/RowMenu";
 import { MovimientoTab } from "../../components/profesional/paciente/MovimientoTab";
 import { Avatar } from "../../components/profesional/usuarios/piezas";
 import { AlertasRiesgoBanner } from "../../components/profesional/AlertasRiesgoBanner";
@@ -172,6 +173,7 @@ export function Paciente() {
           // Con cuenta propia no hace falta un familiar: la persona es el paciente.
           familiar ? `Familiar: ${familiar.nombre}` : patient.links.some((l) => l.relation === "participante") ? "Con cuenta propia" : "Sin cuenta vinculada",
           rol ? `Respondió ${respondenteLabel[rol] ?? rol}` : null,
+          pendiente && !extra?.programa_elegido_en ? "Programa sin elegir" : `Programa ${tier?.nombre ?? patient.modalidad}`,
           `Registrado el ${new Date(patient.created_at).toLocaleDateString("es-CR", { day: "numeric", month: "long" })}`,
         ]
           .filter(Boolean)
@@ -185,22 +187,13 @@ export function Paciente() {
                 {attentionMeta[attention].label}
               </span>
             )}
-            <ReferidoPor patientId={patient.id} onCambio={changed} />
-            <button type="button" onClick={() => setVentana("resumen")} className="min-h-10 px-4 rounded-full border-[1.5px] border-borde bg-white text-[14px] font-semibold text-tinta cursor-pointer hover:border-verde-serenidad">
-              Resumen para el médico
-            </button>
-            <button type="button" onClick={() => setVentana("tarea")} className="min-h-10 px-4 rounded-full border-[1.5px] border-borde bg-white text-[14px] font-semibold text-tinta cursor-pointer hover:border-verde-serenidad">
-              Pedir revisión al equipo
-            </button>
-            <ProgramaSelector
-              patientId={patient.id}
-              modalidad={patient.modalidad}
-              label={
-                pendiente && !extra?.programa_elegido_en
-                  ? "Programa sin elegir"
-                  : `Programa ${tier?.nombre ?? patient.modalidad}${pendiente ? " · elegido por la familia" : ""}`
-              }
-              onChanged={changed}
+            {/* Lo demás, en un menú: el encabezado deja ver las pestañas en el celular. */}
+            <RowMenu
+              items={[
+                { label: "Resumen para el médico", onClick: () => setVentana("resumen") },
+                { label: "Pedir revisión al equipo", onClick: () => setVentana("tarea") },
+                { label: "Programa y referido", onClick: () => setTab("cuentas") },
+              ]}
             />
           </>
         }
@@ -287,6 +280,21 @@ export function Paciente() {
       {tab === "movimiento" && <MovimientoTab patientId={patient.id} patientNombre={patient.nombre} />}
       {tab === "cuentas" && (
         <>
+          <Caja nivel={2} eyebrow="Programa" titulo="Programa y referido" descripcion="El programa lo elige la familia; la clínica lo puede ajustar.">
+            <CajaCuerpo className="flex flex-wrap items-center gap-3">
+              <ProgramaSelector
+                patientId={patient.id}
+                modalidad={patient.modalidad}
+                label={
+                  pendiente && !extra?.programa_elegido_en
+                    ? "Programa sin elegir"
+                    : `Programa ${tier?.nombre ?? patient.modalidad}${pendiente ? " · elegido por la familia" : ""}`
+                }
+                onChanged={changed}
+              />
+              <ReferidoPor patientId={patient.id} onCambio={changed} />
+            </CajaCuerpo>
+          </Caja>
           <VinculosTab patient={patient} onChanged={changed} />
           <PermisosPaciente patientId={patient.id} />
         </>

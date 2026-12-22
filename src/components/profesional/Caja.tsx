@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 // Línea gráfica de las pantallas de la clínica (Panel, Usuarios, Biblioteca,
 // Plantillas, ficha del paciente). Toda pantalla es:
@@ -84,8 +84,28 @@ export interface PestanaCaja<T extends string> {
 
 // Pestañas: subrayado verde, dentro del encabezado de la caja.
 export function CajaPestanas<T extends string>({ pestanas, activa, onCambiar, etiqueta }: { pestanas: PestanaCaja<T>[]; activa: T; onCambiar: (t: T) => void; etiqueta: string }) {
+  // Si no entran todas (celular), un degradé y una flecha avisan que hay más.
+  const ref = useRef<HTMLDivElement>(null);
+  const [hayMas, setHayMas] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const medir = () => setHayMas(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    medir();
+    el.addEventListener("scroll", medir, { passive: true });
+    window.addEventListener("resize", medir);
+    return () => {
+      el.removeEventListener("scroll", medir);
+      window.removeEventListener("resize", medir);
+    };
+  }, [pestanas.length]);
+  // La pestaña activa siempre a la vista.
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [activa]);
   return (
-    <div role="tablist" aria-label={etiqueta} className="flex gap-6 sm:gap-8 px-5 sm:px-8 overflow-x-auto [scrollbar-width:none]">
+    <div className="relative">
+    <div ref={ref} role="tablist" aria-label={etiqueta} className="flex gap-6 sm:gap-8 px-5 sm:px-8 overflow-x-auto [scrollbar-width:none]">
       {pestanas.map((t) => (
         <button
           key={t.id}
@@ -105,6 +125,18 @@ export function CajaPestanas<T extends string>({ pestanas, activa, onCambiar, et
           )}
         </button>
       ))}
+    </div>
+      {hayMas && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={() => ref.current?.scrollBy({ left: ref.current.clientWidth * 0.6, behavior: "smooth" })}
+          className="absolute right-0 top-0 bottom-[3px] w-14 border-0 cursor-pointer flex items-center justify-end pr-3 text-tinta-suave text-[20px] bg-[linear-gradient(90deg,rgba(255,255,255,0)_0%,#fff_60%)]"
+        >
+          ›
+        </button>
+      )}
     </div>
   );
 }
