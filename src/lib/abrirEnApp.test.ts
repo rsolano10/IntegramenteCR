@@ -11,10 +11,10 @@ test("detecta el celular", () => {
 });
 
 test("el enlace lleva a la misma pantalla dentro de la app", () => {
-  const a = enlaceApp("android", "test.integramentecr.com", "/app/hoy?x=1");
-  assert.match(a, /^intent:\/\/test\.integramentecr\.com\/app\/hoy\?x=1#Intent;scheme=https;package=integramente\.en\.casa;/);
+  const a = enlaceApp("android", "encasa.integramentecr.com", "/app/hoy?x=1");
+  assert.match(a, /^intent:\/\/encasa\.integramentecr\.com\/app\/hoy\?x=1#Intent;scheme=https;package=integramente\.en\.casa;/);
   assert.match(a, /S\.browser_fallback_url=https%3A%2F%2Fplay\.google\.com/);
-  assert.equal(enlaceApp("ios", "test.integramentecr.com", "/app/hoy"), "integramente:///app/hoy");
+  assert.equal(enlaceApp("ios", "encasa.integramentecr.com", "/app/hoy"), "integramente:///app/hoy");
   assert.equal(new URL(enlaceApp("ios", "x", "/app/plan?a=b")).pathname, "/app/plan");
 });
 

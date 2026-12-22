@@ -26,6 +26,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="encasa.integramentecr.com" />
                 <data android:scheme="https" android:host="test.integramentecr.com" />
             </intent-filter>
             <!-- integramente://app/... : el widget «Hoy», el calendario del

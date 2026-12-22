@@ -51,7 +51,7 @@ export async function iniciarNativo() {
     else App.minimizeApp();
   });
 
-  // https://test.integramentecr.com/app/hoy/... → /app/hoy/...
+  // https://encasa.integramentecr.com/app/hoy/... → /app/hoy/...
   // integramente://app/hoy/...?paciente=… (el widget «Hoy», el calendario
   // del teléfono y los atajos) → /app/hoy/..., con esa persona elegida.
   App.addListener("appUrlOpen", ({ url }) => {

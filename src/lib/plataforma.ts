@@ -8,7 +8,7 @@ export const plataforma = Capacitor.getPlatform() as "web" | "ios" | "android";
 // Los enlaces que salen de la app (resumen para el médico, correos de
 // contraseña, referidos) tienen que apuntar al sitio público: dentro de la
 // app el origen es interno (capacitor://localhost).
-const SITIO = (import.meta.env.VITE_SITE_URL as string | undefined) ?? "https://test.integramentecr.com";
+const SITIO = (import.meta.env.VITE_SITE_URL as string | undefined) ?? "https://encasa.integramentecr.com";
 export function origenPublico(): string {
   return esNativa ? SITIO.replace(/\/$/, "") : window.location.origin;
 }

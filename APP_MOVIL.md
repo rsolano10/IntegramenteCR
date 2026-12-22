@@ -22,7 +22,7 @@ npm run app:sync && (cd android && ./gradlew assembleDebug)
 ## Qué es distinto dentro de la app
 
 - Abre en el ingreso (no hay portada pública) y al cerrar sesión vuelve ahí.
-- Los enlaces que se mandan (resumen para el médico, correos de contraseña, referidos) apuntan al sitio público (`VITE_SITE_URL`, por defecto test.integramentecr.com).
+- Los enlaces que se mandan (resumen para el médico, correos de contraseña, referidos) apuntan al sitio público (`VITE_SITE_URL`, por defecto encasa.integramentecr.com).
 - La lectura en voz usa la voz del teléfono cuando no hay ElevenLabs.
 - No hay imprimir ni descargar: se comparte con el menú del teléfono.
 - Android: el botón atrás vuelve; en el inicio, cierra la app.
@@ -107,6 +107,6 @@ Enlaces que abren la app en Android: `public/.well-known/assetlinks.json` con do
 
 ## Pendiente antes de las tiendas
 
-- Android (listo): los enlaces `test.integramentecr.com/app/...` abren la app (`assetlinks.json` con las dos huellas).
-- iPhone (listo): los enlaces `test.integramentecr.com/app/...` abren la app (`public/.well-known/apple-app-site-association`, Team ID 49ZS3YHPTR, y `applinks:` en `App.entitlements`). El resumen para el médico y los enlaces de contraseña siguen en el navegador. Si se cambia de dominio, actualizar los dos archivos.
+- Android (listo): los enlaces `encasa.integramentecr.com/app/...` abren la app (y los viejos de `test.`, que redirige al nuevo) (`assetlinks.json` con las dos huellas).
+- iPhone (listo): los enlaces `encasa.integramentecr.com/app/...` abren la app (y los viejos de `test.`, que redirige al nuevo) (`public/.well-known/apple-app-site-association`, Team ID 49ZS3YHPTR, y `applinks:` en `App.entitlements`). El resumen para el médico y los enlaces de contraseña siguen en el navegador. Si se cambia de dominio, actualizar los dos archivos.
 - Ícono en alta resolución: hoy sale del de 512 px ampliado (`recursos-app/`).

@@ -20,7 +20,7 @@ import { aTexto, renderizar } from "./render.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const HOOK_SECRET = (Deno.env.get("SEND_EMAIL_HOOK_SECRET") ?? "").replace("v1,whsec_", "");
-const SITE_URL = (Deno.env.get("SITE_URL") ?? "https://test.integramentecr.com").replace(/\/$/, "");
+const SITE_URL = (Deno.env.get("SITE_URL") ?? "https://encasa.integramentecr.com").replace(/\/$/, "");
 const REMITENTE = "IntegraMente en Casa <no-responder@integramentecr.com>";
 const RESPONDER_A = "programas.integramente@gmail.com";
 
