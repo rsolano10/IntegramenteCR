@@ -360,23 +360,36 @@ export function Biblioteca() {
             </div>
           )}
           {esMovimiento(previewing.extras) && conSesionConsultorio(previewing.extras) && (
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-verde-tenue border border-verde-serenidad/40 px-4 py-3">
-              <p className="m-0 min-w-0 flex-1 text-[14.5px] leading-snug text-tinta">
-                <strong>Con cámara.</strong> «Probar como en casa» es el botón «Empezar» de abajo (sin registro). En consultorio, sin paciente, no se guarda nada.
+            <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-verde-tenue border border-verde-serenidad/40 px-4 py-3">
+              <p className="m-0 min-w-0 basis-full text-[14.5px] leading-snug text-tinta">
+                <strong>Con cámara.</strong> Podés probarlo como lo vive la familia o como en una sesión del consultorio. En las dos pruebas no se guarda nada.
               </p>
+              <button
+                type="button"
+                onClick={() => {
+                  // El juego está más abajo, en la vista de la familia: se lleva ahí y al botón «Empezar».
+                  const zona = document.getElementById("vista-familia");
+                  zona?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  const empezar = [...(zona?.querySelectorAll<HTMLButtonElement>("button") ?? [])].find((b) => /empezar/i.test(b.textContent ?? ""));
+                  empezar?.focus({ preventScroll: true });
+                }}
+                className="shrink-0 min-h-11 px-4 rounded-full border-[1.5px] border-tinta bg-white text-tinta font-semibold text-[14px] cursor-pointer hover:bg-campo"
+              >
+                Probar como en casa
+              </button>
               <button
                 type="button"
                 onClick={() => {
                   setConsultorio(varianteDe(previewing.extras));
                   setPreviewing(null);
                 }}
-                className="shrink-0 min-h-10 px-4 rounded-full border-0 bg-tinta text-white font-semibold text-[14px] cursor-pointer hover:bg-verde-profundo"
+                className="shrink-0 min-h-11 px-4 rounded-full border-0 bg-tinta text-white font-semibold text-[14px] cursor-pointer hover:bg-verde-profundo"
               >
                 Probar como en consultorio
               </button>
             </div>
           )}
-          <div className="grid grid-cols-1 gap-4">
+          <div id="vista-familia" className="grid grid-cols-1 gap-4 scroll-mt-4">
             <ResourceDetailView
               content={contenidoDeRecurso(previewing, `${tipoLabel[previewing.tipo]}${previewing.duracion ? ` · ${previewing.duracion}` : ""}`, null)}
             />
