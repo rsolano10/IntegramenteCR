@@ -17,7 +17,7 @@ export function SinCamara({
   onTerminado,
   cierre,
 }: {
-  config: { nivel: NivelNum; rondas: number; trampas: boolean; correccionDeLado: boolean };
+  config: { nivel: NivelNum; rondas: number; trampas: boolean; correccionDeLado: boolean; cambioDeRegla?: boolean };
   opciones: { ritmo: Ritmo; musica: boolean; evitar: SimonMove[]; introCorta: boolean; variante?: Variante };
   clara: ClaraAudio;
   onParar: (rondasJugadas: number) => void;
