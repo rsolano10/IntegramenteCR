@@ -501,6 +501,8 @@ function JuegoConCamara({
           correccionDeLado: config.correccionDeLado,
           subirSolo: false,
           subirEnCasa: config.subirEnCasa,
+          nivelMin: config.nivelMin,
+          nivelMax: config.nivelMax,
           secuencias: config.secuencias,
           mostrarPuntos: false,
           kneeLift: rodillas,

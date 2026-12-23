@@ -1,7 +1,7 @@
 import { NIVELES, nivelLabel, type Nivel } from "../../lib/actividades/contrato";
 import { PASOS } from "../../lib/movimiento/fase2/carretas";
 import { PATRONES } from "../../lib/movimiento/fase2/lluvia";
-import { configCasa, defMovimiento, type ExtrasMovimiento } from "../../lib/movimiento/simon/def";
+import { configCasa, defMovimiento, NIVEL_NUM, type ExtrasMovimiento } from "../../lib/movimiento/simon/def";
 import { RITMO_ETIQUETA, RITMOS, RONDAS } from "../../lib/movimiento/simon/reglas";
 
 // Ajustes de un juego de movimiento para casa (solo en su propio recurso):
@@ -53,10 +53,28 @@ export function EditorMovimiento({ valor, onChange }: { valor: ExtrasMovimiento;
         A veces, dos movimientos seguidos («Seguí la secuencia»)
         <input type="checkbox" checked={c.secuencias} onChange={(e) => onChange({ ...valor, secuencias: e.target.checked })} className="h-5 w-5 accent-[#3f6a70]" />
       </label>}
-      {a.subirEnCasa && <label className={`${fila} cursor-pointer`}>
-        Sumar movimientos nuevos si le salen bien (5 seguidos)
-        <input type="checkbox" checked={c.subirEnCasa} onChange={(e) => onChange({ ...valor, subirEnCasa: e.target.checked })} className="h-5 w-5 accent-[#3f6a70]" />
-      </label>}
+      {a.subirEnCasa && (
+        <div className="grid gap-2 rounded-xl border border-borde bg-white px-4 py-3">
+          <span className="text-[15px] font-semibold text-tinta">Dificultad que se ajusta sola en casa</span>
+          <label className="flex flex-wrap items-center justify-between gap-2 text-[15px] text-tinta">
+            Si le sale bien (5 seguidos), puede subir hasta
+            <select value={NIVELES[c.nivelMax - 1]} onChange={(e) => onChange({ ...valor, nivelMax: e.target.value as Nivel, subirEnCasa: undefined })} className="min-h-11 rounded-lg border border-borde bg-white px-2 text-[15px]">
+              {NIVELES.filter((n) => NIVEL_NUM[n] >= c.nivel).map((n) => (
+                <option key={n} value={n}>{NIVEL_NUM[n] === c.nivel ? `${nivelLabel[n]} (no sube)` : nivelLabel[n]}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-wrap items-center justify-between gap-2 text-[15px] text-tinta">
+            Si le cuesta (2 fallos seguidos), puede bajar hasta
+            <select value={NIVELES[c.nivelMin - 1]} onChange={(e) => onChange({ ...valor, nivelMin: e.target.value as Nivel })} className="min-h-11 rounded-lg border border-borde bg-white px-2 text-[15px]">
+              {NIVELES.filter((n) => NIVEL_NUM[n] <= c.nivel).map((n) => (
+                <option key={n} value={n}>{NIVEL_NUM[n] === c.nivel ? `${nivelLabel[n]} (no baja)` : nivelLabel[n]}</option>
+              ))}
+            </select>
+          </label>
+          <span className="text-[13px] text-tinta-suave">Sin decírselo a la familia y sin salir de este rango.</span>
+        </div>
+      )}
       <div className="grid gap-1">
         <span className="text-[14px] font-semibold text-tinta">Ritmo sugerido (la familia lo puede cambiar)</span>
         <div className="grid grid-cols-3 gap-2">

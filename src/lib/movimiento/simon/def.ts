@@ -28,8 +28,13 @@ export interface ExtrasMovimiento {
   ritmo?: Ritmo;
   // A veces, dos movimientos seguidos («Seguí la secuencia»).
   secuencias?: boolean;
-  // Sumar movimientos nuevos en casa tras 5 aciertos seguidos.
+  // Sumar movimientos nuevos en casa tras 5 aciertos seguidos (viejo: hoy es nivelMax).
   subirEnCasa?: boolean;
+  // Dificultad adaptativa en casa, dentro de este rango: sube un nivel tras
+  // 5 aciertos seguidos y baja uno tras 2 fallos seguidos, sin decirlo.
+  // Por defecto puede bajar hasta suave y no sube (salvo subirEnCasa).
+  nivelMin?: Nivel;
+  nivelMax?: Nivel;
   // El desfile de carretas: pasos hasta Sarchí (20 a 60; por defecto 30).
   pasos?: number;
   // La lluvia en el zinc: cuántos patrones (4 a 10; por defecto 6).
@@ -49,6 +54,8 @@ export const conSesionConsultorio = (ex: Partial<ExtrasMovimiento> | null | unde
 
 export interface ConfigCasa {
   nivel: 1 | 2 | 3;
+  nivelMin: 1 | 2 | 3;
+  nivelMax: 1 | 2 | 3;
   rondas: number;
   trampas: boolean;
   correccionDeLado: boolean;
@@ -65,14 +72,19 @@ export const NIVEL_NUM: Record<Nivel, 1 | 2 | 3> = { suave: 1, medio: 2, retador
 export function configCasa(ex: Partial<ExtrasMovimiento>): ConfigCasa {
   const nivel = ex.nivel && NIVELES.includes(ex.nivel) ? ex.nivel : "suave";
   const r = Number(ex.rondas);
+  const n = NIVEL_NUM[nivel];
+  const min = ex.nivelMin && NIVELES.includes(ex.nivelMin) ? Math.min(n, NIVEL_NUM[ex.nivelMin]) : 1;
+  const max = ex.nivelMax && NIVELES.includes(ex.nivelMax) ? Math.max(n, NIVEL_NUM[ex.nivelMax]) : ex.subirEnCasa === true ? 3 : n;
   return {
-    nivel: NIVEL_NUM[nivel],
+    nivel: n,
+    nivelMin: min as 1 | 2 | 3,
+    nivelMax: max as 1 | 2 | 3,
     rondas: Number.isFinite(r) ? Math.min(RONDAS.casa.max, Math.max(RONDAS.casa.min, Math.round(r))) : RONDAS.casa.porDefecto,
     trampas: ex.trampas !== false,
     correccionDeLado: ex.correccionDeLado !== false,
     ritmo: ex.ritmo && RITMOS.includes(ex.ritmo) ? ex.ritmo : "normal",
     secuencias: ex.secuencias === true,
-    subirEnCasa: ex.subirEnCasa === true,
+    subirEnCasa: max > n,
     pasos: rango(ex.pasos, PASOS),
     patrones: rango(ex.patrones, PATRONES),
   };
@@ -100,7 +112,10 @@ export interface DefMovimiento {
 }
 
 const CAMPO_RITMO: Campo = { clave: "ritmo", tipo: "opcion", etiqueta: "Ritmo sugerido", opciones: RITMOS.map((r) => ({ valor: r, etiqueta: RITMO_ETIQUETA[r] })), ayuda: "La familia lo puede cambiar antes de empezar." };
-const nombreNivel = (c: ConfigCasa) => nivelLabel[(Object.keys(NIVEL_NUM) as Nivel[]).find((k) => NIVEL_NUM[k] === c.nivel) ?? "suave"];
+const nivelDeNum = (n: number): Nivel => (Object.keys(NIVEL_NUM) as Nivel[]).find((k) => NIVEL_NUM[k] === n) ?? "suave";
+const nombreNivel = (c: ConfigCasa) => nivelLabel[nivelDeNum(c.nivel)];
+// «(se ajusta de suave a retador)» si la dificultad puede cambiar en casa.
+const rangoTexto = (c: ConfigCasa) => (c.nivelMin === c.nivelMax ? "" : ` (se ajusta de ${nivelLabel[nivelDeNum(c.nivelMin)].toLowerCase()} a ${nivelLabel[nivelDeNum(c.nivelMax)].toLowerCase()})`);
 function validarComun(ex: Partial<ExtrasMovimiento>): string[] {
   return ex.nivel && !NIVELES.includes(ex.nivel) ? ["Elegí un nivel válido."] : [];
 }
@@ -124,14 +139,15 @@ export const SIMON_DEF: DefMovimiento = {
     { clave: "correccionDeLado", tipo: "booleano", etiqueta: "Una oportunidad de corregir el lado", ayuda: "Solo en el nivel suave." },
     CAMPO_RITMO,
     { clave: "secuencias", tipo: "booleano", etiqueta: "A veces, dos movimientos seguidos («Seguí la secuencia»)", ayuda: "Trabaja memoria. Desde la tercera ronda, nunca dos seguidas." },
-    { clave: "subirEnCasa", tipo: "booleano", etiqueta: "Sumar movimientos nuevos si le salen bien", ayuda: "Tras 5 aciertos seguidos pasa al nivel siguiente, sin decirle «nivel» a la familia." },
+    { clave: "nivelMax", tipo: "opcion", etiqueta: "Si le sale bien, puede subir hasta", opciones: NIVELES.map((v) => ({ valor: v, etiqueta: nivelLabel[v] })), ayuda: "Tras 5 aciertos seguidos suma movimientos nuevos, sin decirle «nivel» a la familia." },
+    { clave: "nivelMin", tipo: "opcion", etiqueta: "Si le cuesta, puede bajar hasta", opciones: NIVELES.map((v) => ({ valor: v, etiqueta: nivelLabel[v] })), ayuda: "Tras 2 fallos seguidos vuelve a movimientos más simples, sin decirlo." },
   ],
   validar(ex) {
     return [...validarRango(ex.rondas ?? RONDAS.casa.porDefecto, RONDAS.casa, "Las rondas"), ...validarComun(ex)];
   },
   resumen(ex) {
     const c = configCasa(ex);
-    return `${nombreNivel(c)} · ${c.rondas} rondas${c.trampas ? " · con trampas" : ""}${c.secuencias ? " · con secuencias" : ""}${c.subirEnCasa ? " · suma movimientos nuevos" : ""} · con cámara (o sin cámara)`;
+    return `${nombreNivel(c)}${rangoTexto(c)} · ${c.rondas} rondas${c.trampas ? " · con trampas" : ""}${c.secuencias ? " · con secuencias" : ""} · con cámara (o sin cámara)`;
   },
 };
 
