@@ -61,7 +61,8 @@ public class AudioJuegoPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegat
         CAPPluginMethod(name: "cargar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "tocar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "volumen", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "parar", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "parar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pantalla", returnType: CAPPluginReturnPromise)
     ]
     private var activo = false
     private var observador: NSObjectProtocol?
@@ -70,6 +71,42 @@ public class AudioJuegoPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegat
     private var voz: AVAudioPlayer?
     private var fichaVoz = 0
     private var musica: AVAudioPlayer?
+    private var tvAntes = false
+    private var observadoresPantalla: [NSObjectProtocol] = []
+
+    // «Ver en la TV»: la app no puede prender «Duplicar pantalla» (solo la
+    // persona, desde el Centro de control), pero sí darse cuenta de que la
+    // pantalla ya está en la TV para confirmarlo en el juego (evento
+    // «pantalla» con {tv}).
+    override public func load() {
+        let centro = NotificationCenter.default
+        let nombres: [Notification.Name] = [UIScreen.didConnectNotification, UIScreen.didDisconnectNotification, UIScreen.capturedDidChangeNotification, AVAudioSession.routeChangeNotification]
+        observadoresPantalla = nombres.map { nombre in
+            centro.addObserver(forName: nombre, object: nil, queue: .main) { [weak self] _ in self?.avisarPantalla() }
+        }
+        tvAntes = enTV()
+    }
+
+    private func enTV() -> Bool {
+        // Duplicar pantalla: aparece una segunda pantalla, o la principal queda
+        // «capturada» con la salida de audio en AirPlay.
+        if UIScreen.screens.count > 1 { return true }
+        let airplay = AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .airPlay }
+        return UIScreen.main.isCaptured && airplay
+    }
+
+    private func avisarPantalla() {
+        let tv = enTV()
+        guard tv != tvAntes else { return }
+        tvAntes = tv
+        notifyListeners("pantalla", data: ["tv": tv])
+    }
+
+    @objc func pantalla(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            call.resolve(["tv": self.enTV()])
+        }
+    }
 
     @objc func activar(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
@@ -148,6 +185,9 @@ public class AudioJuegoPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelegat
             }
             var r = self.estado()
             r["duracion"] = p.duration
+            // Para diagnosticar por dónde sale cada sonido (consola de Xcode o
+            // devicectl --console).
+            print("[AudioJuego] \(canal) \(String(format: "%.1f", p.duration))s → \(r["categoria"] ?? "") \(r["salidas"] ?? []) tv=\(self.enTV())")
             call.resolve(r)
         }
     }

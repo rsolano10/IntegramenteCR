@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { crearAzar, nuevaSemilla } from "../../../lib/actividades/azar";
 import { RegistroJuegoContexto } from "../../../lib/actividades/registroJuego";
 import { desactivarAudioJuego, fallosVoz, salidaVoz, ultimaSalida } from "../../../lib/movimiento/audioNativo";
+import { VerEnTV } from "./VerEnTV";
 import { ClaraAudio, CLAVES_CARRETAS, CLAVES_LLUVIA, clavesDeNivel, desbloquearAudio } from "../../../lib/movimiento/claraAudio";
 import { modeloInicial, tipoDispositivo } from "../../../lib/movimiento/pose/mediapipe";
 import type { PoseFrame } from "../../../lib/movimiento/pose/tipos";
@@ -437,6 +438,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
         >
           Jugar con alguien de la familia como Simón
         </button>}
+        <VerEnTV large={large} />
         {leerAviso() === "sin" && (
           <button
             type="button"

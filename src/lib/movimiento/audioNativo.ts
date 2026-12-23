@@ -21,7 +21,9 @@ interface AudioJuegoPlugin {
   tocar(o: { id: string; canal: Canal; volumen?: number; ficha?: number }): Promise<EstadoAudio & { duracion: number }>;
   volumen(o: { canal: Canal; volumen: number }): Promise<void>;
   parar(o: { canal: Canal }): Promise<void>;
+  pantalla(): Promise<{ tv: boolean }>;
   addListener(evento: "fin", f: (d: { ficha: number }) => void): Promise<PluginListenerHandle>;
+  addListener(evento: "pantalla", f: (d: { tv: boolean }) => void): Promise<PluginListenerHandle>;
 }
 const AudioJuego = registerPlugin<AudioJuegoPlugin>("AudioJuego");
 
@@ -103,4 +105,25 @@ export function alFinDeVozNativa(f: ((ficha: number) => void) | null) {
   if (oyente || !audioNativo) return;
   oyente = true;
   void AudioJuego.addListener("fin", (d) => alTerminarVoz?.(d.ficha));
+}
+
+// «Ver en la TV»: si la pantalla del iPhone ya está duplicada en una TV, y
+// aviso cuando cambia. Fuera de la app del iPhone no se puede saber: no avisa.
+export function seguirPantallaTV(alCambiar: (tv: boolean) => void): () => void {
+  if (!audioNativo) return () => {};
+  let vivo = true;
+  let handle: PluginListenerHandle | null = null;
+  AudioJuego.pantalla()
+    .then((r) => vivo && alCambiar(r.tv))
+    .catch(() => {});
+  AudioJuego.addListener("pantalla", (d) => vivo && alCambiar(d.tv))
+    .then((h) => {
+      if (vivo) handle = h;
+      else void h.remove();
+    })
+    .catch(() => {});
+  return () => {
+    vivo = false;
+    void handle?.remove();
+  };
 }
