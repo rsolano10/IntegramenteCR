@@ -5,6 +5,7 @@ import type { SimonRoundInfo, Variante } from "./simon/juego";
 import { MOVIMIENTOS, type SimonMove } from "./simon/movimientos";
 import type { Ritmo } from "./simon/reglas";
 import { record } from "./simon/puntos";
+import { adherencia, type TareaMovimiento } from "./adherencia";
 
 // Sesiones de movimiento del consultorio (sesiones_movimiento) y calibraciones
 // (movimiento_baselines). Solo roles clínicos con permiso: las reglas de
@@ -200,4 +201,31 @@ export async function reintentarPendientes(): Promise<number> {
   }
   escribirCola(quedan);
   return cola.length - quedan.length;
+}
+
+// Cuánto se juegan en casa (registro de la familia), para la pestaña Movimiento.
+interface FilaAdherencia {
+  estado: TareaMovimiento["estado"];
+  registrado_en: string | null;
+  plans: { publish_at: string | null } | { publish_at: string | null }[] | null;
+  media_resources: { extras: { modo?: string } | null } | { extras: { modo?: string } | null }[] | null;
+}
+const unoDe = <T,>(x: T | T[] | null): T | null => (Array.isArray(x) ? (x[0] ?? null) : x);
+
+export function useAdherenciaMovimiento(patientId: string | undefined) {
+  return useQuery({
+    queryKey: ["adherencia-movimiento", patientId],
+    enabled: !!patientId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("plan_tasks")
+        .select("estado, registrado_en, plans!inner(patient_id, publish_at), media_resources!inner(extras)")
+        .eq("plans.patient_id", patientId as string);
+      if (error) throw error;
+      const tareas = ((data ?? []) as unknown as FilaAdherencia[])
+        .filter((f) => unoDe(f.media_resources)?.extras?.modo === "movimiento")
+        .map((f) => ({ estado: f.estado, registradoEn: f.registrado_en, publishAt: unoDe(f.plans)?.publish_at ?? null }));
+      return adherencia(tareas);
+    },
+  });
 }

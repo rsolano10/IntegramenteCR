@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { enlaceGrabacion, GRUPOS_EVITAR, gruposDe, reintentarPendientes, sesionesPendientes, useBaselineMovimiento, usePuedeDirigirMovimiento, useSesionesMovimiento, type SesionMovimiento } from "../../../lib/movimiento/sesiones";
+import { enlaceGrabacion, GRUPOS_EVITAR, gruposDe, reintentarPendientes, sesionesPendientes, useAdherenciaMovimiento, useBaselineMovimiento, usePuedeDirigirMovimiento, useSesionesMovimiento, type SesionMovimiento } from "../../../lib/movimiento/sesiones";
+import type { Adherencia } from "../../../lib/movimiento/adherencia";
 import { SesionConsultorio } from "../../actividades/movimiento/SesionConsultorio";
 import { ResumenSimon } from "../../actividades/movimiento/ResumenSimon";
 
@@ -15,6 +16,7 @@ export function MovimientoTab({ patientId, patientNombre, tareaId }: { patientId
   const { data: puede, isLoading } = usePuedeDirigirMovimiento(patientId);
   const { data: sesiones, refetch } = useSesionesMovimiento(patientId);
   const { data: baseline } = useBaselineMovimiento(patientId);
+  const { data: enCasa } = useAdherenciaMovimiento(patientId);
   const [abierta, setAbierta] = useState(false);
   const [vista, setVista] = useState<string | null>(null);
   const [pendientes, setPendientes] = useState(() => sesionesPendientes().filter((s) => s.patient_id === patientId).length);
@@ -32,7 +34,13 @@ export function MovimientoTab({ patientId, patientNombre, tareaId }: { patientId
   }, [patientId, refetch]);
 
   if (isLoading) return <p className="m-0 text-[15px] text-tinta-tenue">Cargando…</p>;
-  if (!puede) return <p className="m-0 text-[15px] text-tinta-suave">Las sesiones de movimiento con cámara las dirige la clínica o la persona de gerontogimnasia con una tarea para este paciente.</p>;
+  if (!puede)
+    return (
+      <div className="grid gap-5">
+        {enCasa && <EnCasa a={enCasa} />}
+        <p className="m-0 text-[15px] text-tinta-suave">Las sesiones de movimiento con cámara las dirige la clínica o la persona de gerontogimnasia con una tarea para este paciente.</p>
+      </div>
+    );
 
   const k = baseline?.valores.kneeLift;
   return (
@@ -63,8 +71,11 @@ export function MovimientoTab({ patientId, patientNombre, tareaId }: { patientId
         </button>
       </section>
 
+      {enCasa && <EnCasa a={enCasa} />}
+
       <section className="grid gap-2">
-        <h3 className="m-0 text-[13px] font-semibold uppercase tracking-[0.14em] text-tinta-tenue">Sesiones</h3>
+        <h3 className="m-0 text-[13px] font-semibold uppercase tracking-[0.14em] text-tinta-tenue">Sesiones en el consultorio</h3>
+        {!!sesiones && sesiones.length >= 2 && <Evolucion sesiones={sesiones} />}
         {!sesiones?.length ? (
           <p className="m-0 text-[15px] text-tinta-suave">Todavía no hay sesiones guardadas.</p>
         ) : (
@@ -115,6 +126,47 @@ export function MovimientoTab({ patientId, patientNombre, tareaId }: { patientId
         />
       )}
     </div>
+  );
+}
+
+// Cuánto se juega en casa (lo que registra la familia, nunca la cámara) y un
+// aviso si dejó de jugar.
+function EnCasa({ a }: { a: Adherencia }) {
+  const partes = [a.hechas && `${a.hechas} ${a.hechas === 1 ? "hecho" : "hechos"}`, a.enParte && `${a.enParte} en parte`, a.hoyNo && `${a.hoyNo} «hoy no»`, a.sinRegistro && `${a.sinRegistro} sin registrar`].filter(Boolean);
+  return (
+    <section className="grid gap-2">
+      <h3 className="m-0 text-[13px] font-semibold uppercase tracking-[0.14em] text-tinta-tenue">En casa, últimas 4 semanas</h3>
+      <div className="grid gap-2 rounded-[18px] border border-borde bg-white px-4 py-3">
+        {a.asignadas === 0 ? (
+          <p className="m-0 text-[15px] text-tinta-suave">No tuvo juegos de movimiento asignados en las últimas 4 semanas.</p>
+        ) : (
+          <p className="m-0 text-[15px] text-tinta">
+            {a.asignadas === 1 ? "1 juego asignado" : `${a.asignadas} juegos asignados`}
+            {partes.length ? `: ${partes.join(", ")}.` : "."}
+          </p>
+        )}
+        <p className="m-0 text-[14px] text-tinta-suave">{a.ultimaVez ? `Última vez que jugó: ${new Date(a.ultimaVez).toLocaleDateString("es-CR", { weekday: "long", day: "numeric", month: "long" })}.` : "Todavía no registra ningún juego de movimiento hecho."} Sale del registro de la familia; la cámara no guarda nada en casa.</p>
+        {a.alertaDias !== null && (
+          <p className="m-0 rounded-xl bg-mostaza-vital/60 px-3 py-2 text-[15px] font-semibold text-tinta" role="status">
+            {a.ultimaVez ? `Hace ${a.alertaDias} días que no juega en casa.` : "Tiene juegos asignados y todavía no jugó."} Puede ser buen momento para escribirle o agendar una sesión en el consultorio.
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// Cómo le fue en las últimas sesiones del consultorio, de la más vieja a la más nueva.
+function Evolucion({ sesiones }: { sesiones: SesionMovimiento[] }) {
+  const ultimas = [...sesiones].sort((a, b) => a.inicio.localeCompare(b.inicio)).slice(-5);
+  return (
+    <p className="m-0 text-[14px] text-tinta-suave">
+      Rondas bien en las últimas {ultimas.length}:{" "}
+      <span className="font-semibold text-tinta tabular-nums">
+        {ultimas.map((s) => `${s.rondas.filter((r) => ["ok", "fixed", "avoided"].includes(r.outcome)).length} de ${s.rondas.length}`).join(" → ")}
+      </span>
+      .
+    </p>
   );
 }
 
