@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { useEsAdmin } from "../../lib/useEsAdmin";
@@ -44,11 +45,18 @@ export function SolicitudesDatos() {
     },
   });
   const [aviso, setAviso] = useState<string | null>(null);
+  // Desde el Panel («Responder»): llega con #solicitudes-datos.
+  const { hash } = useLocation();
+  const hay = !!data?.length;
+  useEffect(() => {
+    if (hash === "#solicitudes-datos" && hay) document.getElementById("solicitudes-datos")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [hash, hay]);
   if (!esAdmin || !data || data.length === 0) return null;
   const pendientes = data.filter((s) => s.estado === "pendiente" && !s.automatica);
 
   return (
     <Caja
+      id="solicitudes-datos"
       nivel={2}
       eyebrow="Ley 8968"
       titulo="Solicitudes sobre datos personales"

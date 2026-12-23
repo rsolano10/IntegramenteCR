@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { enVista, siguientePaso } from "./siguientePaso.ts";
+import { enVista, esperaDesde, pasosDe, siguientePaso } from "./siguientePaso.ts";
 import type { FilaCuenta } from "./cuentas.ts";
 
 const AHORA = new Date("2026-11-11T12:00:00Z").getTime();
@@ -51,4 +51,22 @@ test("una semana que termina pronto sin la siguiente pide asignarla", () => {
   const paso = siguientePaso(p({ needs_assignment: true, termina_pronto: true }), f({}), AHORA);
   assert.equal(paso?.tipo, "asignar");
   assert.equal(paso?.porque, "La semana termina pronto y falta la siguiente");
+});
+
+test("todos los pasos: uno no esconde al otro, y cada uno sabe desde cuándo espera", () => {
+  const pasos = pasosDe(p({ needs_review: true, semana_fin: "2026-11-08" }), f({ estado: "demo_finalizada", demo_fin: "2026-11-08T12:00:00Z" }), AHORA);
+  assert.deepEqual(pasos.map((x) => x.tipo), ["pagar", "revisar"]);
+  assert.equal(pasos[0].desde, "2026-11-08T12:00:00Z");
+  assert.equal(pasos[1].desde, "2026-11-08");
+  // Sin semana ya pide armarla: no se repite como asignar.
+  assert.deepEqual(pasosDe(p({ sin_semana: true, needs_assignment: true }), f({}), AHORA).map((x) => x.tipo), ["sin_semana"]);
+  // Esperando la aprobación, solo eso.
+  assert.deepEqual(pasosDe(p({ needs_review: true }), f({ estado: "pendiente_aprobacion" }), AHORA).map((x) => x.tipo), ["aprobar"]);
+});
+
+test("el que más espera va primero; sin fecha, al final", () => {
+  const a = { tipo: "revisar", label: "", porque: "", tono: "aviso", desde: "2026-11-01" } as const;
+  const b = { ...a, desde: "2026-11-05T10:00:00Z" };
+  const c = { ...a, desde: null };
+  assert.deepEqual([c, b, a].sort((x, y) => esperaDesde(x) - esperaDesde(y)), [a, b, c]);
 });

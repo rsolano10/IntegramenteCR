@@ -4,14 +4,30 @@ import { usePatients } from "../../lib/patients";
 import { useCuentaPorPaciente } from "../../lib/usePanelCuentas";
 import { siguientePaso } from "../../lib/siguientePaso";
 import { useTareasEquipo } from "../../lib/tareasEquipo";
+import { tareasParaCoordinar, usePanelSenales, useSolicitudesPendientes } from "../../lib/panelClinica";
+import { usePendientesAsistente } from "../../lib/asistenteRevision";
 import { useEsAdmin } from "../../lib/useEsAdmin";
 
 // Cuántas familias necesitan algo (el mismo «siguiente paso» del Panel y
 // Usuarios): se muestra junto a esos dos ítems del menú.
-function usePendientes(): number {
+// El mismo número que el Panel: familias con algo pendiente, pedidos de
+// ayuda, solicitudes de datos, lo del equipo y el asistente.
+function usePendientes(esAdmin: boolean): number {
   const { data: patients } = usePatients();
   const { porPaciente } = useCuentaPorPaciente();
-  return useMemo(() => (patients ?? []).filter((p) => siguientePaso(p, porPaciente.get(p.id)) !== null).length, [patients, porPaciente]);
+  const { data: senales } = usePanelSenales();
+  const { data: solicitudes } = useSolicitudesPendientes(esAdmin);
+  const { data: tareas } = useTareasEquipo();
+  const { data: asistente } = usePendientesAsistente();
+  return useMemo(
+    () =>
+      (patients ?? []).filter((p) => siguientePaso(p, porPaciente.get(p.id)) !== null).length +
+      (senales ?? []).filter((s) => s.pedidos_sin_ver > 0).length +
+      (solicitudes?.length ?? 0) +
+      tareasParaCoordinar(tareas ?? []).length +
+      (asistente?.length ?? 0),
+    [patients, porPaciente, senales, solicitudes, tareas, asistente],
+  );
 }
 
 function Contador({ n, activo }: { n: number; activo: boolean }) {
@@ -121,8 +137,8 @@ const items: NavItem[] = [
 
 export function ProfesionalNav() {
   const { pathname } = useLocation();
-  const pendientes = usePendientes();
   const esAdmin = useEsAdmin();
+  const pendientes = usePendientes(esAdmin);
   const { data: tareas } = useTareasEquipo();
   const tareasAbiertas = (tareas ?? []).filter((t) => t.estado === "pendiente" || t.estado === "en_curso").length;
   const cuenta = (item: NavItem) => (item.conPendientes ? pendientes : item.conTareas ? tareasAbiertas : 0);

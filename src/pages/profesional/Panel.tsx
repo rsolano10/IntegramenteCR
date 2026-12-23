@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "../../lib/supabase";
+import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "../../lib/useSession";
 import { useEsAdmin } from "../../lib/useEsAdmin";
 import { semaforoData } from "../../lib/rules";
 import { patientPath, usePatients, type PatientRow } from "../../lib/patients";
 import { useCuentaPorPaciente } from "../../lib/usePanelCuentas";
-import { ORDEN_PASOS, siguientePaso, type Paso, type TipoPaso, type Vista } from "../../lib/siguientePaso";
+import { esperaDesde, pasosDe, type Paso, type TipoPaso, type Vista } from "../../lib/siguientePaso";
 import type { FilaCuenta } from "../../lib/cuentas";
 import type { ManagedAccount } from "../../lib/adminAccounts";
 import { motivoLabel, usePendientesAsistente, type PendienteRevision } from "../../lib/asistenteRevision";
 import type { Semaforo } from "../../lib/mockData";
+import { senalesDeLaSemana, tareasParaCoordinar, useMetricasPrograma, usePanelSenales, useSolicitudesPendientes, type MetricasPrograma, type SenalFamilia, type SolicitudPendiente } from "../../lib/panelClinica";
+import { TIPO_TAREA, useTareasEquipo, type TareaEquipo } from "../../lib/tareasEquipo";
 import { AlertasRiesgoBanner } from "../../components/profesional/AlertasRiesgoBanner";
 import { EjesRojosSinRevisar } from "../../components/revision/EjesRojosSinRevisar";
 import { AccountDetailModal } from "../../components/profesional/AccountDetailModal";
@@ -25,11 +26,22 @@ import { Caja, CajaAviso, CajaCuerpo, Pagina } from "../../components/profesiona
 // orden de urgencia, con la acción de cada familia a un toque. El
 // administrador ve además las métricas generales del programa.
 
-type GrupoId = TipoPaso | "asistente";
+type GrupoId = TipoPaso | "asistente" | "ayuda" | "datos" | "equipo";
 
 type Item =
-  | { kind: "familia"; id: string; p: PatientRow; f: FilaCuenta | undefined; paso: Paso }
-  | { kind: "asistente"; id: string; r: PendienteRevision; urgente: boolean };
+  | { kind: "familia"; id: string; p: PatientRow; f: FilaCuenta | undefined; paso: Paso; otros: Paso[] }
+  | { kind: "asistente"; id: string; r: PendienteRevision; urgente: boolean }
+  | { kind: "ayuda"; id: string; s: SenalFamilia }
+  | { kind: "datos"; id: string; sol: SolicitudPendiente; vencida: boolean }
+  | { kind: "equipo"; id: string; t: TareaEquipo; motivo: "vencida" | "respuesta" };
+
+const nombreDe = (it: Item) =>
+  it.kind === "familia" ? it.p.nombre : it.kind === "asistente" ? it.r.patient_nombre : it.kind === "ayuda" ? it.s.nombre : it.kind === "datos" ? (it.sol.nombre ?? "Una solicitud") : (it.t.paciente ?? it.t.titulo);
+
+// Orden de la cola: lo de la familia por urgencia, con los pedidos de ayuda
+// después de aprobar y las solicitudes de datos (con plazo legal) después de
+// cobrar. Si el asistente marcó algo urgente, eso va primero.
+const ORDEN_COLA: GrupoId[] = ["aprobar", "ayuda", "duplicado", "sin_semana", "pagar", "datos", "evaluar", "revisar", "asignar", "equipo", "asistente", "contactar"];
 
 const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vista?: Vista; icono: ReactNode; tinta: string }> = {
   aprobar: {
@@ -125,6 +137,43 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
       </>
     ),
   },
+  ayuda: {
+    titulo: "Pedidos de ayuda",
+    corto: "Ayuda",
+    desc: "Tocaron «Necesito ayuda» durante una actividad y nadie lo marcó como visto.",
+    tinta: "bg-alerta text-alerta-texto border border-alerta-borde",
+    icono: (
+      <>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8v.2" />
+      </>
+    ),
+  },
+  datos: {
+    titulo: "Solicitudes sobre datos personales",
+    corto: "Datos (Ley 8968)",
+    desc: "Pedidos manuales que necesitan respuesta en 5 días hábiles.",
+    tinta: "bg-aviso text-aviso-texto",
+    icono: (
+      <>
+        <path d="M12 3.5 5 6.5v5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9v-5z" />
+        <path d="M9.5 12l1.8 1.8 3.4-3.6" />
+      </>
+    ),
+  },
+  equipo: {
+    titulo: "Del equipo",
+    corto: "Equipo",
+    desc: "Revisiones que ya vencieron y respuestas con cambios o comentarios para leer.",
+    tinta: "bg-[#e6eeef] text-verde-profundo",
+    icono: (
+      <>
+        <circle cx="9" cy="9" r="3" />
+        <circle cx="16.5" cy="10" r="2.4" />
+        <path d="M3.5 19c.6-3 2.8-4.7 5.5-4.7s4.9 1.7 5.5 4.7M14.5 14.6c2.6-.3 4.6 1.2 5.2 3.9" />
+      </>
+    ),
+  },
   contactar: {
     titulo: "Familias inactivas",
     corto: "Inactivas",
@@ -192,7 +241,12 @@ export function Panel() {
   const [openAccount, setOpenAccount] = useState<ManagedAccount | null>(null);
 
   const { data: patients, isLoading: cargandoPacientes } = usePatients();
-  const { data: pendientesAsistente } = usePendientesAsistente();
+  // Lo que no carga no frena la cola: se avisa y se muestra el resto.
+  const asistenteQ = usePendientesAsistente();
+  const senalesQ = usePanelSenales();
+  const solicitudesQ = useSolicitudesPendientes(esAdmin);
+  const tareasQ = useTareasEquipo();
+  const pendientesAsistente = asistenteQ.data;
   const { porPaciente: cuentas } = useCuentaPorPaciente();
 
   function handleChanged(text: string, error?: boolean) {
@@ -200,41 +254,52 @@ export function Panel() {
     queryClient.invalidateQueries({ queryKey: ["managed-accounts"] });
     queryClient.invalidateQueries({ queryKey: ["patients"] });
     queryClient.invalidateQueries({ queryKey: ["panel-cuentas"] });
+    queryClient.invalidateQueries({ queryKey: ["panel-senales"] });
   }
   const fam = useFamiliaAcciones({ patients, cuentas, onChanged: handleChanged, onOpenAccount: setOpenAccount });
 
-  // La cola: cada familia con su siguiente paso y las conversaciones del
-  // asistente, agrupadas. Si alguna conversación es urgente, va primero.
+  // La cola: cada familia con su siguiente paso (y los demás al lado), las
+  // conversaciones del asistente, los pedidos de ayuda, las solicitudes de
+  // datos y lo del equipo, agrupados. En cada grupo, el que más espera primero.
   const { grupos, alDia, total } = useMemo(() => {
     const porGrupo = new Map<GrupoId, Item[]>();
+    const sumar = (g: GrupoId, it: Item) => porGrupo.set(g, [...(porGrupo.get(g) ?? []), it]);
     let alDia = 0;
     for (const p of patients ?? []) {
       const f = cuentas.get(p.id);
-      const paso = siguientePaso(p, f);
+      const [paso, ...otros] = pasosDe(p, f);
       if (!paso) {
         alDia++;
         continue;
       }
-      const lista = porGrupo.get(paso.tipo) ?? [];
-      lista.push({ kind: "familia", id: p.id, p, f, paso });
-      porGrupo.set(paso.tipo, lista);
+      sumar(paso.tipo, { kind: "familia", id: p.id, p, f, paso, otros });
     }
-    // Los que más esperan, primero.
-    for (const lista of porGrupo.values()) lista.sort((a, b) => (a.kind === "familia" && b.kind === "familia" ? +new Date(a.p.created_at) - +new Date(b.p.created_at) : 0));
+    for (const lista of porGrupo.values()) lista.sort((a, b) => (a.kind === "familia" && b.kind === "familia" ? esperaDesde(a.paso) - esperaDesde(b.paso) : 0));
+
+    for (const s of senalesQ.data ?? []) if (s.pedidos_sin_ver > 0) sumar("ayuda", { kind: "ayuda", id: `ayuda-${s.patient_id}`, s });
+    porGrupo.get("ayuda")?.sort((a, b) => (a.kind === "ayuda" && b.kind === "ayuda" ? +new Date(a.s.ultimo_pedido ?? 0) - +new Date(b.s.ultimo_pedido ?? 0) : 0));
+
+    const hoy = new Date().toISOString().slice(0, 10);
+    for (const sol of solicitudesQ.data ?? []) sumar("datos", { kind: "datos", id: `datos-${sol.id}`, sol, vencida: sol.vence_el < hoy });
+
+    for (const { t, motivo } of tareasParaCoordinar(tareasQ.data ?? [])) sumar("equipo", { kind: "equipo", id: `equipo-${t.id}`, t, motivo });
+    porGrupo.get("equipo")?.sort((a, b) => (a.kind === "equipo" && b.kind === "equipo" ? Number(b.motivo === "vencida") - Number(a.motivo === "vencida") || (a.t.vence ?? "").localeCompare(b.t.vence ?? "") : 0));
 
     const conv = (pendientesAsistente ?? []).map<Item>((r) => ({ kind: "asistente", id: r.patient_id, r, urgente: r.motivos.includes("emergencia") || r.motivos.includes("riesgo") }));
     conv.sort((a, b) => (a.kind === "asistente" && b.kind === "asistente" ? Number(b.urgente) - Number(a.urgente) || +new Date(b.r.ultimo_at) - +new Date(a.r.ultimo_at) : 0));
     if (conv.length) porGrupo.set("asistente", conv);
 
     const hayUrgente = conv.some((c) => c.kind === "asistente" && c.urgente);
-    const orden: GrupoId[] = hayUrgente ? ["asistente", ...ORDEN_PASOS] : [...ORDEN_PASOS.slice(0, ORDEN_PASOS.indexOf("contactar")), "asistente", "contactar"];
+    const orden: GrupoId[] = hayUrgente ? ["asistente", ...ORDEN_COLA.filter((g) => g !== "asistente")] : ORDEN_COLA;
     const grupos = orden.filter((id) => porGrupo.has(id)).map((id) => ({ id, items: porGrupo.get(id)! }));
     return { grupos, alDia, total: grupos.reduce((n, g) => n + g.items.length, 0) };
-  }, [patients, cuentas, pendientesAsistente]);
+  }, [patients, cuentas, pendientesAsistente, senalesQ.data, solicitudesQ.data, tareasQ.data]);
 
   const filtroActivo = filtro && grupos.some((g) => g.id === filtro) ? filtro : null;
   const visibles = filtroActivo ? grupos.filter((g) => g.id === filtroActivo) : grupos;
-  const cargando = cargandoPacientes || !pendientesAsistente;
+  const cargando = cargandoPacientes || asistenteQ.isLoading;
+  const fallo = [asistenteQ.isError && "las conversaciones del asistente", senalesQ.isError && "los pedidos de ayuda y las señales de la semana", tareasQ.isError && "las tareas del equipo", solicitudesQ.isError && "las solicitudes de datos"].filter(Boolean) as string[];
+  const conFiltros = grupos.length > 1;
   const primero = grupos[0];
 
   return (
@@ -261,7 +326,7 @@ export function Panel() {
           cargando ? null : total > 0 ? (
             <>
               Empezá por {GRUPOS[primero.id].titulo.toLowerCase()}:{" "}
-              <strong className="text-tinta">{primero.items[0].kind === "familia" ? primero.items[0].p.nombre : primero.items[0].r.patient_nombre}</strong>
+              <strong className="text-tinta">{nombreDe(primero.items[0])}</strong>
               {primero.items.length > 1 ? ` y ${primero.items.length - 1} más.` : "."}
             </>
           ) : (
@@ -270,6 +335,7 @@ export function Panel() {
         }
         acciones={
           <>
+            <BuscarFamilia patients={patients ?? []} />
             {esAdmin && (
               <button
                 type="button"
@@ -284,14 +350,15 @@ export function Panel() {
         }
       >
         {statusMsg && <CajaAviso texto={statusMsg.text} error={statusMsg.error} onCerrar={() => setStatusMsg(null)} />}
+        {fallo.length > 0 && <CajaAviso error texto={`No se pudieron cargar ${fallo.join(", ")}. Lo demás está al día; probá recargar en un rato.`} />}
         {cargando ? (
           <Esqueleto />
         ) : total === 0 ? (
           <TodoAlDia alDia={alDia} />
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-[264px_minmax(0,1fr)]">
-            {/* Filtros: columna en escritorio, fila deslizable en celular */}
-            <nav aria-label="Filtrar pendientes" className="min-w-0 bg-[#faf7ee] border-b lg:border-b-0 lg:border-r border-borde-suave">
+          <div className={`grid grid-cols-1 ${conFiltros ? "lg:grid-cols-[264px_minmax(0,1fr)]" : ""}`}>
+            {/* Filtros: columna en escritorio, fila deslizable en celular. Con un solo grupo no hacen falta. */}
+            {conFiltros && <nav aria-label="Filtrar pendientes" className="min-w-0 bg-[#faf7ee] border-b lg:border-b-0 lg:border-r border-borde-suave">
               <div className="lg:sticky lg:top-4 lg:p-4">
                 <p className="hidden lg:block m-0 mb-2 px-2 text-[14px] font-extrabold tracking-[0.14em] uppercase text-tinta-tenue">Ver</p>
                 <div className="flex lg:grid gap-2 lg:gap-1 overflow-x-auto px-4 py-3 lg:p-0 [scrollbar-width:none]">
@@ -320,7 +387,7 @@ export function Panel() {
                   </Link>
                 )}
               </div>
-            </nav>
+            </nav>}
 
             {/* La cola */}
             <div className="min-w-0">
@@ -353,13 +420,47 @@ export function Panel() {
                             <FilaFamilia
                               it={it}
                               primero={enTodo && gi === 0 && i === 0}
+                              prueba={fam.prueba.has(it.p.id)}
                               ocupado={fam.ocupado === it.p.id}
                               onAbrir={() => fam.abrir(it.p.id)}
-                              onAccion={() => fam.accion(it.paso, it.p, it.f)}
+                              onAccion={(paso) => fam.accion(paso, it.p, it.f)}
                               menu={fam.menuDe(it.p, it.f)}
                             />
-                          ) : (
+                          ) : it.kind === "asistente" ? (
                             <FilaAsistente it={it} primero={enTodo && gi === 0 && i === 0} onAbrir={() => navigate(patientPath(it.r.patient_id, "asistente"))} />
+                          ) : it.kind === "ayuda" ? (
+                            <FilaSimple
+                              avatarId={it.s.patient_id}
+                              nombre={it.s.nombre}
+                              detalle={`${it.s.pedidos_sin_ver === 1 ? "Pidió ayuda" : `Pidió ayuda ${it.s.pedidos_sin_ver} veces`}${it.s.ultimo_pedido ? ` · ${haceCuanto(it.s.ultimo_pedido)}` : ""}`}
+                              boton="Ver el pedido"
+                              primero={enTodo && gi === 0 && i === 0}
+                              onAbrir={() => navigate(patientPath(it.s.patient_id))}
+                            />
+                          ) : it.kind === "datos" ? (
+                            <FilaSimple
+                              avatarId={it.sol.id}
+                              nombre={it.sol.nombre ?? "Solicitud sin nombre"}
+                              detalle={`${TIPO_SOLICITUD[it.sol.tipo]} · ${it.vencida ? "venció" : "vence"} el ${fechaCorta(it.sol.vence_el)}`}
+                              alerta={it.vencida}
+                              boton="Responder"
+                              primero={enTodo && gi === 0 && i === 0}
+                              onAbrir={() => navigate("/app/profesional/admin#solicitudes-datos")}
+                            />
+                          ) : (
+                            <FilaSimple
+                              avatarId={it.t.patient_id ?? it.t.id}
+                              nombre={it.t.paciente ?? it.t.titulo}
+                              detalle={
+                                it.motivo === "vencida"
+                                  ? `${TIPO_TAREA[it.t.tipo]} · ${it.t.asignada_nombre} · venció el ${fechaCorta(it.t.vence!.slice(0, 10))}`
+                                  : `${it.t.asignada_nombre} respondió ${it.t.resultado === "con_cambios" ? "con cambios sugeridos" : "con comentarios"} · ${TIPO_TAREA[it.t.tipo].toLowerCase()}`
+                              }
+                              alerta={it.motivo === "vencida"}
+                              boton={it.motivo === "vencida" ? "Ver la tarea" : "Leer la respuesta"}
+                              primero={enTodo && gi === 0 && i === 0}
+                              onAbrir={() => navigate("/app/profesional/tareas")}
+                            />
                           )}
                         </li>
                       ))}
@@ -384,7 +485,9 @@ export function Panel() {
         )}
       </Caja>
 
-      {esAdmin && <MetricasGenerales patients={patients ?? []} />}
+      {!cargando && <ComoVaLaSemana senales={senalesQ.data ?? []} />}
+
+      {esAdmin && <MetricasGenerales patients={patients ?? []} prueba={fam.prueba} />}
 
       {fam.elementos}
       {openAccount && (
@@ -405,9 +508,9 @@ export function Panel() {
 // El total de pendientes, en una píldora oscura con el número en mostaza.
 function Medallon({ total, alDia }: { total: number; alDia: number }) {
   return (
-    <span className="max-sm:hidden flex items-center gap-3">
+    <span className="flex items-center gap-3">
       {alDia > 0 && (
-        <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-white/80 border border-borde-suave text-[13px] font-semibold text-verde-profundo">
+        <span className="max-sm:hidden inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-white/80 border border-borde-suave text-[13px] font-semibold text-verde-profundo">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5 12.5l4.2 4.2L19 7" />
           </svg>
@@ -462,6 +565,7 @@ function EmpezaPorAca() {
 function FilaFamilia({
   it,
   primero,
+  prueba,
   ocupado,
   onAbrir,
   onAccion,
@@ -469,29 +573,172 @@ function FilaFamilia({
 }: {
   it: Extract<Item, { kind: "familia" }>;
   primero: boolean;
+  prueba: boolean;
   ocupado: boolean;
   onAbrir: () => void;
-  onAccion: () => void;
+  onAccion: (paso: Paso) => void;
   menu: ReturnType<ReturnType<typeof useFamiliaAcciones>["menuDe"]>;
 }) {
-  const { p, paso } = it;
+  const { p, paso, otros } = it;
   return (
     <div className={`flex flex-wrap sm:flex-nowrap items-center gap-x-3.5 gap-y-3 px-5 py-3.5 sm:px-6 ${primero ? "bg-[#fffaf0]" : "hover:bg-[#fcfbf6]"}`}>
-      <button type="button" onClick={onAbrir} className="flex flex-1 items-center gap-3.5 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer font-sans group">
-        <Avatar id={p.id} nombre={p.nombre} size={42} />
-        <span className="min-w-0">
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-serif text-[18px] leading-tight text-tinta group-hover:text-verde-profundo group-hover:underline decoration-1 underline-offset-4">{p.nombre}</span>
-            {primero && <EmpezaPorAca />}
+      <div className="flex flex-1 flex-col gap-2 min-w-0">
+        <button type="button" onClick={onAbrir} className="flex items-center gap-3.5 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer font-sans group">
+          <Avatar id={p.id} nombre={p.nombre} size={42} />
+          <span className="min-w-0">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-serif text-[18px] leading-tight text-tinta group-hover:text-verde-profundo group-hover:underline decoration-1 underline-offset-4">{p.nombre}</span>
+              {primero && <EmpezaPorAca />}
+              {prueba && <span className="inline-flex items-center h-[20px] px-2 rounded-full bg-campo border border-borde text-[12px] font-bold text-tinta-suave">Prueba</span>}
+            </span>
+            <span className="block mt-0.5 text-[13.5px] text-tinta-suave leading-snug">{paso.porque}</span>
           </span>
-          <span className="block mt-0.5 text-[13.5px] text-tinta-suave leading-snug">{paso.porque}</span>
-        </span>
-      </button>
+        </button>
+        {/* Lo demás que necesita: un pendiente no esconde a otro. */}
+        {otros.length > 0 && (
+          <span className="flex flex-wrap items-center gap-1.5 pl-[56px]">
+            <span className="text-[12.5px] font-semibold text-tinta-suave">También:</span>
+            {otros.map((o) => (
+              <button
+                key={o.tipo}
+                type="button"
+                onClick={() => onAccion(o)}
+                title={o.porque}
+                className="min-h-8 px-2.5 rounded-full border border-borde bg-white font-sans text-[12.5px] font-bold text-verde-profundo cursor-pointer hover:border-verde-profundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+              >
+                {o.label}
+              </button>
+            ))}
+          </span>
+        )}
+      </div>
       <div className="flex items-center gap-1.5 basis-full sm:basis-auto shrink-0 [&>button:first-child]:flex-1 sm:[&>button:first-child]:flex-none">
-        <BotonPaso paso={paso} onClick={onAccion} ocupado={ocupado} />
+        <BotonPaso paso={paso} onClick={() => onAccion(paso)} ocupado={ocupado} />
         <RowMenu items={menu} />
       </div>
     </div>
+  );
+}
+
+// Una fila con una sola acción: pedidos de ayuda, solicitudes de datos y lo del equipo.
+function FilaSimple({ avatarId, nombre, detalle, boton, primero, alerta = false, onAbrir }: { avatarId: string; nombre: string; detalle: string; boton: string; primero: boolean; alerta?: boolean; onAbrir: () => void }) {
+  return (
+    <div className={`flex flex-wrap sm:flex-nowrap items-center gap-x-3.5 gap-y-3 px-5 py-3.5 sm:px-6 ${primero ? "bg-[#fffaf0]" : "hover:bg-[#fcfbf6]"}`}>
+      <button type="button" onClick={onAbrir} className="flex flex-1 items-center gap-3.5 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer font-sans group">
+        <Avatar id={avatarId} nombre={nombre} size={42} />
+        <span className="min-w-0">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-serif text-[18px] leading-tight text-tinta group-hover:underline decoration-1 underline-offset-4">{nombre}</span>
+            {primero && <EmpezaPorAca />}
+          </span>
+          <span className={`block mt-0.5 text-[13.5px] leading-snug ${alerta ? "text-alerta-texto font-semibold" : "text-tinta-suave"}`}>{detalle}</span>
+        </span>
+      </button>
+      <div className="flex items-center gap-1.5 basis-full sm:basis-auto shrink-0">
+        <button
+          type="button"
+          onClick={onAbrir}
+          className="flex-1 sm:flex-none inline-flex items-center justify-center h-9 px-3.5 rounded-[10px] border-[1.5px] border-[#c9d8d9] bg-white font-sans text-[13.5px] font-bold text-verde-profundo cursor-pointer hover:border-verde-profundo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+        >
+          {boton}
+        </button>
+        <span className="w-9 shrink-0" aria-hidden="true" />
+      </div>
+    </div>
+  );
+}
+
+const TIPO_SOLICITUD: Record<SolicitudPendiente["tipo"], string> = { acceso: "Acceso a sus datos", rectificacion: "Corregir sus datos", eliminacion: "Eliminar sus datos", oposicion: "Oposición" };
+
+function fechaCorta(iso: string) {
+  return new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString("es-CR", { day: "numeric", month: "short" }).replace(".", "");
+}
+
+// Buscar una familia y abrir su ficha sin pasar por Usuarios. Los resultados
+// van debajo del campo, en el flujo (la caja recorta lo que sobresale).
+function BuscarFamilia({ patients }: { patients: PatientRow[] }) {
+  const navigate = useNavigate();
+  const [q, setQ] = useState("");
+  const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const hallados = q.trim().length < 2 ? [] : patients.filter((p) => norm(p.nombre).includes(norm(q.trim()))).slice(0, 6);
+  return (
+    <div>
+      <label htmlFor="buscar-familia" className="sr-only">
+        Buscar una familia
+      </label>
+      <input
+        id="buscar-familia"
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && hallados[0]) navigate(patientPath(hallados[0].id));
+          if (e.key === "Escape") setQ("");
+        }}
+        placeholder="Buscar una familia"
+        autoComplete="off"
+        className="h-9 w-[min(15rem,70vw)] rounded-full border-[1.5px] border-borde-campo bg-white/90 px-3.5 font-sans text-[14px] text-tinta placeholder:text-tinta-tenue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+      />
+      <p className="sr-only" aria-live="polite">
+        {q.trim().length >= 2 ? (hallados.length ? `${hallados.length} resultados` : "Ninguna familia con ese nombre") : ""}
+      </p>
+      {q.trim().length >= 2 && (
+        <ul className="mt-1.5 w-[min(18rem,80vw)] list-none m-0 p-1.5 rounded-2xl border border-borde bg-white shadow-elevada">
+          {hallados.length === 0 ? (
+            <li className="px-3 py-2 text-[14px] text-tinta-suave">Ninguna familia con ese nombre.</li>
+          ) : (
+            hallados.map((p) => (
+              <li key={p.id}>
+                <Link to={patientPath(p.id)} className="flex items-center gap-2.5 min-h-11 px-2.5 rounded-xl text-[15px] font-semibold text-tinta no-underline hover:bg-campo focus-visible:outline-2 focus-visible:outline-verde-profundo">
+                  <Avatar id={p.id} nombre={p.nombre} size={28} />
+                  {p.nombre}
+                </Link>
+              </li>
+            ))
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// Antes de que una familia se pierda: lo que pasó en la semana.
+function ComoVaLaSemana({ senales }: { senales: SenalFamilia[] }) {
+  const filas = senales.map((s) => ({ s, textos: senalesDeLaSemana(s) })).filter((x) => x.textos.length > 0);
+  if (!filas.length) return null;
+  // Primero quien lleva más días sin registrar.
+  filas.sort((a, b) => (b.s.dias_sin_registrar ?? 0) - (a.s.dias_sin_registrar ?? 0) || b.s.no_seguidos - a.s.no_seguidos);
+  return (
+    <Caja
+      id="semana-familias"
+      nivel={2}
+      eyebrow="Esta semana"
+      titulo="Cómo va la semana"
+      descripcion="Señales para escribirle a una familia antes de que deje las actividades. No son pendientes: miralas cuando puedas."
+    >
+      <CajaCuerpo>
+        <ul className="m-0 p-0 list-none rounded-[20px] border border-borde bg-white divide-y divide-borde-suave overflow-hidden">
+          {filas.map(({ s, textos }) => (
+            <li key={s.patient_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+              <Link to={patientPath(s.patient_id, "semana")} className="flex items-center gap-3 min-h-11 min-w-0 text-tinta no-underline group">
+                <Avatar id={s.patient_id} nombre={s.nombre} size={34} />
+                <span className="min-w-0">
+                  <span className="block font-serif text-[17px] leading-tight group-hover:text-verde-profundo group-hover:underline underline-offset-4">{s.nombre}</span>
+                  {s.ultimo_comentario && <span className="block mt-0.5 text-[13.5px] text-tinta-suave leading-snug line-clamp-2">«{s.ultimo_comentario}»</span>}
+                </span>
+              </Link>
+              <span className="flex flex-wrap gap-1.5">
+                {textos.map((t) => (
+                  <span key={t} className="inline-flex items-center min-h-7 px-2.5 rounded-full bg-campo border border-borde-suave text-[13px] font-semibold text-tinta">
+                    {t}
+                  </span>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </CajaCuerpo>
+    </Caja>
   );
 }
 
@@ -580,29 +827,24 @@ function Esqueleto() {
   );
 }
 
-// Solo el administrador: el programa en conjunto. Los 4 semáforos siempre
-// independientes, nunca combinados (business/general_rules.md §5/§15.7).
-function MetricasGenerales({ patients }: { patients: PatientRow[] }) {
-  const { data: adherencia } = useQuery({
-    queryKey: ["program-adherencia"],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_program_adherencia").single();
-      if (error) throw error;
-      return data as { done: number; total: number };
-    },
-  });
-  const done = adherencia?.done ?? 0;
-  const total = adherencia?.total ?? 0;
+// Solo el administrador: el programa en conjunto, sin las cuentas de prueba
+// (se pueden sumar para mirar). Los 4 semáforos siempre independientes,
+// nunca combinados (business/general_rules.md §5/§15.7).
+function MetricasGenerales({ patients, prueba }: { patients: PatientRow[]; prueba: Set<string> }) {
+  const [conPrueba, setConPrueba] = useState(false);
+  const { data: m, isError } = useMetricasPrograma(conPrueba);
+  const delPrograma = conPrueba ? patients : patients.filter((p) => !prueba.has(p.id));
 
   const ejes = (["cognitivo", "fisico", "funcional", "nutricional"] as const).map((eje) => {
     const counts = { verde: 0, amarillo: 0, rojo: 0 } as Record<Semaforo, number>;
-    for (const p of patients) {
+    for (const p of delPrograma) {
       const v = p[eje];
       if (v === "verde" || v === "amarillo" || v === "rojo") counts[v]++;
     }
     return { eje, counts };
   });
   const ejeLabel: Record<string, string> = { cognitivo: "Cognitivo", fisico: "Físico", funcional: "Funcional", nutricional: "Nutricional" };
+  const tarjeta = "bg-campo border border-borde-suave rounded-[20px] px-6 py-5";
 
   return (
     <Caja
@@ -610,53 +852,142 @@ function MetricasGenerales({ patients }: { patients: PatientRow[] }) {
       nivel={2}
       eyebrow={<BadgeRol texto="Solo administrador" />}
       titulo="Métricas generales"
-      descripcion="El programa en conjunto. El resto del equipo no ve esta sección."
+      descripcion={
+        m
+          ? conPrueba
+            ? `El programa en conjunto, incluidas ${m.de_prueba === 1 ? "la cuenta" : `las ${m.de_prueba} cuentas`} de prueba.`
+            : m.de_prueba > 0
+              ? `El programa en conjunto, sin ${m.de_prueba === 1 ? "la cuenta" : `las ${m.de_prueba} cuentas`} de prueba. El resto del equipo no ve esta sección.`
+              : "El programa en conjunto. Marcá las cuentas de prueba desde el menú ⋯ de cada familia para dejarlas afuera. El resto del equipo no ve esta sección."
+          : "El programa en conjunto. El resto del equipo no ve esta sección."
+      }
+      acciones={
+        <label className="inline-flex items-center gap-2 min-h-11 cursor-pointer text-[14px] font-semibold text-tinta">
+          <input type="checkbox" checked={conPrueba} onChange={(e) => setConPrueba(e.target.checked)} className="h-5 w-5 accent-[#3f6a70]" />
+          Incluir cuentas de prueba
+        </label>
+      }
     >
       <CajaCuerpo>
-      <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr] lg:grid-cols-[1fr_2fr_1fr] gap-4">
-        <div className="bg-campo border border-borde-suave rounded-[20px] px-6 py-5">
-          <div className="font-serif text-[40px] leading-none text-verde-profundo">{patients.length}</div>
-          <p className="m-0 mt-2 text-[14px] text-tinta-suave">pacientes en el programa</p>
-        </div>
+        {isError && <p className="m-0 mb-4 text-[14px] text-alerta-texto">No se pudieron cargar las métricas. Probá recargar.</p>}
+        <div className="grid gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className={tarjeta}>
+              <div className="font-serif text-[40px] leading-none text-verde-profundo">{m ? m.pacientes : "…"}</div>
+              <p className="m-0 mt-2 text-[14px] text-tinta-suave">{m && m.pacientes === 1 ? "familia en el programa" : "familias en el programa"}</p>
+            </div>
+            <div className={tarjeta}>
+              <div className="font-serif text-[40px] leading-none text-verde-profundo">{m ? colones(m.ingresos.mes) : "…"}</div>
+              <p className="m-0 mt-2 text-[14px] text-tinta-suave">
+                ingresos de este mes{m ? ` · ${m.ingresos.pagos_mes === 1 ? "1 pago" : `${m.ingresos.pagos_mes} pagos`} · el mes pasado ${colones(m.ingresos.mes_anterior)}` : ""}
+              </p>
+            </div>
+            <div className={tarjeta}>
+              <div className={`font-serif text-[40px] leading-none ${m && m.embudo.perdidas > 0 ? "text-alerta-texto" : "text-verde-profundo"}`}>{m ? m.embudo.perdidas : "…"}</div>
+              <p className="m-0 mt-2 text-[14px] text-tinta-suave">{m && m.embudo.perdidas === 1 ? "familia perdida" : "familias perdidas"} · aprobadas y sin actividad hace más de 30 días</p>
+            </div>
+          </div>
 
-        <div className="bg-campo border border-borde-suave rounded-[20px] px-6 py-5 sm:col-span-2 lg:col-span-1 sm:order-last lg:order-none">
-          <p className="m-0 mb-3 text-[14px] text-tinta-suave">Evaluación por eje · 4 ejes independientes</p>
-          <div className="grid grid-cols-1 min-[440px]:grid-cols-2 gap-x-6 gap-y-2.5">
-            {ejes.map(({ eje, counts }) => {
-              const n = counts.verde + counts.amarillo + counts.rojo;
-              return (
-                <div key={eje} className="grid gap-1.5">
-                  <div className="flex items-center justify-between text-[13px]">
-                    <span className="font-bold text-tinta">{ejeLabel[eje]}</span>
-                    <span className="flex gap-2.5">
-                      {(["verde", "amarillo", "rojo"] as Semaforo[]).map((s) => (
-                        <span key={s} className="inline-flex items-center gap-1 font-bold text-tinta-suave">
-                          <span className={`w-2 h-2 rounded-full ${semaforoData[s].dot}`} />
-                          {counts[s]}
-                        </span>
-                      ))}
-                    </span>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className={tarjeta}>
+              <p className="m-0 mb-3 text-[14px] font-bold text-tinta">Adherencia de las últimas 4 semanas</p>
+              {m && <Adherencia semanas={m.semanas} />}
+            </div>
+            <div className={tarjeta}>
+              <p className="m-0 mb-3 text-[14px] font-bold text-tinta">Recorrido de las familias</p>
+              {m && <Recorrido e={m.embudo} />}
+            </div>
+          </div>
+
+          <div className={tarjeta}>
+            <p className="m-0 mb-3 text-[14px] text-tinta-suave">Evaluación por eje · 4 ejes independientes</p>
+            <div className="grid grid-cols-1 min-[440px]:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-2.5">
+              {ejes.map(({ eje, counts }) => {
+                const n = counts.verde + counts.amarillo + counts.rojo;
+                return (
+                  <div key={eje} className="grid gap-1.5">
+                    <div className="flex items-center justify-between text-[13px]">
+                      <span className="font-bold text-tinta">{ejeLabel[eje]}</span>
+                      <span className="flex gap-2.5">
+                        {(["verde", "amarillo", "rojo"] as Semaforo[]).map((s) => (
+                          <span key={s} className="inline-flex items-center gap-1 font-bold text-tinta-suave">
+                            <span className={`w-2 h-2 rounded-full ${semaforoData[s].dot}`} />
+                            <span className="sr-only">{s}:</span>
+                            {counts[s]}
+                          </span>
+                        ))}
+                      </span>
+                    </div>
+                    <div className="flex h-2 rounded-full overflow-hidden bg-white border border-borde-suave" aria-hidden="true">
+                      {n > 0 &&
+                        (["verde", "amarillo", "rojo"] as Semaforo[]).map((s) => (
+                          <span key={s} className={semaforoData[s].dot} style={{ width: `${(counts[s] / n) * 100}%` }} />
+                        ))}
+                    </div>
                   </div>
-                  <div className="flex h-2 rounded-full overflow-hidden bg-white border border-borde-suave" aria-hidden="true">
-                    {n > 0 &&
-                      (["verde", "amarillo", "rojo"] as Semaforo[]).map((s) => (
-                        <span key={s} className={semaforoData[s].dot} style={{ width: `${(counts[s] / n) * 100}%` }} />
-                      ))}
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
-
-        <div className="bg-campo border border-borde-suave rounded-[20px] px-6 py-5">
-          <div className="font-serif text-[40px] leading-none text-verde-profundo">{total > 0 ? `${Math.round((done / total) * 100)}%` : "—"}</div>
-          <p className="m-0 mt-2 text-[14px] text-tinta-suave">
-            {total > 0 ? `adherencia · ${done} de ${total} actividades realizadas` : "adherencia · todavía no hay actividades registradas"}
-          </p>
-        </div>
-      </div>
       </CajaCuerpo>
     </Caja>
+  );
+}
+
+const colones = (n: number) => `₡${n.toLocaleString("es-CR")}`;
+
+// Una barra por semana, con el porcentaje escrito (no solo el largo).
+function Adherencia({ semanas }: { semanas: MetricasPrograma["semanas"] }) {
+  return (
+    <ul className="m-0 p-0 list-none grid gap-2.5">
+      {semanas.map((s, i) => {
+        const pct = s.total > 0 ? Math.round((s.hechas / s.total) * 100) : null;
+        const actual = i === semanas.length - 1;
+        return (
+          <li key={s.desde} className="grid gap-1">
+            <div className="flex items-baseline justify-between gap-3 text-[13px]">
+              <span className="font-semibold text-tinta">
+                Semana del {fechaCorta(s.desde)}
+                {actual ? " (en curso)" : ""}
+              </span>
+              <span className="text-tinta-suave tabular-nums">{pct === null ? "Sin actividades" : `${pct} % · ${s.hechas} de ${s.total} · ${s.familias === 1 ? "1 familia" : `${s.familias} familias`}`}</span>
+            </div>
+            <div className="h-2 rounded-full overflow-hidden bg-white border border-borde-suave" aria-hidden="true">
+              {pct !== null && <div className="h-full rounded-full bg-verde-profundo" style={{ width: `${pct}%` }} />}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Recorrido({ e }: { e: MetricasPrograma["embudo"] }) {
+  const pasos: [string, number][] = [
+    ["Completaron el cuestionario", e.cuestionario],
+    ["Aprobadas", e.aprobadas],
+    ["Empezaron la semana gratis", e.semana_gratis],
+    ["Pagaron", e.pagadas],
+    ["Activas en los últimos 30 días", e.activas_30d],
+  ];
+  const max = Math.max(1, e.cuestionario);
+  return (
+    <>
+      <ol className="m-0 p-0 list-none grid gap-2.5">
+        {pasos.map(([t, n]) => (
+          <li key={t} className="grid gap-1">
+            <div className="flex items-baseline justify-between gap-3 text-[13px]">
+              <span className="font-semibold text-tinta">{t}</span>
+              <span className="text-tinta-suave tabular-nums">{n}</span>
+            </div>
+            <div className="h-2 rounded-full overflow-hidden bg-white border border-borde-suave" aria-hidden="true">
+              <div className="h-full rounded-full bg-verde-serenidad" style={{ width: `${(n / max) * 100}%` }} />
+            </div>
+          </li>
+        ))}
+      </ol>
+      {e.rechazadas > 0 && <p className="m-0 mt-3 text-[13px] text-tinta-suave">{e.rechazadas === 1 ? "1 solicitud rechazada." : `${e.rechazadas} solicitudes rechazadas.`}</p>}
+    </>
   );
 }

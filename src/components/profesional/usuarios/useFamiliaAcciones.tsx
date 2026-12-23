@@ -6,6 +6,8 @@ import type { ManagedAccount } from "../../../lib/adminAccounts";
 import { patientPath, type PatientRow } from "../../../lib/patients";
 import type { Paso } from "../../../lib/siguientePaso";
 import { waLink } from "../../../lib/whatsapp";
+import { useEsAdmin } from "../../../lib/useEsAdmin";
+import { useMarcarPrueba, usePacientesPrueba } from "../../../lib/panelClinica";
 import type { FilaCuenta } from "../../../lib/cuentas";
 import type { RowMenuItem } from "../../ui/RowMenu";
 import { DeleteConfirmModal } from "../DeleteConfirmModal";
@@ -28,6 +30,10 @@ export function useFamiliaAcciones({
 }) {
   const navigate = useNavigate();
   const acciones = useAccionesCuenta(onChanged);
+  // Cuentas de prueba: solo el administrador las marca (cambia las métricas).
+  const esAdmin = useEsAdmin();
+  const { data: prueba } = usePacientesPrueba();
+  const marcarPrueba = useMarcarPrueba(onChanged);
   const [abierto, setAbierto] = useState<string | null>(null);
   const [borrar, setBorrar] = useState<PatientRow | null>(null);
   const { data: accounts } = useQuery({
@@ -67,6 +73,11 @@ export function useFamiliaAcciones({
     { label: "Vista rápida", onClick: () => setAbierto(p.id) },
     { label: "Abrir la ficha completa", onClick: () => navigate(patientPath(p.id)) },
     ...acciones.menu(f),
+    {
+      label: prueba?.has(p.id) ? "Quitar la marca de prueba" : "Marcar como cuenta de prueba",
+      hidden: !esAdmin,
+      onClick: () => marcarPrueba.mutate({ id: p.id, valor: !prueba?.has(p.id), nombre: p.nombre }),
+    },
     { label: "Eliminar paciente", danger: true, onClick: () => setBorrar(p) },
   ];
 
@@ -110,5 +121,6 @@ export function useFamiliaAcciones({
     </>
   );
 
-  return { accion, menuDe, abrir: setAbierto, ocupado: acciones.ocupado, cuentasPorId, elementos };
+  return {
+    prueba: prueba ?? new Set<string>(), accion, menuDe, abrir: setAbierto, ocupado: acciones.ocupado, cuentasPorId, elementos };
 }
