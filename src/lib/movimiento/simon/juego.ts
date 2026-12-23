@@ -298,7 +298,6 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
   let pausaDesde: number | null = null;
   // Pausa pedida (terapeuta o familia) o porque se puso de pie.
   let pausado = false;
-  let pausadoDesde = 0;
   let dePie = false;
   // La pausa del botón sigue aunque ya se haya sentado.
   let pausaBoton = false;
@@ -791,7 +790,6 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
   let congeladoDesde: number | null = null;
   function congelar(now: number) {
     pausado = true;
-    pausadoDesde = now;
     if (congeladoDesde === null) congeladoDesde = now;
   }
   function descongelar(now: number) {
