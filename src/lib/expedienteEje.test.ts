@@ -57,7 +57,7 @@ test("criterios: verde, amarillo y rojo en los cuatro ejes de color", () => {
 });
 
 test("el servidor filtra con la misma lista (migración de ejes_preguntas)", () => {
-  const sql = ["20261223200000_revisiones_por_area.sql", "20261224100000_geriatria.sql"].map((f) => readFileSync(new URL(`../../supabase/migrations/${f}`, import.meta.url), "utf8")).join("\n");
+  const sql = ["20261223200000_revisiones_por_area.sql", "20261224100000_geriatria.sql", "20261224210000_confusores_cognitivos.sql"].map((f) => readFileSync(new URL(`../../supabase/migrations/${f}`, import.meta.url), "utf8")).join("\n");
   const filas = [...sql.matchAll(/\('(etapa|cognitivo|fisico|funcional|nutricional)', '([a-z0-9_]+)'\)/g)].map((m) => `${m[1]}|${m[2]}`);
   const esperado = Object.entries(PREGUNTAS_EJE).flatMap(([e, l]) => l.map((k) => `${e}|${k}`));
   assert.deepEqual([...filas].sort(), [...esperado].sort());

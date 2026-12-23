@@ -13,6 +13,8 @@ import {
 import { EstadoRevisionChip } from "./EstadoRevision";
 import { Tarjeta } from "./PanelRevision";
 import { NuevaTareaModal } from "../profesional/tareas/NuevaTareaModal";
+import { useValoracionesClinicas, usePendientesClinicos } from "../../lib/valoracionesClinicas";
+import { INSTRUMENTOS, formatoPuntaje } from "../../lib/instrumentos";
 import { enDias, useCrearTarea, useEquipoClinico, useTareasEquipo, type MiembroEquipo } from "../../lib/tareasEquipo";
 
 const tituloValorar = (eje: Eje, primer: string) => `Valorar ${eje === "etapa" ? "la etapa" : `el eje ${EJES.find((e) => e.id === eje)?.label.toLowerCase()}`} de ${primer}`;
@@ -59,6 +61,12 @@ export function ValoracionCard({
   const { data: equipo } = useEquipoClinico(duena);
   const { data: tareas } = useTareasEquipo();
   const crear = useCrearTarea();
+  // De dónde sale la etapa (confirmada con CDR o GDS/FAST, o la que informó
+  // la familia) y si el eje cognitivo quedó a revisar por un confusor.
+  const { data: vcs } = useValoracionesClinicas(duena ? patientId : null);
+  const { data: pend } = usePendientesClinicos(duena);
+  const confEtapa = (vcs ?? []).find((x) => x.instrumento === "cdr" || x.instrumento === "gds_fast");
+  const aRevisar = pend?.find((p) => p.patient_id === patientId)?.motivos.find((m) => m.tipo === "cognitivo_a_revisar")?.texto ?? null;
   // Pedidos de valoración abiertos para esta persona, por eje.
   const abiertos = new Map<Eje, string>();
   for (const t of tareas ?? [])
@@ -94,10 +102,17 @@ export function ValoracionCard({
   const filas = EJES.map((e) => {
     if (e.id === "etapa") {
       const valor = v.etapa.ajuste ?? (v.etapa.derivadas.length ? v.etapa.derivadas.join(",") : null);
-      return { eje: e, valor, fuente: v.etapa.ajuste ? "Ajuste de la clínica" : "Del cuestionario", ajuste: v.etapa.ajuste };
+      const confirmada = confEtapa && confEtapa.etapa === v.etapa.ajuste;
+      const fuente = confirmada
+        ? `Confirmada por la clínica · ${INSTRUMENTOS[confEtapa.instrumento].corto} ${formatoPuntaje(confEtapa.instrumento, Number(confEtapa.puntaje))} · ${new Date(`${confEtapa.aplicada_en}T12:00:00`).toLocaleDateString("es-CR", { day: "numeric", month: "short", year: "numeric" })}`
+        : v.etapa.ajuste
+          ? "Ajuste de la clínica (sin CDR ni GDS/FAST)"
+          : "Informada por la familia · sin confirmar";
+      return { eje: e, valor, fuente, ajuste: v.etapa.ajuste };
     }
     const x = v.ejes[e.id as Exclude<Eje, "etapa">];
-    return { eje: e, valor: x.ajuste ?? x.motor, fuente: x.ajuste ? "Ajuste de la clínica" : x.motor ? "Calculado del cuestionario" : "Sin dato", ajuste: x.ajuste };
+    const fuente = x.ajuste ? "Ajuste de la clínica" : x.motor ? "Calculado del cuestionario" : "Sin dato";
+    return { eje: e, valor: x.ajuste ?? x.motor, fuente: e.id === "cognitivo" && aRevisar ? `${fuente} · A revisar: ${aRevisar}` : fuente, ajuste: x.ajuste };
   });
 
   return (

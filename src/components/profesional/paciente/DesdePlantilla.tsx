@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useChequeosClinica } from "../../../lib/useChequeoCuidador";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../../lib/supabase";
 import { aplicarCambios, tareasParaIA, useCatalogo, usePlantillas, type CambioVisible } from "../../../lib/plantillas";
@@ -49,6 +50,7 @@ export function DesdePlantilla({ patientId, days, onCargar }: { patientId: strin
       return data as { dias_demo: number; dias_inactividad: number; max_cambios_ia_pct: number };
     },
   });
+  const { data: chequeos } = useChequeosClinica();
   const [plantillaId, setPlantillaId] = useState("");
   // Apagado por defecto: la plantilla se carga tal cual salvo que la clínica pida ajustarla.
   const [conIA, setConIA] = useState(false);
@@ -77,6 +79,7 @@ export function DesdePlantilla({ patientId, days, onCargar }: { patientId: strin
             supervision: perfil?.supervision ?? null,
             niveles: answers ? computeProfiles(answers) : {},
             restricciones: answers ? computeActiveAlerts(answers).map((a) => a.etiqueta) : [],
+            carga_cuidador: (chequeos ?? []).find((c) => c.patient_id === patientId)?.carga ?? null,
           },
           tareas,
         },

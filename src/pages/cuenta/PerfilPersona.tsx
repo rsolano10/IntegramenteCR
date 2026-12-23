@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { useMyPatient, type MyPatient } from "../../lib/useMyPatient";
@@ -9,6 +9,7 @@ import { describeAnswer, groupAnswerableByModule, resolveText, type Answers } fr
 import { AcompanantesContenido } from "../../components/familiar/SumarAcompanante";
 import { BarraGuardar, Bloque, Campo, Fila, Grupo, PaginaAjustes, Seccion } from "../../components/pagina/Ajustes";
 import { claseCampo } from "../../lib/cuenta";
+import { tocaRevisarCuestionario } from "../../lib/avisosCuenta";
 import { FiguraPersona } from "../../components/pagina/Figuras";
 
 // «Perfil de Rosa»: todo lo de la persona que acompaña la familia, en una
@@ -153,6 +154,15 @@ function LoQueContaron({ persona }: { persona: MyPatient }) {
       return data.answers as Answers;
     },
   });
+  const { data: revisadoEn } = useQuery({
+    queryKey: ["cuestionario-revisado", persona.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("onboarding_answers").select("revisado_en").eq("patient_id", persona.id).maybeSingle();
+      if (error) throw error;
+      return (data?.revisado_en as string | null) ?? null;
+    },
+  });
+  const toca = persona.estado_cuenta === "activa" && tocaRevisarCuestionario(revisadoEn);
   const grupos = answers ? groupAnswerableByModule(answers) : [];
 
   function editar(questionId: string) {
@@ -168,6 +178,8 @@ function LoQueContaron({ persona }: { persona: MyPatient }) {
       ) : grupos.length === 0 ? (
         <p className="m-0 text-base text-tinta-suave">Todavía no hay respuestas guardadas.</p>
       ) : (
+        <>
+        {toca && <RevisionSeisMeses patientId={persona.id} primer={primer} />}
         <Grupo>
           {grupos.map((g) => (
             <details key={g.module} className="group">
@@ -198,8 +210,52 @@ function LoQueContaron({ persona }: { persona: MyPatient }) {
             </details>
           ))}
         </Grupo>
+        </>
       )}
     </Seccion>
+  );
+}
+
+// Cada seis meses: repasar las respuestas. Editar una ya cuenta como revisado;
+// si no cambió nada, «Sigue todo igual» lo deja registrado.
+function RevisionSeisMeses({ patientId, primer }: { patientId: string; primer: string }) {
+  const qc = useQueryClient();
+  const { hash } = useLocation();
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    if (hash === "#revision-6-meses") document.getElementById("revision-6-meses")?.scrollIntoView({ block: "center" });
+  }, [hash]);
+  const confirmar = async () => {
+    setGuardando(true);
+    setError(false);
+    const { error: e } = await supabase.rpc("confirmar_cuestionario_vigente", { p_patient: patientId });
+    setGuardando(false);
+    if (e) return setError(true);
+    qc.invalidateQueries({ queryKey: ["cuestionario-revisado", patientId] });
+  };
+  return (
+    <div id="revision-6-meses" className="mb-4 rounded-[20px] border border-riesgo-borde bg-fila-calida px-5 sm:px-6 py-5 grid gap-2">
+      <h3 className="m-0 text-[17px] font-semibold leading-snug text-tinta">Revisión de los seis meses</h3>
+      <p className="m-0 text-base leading-relaxed text-tinta-suave">
+        Mirá sobre todo la memoria, cómo se mueve, el ánimo, la comida y la salud de {primer}. Si algo cambió, tocá «Editar» en esa respuesta. Si sigue todo igual, avisanos acá.
+      </p>
+      <div className="mt-1">
+        <button
+          type="button"
+          onClick={confirmar}
+          disabled={guardando}
+          className="inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-verde-profundo text-white font-semibold text-base border-0 cursor-pointer hover:bg-tinta disabled:opacity-60 font-sans"
+        >
+          {guardando ? "Guardando…" : "Sigue todo igual"}
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className="m-0 text-base text-riesgo-texto">
+          No se pudo guardar. Probá de nuevo en un momento.
+        </p>
+      )}
+    </div>
   );
 }
 

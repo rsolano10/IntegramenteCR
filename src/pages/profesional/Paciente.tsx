@@ -1,4 +1,5 @@
 import { BotonVolver } from "../../components/ui/BotonVolver";
+import { ValoracionesClinicas } from "../../components/revision/ValoracionesClinicas";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -227,6 +228,7 @@ export function Paciente() {
       {tab === "evaluacion" && (
         <ValoracionCard patientId={patient.id} patientNombre={patient.nombre} modo="duena" onAviso={(m, e) => changed(m, e)} />
       )}
+      {tab === "evaluacion" && !pendiente && <ValoracionesClinicas patientId={patient.id} patientNombre={patient.nombre} onAviso={(m, e) => changed(m, e)} />}
       {tab === "evaluacion" &&
         (pendiente ? (
           <EvaluacionTab

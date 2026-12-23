@@ -44,6 +44,8 @@ interface Entrada {
     supervision: string | null;
     niveles: Record<string, string>;
     restricciones: string[];
+    /** «¿Cómo estás vos?» de este mes: con «alta», la semana tiene que pesar menos. */
+    carga_cuidador?: "baja" | "media" | "alta" | null;
   };
   tareas: TareaIA[];
 }
@@ -80,6 +82,7 @@ Reglas obligatorias:
 - Además de esas, como máximo ${max} cambios.
 - Si la semana ya se adapta bien, devolvé "cambios": [].
 - Cada cambio lleva una "justificacion" corta (máximo 20 palabras), concreta y sin diagnósticos.
+- Si "carga_cuidador" es "alta", quien cuida está muy cansado: priorizá cambios que alivianen (mover tareas para que ningún día tenga más de 2, y reemplazar por candidatos que la persona pueda hacer sin ayuda o que sean más cortos), y decilo en la justificación sin dramatizar.
 - Respondé solo el JSON.
 
 PERFIL:

@@ -20,6 +20,7 @@
 import type { Answers } from "./onboardingSchema";
 import type { Semaforo } from "./mockData";
 import { rutaMinimaPorRiesgo } from "./riesgoCaida";
+import { revisionCognitiva } from "./confusores";
 
 export type Tier = Semaforo; // "verde" | "amarillo" | "rojo"
 
@@ -56,7 +57,9 @@ function cognitivo(a: Answers): Tier {
     a.comprension_consignas === "otra_guia_completa" ||
     a.organizacion_decisiones === "otra_decide" ||
     has(a, "comunicacion_expresiva", ["palabras_gestos", "muchas_dificultades"]);
-  if (rojo) return "rojo";
+  // Si todo el rojo puede deberse a un derrame, Parkinson, la vista o el
+  // oído, queda en amarillo hasta que el equipo lo revise (confusores.ts).
+  if (rojo) return revisionCognitiva(a) ? "amarillo" : "rojo";
 
   const amarillo =
     a.memoria_reciente_funcional === "olvida_frecuente" ||

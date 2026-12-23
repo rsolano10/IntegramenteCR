@@ -205,6 +205,15 @@ const ICONO: Record<AvisoCuenta["tipo"], { fondo: string; trazo: React.ReactNode
       </>
     ),
   },
+  cuestionario: {
+    fondo: "bg-aviso text-aviso-texto",
+    trazo: (
+      <>
+        <rect x="5" y="3.5" width="14" height="17" rx="2.5" />
+        <path d="M9 9h6M9 13h6M9 17h3" />
+      </>
+    ),
+  },
   cuidador: {
     fondo: "bg-aviso text-aviso-texto",
     trazo: <path d="M12 19.5s-7-4.3-7-9.3A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" />,
@@ -275,6 +284,13 @@ function TarjetaAviso({ aviso, nuevo, patient, nombreCuenta, onQuitar, onIr }: {
           <div className="mt-2">
             <Link to="/app/cuenta/como-estas" onClick={onIr} className={`${claseBoton} no-underline`}>
               Responder
+            </Link>
+          </div>
+        )}
+        {aviso.tipo === "cuestionario" && (
+          <div className="mt-2">
+            <Link to="/app/cuenta/persona#revision-6-meses" onClick={onIr} className={`${claseBoton} no-underline`}>
+              Revisar
             </Link>
           </div>
         )}

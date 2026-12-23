@@ -1,4 +1,5 @@
 import type { Answers } from "./onboardingSchema";
+import { CLAVES_CONFUSORES, revisionCognitiva, textoRevision } from "./confusores";
 import type { Eje } from "./revisiones";
 import { MEDICAMENTOS_SEDANTES, POLIFARMACIA } from "./riesgoCaida";
 
@@ -66,6 +67,10 @@ export const PREGUNTAS_EJE: Record<Eje, string[]> = {
     "organizacion_decisiones",
     "comunicacion_expresiva",
     "respuesta_demanda_cognitiva",
+    // Lo que puede parecer deterioro sin serlo (confusores.ts)
+    "antecedentes_medicos",
+    "eventos_salud_ultimo_anio",
+    "vista_oido",
     // Cambios en la conducta
     "cambios_conductuales",
     "impacto_cambios_conductuales",
@@ -201,9 +206,15 @@ export function explicarEje(a: Answers, eje: Eje): Motivo[] {
   if (eje === "cognitivo") {
     regla(m, "rojo", es(a, "memoria_reciente_funcional", ["recordatorio_constante"]), ["memoria_reciente_funcional"]);
     regla(m, "rojo", es(a, "atencion_funcional", ["periodos_muy_cortos"]), ["atencion_funcional"]);
-    regla(m, "rojo", es(a, "comprension_consignas", ["otra_guia_completa"]), ["comprension_consignas"]);
     regla(m, "rojo", es(a, "organizacion_decisiones", ["otra_decide"]), ["organizacion_decisiones"]);
-    regla(m, "rojo", es(a, "comunicacion_expresiva", ["palabras_gestos", "muchas_dificultades"]), ["comunicacion_expresiva"]);
+    // Comprensión y comunicación: si todo el rojo puede deberse a otra causa
+    // (derrame, Parkinson, vista u oído), amarillo hasta revisarlo.
+    const rev = revisionCognitiva(a);
+    const nivelConf: Motivo["nivel"] = rev ? "amarillo" : "rojo";
+    const notaConf = rev ? textoRevision(rev) : undefined;
+    const confClaves = rev ? CLAVES_CONFUSORES.filter((k) => a[k] !== undefined) : [];
+    regla(m, nivelConf, es(a, "comprension_consignas", ["otra_guia_completa"]), ["comprension_consignas", ...confClaves], notaConf);
+    regla(m, nivelConf, es(a, "comunicacion_expresiva", ["palabras_gestos", "muchas_dificultades"]), ["comunicacion_expresiva", ...confClaves], notaConf);
     regla(m, "amarillo", es(a, "memoria_reciente_funcional", ["olvida_frecuente"]), ["memoria_reciente_funcional"]);
     regla(m, "amarillo", es(a, "atencion_funcional", ["necesita_retomar"]), ["atencion_funcional"]);
     regla(m, "amarillo", es(a, "comprension_consignas", ["uno_dos_pasos", "una_instruccion_demostracion"]), ["comprension_consignas"]);

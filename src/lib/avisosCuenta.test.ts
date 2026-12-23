@@ -93,3 +93,15 @@ test("«¿Cómo estás vos?»: una vez por mes, se puede quitar, solo con el pro
   assert.deepEqual(avisosDe(con({ estado_cuenta: "inactiva" }), { chequeoMes: "2026-12" }, ahora).filter((x) => x.tipo === "cuidador"), []);
   assert.deepEqual(avisosDe(con({ estado_cuenta: "activa" }), { chequeoMes: null }, ahora), []);
 });
+
+test("la revisión de los 6 meses: solo con la cuenta activa, fija, y se va al revisarlo", () => {
+  const activa = con({ estado_cuenta: "activa", nombre: "Rosa Mora" });
+  assert.deepEqual(avisosDe(activa, { cuestionarioRevisadoEn: enDias(-100) }, ahora), []);
+  const [a] = avisosDe(activa, { cuestionarioRevisadoEn: enDias(-190) }, ahora);
+  assert.equal(a.tipo, "cuestionario");
+  assert.equal(a.titulo, "¿Sigue todo igual con Rosa?");
+  assert.equal(a.claveQuitar, undefined);
+  assert.ok(a.nota);
+  assert.deepEqual(avisosDe(con({ estado_cuenta: "inactiva", nombre: "Rosa" }), { cuestionarioRevisadoEn: enDias(-190) }, ahora).map((x) => x.tipo), ["pausa"]);
+  assert.deepEqual(avisosDe(activa, { cuestionarioRevisadoEn: null }, ahora), []);
+});

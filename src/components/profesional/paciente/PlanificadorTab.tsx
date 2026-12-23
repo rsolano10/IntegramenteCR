@@ -27,6 +27,9 @@ import { IconoInteractivo } from "../NivelInteractivo";
 
 import type { PlanSummary } from "./SemanaTab";
 import { DesdePlantilla, type CargaPlantilla } from "./DesdePlantilla";
+import { useChequeosClinica } from "../../../lib/useChequeoCuidador";
+import { resumenChequeo } from "../../../lib/chequeoCuidador";
+import { usePendientesClinicos } from "../../../lib/valoracionesClinicas";
 import type { CambioVisible } from "../../../lib/plantillas";
 import { PanelRevision } from "../../revision/PanelRevision";
 import { EstadoRevisionChip } from "../../revision/EstadoRevision";
@@ -494,6 +497,8 @@ export function PlanificadorTab({
         </section>
       )}
 
+      <CuidadorCargado patientId={patientId} />
+
       <DesdePlantilla patientId={patientId} days={days} onCargar={cargarPlantilla} />
 
       <SugerenciasNivel
@@ -501,6 +506,8 @@ export function PlanificadorTab({
         titulo={(id) => juegoPorId.get(id)?.titulo ?? "Juego"}
         onAplicar={aplicarSugerencia}
       />
+
+      <AjustesDeNivel patientId={patientId} />
 
       {(borrador || (itemsRev ?? []).length > 0 || (estadoRev && estadoRev.estado !== "sin_revisar")) && (
         <section className="rounded-3xl bg-white border-[1.5px] border-verde-serenidad p-5 sm:p-6 grid gap-4">
@@ -907,5 +914,39 @@ export function PlanificadorTab({
         />
       )}
     </div>
+  );
+}
+
+// «¿Cómo estás vos?» con carga alta este mes: pedir una semana más liviana.
+function CuidadorCargado({ patientId }: { patientId: string }) {
+  const { data } = useChequeosClinica();
+  const c = (data ?? []).find((x) => x.patient_id === patientId && x.carga === "alta");
+  if (!c) return null;
+  const resumen = resumenChequeo(c.respuestas);
+  return (
+    <section role="note" className="rounded-3xl border-[1.5px] border-mostaza-vital bg-fila-calida p-5 sm:p-6">
+      <p className="m-0 text-[16px] font-bold text-tinta">{c.cuidador ? `${c.cuidador.split(" ")[0]} está` : "Quien cuida está"} con mucha carga este mes</p>
+      <p className="m-0 mt-1 text-[14px] leading-relaxed text-tinta-suave">
+        {resumen ? `Contó: ${resumen}. ` : ""}Conviene una semana más liviana: menos actividades por día y más de las que se hacen sin ayuda. Si usás la IA con una plantilla, ya lo tiene en cuenta.
+      </p>
+    </section>
+  );
+}
+
+// Actividades que le resultaron difíciles (o fáciles) las dos últimas veces,
+// también las que no son juegos: para cambiarlas por otra o darle más apoyo.
+function AjustesDeNivel({ patientId }: { patientId: string }) {
+  const { data } = usePendientesClinicos();
+  const textos = (data ?? []).find((p) => p.patient_id === patientId)?.motivos.filter((m) => m.tipo === "nivel").map((m) => m.texto) ?? [];
+  if (textos.length === 0) return null;
+  return (
+    <section role="note" className="rounded-3xl border border-borde bg-white p-5 sm:p-6">
+      <p className="m-0 text-[16px] font-bold text-tinta">Según cómo le resultaron</p>
+      {textos.map((t) => (
+        <p key={t} className="m-0 mt-1 text-[14px] leading-relaxed text-tinta-suave">
+          {t} Si no es un juego con niveles, cambiala por una más sencilla o con más apoyo (o más retadora).
+        </p>
+      ))}
+    </section>
   );
 }

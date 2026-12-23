@@ -19,13 +19,16 @@ import { rangoSemana, semanaTerminada } from "./planWeek";
 //   Estamos revisando…         en revisión con bienvenida      sí (✕)      una vez
 //   ¿Cómo estás vos?           quien cuida, sin chequeo este   sí (✕)      una vez por mes
 //                              mes; se va al responderlo
+//   Revisión de los 6 meses    cuestionario sin revisar hace   no          una vez por vencimiento
+//                              6 meses; se va al editarlo o
+//                              confirmar que sigue igual
 //
 // Los fijos se van solos cuando cambia la situación (se activa el programa,
 // se evalúa la semana); llevan una nota que lo dice. El numerito cuenta los
 // no vistos: cada aviso tiene un `id` y una `version`; al abrir la campana
 // se marcan vistos (id + version) y una versión nueva vuelve a contar.
 
-export type TipoAviso = "demo_fin" | "demo_ultimo" | "demo" | "evaluar" | "pausa" | "mensaje" | "semana_nueva" | "telefono" | "revision" | "cuidador";
+export type TipoAviso = "demo_fin" | "demo_ultimo" | "demo" | "evaluar" | "pausa" | "mensaje" | "semana_nueva" | "telefono" | "revision" | "cuidador" | "cuestionario";
 
 export interface AvisoCuenta {
   id: string;
@@ -53,6 +56,15 @@ export interface FuentesAvisos {
   telefono?: "sin-pedir" | "bloqueados" | null;
   /** Quien cuida y todavía no respondió «¿Cómo estás vos?» este mes: el mes («2026-12»). */
   chequeoMes?: string | null;
+  /** Cuándo se revisó por última vez el cuestionario (onboarding_answers.revisado_en). */
+  cuestionarioRevisadoEn?: string | null;
+}
+
+/** Cada cuánto pedimos repasar el cuestionario. */
+export const DIAS_REVISION_CUESTIONARIO = 182;
+export function tocaRevisarCuestionario(revisadoEn: string | null | undefined, ahora = Date.now()): boolean {
+  if (!revisadoEn) return false;
+  return ahora - new Date(revisadoEn).getTime() >= DIAS_REVISION_CUESTIONARIO * DIA;
 }
 
 // Lo que se hace en otras pantallas también quita el aviso (abrir Mi
@@ -78,7 +90,7 @@ function diasRestantes(fin: string | null, ahora: number): number {
 // Los avisos que corresponden ahora, ya ordenados por prioridad.
 export function avisosDe(patient: MyPatient | null | undefined, fuentes: FuentesAvisos = {}, ahora = Date.now()): AvisoCuenta[] {
   if (!patient) return [];
-  const { porEvaluar = [], mensajes = [], semanaActual = null, telefono = null, chequeoMes = null } = fuentes;
+  const { porEvaluar = [], mensajes = [], semanaActual = null, telefono = null, chequeoMes = null, cuestionarioRevisadoEn = null } = fuentes;
   const pid = patient.id;
   const lista: AvisoCuenta[] = [];
 
@@ -181,6 +193,17 @@ export function avisosDe(patient: MyPatient | null | undefined, fuentes: Fuentes
     });
   }
 
+  if (patient.estado_cuenta === "activa" && tocaRevisarCuestionario(cuestionarioRevisadoEn, ahora)) {
+    lista.push({
+      id: `cuestionario:${pid}`,
+      version: cuestionarioRevisadoEn!.slice(0, 10),
+      tipo: "cuestionario",
+      titulo: `¿Sigue todo igual con ${patient.nombre.split(" ")[0]}?`,
+      detalle: "Pasaron seis meses desde que revisaron sus respuestas. Mirá si algo cambió: con eso el equipo ajusta el plan.",
+      nota: "Se va al revisarlo.",
+    });
+  }
+
   if (patient.estado_cuenta === "pendiente_aprobacion" && patient.tiene_plan_visible) {
     lista.push({
       id: `revision:${pid}`,
@@ -195,7 +218,7 @@ export function avisosDe(patient: MyPatient | null | undefined, fuentes: Fuentes
   }
 
   // Lo que vence primero, después lo que pide una acción, al final lo informativo.
-  const PRIORIDAD: Record<TipoAviso, number> = { demo_fin: 0, demo_ultimo: 1, evaluar: 2, pausa: 3, mensaje: 4, semana_nueva: 5, demo: 6, cuidador: 7, telefono: 8, revision: 9 };
+  const PRIORIDAD: Record<TipoAviso, number> = { demo_fin: 0, demo_ultimo: 1, evaluar: 2, pausa: 3, mensaje: 4, semana_nueva: 5, demo: 6, cuidador: 7, cuestionario: 8, telefono: 9, revision: 10 };
   return lista.sort((a, b) => PRIORIDAD[a.tipo] - PRIORIDAD[b.tipo]);
 }
 

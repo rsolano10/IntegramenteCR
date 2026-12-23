@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { avisosEvidencia } from "../../lib/evidenciaPrudente";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
@@ -717,6 +718,11 @@ export function ResourceEditor({
                     <Inline value={f.evidencia} onChange={(v) => set("evidencia", v)} placeholder="Evidencia: qué dice la investigación." />
                     <Inline value={f.cierre} onChange={(v) => set("cierre", v)} placeholder="Cierre: el mensaje para llevarse." className="font-semibold text-tinta" />
                   </div>
+                  {avisosEvidencia(`${f.gancho} ${f.evidencia} ${f.cierre}`).map((a) => (
+                    <p key={a} role="note" className="m-0 mt-2 rounded-xl bg-aviso px-3 py-2 text-[13px] leading-snug text-aviso-texto">
+                      {a}
+                    </p>
+                  ))}
                 </Bloque>
 
                 <Bloque titulo="Qué vas a necesitar" ayuda="materiales" vacio={!f.materiales} className="">

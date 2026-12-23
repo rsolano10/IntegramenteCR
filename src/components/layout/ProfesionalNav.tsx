@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { usePendientesClinicos } from "../../lib/valoracionesClinicas";
 import { useMemo } from "react";
 import { usePatients } from "../../lib/patients";
 import { useCuentaPorPaciente } from "../../lib/usePanelCuentas";
@@ -21,6 +22,7 @@ function usePendientes(esAdmin: boolean): number {
   const { data: tareas } = useTareasEquipo();
   const { data: asistente } = usePendientesAsistente();
   const { data: chequeos } = useChequeosClinica();
+  const { data: clinicos } = usePendientesClinicos();
   return useMemo(
     () =>
       (patients ?? []).filter((p) => siguientePaso(p, porPaciente.get(p.id)) !== null).length +
@@ -28,8 +30,9 @@ function usePendientes(esAdmin: boolean): number {
       (solicitudes?.length ?? 0) +
       tareasParaCoordinar(tareas ?? []).length +
       (asistente?.length ?? 0) +
-      chequeosPorAtender(chequeos).length,
-    [patients, porPaciente, senales, solicitudes, tareas, asistente, chequeos],
+      chequeosPorAtender(chequeos).length +
+      (clinicos?.length ?? 0),
+    [patients, porPaciente, senales, solicitudes, tareas, asistente, chequeos, clinicos],
   );
 }
 
