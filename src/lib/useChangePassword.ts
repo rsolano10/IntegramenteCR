@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "./supabase";
+import { tieneContrasena } from "./ingresoSocial";
 
 export const MIN_PASSWORD_LENGTH = 8;
 
@@ -48,7 +49,11 @@ export function useChangePassword(email: string) {
       return false;
     }
     setLoading(true);
-    const { error: reauthError } = await supabase.auth.signInWithPassword({ email, password: currentPassword });
+    // Quien entró solo con Google/Apple no tiene contraseña actual: la crea.
+    const { data: actual } = await supabase.auth.getUser();
+    const { error: reauthError } = tieneContrasena(actual.user)
+      ? await supabase.auth.signInWithPassword({ email, password: currentPassword })
+      : { error: null };
     if (reauthError) {
       setLoading(false);
       setError("Tu contraseña actual no es correcta.");

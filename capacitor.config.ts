@@ -44,6 +44,12 @@ const config: CapacitorConfig = {
     PushNotifications: {
       presentationOptions: ["badge", "sound", "alert"],
     },
+    // Entrar con Google y Apple (src/lib/ingresoSocial.ts). Sin Facebook ni
+    // Twitter: sus SDK no se incluyen en la app.
+    SocialLogin: {
+      providers: { google: true, apple: true, facebook: false, twitter: false },
+      logLevel: 1,
+    },
   },
 };
 

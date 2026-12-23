@@ -13,6 +13,7 @@ import { passwordIssue } from "../../lib/useChangePassword";
 import { PasswordRequirements } from "../ui/PasswordRequirements";
 import { PasswordInput } from "../ui/PasswordInput";
 import { WhatsAppIcon } from "../ui/WhatsAppIcon";
+import { IngresoSocial } from "./IngresoSocial";
 import { whatsappHome } from "../../lib/landingContenido";
 
 // The login/signup form — lifted out of Landing.tsx so it can render both
@@ -197,7 +198,7 @@ export function LoginSignupCard({
             <h1 className="m-0 font-serif font-normal text-[26px] lg:text-[28px] leading-tight text-tinta">{isRegister ? "Creá tu cuenta" : "Entrá a tu cuenta"}</h1>
             {/* En el celular y la app, directo al formulario. */}
             <p className="hidden lg:block m-0 mt-1.5 text-[15px] leading-relaxed text-tinta-suave">
-              {isRegister ? "En un minuto: después te hacemos unas preguntas para armar el plan." : "Con el correo y la contraseña que usaste al registrarte."}
+              {isRegister ? "En un minuto: después te hacemos unas preguntas para armar el plan." : "Con Google o con el correo y la contraseña que usaste al registrarte."}
             </p>
           </div>
 
@@ -230,6 +231,7 @@ export function LoginSignupCard({
                 </div>
               </div>
             )}
+            <IngresoSocial para={isRegister ? para : undefined} onEntro={() => navigate("/app/login")} onError={setAuthError} />
             {isRegister && (
               <Campo
                 etiqueta="Tu nombre completo"

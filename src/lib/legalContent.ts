@@ -133,6 +133,7 @@ export const legalContent: Record<"condiciones" | "privacidad" | "emergencias", 
         heading: "2. Qué datos tratamos",
         body: [
           "De la cuenta: nombre, correo electrónico, teléfono de WhatsApp (si lo das), tipo de cuenta y las autorizaciones que diste.",
+          "Si entrás con Google o con Apple: recibimos de esa cuenta solo tu nombre y tu correo (o la dirección de reenvío de Apple, si elegiste ocultar el tuyo). No recibimos tu contraseña ni otros datos de esas cuentas, y no les contamos nada de lo que hacés en el programa.",
           "De la persona participante: nombre, edad, forma de trato preferida, intereses e historia de vida que la familia decida contar, y las respuestas del cuestionario sobre memoria, ánimo, comunicación, movilidad, alimentación y autonomía.",
           "Del programa: el plan semanal, el registro de cada actividad, las evaluaciones semanales, los mensajes, los pedidos de ayuda y los avisos de riesgo.",
           "De las funciones de inteligencia artificial, solo si las autorizás: las conversaciones con Clara y un resumen breve para recordar lo importante.",

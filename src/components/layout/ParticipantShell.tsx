@@ -11,6 +11,7 @@ import { useMyPatient } from "../../lib/useMyPatient";
 import { supabase } from "../../lib/supabase";
 import { uploadAvatar } from "../../lib/avatar";
 import { useChangePassword } from "../../lib/useChangePassword";
+import { tieneContrasena } from "../../lib/ingresoSocial";
 import { PasswordRequirements } from "../ui/PasswordRequirements";
 import { Modal } from "../ui/Modal";
 import { WelcomeMessageModal } from "../ui/WelcomeMessageModal";
@@ -60,6 +61,8 @@ function AvatarMenu() {
   const [newPw, setNewPw] = useState("");
   const [confirmPw, setConfirmPw] = useState("");
   const email = session.status === "authed" ? session.session.user.email ?? "" : "";
+  // Cuenta solo de Google/Apple: crea una contraseña, sin pedir la actual.
+  const conContrasena = session.status !== "authed" || tieneContrasena(session.session.user);
   const { changePassword, loading: pwLoading, error: pwError, setError: setPwError } = useChangePassword(email);
 
   if (session.status !== "authed") return null;
@@ -181,7 +184,7 @@ function AvatarMenu() {
               </BigActionButton>
             )}
             <BigActionButton variant="secondary" size="md" onClick={() => setScreen("password")}>
-              Cambiar contraseña
+              {conContrasena ? "Cambiar contraseña" : "Crear contraseña"}
             </BigActionButton>
             <BigActionButton variant="principal" size="md" onClick={doLogout}>
               Cerrar sesión
@@ -209,15 +212,17 @@ function AvatarMenu() {
           <button type="button" onClick={() => setScreen("menu")} className="mb-3 border-none bg-transparent font-sans text-[16px] text-verde-profundo cursor-pointer p-0">
             ‹ Atrás
           </button>
-          <p className="m-0 mb-4 text-[20px] leading-relaxed text-tinta">Cambiar contraseña</p>
+          <p className="m-0 mb-4 text-[20px] leading-relaxed text-tinta">{conContrasena ? "Cambiar contraseña" : "Crear contraseña"}</p>
           <div className="grid grid-cols-1 gap-3.5 mb-4">
-            <input aria-label="Contraseña actual" autoComplete="current-password" type="password" placeholder="Contraseña actual" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} className={bigInputClass} />
+            {conContrasena && (
+              <input aria-label="Contraseña actual" autoComplete="current-password" type="password" placeholder="Contraseña actual" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} className={bigInputClass} />
+            )}
             <input aria-label="Nueva contraseña" autoComplete="new-password" type="password" placeholder="Nueva contraseña" value={newPw} onChange={(e) => setNewPw(e.target.value)} className={bigInputClass} />
             <PasswordRequirements password={newPw} />
             <input aria-label="Confirmar nueva contraseña" autoComplete="new-password" type="password" placeholder="Confirmar nueva contraseña" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} className={bigInputClass} />
           </div>
           {pwError && <p className="m-0 mb-4 text-lg text-alerta-texto">{pwError}</p>}
-          <BigActionButton variant="principal" disabled={pwLoading || !currentPw || !newPw || !confirmPw} onClick={submitPassword}>
+          <BigActionButton variant="principal" disabled={pwLoading || (conContrasena && !currentPw) || !newPw || !confirmPw} onClick={submitPassword}>
             {pwLoading ? "Guardando…" : "Guardar contraseña"}
           </BigActionButton>
         </Modal>

@@ -2,6 +2,7 @@ import { esNativa } from "./plataforma";
 import { useSyncExternalStore } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
+import { aplicarDatosPendientes } from "./ingresoSocial";
 
 // profesional = Clínica / Coordinación; equipo = equipo clínico (por tareas);
 // referidor = profesional externo que refiere personas.
@@ -81,8 +82,10 @@ function iniciar() {
   iniciada = true;
   supabase.auth.getSession().then(({ data }) => resolver(data.session));
   // Sin await dentro del aviso de supabase-js (puede trabar su candado).
-  supabase.auth.onAuthStateChange((_event, session) => {
+  supabase.auth.onAuthStateChange((event, session) => {
     void resolver(session);
+    // Al volver de Google/Apple: «para quién es la cuenta» elegido antes de salir.
+    if (event === "SIGNED_IN" && session) setTimeout(() => void aplicarDatosPendientes(session.user), 0);
   });
 }
 

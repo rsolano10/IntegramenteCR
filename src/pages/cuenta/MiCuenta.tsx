@@ -5,6 +5,7 @@ import { iniciales } from "../../lib/iniciales";
 import { useEstadoAvisos } from "../../lib/useEstadoAvisos";
 import { supabase } from "../../lib/supabase";
 import { useSession, type SessionState } from "../../lib/useSession";
+import { tieneContrasena } from "../../lib/ingresoSocial";
 import { CONSENTIMIENTOS, usePermiso, useRegistrarConsentimientos, type RolCuenta } from "../../lib/consentimientos";
 import { useMyPatient, type MyPatient } from "../../lib/useMyPatient";
 import { uploadAvatar } from "../../lib/avatar";
@@ -303,6 +304,9 @@ function Seguridad({ email, lastSignIn, createdAt, onLogoutAll }: { email: strin
   const [confirmPw, setConfirmPw] = useState("");
   const [done, setDone] = useState(false);
   const { changePassword, loading, error, setError } = useChangePassword(email);
+  const session = useSession();
+  // Cuenta solo de Google/Apple: crea una contraseña, sin pedir la actual.
+  const conContrasena = session.status !== "authed" || tieneContrasena(session.session.user);
   const mismatch = !!confirmPw && confirmPw.length >= newPw.length && confirmPw !== newPw;
   const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("es-CR", { day: "numeric", month: "long", year: "numeric" }) : "—");
 
@@ -335,20 +339,28 @@ function Seguridad({ email, lastSignIn, createdAt, onLogoutAll }: { email: strin
     <Grupo>
       <Fila
         titulo="Contraseña"
-        detalle={done ? "✓ Actualizada hace un momento." : "Te recomendamos cambiarla cada cierto tiempo."}
+        detalle={
+          done
+            ? "✓ Actualizada hace un momento."
+            : conContrasena
+              ? "Te recomendamos cambiarla cada cierto tiempo."
+              : "Entrás con Google o Apple. Si querés, creá una para entrar también con tu correo."
+        }
         lado={
           !open && (
             <button type="button" onClick={() => setOpen(true)} className={botonSuave}>
-              Cambiar
+              {conContrasena ? "Cambiar" : "Crear"}
             </button>
           )
         }
       />
       {open && (
         <Bloque className="grid gap-4 bg-campo">
-          <Campo label="Contraseña actual">
-            <PasswordInput value={currentPw} onChange={setCurrentPw} autoComplete="current-password" placeholder="••••••••" />
-          </Campo>
+          {conContrasena && (
+            <Campo label="Contraseña actual">
+              <PasswordInput value={currentPw} onChange={setCurrentPw} autoComplete="current-password" placeholder="••••••••" />
+            </Campo>
+          )}
           <Campo label="Nueva contraseña">
             <PasswordInput value={newPw} onChange={setNewPw} autoComplete="new-password" placeholder="••••••••" />
             <PasswordRequirements password={newPw} />
@@ -364,7 +376,7 @@ function Seguridad({ email, lastSignIn, createdAt, onLogoutAll }: { email: strin
             <button
               type="button"
               onClick={submit}
-              disabled={loading || !currentPw || !newPw || !confirmPw}
+              disabled={loading || (conContrasena && !currentPw) || !newPw || !confirmPw}
               className="min-h-11 px-5 rounded-full border-0 bg-verde-profundo text-white font-sans text-base font-semibold cursor-pointer hover:bg-tinta disabled:opacity-50"
             >
               {loading ? "Guardando…" : "Guardar contraseña"}
