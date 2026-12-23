@@ -25,6 +25,7 @@ import { JuegoCarretas, JuegoLluvia } from "./JuegosFase2";
 import { PortadaMovimiento } from "./PortadaFase2";
 import { Colocacion, Seguridad } from "./Preparar";
 import { RegistroCasa } from "./RegistroCasa";
+import { CLAVES_RESPIRACION, Respiracion } from "./Respiracion";
 import { SinCamara } from "./SinCamara";
 import { ahoraSeg, useBucleSimon } from "./useBucleSimon";
 import { useCamaraPose } from "./useCamaraPose";
@@ -35,8 +36,9 @@ import { useCamaraPose } from "./useCamaraPose";
 // técnica; el registro lo hace la persona, nunca la cámara.
 // Recorrido: aviso de cámara (la primera vez) → seguridad → preparación →
 // (probar las rodillas, una vez por dispositivo si la clínica no calibró) →
-// juego → cierre → registro. Con «Jugar sin cámara»: seguridad → juego sin
-// cámara → cierre → registro.
+// juego → cierre → vuelta a la calma («Respirá con Clara») → registro. Con
+// «Jugar sin cámara»: seguridad → juego sin cámara → cierre → calma → registro.
+// Si paran antes de terminar, sin la vuelta a la calma.
 // Antes de empezar se elige el ritmo, la música y quién hace de Simón (Clara
 // o alguien de la familia). La intro larga solo la primera vez.
 // MediaPipe y los audios se descargan recién al tocar «Empezar».
@@ -45,7 +47,7 @@ import { useCamaraPose } from "./useCamaraPose";
 // El desfile de carretas y La lluvia en el zinc tienen su propio motor y
 // necesitan ver las rodillas (si no se ven, sin cámara).
 
-type Paso = "inicio" | "aviso" | "seguridad" | "preparar" | "calibrar" | "juego" | "sinCamara" | "registro";
+type Paso = "inicio" | "aviso" | "seguridad" | "preparar" | "calibrar" | "juego" | "sinCamara" | "calma" | "registro";
 
 // Preferencias de este dispositivo.
 const leer = (k: string) => {
@@ -127,7 +129,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
   const large = size === "large";
   const pantallaCompleta = paso !== "inicio";
 
-  const camara = useCamaraPose({ activa: conCamara && (paso === "preparar" || paso === "calibrar" || paso === "juego"), modeloInicial: modeloInicial(dispositivo) });
+  const camara = useCamaraPose({ activa: conCamara && (paso === "preparar" || paso === "calibrar" || paso === "juego" || paso === "calma"), modeloInicial: modeloInicial(dispositivo) });
 
   // Sin scroll de la página detrás de la pantalla completa.
   useEffect(() => {
@@ -164,7 +166,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
         .catch(() => {});
     setCargandoClara(0);
     const claves = tipo === "carretas" ? CLAVES_CARRETAS : tipo === "lluvia" ? CLAVES_LLUVIA : clavesDeNivel(tipo === "yiguirro" ? RUEDA_YIGUIRRO : ruleta(config.nivel), "casa", false, variante);
-    void clara.precargar(claves, (h, t) => setCargandoClara(t ? h / t : 1)).then(() => setCargandoClara(1));
+    void clara.precargar([...claves, ...CLAVES_RESPIRACION], (h, t) => setCargandoClara(t ? h / t : 1)).then(() => setCargandoClara(1));
     const elegido = leerAviso();
     if (elegido === null) setPaso("aviso");
     else {
@@ -180,7 +182,10 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
     if (camara.modelo) tel.current.modelo = camara.modelo;
     if (camara.fpsMedio) tel.current.fpsMedio = camara.fpsMedio;
     void registro?.guardarTelemetria?.({ movimiento: { ...tel.current } }).catch(() => {});
-    setPaso("registro");
+    if (parcial.paradaAntes) {
+      camara.detener();
+      setPaso("registro");
+    } else setPaso("calma");
   }
 
   // Tras la preparación: la prueba de rodillas (una vez) o el juego.
@@ -195,7 +200,6 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
 
   // Fin de las carretas o la lluvia: `jugadas` son pasos o patrones.
   function terminarFase2(jugadas: number, paradaAntes: boolean) {
-    camara.detener();
     terminarTelemetria({ rondasJugadas: jugadas, paradaAntes });
   }
 
@@ -353,6 +357,20 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
             onTerminado={(jugadas) => terminarTelemetria({ rondasJugadas: jugadas })}
             cierre={cierre}
           />
+        );
+      case "calma":
+        return (
+          <>
+            {conCamara ? <VideoEspejo videoRef={camara.videoRef} /> : <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,#f7f4e9,#ebe6ce)]" aria-hidden="true" />}
+            <Respiracion
+              poseRef={conCamara ? camara.poseRef : null}
+              clara={clara}
+              onListo={() => {
+                camara.detener();
+                setPaso("registro");
+              }}
+            />
+          </>
         );
       case "registro":
         return (
@@ -545,16 +563,14 @@ function JuegoConCamara({
           camara.detener();
           onFin(telemetria(true));
         }}
+        onPausa={() => juego.pausar(ahoraSeg())}
         onPasar={() => {
           pasadas.current++;
           juego.pasar(ahoraSeg());
         }}
         onRepetir={opciones.familiar ? undefined : () => juego.repetirOrden(ahoraSeg())}
         onElegirFamiliar={opciones.familiar ? (si) => juego.elegirFamiliar(si, ahoraSeg()) : undefined}
-        cierre={cierre(() => {
-          camara.detener();
-          onFin(telemetria(false));
-        }, textoFrase(estado.fraseFinal ?? "end-great"))}
+        cierre={cierre(() => onFin(telemetria(false)), textoFrase(estado.fraseFinal ?? "end-great"))}
         pausaLarga={
           <div className="flex flex-wrap justify-center gap-2">
             <button type="button" onClick={() => setRecolocar(true)} className="min-h-14 rounded-full border-0 bg-fondo-papel px-5 text-[17px] font-semibold text-tinta shadow-elevada cursor-pointer">
