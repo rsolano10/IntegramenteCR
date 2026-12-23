@@ -126,7 +126,7 @@ export function buildResumenClinico(a: Answers): { etiqueta: string; texto: stri
   return [
     { etiqueta: "Le gusta", texto: intereses ? cap(intereses) : "Sin datos todavía" },
     { etiqueta: "Fortalezas", texto: cap(pickFortaleza(a, false)) },
-    { etiqueta: "Necesita apoyo", texto: cap(pickNecesidadApoyo(a, false)) },
+    { etiqueta: "Apoyo", texto: cap(pickNecesidadApoyo(a, false)) },
     ...(seguridad ? [{ etiqueta: "Seguridad", texto: cap(seguridad) }] : []),
     { etiqueta: "Acompañamiento", texto: cap(pickAcompanamiento(a, false)) },
   ];

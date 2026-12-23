@@ -166,7 +166,6 @@ export function ProfesionalNav() {
               key={item.to}
               to={item.to}
               aria-current={active ? "page" : undefined}
-              aria-label={n > 0 ? `${item.label}, ${n} pendientes` : item.label}
               className={`relative flex flex-col items-center justify-center gap-1 min-h-16 px-0.5 no-underline ${active ? "text-verde-profundo" : "text-tinta-suave"}`}
             >
               <span className={`relative inline-flex items-center justify-center w-12 h-8 rounded-full transition-colors ${active ? "bg-verde-serenidad/20" : ""}`}>
@@ -177,7 +176,12 @@ export function ProfesionalNav() {
                   </span>
                 )}
               </span>
-              <span className={`text-[13px] leading-none truncate max-w-full ${active ? "font-bold" : "font-semibold"}`}>{item.corto ?? item.label}</span>
+              <span className={`text-[13px] leading-none truncate max-w-full ${active ? "font-bold" : "font-semibold"}`}>
+                {item.corto ?? item.label}
+                {/* El nombre accesible empieza con el texto visible (WCAG 2.5.3). */}
+                {item.corto && <span className="sr-only">{item.label.slice(item.corto.length)}</span>}
+                {n > 0 && <span className="sr-only">, {n} {n === 1 ? "pendiente" : "pendientes"}</span>}
+              </span>
             </Link>
           );
         })}
