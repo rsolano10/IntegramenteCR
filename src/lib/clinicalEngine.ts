@@ -19,6 +19,7 @@
 
 import type { Answers } from "./onboardingSchema";
 import type { Semaforo } from "./mockData";
+import { rutaMinimaPorRiesgo } from "./riesgoCaida";
 
 export type Tier = Semaforo; // "verde" | "amarillo" | "rojo"
 
@@ -76,7 +77,10 @@ function fisico(a: Answers): Tier {
     has(a, "movilidad_dentro_casa", ["silla_ruedas", "cama"]) ||
     a.caidas_ultimos_6_meses === "varias_veces" ||
     a.movilidad_extremidades === "muy_limitados";
-  if (rojo) return "rojo";
+  // Riesgo de caída alto (antecedente + medicamentos que marean o 5+
+  // medicamentos): sentado hasta que un profesional fije la ruta a mano.
+  const minima = rutaMinimaPorRiesgo(a);
+  if (rojo || minima === "rojo") return "rojo";
 
   const amarillo =
     has(a, "movilidad_dentro_casa", ["baston", "andadera"]) ||
@@ -86,7 +90,7 @@ function fisico(a: Answers): Tier {
     a.intensidad_sintomas_movimiento === "leves_ocasionales" ||
     a.disposicion_movimiento === "temor_caerse" ||
     countLength(a, "movimientos_restringidos") > 0;
-  if (amarillo) return "amarillo";
+  if (amarillo || minima === "amarillo") return "amarillo";
 
   return "verde";
 }

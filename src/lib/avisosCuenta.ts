@@ -17,13 +17,15 @@ import { rangoSemana, semanaTerminada } from "./planWeek";
 //   Avisos del teléfono        app, canal «en la app», avisos  sí (✕)      una vez
 //   apagados                   sin pedir o bloqueados
 //   Estamos revisando…         en revisión con bienvenida      sí (✕)      una vez
+//   ¿Cómo estás vos?           quien cuida, sin chequeo este   sí (✕)      una vez por mes
+//                              mes; se va al responderlo
 //
 // Los fijos se van solos cuando cambia la situación (se activa el programa,
 // se evalúa la semana); llevan una nota que lo dice. El numerito cuenta los
 // no vistos: cada aviso tiene un `id` y una `version`; al abrir la campana
 // se marcan vistos (id + version) y una versión nueva vuelve a contar.
 
-export type TipoAviso = "demo_fin" | "demo_ultimo" | "demo" | "evaluar" | "pausa" | "mensaje" | "semana_nueva" | "telefono" | "revision";
+export type TipoAviso = "demo_fin" | "demo_ultimo" | "demo" | "evaluar" | "pausa" | "mensaje" | "semana_nueva" | "telefono" | "revision" | "cuidador";
 
 export interface AvisoCuenta {
   id: string;
@@ -49,6 +51,8 @@ export interface FuentesAvisos {
   semanaActual?: SemanaPorEvaluar | null;
   /** Solo en la app, con el canal «en la app»: el estado de los avisos del teléfono. */
   telefono?: "sin-pedir" | "bloqueados" | null;
+  /** Quien cuida y todavía no respondió «¿Cómo estás vos?» este mes: el mes («2026-12»). */
+  chequeoMes?: string | null;
 }
 
 // Lo que se hace en otras pantallas también quita el aviso (abrir Mi
@@ -74,7 +78,7 @@ function diasRestantes(fin: string | null, ahora: number): number {
 // Los avisos que corresponden ahora, ya ordenados por prioridad.
 export function avisosDe(patient: MyPatient | null | undefined, fuentes: FuentesAvisos = {}, ahora = Date.now()): AvisoCuenta[] {
   if (!patient) return [];
-  const { porEvaluar = [], mensajes = [], semanaActual = null, telefono = null } = fuentes;
+  const { porEvaluar = [], mensajes = [], semanaActual = null, telefono = null, chequeoMes = null } = fuentes;
   const pid = patient.id;
   const lista: AvisoCuenta[] = [];
 
@@ -166,6 +170,17 @@ export function avisosDe(patient: MyPatient | null | undefined, fuentes: Fuentes
     });
   }
 
+  if (chequeoMes && (patient.estado_cuenta === "activa" || patient.estado_cuenta === "en_demo")) {
+    lista.push({
+      id: `chequeo:${pid}`,
+      version: chequeoMes,
+      tipo: "cuidador",
+      titulo: "¿Cómo estás vos?",
+      detalle: "Cuidar también cansa. Son cuatro preguntas, una vez por mes, y las ve solo el equipo.",
+      claveQuitar: `im-chequeo-quitado:${chequeoMes}`,
+    });
+  }
+
   if (patient.estado_cuenta === "pendiente_aprobacion" && patient.tiene_plan_visible) {
     lista.push({
       id: `revision:${pid}`,
@@ -180,7 +195,7 @@ export function avisosDe(patient: MyPatient | null | undefined, fuentes: Fuentes
   }
 
   // Lo que vence primero, después lo que pide una acción, al final lo informativo.
-  const PRIORIDAD: Record<TipoAviso, number> = { demo_fin: 0, demo_ultimo: 1, evaluar: 2, pausa: 3, mensaje: 4, semana_nueva: 5, demo: 6, telefono: 7, revision: 8 };
+  const PRIORIDAD: Record<TipoAviso, number> = { demo_fin: 0, demo_ultimo: 1, evaluar: 2, pausa: 3, mensaje: 4, semana_nueva: 5, demo: 6, cuidador: 7, telefono: 8, revision: 9 };
   return lista.sort((a, b) => PRIORIDAD[a.tipo] - PRIORIDAD[b.tipo]);
 }
 

@@ -78,6 +78,16 @@ function Contenido({ persona }: { persona: MyPatient }) {
               </svg>
             }
           />
+          <Fila
+            titulo="¿Cómo estás vos?"
+            detalle={`Cuatro preguntas sobre cómo te sentís cuidando a ${primer}. Las ve solo el equipo.`}
+            to="/app/cuenta/como-estas"
+            icono={
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 19.5s-7-4.3-7-9.3A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" />
+              </svg>
+            }
+          />
         </Grupo>
       </Seccion>
 

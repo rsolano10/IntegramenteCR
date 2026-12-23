@@ -12,6 +12,11 @@ export interface PerfilRecursosRpc {
   rutaOverride?: Ruta | null;
   supervision?: Supervision | null;
   nutricion?: NutricionFlags | null;
+  // Lo que contó la familia (cuestionario): metas, vista y oído.
+  metas?: string[];
+  metasOtra?: string | null;
+  vistaOido?: string[];
+  antecedentes?: string[];
 }
 
 // Perfil para recursos (RPC perfil_recursos). Sin paciente: el de la cuenta

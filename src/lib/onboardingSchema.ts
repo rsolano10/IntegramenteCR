@@ -4,6 +4,9 @@
 
 import { voiceGroup, nombreConTratamiento, participanteEsRespondente, referenciaPosesiva } from "./respondentVoice";
 import { vozPropia } from "./vozPropia";
+import { MEDICAMENTOS_RIESGO } from "./riesgoCaida";
+import { OPCIONES_VISTA_OIDO } from "./sentidos";
+import { METAS } from "./metas";
 
 export type Answers = Record<string, string | string[]>;
 
@@ -466,6 +469,15 @@ export const questions: Question[] = [
     applicable: (a) => Array.isArray(a.antecedentes_medicos) && a.antecedentes_medicos.includes("otra"),
   },
   {
+    id: "vista_oido",
+    module: "Salud general",
+    type: "multi",
+    title: (a) => `¿Hay algo de la vista o del oído de ${nombreConTratamiento(a)} que debamos tener en cuenta?`,
+    subtitle: "Así preparamos las actividades para que se vean y se escuchen bien.",
+    exclusive: ["ninguno"],
+    options: OPCIONES_VISTA_OIDO,
+  },
+  {
     id: "eventos_salud_ultimo_anio",
     module: "Salud general",
     type: "multi",
@@ -527,6 +539,30 @@ export const questions: Question[] = [
       { value: "varias_veces", label: "Ha ocurrido varias veces" },
       { value: "no_se", label: "No lo sé" },
     ],
+  },
+  {
+    id: "cantidad_medicamentos",
+    module: "Salud general",
+    type: "single",
+    title: (a) => `¿Cuántos medicamentos distintos toma ${nombreConTratamiento(a)} al día?`,
+    subtitle: "Contá también las vitaminas y lo que se toma sin receta.",
+    applicable: (a) => ["solo_organiza", "recordatorios", "prepara_supervisa", "administra"].includes(a.manejo_medicamentos as string),
+    options: [
+      { value: "1_4", label: "De 1 a 4" },
+      { value: "5_9", label: "De 5 a 9" },
+      { value: "10_mas", label: "10 o más" },
+      { value: "no_se", label: "No lo sé" },
+    ],
+  },
+  {
+    id: "medicamentos_riesgo_caida",
+    module: "Salud general",
+    type: "multi",
+    title: (a) => `¿Toma ${nombreConTratamiento(a)} alguno de estos medicamentos?`,
+    subtitle: "Algunos pueden dar sueño, mareo o bajar la presión. Nos ayuda a cuidar el equilibrio en los ejercicios.",
+    applicable: (a) => ["solo_organiza", "recordatorios", "prepara_supervisa", "administra"].includes(a.manejo_medicamentos as string),
+    exclusive: ["ninguno", "no_se"],
+    options: [...MEDICAMENTOS_RIESGO, { value: "ninguno", label: "Ninguno de estos" }, { value: "no_se", label: "No lo sé" }],
   },
   {
     id: "cambio_agudo_reportado",
@@ -2081,6 +2117,23 @@ export const questions: Question[] = [
         ? "Para terminar, queremos conocer un poco sobre las cosas que disfrutás y que han sido importantes en tu vida. Esto nos ayudará a preparar actividades que realmente tengan sentido para vos."
         : `Ya casi terminamos. Queremos conocer un poco sobre las cosas que disfruta ${nombreConTratamiento(a)} y que han sido importantes en su vida. Esto nos ayudará a preparar actividades cercanas a sus gustos y experiencias.`), a),
     cta: "Continuar",
+  },
+  {
+    id: "metas_funcionales",
+    module: "Gustos e intereses",
+    type: "multi",
+    title: (a) => `¿Qué le gustaría a ${nombreConTratamiento(a)} seguir pudiendo hacer?`,
+    subtitle: "Elegí hasta 3. El equipo arma las actividades pensando en eso.",
+    maxSelect: 3,
+    options: [...METAS.map((m) => ({ value: m.value, label: m.label })), { value: "otra", label: "Otra cosa" }],
+  },
+  {
+    id: "metas_funcionales_otra",
+    module: "Gustos e intereses",
+    type: "text",
+    title: "¿Qué otra cosa?",
+    example: "Ej.: ir a la finca, cuidar a los nietos, tejer.",
+    applicable: (a) => Array.isArray(a.metas_funcionales) && a.metas_funcionales.includes("otra"),
   },
   {
     id: "intereses_actuales",

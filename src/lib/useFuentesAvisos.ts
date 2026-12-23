@@ -6,6 +6,10 @@ import { esNativa } from "./plataforma";
 import { usePreferenciasAvisos } from "./usePreferenciasAvisos";
 import type { FuentesAvisos } from "./avisosCuenta";
 import type { MyPatient } from "./useMyPatient";
+import { useSession } from "./useSession";
+import { useParaMi } from "./useParaMi";
+import { useMisChequeos } from "./useChequeoCuidador";
+import { mesDe, tocaChequeo } from "./chequeoCuidador";
 
 // Lo que alimenta la campana además del estado de la cuenta: semanas por
 // evaluar, mensajes del equipo, la semana en curso y los avisos del teléfono.
@@ -34,11 +38,18 @@ export function useFuentesAvisos(patient: MyPatient | null | undefined): Fuentes
   const { data: prefs } = usePreferenciasAvisos(esNativa);
   const canalApp = !prefs || prefs.prefs.canal === "app";
   const telefono = esNativa && canalApp && (estado === "sin-pedir" || estado === "bloqueados") ? estado : null;
+  // «¿Cómo estás vos?»: solo a quien cuida (no a la propia persona).
+  const session = useSession();
+  const paraMi = useParaMi();
+  const cuida = session.status === "authed" && session.profile.role === "familiar" && !paraMi && !!pid;
+  const { data: chequeos, isSuccess: chequeosListos } = useMisChequeos(cuida);
+  const chequeoMes = cuida && chequeosListos && tocaChequeo(chequeos?.[0]?.created_at) ? mesDe(new Date()) : null;
 
   return {
     porEvaluar: porEvaluar ?? [],
     mensajes: mensajes ?? [],
     semanaActual: actual ? { id: actual.id, publishAt: actual.publish_at } : null,
     telefono,
+    chequeoMes,
   };
 }

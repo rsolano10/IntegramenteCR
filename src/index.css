@@ -713,3 +713,13 @@ html.app-nativa :is(button, a, nav, label, summary, [role="button"], [role="tab"
     --color-borde-suave: #cfc8aa;
   }
 }
+
+/* Subtítulos de los videos: grandes y con fondo oscuro, para quien oye
+   poco o ve poco (revisión geriátrica). Safari y Chrome respetan el tamaño;
+   el reproductor del teléfono puede imponer su ajuste de accesibilidad. */
+video::cue {
+  font-size: 1.35em;
+  line-height: 1.35;
+  color: #fff;
+  background-color: rgba(20, 30, 32, 0.88);
+}

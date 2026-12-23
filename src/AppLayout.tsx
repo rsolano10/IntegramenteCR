@@ -51,6 +51,7 @@ import { MisDatos } from "./pages/MisDatos";
 import { AcompanantesPagina, AuditoriaPagina, CalendarioPagina, ContactoPagina, ProgramaPagina } from "./pages/cuenta/PaginasCuenta";
 import { MiCuenta } from "./pages/cuenta/MiCuenta";
 import { PerfilPersona } from "./pages/cuenta/PerfilPersona";
+import { ComoEstas } from "./pages/cuenta/ComoEstas";
 import { InformeDatosPage } from "./pages/InformeDatos";
 import { faltaAceptar, useMisConsentimientos } from "./lib/consentimientos";
 import { Biblioteca } from "./pages/profesional/Biblioteca";
@@ -295,6 +296,7 @@ export default function AppLayout() {
         <Route path="cuenta/acompanantes" element={<AcompanantesPagina />} />
         <Route path="cuenta/calendario" element={<CalendarioPagina />} />
         <Route path="cuenta/auditoria" element={<AuditoriaPagina />} />
+        <Route path="cuenta/como-estas" element={<ComoEstas />} />
         <Route path="contacto" element={<ContactoPagina />} />
         <Route path="perfil/resumen" element={<PerfilResumen />} />
         <Route path="perfil/final" element={<ResumenFinal />} />

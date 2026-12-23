@@ -5,6 +5,9 @@ import { planTiers } from "../../lib/mockData";
 import { rangoSemana } from "../../lib/planWeek";
 import { Logo } from "../ui/Logo";
 import { textoEdad } from "../../lib/edad";
+import { MEDICAMENTOS_RIESGO, riesgoCaida } from "../../lib/riesgoCaida";
+import { etiquetasSentidos, sentidosDe } from "../../lib/sentidos";
+import { etiquetasMetas } from "../../lib/metas";
 
 // Resumen de seguimiento en casa: lo que ve el médico (por enlace o
 // impreso), el profesional que refirió (con permiso), el equipo clínico en
@@ -36,6 +39,40 @@ export interface ResumenDatos {
   ultimas: { fecha: string; titulo: string; modulo: string | null; estado: string; comentario: string | null; dificultad_percibida: string | null }[];
   avisos: { alertas_90_dias: number; ultima_alerta: string | null; pedidos_ayuda_90_dias: number };
   ia?: { titular: string; puntos: string[]; atencion: string[]; fuente: "llm" | "automatico"; generado_en: string } | null;
+  // Lo que contó la familia y le sirve al médico (metas, vista y oído,
+  // riesgo de caída). Nada de quien cuida.
+  perfil?: {
+    metas?: string[];
+    metasOtra?: string | null;
+    vistaOido?: string[];
+    antecedentes?: string[];
+    caidas?: string | null;
+    equilibrio?: string | null;
+    levantarse?: string | null;
+    disposicion?: string | null;
+    cantidadMedicamentos?: string | null;
+    medicamentosRiesgo?: string[];
+    rutaFijadaPorProfesional?: boolean;
+  } | null;
+}
+
+// Para tener en cuenta en la consulta: metas, vista y oído, y los factores
+// de riesgo de caída (sin nivel ni color: es lo que contó la familia).
+function paraTenerEnCuenta(perfil: ResumenDatos["perfil"]) {
+  if (!perfil) return null;
+  const metas = etiquetasMetas(perfil.metas, perfil.metasOtra);
+  const sentidos = etiquetasSentidos(sentidosDe(perfil.vistaOido, perfil.antecedentes));
+  const riesgo = riesgoCaida({
+    ...(perfil.caidas ? { caidas_ultimos_6_meses: perfil.caidas } : {}),
+    ...(perfil.equilibrio ? { equilibrio_de_pie: perfil.equilibrio } : {}),
+    ...(perfil.levantarse ? { levantarse_silla: perfil.levantarse } : {}),
+    ...(perfil.disposicion ? { disposicion_movimiento: perfil.disposicion } : {}),
+    ...(perfil.cantidadMedicamentos ? { cantidad_medicamentos: perfil.cantidadMedicamentos } : {}),
+    medicamentos_riesgo_caida: perfil.medicamentosRiesgo ?? [],
+  });
+  const medicamentos = (perfil.medicamentosRiesgo ?? []).map((m) => MEDICAMENTOS_RIESGO.find((x) => x.value === m)?.label).filter((x): x is string => !!x);
+  if (!metas.length && !sentidos.length && !riesgo.motivos.length) return null;
+  return { metas, sentidos, riesgo, medicamentos, rutaFijada: !!perfil.rutaFijadaPorProfesional };
 }
 
 const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-CR", { day: "numeric", month: "long", year: "numeric" });
@@ -149,6 +186,8 @@ export function ResumenSeguimiento({ datos, para = "medico" }: { datos: ResumenD
             alerta={datos.avisos.alertas_90_dias > 0}
           />
         </section>
+
+        <ParaTenerEnCuenta perfil={datos.perfil} />
 
         {/* Constancia semana a semana */}
         {cronologicas.length > 1 && (
@@ -290,5 +329,50 @@ function Cifra({ valor, etiqueta, detalle, color, alerta = false }: { valor: str
       <span className="block mt-2 text-[13.5px] font-semibold leading-snug">{etiqueta}</span>
       {detalle && <span className="block mt-0.5 text-[12px] leading-snug text-tinta-tenue">{detalle}</span>}
     </div>
+  );
+}
+
+function ParaTenerEnCuenta({ perfil }: { perfil: ResumenDatos["perfil"] }) {
+  const d = paraTenerEnCuenta(perfil);
+  if (!d) return null;
+  const fila = "grid gap-1.5 sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-4";
+  const etiqueta = "m-0 text-[13px] font-semibold uppercase tracking-[0.12em] text-tinta-tenue";
+  return (
+    <section>
+      <Titulo ceja="Para tener en cuenta">Metas, vista y oído, caídas</Titulo>
+      <div className="grid gap-4 rounded-[22px] border border-borde px-5 py-5">
+        {d.metas.length > 0 && (
+          <div className={fila}>
+            <p className={etiqueta}>Quiere seguir</p>
+            <p className="m-0 text-[15px] leading-relaxed text-tinta">{d.metas.join(" · ")}</p>
+          </div>
+        )}
+        {d.sentidos.length > 0 && (
+          <div className={fila}>
+            <p className={etiqueta}>Vista y oído</p>
+            <p className="m-0 text-[15px] leading-relaxed text-tinta">{d.sentidos.join(" · ")}</p>
+          </div>
+        )}
+        {d.riesgo.motivos.length > 0 && (
+          <div className={fila}>
+            <p className={etiqueta}>Caídas</p>
+            <div className="grid gap-1.5">
+              <ul className="m-0 pl-5 grid gap-1 text-[15px] leading-relaxed text-tinta">
+                {d.riesgo.motivos.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+              {d.medicamentos.length > 0 && <p className="m-0 text-[14px] leading-relaxed text-tinta-suave">Medicamentos que contó la familia: {d.medicamentos.join("; ")}.</p>}
+              {d.riesgo.nivel === "alto" && (
+                <p className="m-0 text-[14px] leading-relaxed text-tinta-suave">
+                  {d.rutaFijada ? "Un profesional del programa definió qué ejercicios físicos puede hacer." : "Por esto, en el programa hace solo ejercicios sentados hasta que un profesional lo valore."}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+        <p className="m-0 text-[12.5px] leading-relaxed text-tinta-tenue">Lo contó la familia en el cuestionario del programa; no es una valoración clínica.</p>
+      </div>
+    </section>
   );
 }

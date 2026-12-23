@@ -1,5 +1,6 @@
 import type { Answers } from "./onboardingSchema";
 import type { Eje } from "./revisiones";
+import { MEDICAMENTOS_SEDANTES, POLIFARMACIA } from "./riesgoCaida";
 
 // El expediente de un eje: lo que necesita quien valora un eje (por ejemplo,
 // Gerontogimnasia el físico) y nada más.
@@ -81,6 +82,11 @@ export const PREGUNTAS_EJE: Record<Eje, string[]> = {
     "eventos_salud_ultimo_anio",
     "cambio_agudo_reportado",
     "indicadores_cambio_agudo",
+    // Medicamentos: los que dan sueño o mareo y cuántos toma (riesgo de caída)
+    "manejo_medicamentos",
+    "cantidad_medicamentos",
+    "medicamentos_riesgo_caida",
+    "vista_oido",
     // Movimiento y seguridad
     "movilidad_dentro_casa",
     "movilidad_fuera_casa",
@@ -209,6 +215,16 @@ export function explicarEje(a: Answers, eje: Eje): Motivo[] {
     regla(m, "rojo", es(a, "movilidad_dentro_casa", ["silla_ruedas", "cama"]), ["movilidad_dentro_casa"]);
     regla(m, "rojo", es(a, "caidas_ultimos_6_meses", ["varias_veces"]), ["caidas_ultimos_6_meses"]);
     regla(m, "rojo", es(a, "movilidad_extremidades", ["muy_limitados"]), ["movilidad_extremidades"]);
+    // Riesgo de caída (riesgoCaida.ts): antecedente + medicamentos que dan
+    // sueño o mareo, o 5 o más medicamentos.
+    const meds = Array.isArray(a.medicamentos_riesgo_caida) ? a.medicamentos_riesgo_caida : [];
+    const sedantes = meds.some((x) => MEDICAMENTOS_SEDANTES.includes(x));
+    const polifarmacia = es(a, "cantidad_medicamentos", POLIFARMACIA);
+    const antecedente = ["caidas_ultimos_6_meses", "equilibrio_de_pie", "levantarse_silla", "disposicion_movimiento"].filter((k) =>
+      es(a, k, k === "caidas_ultimos_6_meses" ? ["casi_cae", "una_vez"] : k === "equilibrio_de_pie" ? ["pierde_a_veces", "necesita_sostenido", "no_puede_pie"] : k === "levantarse_silla" ? ["supervision", "ayuda_fisica", "no_logra"] : ["temor_caerse"]),
+    );
+    const medsClaves = [...(sedantes ? ["medicamentos_riesgo_caida"] : []), ...(polifarmacia ? ["cantidad_medicamentos"] : [])];
+    regla(m, "rojo", antecedente.length > 0 && medsClaves.length > 0, [...antecedente, ...medsClaves], "Riesgo de caída alto: antecedente y medicamentos que dan sueño o mareo, o 5 o más medicamentos. Sentado hasta que un profesional fije la ruta.");
     regla(m, "amarillo", es(a, "movilidad_dentro_casa", ["baston", "andadera"]), ["movilidad_dentro_casa"]);
     regla(m, "amarillo", es(a, "levantarse_silla", ["supervision", "apoyandose"]), ["levantarse_silla"]);
     regla(m, "amarillo", es(a, "equilibrio_de_pie", ["estable_apoyo_cerca", "pierde_a_veces"]), ["equilibrio_de_pie"]);
@@ -216,6 +232,8 @@ export function explicarEje(a: Answers, eje: Eje): Motivo[] {
     regla(m, "amarillo", es(a, "intensidad_sintomas_movimiento", ["leves_ocasionales"]), ["intensidad_sintomas_movimiento"]);
     regla(m, "amarillo", es(a, "disposicion_movimiento", ["temor_caerse"]), ["disposicion_movimiento"]);
     regla(m, "amarillo", largo(a, "movimientos_restringidos") > 0, ["movimientos_restringidos"]);
+    const riesgoMeds = meds.some((x) => [...MEDICAMENTOS_SEDANTES, "presion", "azucar"].includes(x));
+    regla(m, "amarillo", riesgoMeds || polifarmacia, [...(riesgoMeds ? ["medicamentos_riesgo_caida"] : []), ...(polifarmacia ? ["cantidad_medicamentos"] : [])], "Medicamentos que pueden dar mareo o bajar la presión o el azúcar.");
   } else if (eje === "funcional") {
     const directa = AVDI.filter((k) => es(a, k, ["ayuda_directa", "otra_persona"]));
     const recordatorios = AVDI.filter((k) => es(a, k, ["recordatorios_supervision"]));

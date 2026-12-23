@@ -6,6 +6,7 @@ import { siguientePaso } from "../../lib/siguientePaso";
 import { useTareasEquipo } from "../../lib/tareasEquipo";
 import { tareasParaCoordinar, usePanelSenales, useSolicitudesPendientes } from "../../lib/panelClinica";
 import { usePendientesAsistente } from "../../lib/asistenteRevision";
+import { chequeosPorAtender, useChequeosClinica } from "../../lib/useChequeoCuidador";
 import { useEsAdmin } from "../../lib/useEsAdmin";
 
 // Cuántas familias necesitan algo (el mismo «siguiente paso» del Panel y
@@ -19,14 +20,16 @@ function usePendientes(esAdmin: boolean): number {
   const { data: solicitudes } = useSolicitudesPendientes(esAdmin);
   const { data: tareas } = useTareasEquipo();
   const { data: asistente } = usePendientesAsistente();
+  const { data: chequeos } = useChequeosClinica();
   return useMemo(
     () =>
       (patients ?? []).filter((p) => siguientePaso(p, porPaciente.get(p.id)) !== null).length +
       (senales ?? []).filter((s) => s.pedidos_sin_ver > 0).length +
       (solicitudes?.length ?? 0) +
       tareasParaCoordinar(tareas ?? []).length +
-      (asistente?.length ?? 0),
-    [patients, porPaciente, senales, solicitudes, tareas, asistente],
+      (asistente?.length ?? 0) +
+      chequeosPorAtender(chequeos).length,
+    [patients, porPaciente, senales, solicitudes, tareas, asistente, chequeos],
   );
 }
 

@@ -108,6 +108,26 @@ export const vozPropia: Record<string, VozPropia> = {
     title: "En los últimos meses, ¿has olvidado dosis, repetido medicamentos o tenido algún error al tomarlos?",
     options: { varias_veces: "Me ha pasado varias veces" },
   },
+  cantidad_medicamentos: {
+    title: "¿Cuántos medicamentos distintos tomás al día?",
+  },
+  medicamentos_riesgo_caida: {
+    title: "¿Tomás alguno de estos medicamentos?",
+  },
+  vista_oido: {
+    title: "¿Hay algo de tu vista o de tu oído que debamos tener en cuenta?",
+    options: {
+      lentes: "Uso lentes para leer o para ver de cerca",
+      ve_poco: "Me cuesta ver, aunque use lentes",
+      colores: "Me cuesta distinguir algunos colores",
+      audifonos: "Uso audífonos",
+      oye_poco: "Me cuesta oír, aunque use audífonos",
+    },
+  },
+  metas_funcionales: {
+    title: "¿Qué te gustaría seguir pudiendo hacer?",
+    options: { aseo: "Bañarme y vestirme sin ayuda" },
+  },
   cambio_agudo_reportado: {
     title: "En los últimos meses, ¿has tenido un cambio repentino en tu memoria, orientación, ánimo o manera de desenvolverte?",
   },

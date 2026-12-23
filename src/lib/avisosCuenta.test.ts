@@ -84,3 +84,12 @@ test("avisos del teléfono apagados: quitables, con o sin bloqueo", () => {
   assert.equal(a.bloqueados, true);
   assert.ok(a.claveQuitar);
 });
+
+test("«¿Cómo estás vos?»: una vez por mes, se puede quitar, solo con el programa en marcha", () => {
+  const [a] = avisosDe(con({ estado_cuenta: "activa" }), { chequeoMes: "2026-12" }, ahora);
+  assert.equal(a.tipo, "cuidador");
+  assert.equal(a.version, "2026-12");
+  assert.equal(a.claveQuitar, "im-chequeo-quitado:2026-12");
+  assert.deepEqual(avisosDe(con({ estado_cuenta: "inactiva" }), { chequeoMes: "2026-12" }, ahora).filter((x) => x.tipo === "cuidador"), []);
+  assert.deepEqual(avisosDe(con({ estado_cuenta: "activa" }), { chequeoMes: null }, ahora), []);
+});

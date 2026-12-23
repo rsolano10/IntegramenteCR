@@ -11,6 +11,8 @@ import { aTenerAMano, guionDe, resumenPasos, type PasoResumen, type Progreso } f
 import { cuidadoAplica } from "../../lib/sesiones/cuidados";
 import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
 import { useParaMi } from "../../lib/useParaMi";
+import { metaDeActividad } from "../../lib/metas";
+import { consejosSentidos, sentidosDe } from "../../lib/sentidos";
 import type { PlanDay, PlanTask } from "../../lib/mockData";
 import { cuandoEsElDia, diaConFecha } from "../../lib/planWeek";
 
@@ -72,6 +74,10 @@ export function PanelActividad({
   // Un solo cuidado clave; en nutrición, solo si le aplica a la persona.
   const cuidado = guion?.cuidado && (task.modulo !== "nutricion" || cuidadoAplica(guion.cuidado, perfil?.nutricion)) ? guion.cuidado : null;
   const frase = guion?.frase ?? task.intro ?? task.detalle ?? "";
+  // Para qué sirve, en palabras de la familia (sus metas), y cómo preparar
+  // el lugar si le cuesta ver u oír.
+  const meta = metaDeActividad(perfil?.metas, task.modulo);
+  const consejos = perfil ? consejosSentidos(sentidosDe(perfil.vistaOido, perfil.antecedentes), deVos) : [];
   const t = {
     titulo: large ? "text-[32px]" : "text-[28px]",
     cuerpo: large ? "text-[20px]" : "text-[16.5px]",
@@ -136,6 +142,12 @@ export function PanelActividad({
             <span className={`inline-flex items-center rounded-full bg-white/70 px-3 py-1 font-semibold text-tinta ${large ? "text-[17px]" : "text-[14px]"}`}>Con video</span>
           )}
         </span>
+        {meta && (
+          <p className={`m-0 mt-3 inline-flex items-center gap-2 rounded-full bg-verde-profundo px-3.5 py-1.5 font-semibold text-white ${large ? "text-[17px]" : "text-[14.5px]"}`}>
+            <Icono nombre="estrella" className="w-5 h-5" relleno="#ffffff40" />
+            {meta.para}
+          </p>
+        )}
         <span className="block clear-both" aria-hidden="true" />
       </section>
 
@@ -148,6 +160,18 @@ export function PanelActividad({
           </svg>
           {cuidado}
         </p>
+      )}
+
+      {/* Vista y oído: cómo preparar el lugar (lo contó la familia). */}
+      {consejos.length > 0 && !hecha && (
+        <section className="rounded-[22px] bg-white border border-borde px-4 py-3.5">
+          <p className={`m-0 mb-1 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${t.seccion}`}>Para que {deVos ? "veas y escuches" : "vea y escuche"} bien</p>
+          <ul className={`m-0 pl-5 grid gap-1 leading-relaxed text-tinta ${t.cuerpo}`}>
+            {consejos.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {/* Lo que contaron al registrarla */}

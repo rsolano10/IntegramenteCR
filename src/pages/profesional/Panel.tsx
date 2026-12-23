@@ -13,6 +13,8 @@ import { motivoLabel, usePendientesAsistente, type PendienteRevision } from "../
 import type { Semaforo } from "../../lib/mockData";
 import { senalesDeLaSemana, tareasParaCoordinar, useMetricasPrograma, usePanelSenales, useSolicitudesPendientes, type MetricasPrograma, type SenalFamilia, type SolicitudPendiente } from "../../lib/panelClinica";
 import { TIPO_TAREA, resumenDecision, useTareasEquipo, type TareaEquipo } from "../../lib/tareasEquipo";
+import { chequeosPorAtender, useChequeosClinica, type ChequeoClinica } from "../../lib/useChequeoCuidador";
+import { resumenChequeo } from "../../lib/chequeoCuidador";
 import { AlertasRiesgoBanner } from "../../components/profesional/AlertasRiesgoBanner";
 import { EjesRojosSinRevisar } from "../../components/revision/EjesRojosSinRevisar";
 import { AccountDetailModal } from "../../components/profesional/AccountDetailModal";
@@ -26,22 +28,23 @@ import { Caja, CajaAviso, CajaCuerpo, Pagina } from "../../components/profesiona
 // orden de urgencia, con la acción de cada familia a un toque. El
 // administrador ve además las métricas generales del programa.
 
-type GrupoId = TipoPaso | "asistente" | "ayuda" | "datos" | "equipo";
+type GrupoId = TipoPaso | "asistente" | "ayuda" | "datos" | "equipo" | "cuidador";
 
 type Item =
   | { kind: "familia"; id: string; p: PatientRow; f: FilaCuenta | undefined; paso: Paso; otros: Paso[] }
   | { kind: "asistente"; id: string; r: PendienteRevision; urgente: boolean }
   | { kind: "ayuda"; id: string; s: SenalFamilia }
   | { kind: "datos"; id: string; sol: SolicitudPendiente; vencida: boolean }
-  | { kind: "equipo"; id: string; t: TareaEquipo; motivo: "vencida" | "respuesta" };
+  | { kind: "equipo"; id: string; t: TareaEquipo; motivo: "vencida" | "respuesta" }
+  | { kind: "cuidador"; id: string; c: ChequeoClinica; paciente: string };
 
 const nombreDe = (it: Item) =>
-  it.kind === "familia" ? it.p.nombre : it.kind === "asistente" ? it.r.patient_nombre : it.kind === "ayuda" ? it.s.nombre : it.kind === "datos" ? (it.sol.nombre ?? "Una solicitud") : (it.t.paciente ?? it.t.titulo);
+  it.kind === "familia" ? it.p.nombre : it.kind === "asistente" ? it.r.patient_nombre : it.kind === "ayuda" ? it.s.nombre : it.kind === "datos" ? (it.sol.nombre ?? "Una solicitud") : it.kind === "cuidador" ? (it.c.cuidador ?? `quien cuida a ${it.paciente}`) : (it.t.paciente ?? it.t.titulo);
 
 // Orden de la cola: lo de la familia por urgencia, con los pedidos de ayuda
-// después de aprobar y las solicitudes de datos (con plazo legal) después de
+// y quien cuida con mucha carga (chequeo mensual) después de aprobar y las solicitudes de datos (con plazo legal) después de
 // cobrar. Si el asistente marcó algo urgente, eso va primero.
-const ORDEN_COLA: GrupoId[] = ["aprobar", "ayuda", "duplicado", "sin_semana", "pagar", "datos", "evaluar", "revisar", "asignar", "equipo", "asistente", "contactar"];
+const ORDEN_COLA: GrupoId[] = ["aprobar", "ayuda", "cuidador", "duplicado", "sin_semana", "pagar", "datos", "evaluar", "revisar", "asignar", "equipo", "asistente", "contactar"];
 
 const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vista?: Vista; icono: ReactNode; tinta: string }> = {
   aprobar: {
@@ -136,6 +139,13 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
         <path d="M4 10h16M9 3v4M15 3v4M12 13v4M10 15h4" />
       </>
     ),
+  },
+  cuidador: {
+    titulo: "Quien cuida necesita apoyo",
+    corto: "Cuidadores",
+    desc: "Contaron en «¿Cómo estás vos?» que este mes les pesó mucho. Escribiles en estos días.",
+    tinta: "bg-aviso text-aviso-texto",
+    icono: <path d="M12 19.5s-7-4.3-7-9.3A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" />,
   },
   ayuda: {
     titulo: "Pedidos de ayuda",
@@ -246,6 +256,7 @@ export function Panel() {
   const senalesQ = usePanelSenales();
   const solicitudesQ = useSolicitudesPendientes(esAdmin);
   const tareasQ = useTareasEquipo();
+  const chequeosQ = useChequeosClinica();
   const pendientesAsistente = asistenteQ.data;
   const { porPaciente: cuentas } = useCuentaPorPaciente();
 
@@ -285,6 +296,10 @@ export function Panel() {
     for (const { t, motivo } of tareasParaCoordinar(tareasQ.data ?? [])) sumar("equipo", { kind: "equipo", id: `equipo-${t.id}`, t, motivo });
     porGrupo.get("equipo")?.sort((a, b) => (a.kind === "equipo" && b.kind === "equipo" ? Number(b.motivo === "vencida") - Number(a.motivo === "vencida") || (a.t.vence ?? "").localeCompare(b.t.vence ?? "") : 0));
 
+    const nombres = new Map((patients ?? []).map((p) => [p.id, p.nombre]));
+    for (const c of chequeosPorAtender(chequeosQ.data)) sumar("cuidador", { kind: "cuidador", id: `cuidador-${c.id}`, c, paciente: nombres.get(c.patient_id) ?? "su familiar" });
+    porGrupo.get("cuidador")?.reverse();
+
     const conv = (pendientesAsistente ?? []).map<Item>((r) => ({ kind: "asistente", id: r.patient_id, r, urgente: r.motivos.includes("emergencia") || r.motivos.includes("riesgo") }));
     conv.sort((a, b) => (a.kind === "asistente" && b.kind === "asistente" ? Number(b.urgente) - Number(a.urgente) || +new Date(b.r.ultimo_at) - +new Date(a.r.ultimo_at) : 0));
     if (conv.length) porGrupo.set("asistente", conv);
@@ -293,12 +308,12 @@ export function Panel() {
     const orden: GrupoId[] = hayUrgente ? ["asistente", ...ORDEN_COLA.filter((g) => g !== "asistente")] : ORDEN_COLA;
     const grupos = orden.filter((id) => porGrupo.has(id)).map((id) => ({ id, items: porGrupo.get(id)! }));
     return { grupos, alDia, total: grupos.reduce((n, g) => n + g.items.length, 0) };
-  }, [patients, cuentas, pendientesAsistente, senalesQ.data, solicitudesQ.data, tareasQ.data]);
+  }, [patients, cuentas, pendientesAsistente, senalesQ.data, solicitudesQ.data, tareasQ.data, chequeosQ.data]);
 
   const filtroActivo = filtro && grupos.some((g) => g.id === filtro) ? filtro : null;
   const visibles = filtroActivo ? grupos.filter((g) => g.id === filtroActivo) : grupos;
   const cargando = cargandoPacientes || asistenteQ.isLoading;
-  const fallo = [asistenteQ.isError && "las conversaciones del asistente", senalesQ.isError && "los pedidos de ayuda y las señales de la semana", tareasQ.isError && "las tareas del equipo", solicitudesQ.isError && "las solicitudes de datos"].filter(Boolean) as string[];
+  const fallo = [asistenteQ.isError && "las conversaciones del asistente", senalesQ.isError && "los pedidos de ayuda y las señales de la semana", tareasQ.isError && "las tareas del equipo", solicitudesQ.isError && "las solicitudes de datos", chequeosQ.isError && "cómo están quienes cuidan"].filter(Boolean) as string[];
   const conFiltros = grupos.length > 1;
   const primero = grupos[0];
 
@@ -436,6 +451,16 @@ export function Panel() {
                               boton="Ver el pedido"
                               primero={enTodo && gi === 0 && i === 0}
                               onAbrir={() => navigate(patientPath(it.s.patient_id))}
+                            />
+                          ) : it.kind === "cuidador" ? (
+                            <FilaSimple
+                              avatarId={it.c.patient_id}
+                              nombre={it.c.cuidador ?? `Quien cuida a ${it.paciente}`}
+                              detalle={`Cuida a ${it.paciente.split(" ")[0]} · ${resumenChequeo(it.c.respuestas)} · ${haceCuanto(it.c.created_at)}`}
+                              alerta
+                              boton="Ver y escribirle"
+                              primero={enTodo && gi === 0 && i === 0}
+                              onAbrir={() => navigate(patientPath(it.c.patient_id, "planificar"))}
                             />
                           ) : it.kind === "datos" ? (
                             <FilaSimple

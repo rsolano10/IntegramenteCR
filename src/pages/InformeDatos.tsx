@@ -7,6 +7,8 @@ import { moodMeta } from "../lib/seguimiento";
 import { planTiers } from "../lib/mockData";
 import { puedeImprimir } from "../lib/plataforma";
 import { descargarJson, useInformeDatos, type InformeDatos } from "../lib/misDatos";
+import { useMisChequeos, type ChequeoGuardado } from "../lib/useChequeoCuidador";
+import { PREGUNTAS_CHEQUEO } from "../lib/chequeoCuidador";
 
 // «Todo lo que tenemos sobre vos», legible: lo mismo que la copia técnica
 // (exportar_mis_datos) pero en un documento con la línea de la marca, para
@@ -29,7 +31,10 @@ const telefono = (t: string) => {
 const tituloPermiso = (t: string) => CONSENTIMIENTOS.find((c) => c.tipo === t)?.titulo ?? t;
 
 export function InformeDatosPage() {
-  const { data, isLoading, error } = useInformeDatos();
+  const { data: base, isLoading, error } = useInformeDatos();
+  // «¿Cómo estás vos?» (quien cuida): se suma al informe y a la copia técnica.
+  const { data: chequeos } = useMisChequeos();
+  const data = base ? { ...base, chequeos_cuidador: chequeos ?? [] } : undefined;
   return (
     <div className="im-in max-w-[860px] mx-auto px-4 py-8 pb-20 sm:px-8 grid grid-cols-[minmax(0,1fr)] gap-6">
       <div className="print:hidden grid gap-4">
@@ -94,7 +99,7 @@ function Filas({ filas }: { filas: [string, ReactNode][] }) {
 
 const Vacio = ({ children }: { children: ReactNode }) => <p className="m-0 text-base text-tinta-tenue">{children}</p>;
 
-function Informe({ d }: { d: InformeDatos }) {
+function Informe({ d }: { d: InformeDatos & { chequeos_cuidador: ChequeoGuardado[] } }) {
   // Estado actual de cada permiso: el último registro de cada tipo.
   const permisos = new Map<string, { otorgado: boolean; created_at: string }>();
   for (const c of d.consentimientos) permisos.set(c.tipo, c);
@@ -183,6 +188,17 @@ function Informe({ d }: { d: InformeDatos }) {
             <Filas filas={Object.entries(avisosPorTipo).map(([t, n]) => [AVISO[t] ?? t, `${n} ${n === 1 ? "mensaje" : "mensajes"}`])} />
           )}
         </Seccion>
+
+        {d.chequeos_cuidador.length > 0 && (
+          <Seccion ceja="¿Cómo estás vos?" titulo="Lo que contaste sobre cómo te sentís cuidando">
+            <Filas
+              filas={d.chequeos_cuidador.map((c) => [
+                fecha(c.created_at),
+                `${PREGUNTAS_CHEQUEO.map((p) => p.opciones.find((o) => o.value === c.respuestas[p.id])?.label).filter(Boolean).join(" · ")}${c.comentario ? `. «${c.comentario}»` : ""}`,
+              ])}
+            />
+          </Seccion>
+        )}
 
         <Seccion ceja="Tus derechos" titulo="Lo que pediste sobre tus datos">
           {d.solicitudes.length === 0 ? (

@@ -26,6 +26,7 @@ import { Avatar } from "../../components/profesional/usuarios/piezas";
 import { AlertasRiesgoBanner } from "../../components/profesional/AlertasRiesgoBanner";
 import { PedidosAyudaPaciente } from "../../components/profesional/PedidosAyudaPaciente";
 import { PerfilRecursosCard } from "../../components/profesional/paciente/PerfilRecursosCard";
+import { CuidadosPersonaCard } from "../../components/profesional/paciente/CuidadosPersonaCard";
 import { ReferidoPor } from "../../components/profesional/ReferidoPor";
 import { ResumenModal } from "../../components/resumen/ResumenModal";
 import { NuevaTareaModal } from "../../components/profesional/tareas/NuevaTareaModal";
@@ -265,6 +266,7 @@ export function Paciente() {
             <div className="bg-white border border-borde rounded-3xl p-8 text-center text-tinta-tenue">Cargando…</div>
           ) : (
           <>
+          <CuidadosPersonaCard patientId={patient.id} nombre={patient.nombre} answers={answers ?? null} />
           <PerfilRecursosCard patientId={patient.id} />
           <PlanificadorTab
             key={patient.id}

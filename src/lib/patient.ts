@@ -5,6 +5,8 @@
 import { questions, resolveOptions, type Answers } from "./onboardingSchema";
 import { computeProfiles } from "./clinicalEngine";
 import { computeActiveAlerts } from "./alertsEngine";
+import { riesgoCaida } from "./riesgoCaida";
+import { notasSentidos, sentidosDe } from "./sentidos";
 import type { PlanDay, PlanTask } from "./mockData";
 
 const DEFAULT_NAME = "Rosa Jiménez";
@@ -89,10 +91,13 @@ export function getPlanRestrictions(a: Answers): PlanRestriction[] {
   const alertas = computeActiveAlerts(a);
   const items: PlanRestriction[] = [];
 
-  if (profiles.fisico === "rojo" || alertas.some((al) => al.codigo === "alerta_caida")) {
+  const riesgo = riesgoCaida(a);
+  if (riesgo.nivel === "alto" && riesgo.porMedicamentos) {
+    items.push({ texto: "Riesgo de caída alto (antecedentes y medicamentos): solo actividades sentadas hasta que un profesional fije la ruta física.", color: "rojo" });
+  } else if (profiles.fisico === "rojo" || alertas.some((al) => al.codigo === "alerta_caida")) {
     items.push({ texto: "Sin ejercicios de pie con desplazamiento: antecedente de caídas.", color: "rojo" });
   } else if (profiles.fisico === "amarillo") {
-    items.push({ texto: "Actividades de pie solo con apoyo firme cerca.", color: "amarillo" });
+    items.push({ texto: riesgo.porMedicamentos ? "Actividades de pie solo con apoyo firme cerca: toma medicamentos que pueden dar mareo." : "Actividades de pie solo con apoyo firme cerca.", color: "amarillo" });
   }
 
   if (a.comprension_consignas === "otra_guia_completa" || profiles.cognitivo === "rojo") {
@@ -106,6 +111,8 @@ export function getPlanRestrictions(a: Answers): PlanRestriction[] {
   } else if (profiles.nutricional === "amarillo") {
     items.push({ texto: "Priorizar frutas, vegetales y agua sobre ultraprocesados.", color: "amarillo" });
   }
+
+  for (const texto of notasSentidos(sentidosDe(a.vista_oido, a.antecedentes_medicos))) items.push({ texto, color: "amarillo" });
 
   if (items.length === 0) {
     items.push({ texto: "Sin restricciones críticas activas esta semana.", color: "verde" });
