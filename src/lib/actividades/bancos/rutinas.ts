@@ -12,6 +12,50 @@ export interface Rutina {
 }
 
 export const RUTINAS: Rutina[] = [
+  // Recetas para «Ordená la receta» (evaluación de nutrición, 2026-12-23).
+  // `revisado: false`: pendiente de la nutricionista.
+  {
+    id: "receta-agua-pepino",
+    nombre: "Agua de pepino con limón",
+    pasos: ["Lavar el pepino y el limón", "Cortar el pepino en rodajas", "Echar las rodajas en la jarra", "Exprimir medio limón", "Llenar la jarra con agua", "Guardarla en la refri", "Servir un vaso"],
+    intercambiables: [[2, 3]],
+    revisado: false,
+  },
+  {
+    id: "receta-ensalada-frutas",
+    nombre: "Ensalada de frutas",
+    pasos: ["Lavarse las manos", "Lavar las frutas", "Pelar la papaya y el banano", "Picar las frutas en trocitos", "Echarlas en un tazón", "Revolver con cuidado", "Servir en una taza"],
+    intercambiables: [[0, 1]],
+    revisado: false,
+  },
+  {
+    id: "receta-sopa-verduras",
+    nombre: "Sopa de verduras",
+    pasos: ["Lavar las verduras", "Pelar la papa y la zanahoria", "Picar las verduras", "Poner a hervir el agua con los olores", "Echar las verduras a la olla", "Cocinar hasta que estén suaves", "Servir caliente"],
+    intercambiables: [[0, 3]],
+    revisado: false,
+  },
+  {
+    id: "receta-picadillo-chayote",
+    nombre: "Picadillo de chayote",
+    pasos: ["Lavar el chayote", "Pelarlo y picarlo en cuadritos", "Picar la cebolla y el chile dulce", "Sofreír los olores en poquito aceite", "Echar el chayote", "Tapar y cocinar a fuego bajo", "Servir con arroz"],
+    intercambiables: [[1, 2]],
+    revisado: false,
+  },
+  {
+    id: "receta-huevos-tomate",
+    nombre: "Huevos con tomate",
+    pasos: ["Picar el tomate y la cebolla", "Calentar la sartén con poquito aceite", "Sofreír el tomate y la cebolla", "Batir los huevos en un plato", "Echar los huevos a la sartén", "Revolver hasta que cuajen", "Servir con tortilla"],
+    intercambiables: [[0, 3]],
+    revisado: false,
+  },
+  {
+    id: "receta-batido-papaya",
+    nombre: "Batido de papaya",
+    pasos: ["Lavarse las manos", "Pelar la papaya", "Picarla en trozos", "Echarla en la licuadora", "Agregar leche o agua", "Licuar hasta que quede suave", "Servir en un vaso"],
+    intercambiables: [[0, 1]],
+    revisado: false,
+  },
   {
     id: "cafe",
     nombre: "Chorrear café",

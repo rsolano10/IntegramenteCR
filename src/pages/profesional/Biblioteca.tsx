@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { RevisionDietas } from "../../components/profesional/RevisionDietas";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { Caja, CajaAviso, CajaBarra, CajaCuerpo, CajaPestanas, Pagina } from "../../components/profesional/Caja";
@@ -90,7 +91,7 @@ export function Biblioteca() {
   const [previewing, setPreviewing] = useState<MediaResource | null>(null);
   const [statusMsg, setStatusMsg] = useState<{ text: string; error?: boolean } | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
-  const [pestana, setPestana] = useState<"recursos" | "juegos">("recursos");
+  const [pestana, setPestana] = useState<"recursos" | "juegos" | "dietas">("recursos");
   const [juegoAbierto, setJuegoAbierto] = useState<MediaResource | null>(null);
   // Probar la sesión guiada tal como la recorre la familia (sin guardar nada).
   const [probando, setProbando] = useState<MediaResource | null>(null);
@@ -117,6 +118,7 @@ export function Biblioteca() {
     });
   }, [resources, search, moduloFilter, tipoFilter, videoFilter, nivelFilter, duracionFilter, pestana]);
   const nJuegos = (resources ?? []).filter((r) => esInteractivo(r.extras)).length;
+  const sinRevisarDietas = (resources ?? []).filter((r) => r.modulo === "nutricion" && !esInteractivo(r.extras) && r.activo && !r.apto_dietas_revisado).length;
   const menuDe = (r: MediaResource) => [
     { label: "Vista previa", onClick: () => (esInteractivo(r.extras) ? setJuegoAbierto(r) : setPreviewing(r)) },
     ...(guionDe(r.codigo) ? [{ label: "Probar la sesión guiada", onClick: () => setProbando(r) }] : []),
@@ -170,6 +172,8 @@ export function Biblioteca() {
         descripcion={
           pestana === "juegos"
             ? "Juegos en pantalla, cada uno en un lugar del pueblo. Elegís cuál y en qué nivel para cada persona."
+            : pestana === "dietas"
+              ? "Para qué indicaciones sirve cada receta. Con dieta renal o restricción de líquidos solo se asignan las revisadas."
             : resources
               ? `${resources.length - nJuegos} recursos para armar las semanas de las familias.`
               : null
@@ -182,6 +186,7 @@ export function Biblioteca() {
             pestanas={[
               { id: "recursos", label: "Recursos", n: resources ? resources.length - nJuegos : undefined },
               { id: "juegos", label: "Juegos del pueblo", n: resources ? nJuegos : undefined },
+              { id: "dietas", label: "Recetas por dieta", n: sinRevisarDietas || undefined },
             ]}
           />
         }
@@ -191,6 +196,10 @@ export function Biblioteca() {
           </Button>
         }
       >
+        {pestana === "dietas" ? (
+          <RevisionDietas onAviso={(text, error) => setStatusMsg({ text, error })} />
+        ) : (
+          <>
         {statusMsg && <CajaAviso texto={statusMsg.text} error={statusMsg.error} onCerrar={() => setStatusMsg(null)} />}
         <CajaBarra>
             <input aria-label="Buscar"
@@ -292,6 +301,8 @@ export function Biblioteca() {
             </>
           )}
         </CajaCuerpo>
+          </>
+        )}
       </Caja>
 
       {editing && (

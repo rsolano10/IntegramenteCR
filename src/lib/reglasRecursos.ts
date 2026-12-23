@@ -5,6 +5,8 @@
 // (actividades_sugeridas, migración 20261031010000_recursos_modelo.sql),
 // leyendo los mismos campos del recurso.
 
+import { dietaBloquea } from "./nutricion";
+
 export type Etapa = "preventivo" | "dcl" | "leve" | "moderada" | "avanzada";
 export type Ruta = "verde" | "amarillo" | "rojo";
 export type Supervision = "autonomia_comprobada" | "guia_verbal" | "acompanamiento_presencial_continuo" | "ayuda_fisica_entrenada";
@@ -49,6 +51,9 @@ export interface RecursoAsignable {
   estado_clinico?: EstadoClinico | null;
   // Movimiento con cámara (Simón dice): primero una sesión en el consultorio.
   extras?: { requiereConsultorio?: boolean } | object | null;
+  // Recetas: para qué indicaciones sirve y si la nutricionista lo revisó.
+  apto_dietas?: string[] | null;
+  apto_dietas_revisado?: boolean | null;
 }
 
 export interface ContextoAsignacion {
@@ -115,6 +120,9 @@ export function evaluarAsignacion(r: RecursoAsignable, perfil: PerfilRecursos, c
   if (excl.includes("desnutricion") && nut.desnutricion === true && !ctx.conIndicacionIndividual) {
     return no("Riesgo de desnutrición registrado: no se asigna automáticamente.");
   }
+
+  const dieta = dietaBloquea(r, perfil.nutricion);
+  if (dieta && !ctx.conIndicacionIndividual) return no(dieta);
 
   if (r.grupo_rotacion && ctx.gruposSemana?.includes(r.grupo_rotacion)) {
     return no("Ya tiene esta semana otro recurso del mismo tema.");

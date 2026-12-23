@@ -48,6 +48,6 @@ export function usePatients() {
   });
 }
 
-export function patientPath(id: string, tab?: "evaluacion" | "semana" | "planificar" | "asistente" | "cuentas") {
+export function patientPath(id: string, tab?: "evaluacion" | "semana" | "planificar" | "asistente" | "cuentas" | "nutricion" | "movimiento") {
   return `/app/profesional/paciente/${id}${tab ? `?tab=${tab}` : ""}`;
 }

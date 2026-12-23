@@ -6,6 +6,7 @@ import { nivelCognitivoLabel, type NivelCognitivo } from "../../../lib/mediaReso
 import type { Alergeno, NutricionFlags, Supervision } from "../../../lib/reglasRecursos";
 import { rutasDescripcion, rutasIntro, supervisionLabel, supervisionYCognicion } from "../../../lib/bloquesGerontogimnasia";
 import { Button } from "../../ui/Button";
+import { IDDSI_ALIMENTOS, IDDSI_LIQUIDOS, escribirTextura, leerTextura } from "../../../lib/nutricion";
 
 const ETAPAS: NivelCognitivo[] = ["preventivo", "dcl", "leve", "moderada", "avanzada"];
 const ALERGENOS: { key: Alergeno; label: string }[] = [
@@ -152,18 +153,7 @@ export function PerfilRecursosCard({ patientId }: { patientId: string }) {
               </label>
             ))}
           </div>
-          {nut.disfagia && (
-            <label className="grid gap-1.5 text-[13px] font-semibold text-tinta-suave max-w-[420px]">
-              Textura prescrita
-              <input
-                type="text"
-                value={nut.textura_prescrita ?? ""}
-                onChange={(e) => setNut((n) => ({ ...n, textura_prescrita: e.target.value || undefined }))}
-                placeholder="Ej.: picada fina, puré"
-                className={selectCls}
-              />
-            </label>
-          )}
+          {nut.disfagia && <TexturaIddsi valor={nut.textura_prescrita ?? null} onCambiar={(v) => setNut((n) => ({ ...n, textura_prescrita: v ?? undefined }))} clase={selectCls} />}
         </fieldset>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -174,5 +164,43 @@ export function PerfilRecursosCard({ patientId }: { patientId: string }) {
         </div>
       </div>
     </details>
+  );
+}
+
+// Textura indicada con los niveles IDDSI (alimentos y líquidos). Un texto
+// libre anterior se muestra hasta que se elija un nivel.
+function TexturaIddsi({ valor, onCambiar, clase }: { valor: string | null; onCambiar: (v: string | null) => void; clase: string }) {
+  const t = leerTextura(valor);
+  const a = t.alimento?.id ?? "";
+  const l = t.liquido?.id ?? "";
+  return (
+    <div className="grid gap-2">
+      <div className="grid gap-3 sm:grid-cols-2 max-w-[640px]">
+        <label className="grid gap-1.5 text-[13px] font-semibold text-tinta-suave">
+          Textura de alimentos (IDDSI)
+          <select value={a} onChange={(e) => onCambiar(escribirTextura(e.target.value || null, l || null))} className={clase}>
+            <option value="">Sin indicar</option>
+            {IDDSI_ALIMENTOS.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.nombre}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="grid gap-1.5 text-[13px] font-semibold text-tinta-suave">
+          Líquidos (IDDSI)
+          <select value={l} onChange={(e) => onCambiar(escribirTextura(a || null, e.target.value || null))} className={clase}>
+            <option value="">Sin indicar</option>
+            {IDDSI_LIQUIDOS.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.nombre}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {t.libre && <p className="m-0 text-[13px] text-aviso-texto">Indicación anterior en texto: «{t.libre}». Elegí el nivel IDDSI que corresponde.</p>}
+      <p className="m-0 text-[12.5px] text-tinta-tenue">Las recetas le muestran a la familia cómo adaptar cada preparación a esta textura.</p>
+    </div>
   );
 }

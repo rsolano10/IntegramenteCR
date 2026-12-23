@@ -75,7 +75,10 @@ export function useBorrarValoracionClinica() {
   });
 }
 
-export type TipoPendienteClinico = "cognitivo_a_revisar" | "valoracion_inicial" | "valoracion_control" | "etapa_sin_confirmar" | "perfil_cambio" | "nivel";
+export type TipoPendienteClinico =
+  | "cognitivo_a_revisar" | "valoracion_inicial" | "valoracion_control" | "etapa_sin_confirmar" | "perfil_cambio" | "nivel"
+  // Nutrición (pendientes_nutricion, migración 20261225000000_nutricion.sql).
+  | "nutricion_peso" | "nutricion_ingesta" | "nutricion_medida" | "mna_sf" | "receta_ia" | "menu_ia";
 export interface PendienteClinico {
   patient_id: string;
   nombre: string;
@@ -88,9 +91,10 @@ export function usePendientesClinicos(enabled = true) {
     queryKey: ["pendientes-clinicos"],
     enabled,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("pendientes_clinicos");
-      if (error) throw error;
-      return (data ?? []) as PendienteClinico[];
+      // Los de nutrición vienen de su propia función y se suman por persona.
+      const [cl, nu] = await Promise.all([supabase.rpc("pendientes_clinicos"), supabase.rpc("pendientes_nutricion")]);
+      if (cl.error) throw cl.error;
+      return unirPendientes((cl.data ?? []) as PendienteClinico[], nu.error ? [] : ((nu.data ?? []) as PendienteClinico[]));
     },
   });
 }
@@ -111,4 +115,19 @@ export function useHistorialPerfil(patientId: string | null | undefined) {
       return (data ?? []) as CambioPerfil[];
     },
   });
+}
+
+// Une dos listas de pendientes por persona (la fecha más vieja manda).
+export function unirPendientes(a: PendienteClinico[], b: PendienteClinico[]): PendienteClinico[] {
+  const por = new Map<string, PendienteClinico>();
+  for (const p of [...a, ...b]) {
+    const prev = por.get(p.patient_id);
+    if (!prev) {
+      por.set(p.patient_id, { ...p, motivos: [...p.motivos] });
+      continue;
+    }
+    prev.motivos.push(...p.motivos);
+    if (p.desde && (!prev.desde || p.desde < prev.desde)) prev.desde = p.desde;
+  }
+  return [...por.values()];
 }

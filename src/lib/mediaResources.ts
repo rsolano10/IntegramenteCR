@@ -79,6 +79,9 @@ export interface MediaResource {
   requiere_supervision: Supervision | null;
   alergenos: string[] | null;
   exclusiones: string[] | null;
+  // Recetas: indicaciones para las que sirve y si la nutricionista lo revisó.
+  apto_dietas?: string[] | null;
+  apto_dietas_revisado?: boolean;
   grupo_rotacion: string | null;
   estado_clinico: EstadoClinico;
   orden: number | null;

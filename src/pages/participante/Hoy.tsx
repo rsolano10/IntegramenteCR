@@ -7,12 +7,13 @@ import { Cargando } from "../../components/ui/Cargando";
 import { ErrorDeCarga } from "../../components/ui/ErrorDeCarga";
 import { estaRegistrada } from "../../lib/estadoActividad";
 import { semanaTerminada } from "../../lib/planWeek";
+import { CajaComidaHoy } from "../../components/familiar/ComidaHoy";
 
 const rutaActividad = (id: string) => `/app/participante/actividad/${id}`;
 
 export function ParticipanteHoy() {
   // Mientras llega el paciente o la semana: cargando, nunca «día libre».
-  const { days, planMeta, estado, reintentar } = usePlanActual();
+  const { days, planMeta, estado, reintentar, paciente } = usePlanActual();
   const today = days?.find((d) => d.isToday);
   const tasks = today?.tasks ?? [];
   const allTasks = days?.flatMap((d) => d.tasks) ?? [];
@@ -46,6 +47,7 @@ export function ParticipanteHoy() {
 
       {weekComplete && planMeta && !planMeta.family_reviewed_at && <AvisoEvaluarSemana large to={`/app/participante/revision?plan=${planMeta.id}`} />}
       {weekComplete && planMeta?.family_reviewed_at && <AvisoSemanaEnRevision large />}
+      {paciente && <CajaComidaHoy patientId={paciente.id} quien={null} large ruta="/app/participante/comida" />}
     </>
   );
 }

@@ -46,7 +46,8 @@ export interface ConfigOrdenarPasos {
 }
 
 export function generarPasos(c: ConfigOrdenarPasos, cantidad: number, azar: Azar): EjercicioOrdenar[] {
-  const elegibles = RUTINAS.filter((r) => (!c.rutinas.length || c.rutinas.includes(r.id)) && r.pasos.length >= c.pasos);
+  // Sin rutinas marcadas: todas las cotidianas (las recetas, solo si se eligen).
+  const elegibles = RUTINAS.filter((r) => (c.rutinas.length ? c.rutinas.includes(r.id) : !r.id.startsWith("receta-")) && r.pasos.length >= c.pasos);
   const orden = barajar(elegibles, azar);
   return Array.from({ length: cantidad }, (_, i) => {
     const r = orden[i % orden.length];

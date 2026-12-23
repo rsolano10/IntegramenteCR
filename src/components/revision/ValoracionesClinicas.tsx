@@ -170,10 +170,12 @@ function FilaInstrumento({ id, hechas, onAplicar }: { id: InstrumentoId; hechas:
   );
 }
 
-function AplicarModal({ id, patientId, primer, onClose, onListo }: { id: InstrumentoId; patientId: string; primer: string; onClose: () => void; onListo: (m: string) => void }) {
+// `inicial` y `origen`: respuestas propuestas con lo que ya se sabe (MNA-SF,
+// src/lib/nutricion.ts) y de dónde salió cada una; la clínica confirma.
+export function AplicarModal({ id, patientId, primer, onClose, onListo, inicial, origen }: { id: InstrumentoId; patientId: string; primer: string; onClose: () => void; onListo: (m: string) => void; inicial?: Record<string, string>; origen?: Partial<Record<string, string>> }) {
   const ins = INSTRUMENTOS[id];
   const guardar = useGuardarValoracionClinica();
-  const [r, setR] = useState<Record<string, string>>({});
+  const [r, setR] = useState<Record<string, string>>(inicial ?? {});
   const [fechaAp, setFechaAp] = useState(hoyIso());
   const [nota, setNota] = useState("");
   const res = ins.puntuar(r);
@@ -209,6 +211,7 @@ function AplicarModal({ id, patientId, primer, onClose, onListo }: { id: Instrum
                 </label>
               ))}
             </div>
+            {origen?.[it.id] && <p className="m-0 text-[12.5px] text-tinta-tenue">Propuesto: {origen[it.id]} Confirmalo o cambialo.</p>}
           </li>
         ))}
       </ol>

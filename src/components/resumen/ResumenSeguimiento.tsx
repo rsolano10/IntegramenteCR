@@ -6,6 +6,7 @@ import { rangoSemana } from "../../lib/planWeek";
 import { Logo } from "../ui/Logo";
 import { textoEdad } from "../../lib/edad";
 import { MEDICAMENTOS_RIESGO, riesgoCaida } from "../../lib/riesgoCaida";
+import { interpretarMna, perdidaPeso } from "../../lib/nutricion";
 import { etiquetasSentidos, sentidosDe } from "../../lib/sentidos";
 import { etiquetasMetas } from "../../lib/metas";
 
@@ -53,6 +54,13 @@ export interface ResumenDatos {
     cantidadMedicamentos?: string | null;
     medicamentosRiesgo?: string[];
     rutaFijadaPorProfesional?: boolean;
+  } | null;
+  // Comida y peso: medidas del mes, MNA-SF y lo que anotaron en casa (30 días).
+  nutricion?: {
+    medidas: { fecha: string; peso_kg: number | null; pantorrilla_cm: number | null }[];
+    mna: { puntaje: number; resultado: string | null; fecha: string } | null;
+    ingesta: { dias: number; promedio: number | null; dias_poco: number } | null;
+    agua: { dias: number; promedio: number | null } | null;
   } | null;
 }
 
@@ -188,6 +196,8 @@ export function ResumenSeguimiento({ datos, para = "medico" }: { datos: ResumenD
         </section>
 
         <ParaTenerEnCuenta perfil={datos.perfil} />
+
+        <ComidaYPeso n={datos.nutricion} />
 
         {/* Constancia semana a semana */}
         {cronologicas.length > 1 && (
@@ -372,6 +382,75 @@ function ParaTenerEnCuenta({ perfil }: { perfil: ResumenDatos["perfil"] }) {
           </div>
         )}
         <p className="m-0 text-[12.5px] leading-relaxed text-tinta-tenue">Lo contó la familia en el cuestionario del programa; no es una valoración clínica.</p>
+      </div>
+    </section>
+  );
+}
+
+function ComidaYPeso({ n }: { n: ResumenDatos["nutricion"] }) {
+  if (!n) return null;
+  const conPeso = n.medidas.filter((m) => m.peso_kg != null);
+  const ultima = n.medidas[0];
+  const perdida = perdidaPeso(n.medidas);
+  const pctPerdida = perdida.alerta === "mes" ? perdida.mes : perdida.seisMeses;
+  const hayIngesta = !!n.ingesta && n.ingesta.dias > 0;
+  const hayAgua = !!n.agua && n.agua.dias > 0;
+  if (!ultima && !n.mna && !hayIngesta && !hayAgua) return null;
+  const fila = "grid gap-1.5 sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-4";
+  const etiqueta = "m-0 text-[13px] font-semibold uppercase tracking-[0.12em] text-tinta-tenue";
+  const texto = "m-0 text-[15px] leading-relaxed text-tinta";
+  return (
+    <section>
+      <Titulo ceja="Comida y peso">Cómo viene comiendo</Titulo>
+      <div className="grid gap-4 rounded-[22px] border border-borde px-5 py-5">
+        {ultima && (
+          <div className={fila}>
+            <p className={etiqueta}>Medidas</p>
+            <div className="grid gap-1">
+              <p className={texto}>
+                {ultima.peso_kg != null && `${ultima.peso_kg} kg`}
+                {ultima.peso_kg != null && ultima.pantorrilla_cm != null && " · "}
+                {ultima.pantorrilla_cm != null && `pantorrilla ${ultima.pantorrilla_cm} cm`} <span className="text-tinta-tenue">({fechaCorta(ultima.fecha)})</span>
+              </p>
+              {conPeso.length > 1 && (
+                <p className="m-0 text-[14px] leading-relaxed text-tinta-suave">
+                  Antes: {conPeso.slice(1).map((m) => `${m.peso_kg} kg (${fechaCorta(m.fecha)})`).join(" · ")}
+                </p>
+              )}
+              {perdida.alerta && pctPerdida != null && (
+                <p className="m-0 text-[14.5px] leading-relaxed font-semibold text-alerta-texto">
+                  Bajó {pctPerdida.toLocaleString("es-CR", { maximumFractionDigits: 1 })}% del peso {perdida.alerta === "mes" ? "en un mes" : "en unos seis meses"}.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+        {n.mna && (
+          <div className={fila}>
+            <p className={etiqueta}>MNA-SF</p>
+            <p className={texto}>
+              {n.mna.puntaje}/14 · {interpretarMna(n.mna.puntaje).texto.replace(/\.$/, "")} <span className="text-tinta-tenue">({fechaCorta(n.mna.fecha)}, aplicado por el equipo)</span>
+            </p>
+          </div>
+        )}
+        {hayIngesta && n.ingesta && (
+          <div className={fila}>
+            <p className={etiqueta}>Cuánto comió</p>
+            <p className={texto}>
+              En promedio {n.ingesta.promedio}% del plato, {n.ingesta.dias} {n.ingesta.dias === 1 ? "día anotado" : "días anotados"} en 30 días
+              {n.ingesta.dias_poco > 0 ? `; ${n.ingesta.dias_poco} ${n.ingesta.dias_poco === 1 ? "día comió" : "días comió"} la mitad o menos.` : "."}
+            </p>
+          </div>
+        )}
+        {hayAgua && n.agua && (
+          <div className={fila}>
+            <p className={etiqueta}>Agua</p>
+            <p className={texto}>
+              {n.agua.promedio?.toLocaleString("es-CR")} vasos al día en promedio ({n.agua.dias} {n.agua.dias === 1 ? "día anotado" : "días anotados"}).
+            </p>
+          </div>
+        )}
+        <p className="m-0 text-[12.5px] leading-relaxed text-tinta-tenue">Peso, comida y agua los anotó la familia en casa; el MNA-SF lo aplicó el equipo del programa.</p>
       </div>
     </section>
   );

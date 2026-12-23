@@ -32,6 +32,12 @@ interface Datos {
   por_area: { modulo: string; total: number; hechas: number }[];
   ultimas: { fecha: string; titulo: string; modulo: string | null; estado: string; comentario: string | null; dificultad_percibida: string | null }[];
   avisos: { alertas_90_dias: number; ultima_alerta: string | null; pedidos_ayuda_90_dias: number };
+  nutricion?: {
+    medidas: { fecha: string; peso_kg: number | null; pantorrilla_cm: number | null }[];
+    mna: { puntaje: number; resultado: string | null; fecha: string } | null;
+    ingesta: { dias: number; promedio: number | null; dias_poco: number } | null;
+    agua: { dias: number; promedio: number | null } | null;
+  } | null;
 }
 interface Pocas {
   titular: string;
@@ -86,7 +92,26 @@ function automatico(d: Datos): Pocas {
   if (d.avisos.alertas_90_dias > 0) atencion.push(`${d.avisos.alertas_90_dias} ${d.avisos.alertas_90_dias === 1 ? "aviso de riesgo" : "avisos de riesgo"} en los últimos 90 días.`);
   if (d.semanas.some((s) => s.animo === "worse")) atencion.push("La familia marcó alguna semana peor que la anterior.");
   if (d.avisos.pedidos_ayuda_90_dias > 0) atencion.push("Pidió ayuda al equipo en los últimos 90 días.");
+  const baja = bajaDePeso(d.nutricion?.medidas ?? []);
+  if (baja) atencion.push(baja);
+  if ((d.nutricion?.ingesta?.dias_poco ?? 0) >= 3) atencion.push(`En ${d.nutricion!.ingesta!.dias_poco} días del último mes comió la mitad del plato o menos.`);
   return { titular, puntos: puntos.slice(0, 5), atencion: atencion.slice(0, 3) };
+}
+
+// Igual que perdidaPeso (src/lib/nutricion.ts): ≥5 % en un mes o ≥10 % en
+// unos seis meses.
+function bajaDePeso(medidas: { fecha: string; peso_kg: number | null }[]): string | null {
+  const con = medidas.filter((m) => m.peso_kg && m.peso_kg > 0).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const ult = con[0];
+  if (!ult) return null;
+  const dias = (m: { fecha: string }) => (Date.parse(ult.fecha) - Date.parse(m.fecha)) / 86_400_000;
+  const pct = (m?: { peso_kg: number | null }) => (m ? ((m.peso_kg! - ult.peso_kg!) / m.peso_kg!) * 100 : 0);
+  const r1 = con.find((m) => dias(m) >= 21 && dias(m) <= 45);
+  const r6 = [...con].reverse().find((m) => dias(m) >= 90 && dias(m) <= 200);
+  const fmt = (n: number) => n.toLocaleString("es-CR", { maximumFractionDigits: 1 });
+  if (pct(r1) >= 5) return `Bajó ${fmt(pct(r1))}% del peso en un mes.`;
+  if (pct(r6) >= 10) return `Bajó ${fmt(pct(r6))}% del peso en unos seis meses.`;
+  return null;
 }
 
 const PROHIBIDO = /(diagn[oó]stic|demencia|alzheimer|deterioro cognitivo|medicamento|dosis|tratamiento farmacol|sem[aá]foro|\busted\b|\btú\b|—)/i;
@@ -111,7 +136,8 @@ Reglas:
 - Español de Costa Rica, tercera persona impersonal y profesional («la persona», «la familia»). Nada de «usted» ni «tú». Sin rayas largas.
 - titular: una oración (máximo 30 palabras) con lo más importante: qué tan constante fue en casa y la tendencia.
 - puntos: de 3 a 5 datos concretos y breves (máximo 22 palabras cada uno): tendencia por semanas, áreas más y menos trabajadas, lo que contó la familia que sea útil para el médico.
-- atencion: de 0 a 3 cosas que conviene mirar en consulta (avisos de riesgo, semanas peores, preocupaciones de la familia), dichas de forma neutral. Vacío si no hay.
+- atencion: de 0 a 3 cosas que conviene mirar en consulta (avisos de riesgo, semanas peores, preocupaciones de la familia, baja de peso de 5 % o más en un mes o 10 % o más en seis meses, varios días comiendo la mitad del plato o menos), dichas de forma neutral. Vacío si no hay.
+- nutricion: medidas de peso y pantorrilla, el MNA-SF que aplicó el equipo, cuánto comió y cuánta agua tomó (lo anotó la familia). Dalo como dato («pasó de 62 a 58 kg»), sin calificar el estado nutricional por tu cuenta.
 - Números exactos cuando ayuden («8 de 35 actividades»). Devolvé solo el JSON.
 
 DATOS:

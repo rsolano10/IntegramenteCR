@@ -27,6 +27,7 @@ import { Avatar } from "../../components/profesional/usuarios/piezas";
 import { AlertasRiesgoBanner } from "../../components/profesional/AlertasRiesgoBanner";
 import { PedidosAyudaPaciente } from "../../components/profesional/PedidosAyudaPaciente";
 import { PerfilRecursosCard } from "../../components/profesional/paciente/PerfilRecursosCard";
+import { NutricionTab } from "../../components/profesional/paciente/NutricionTab";
 import { CuidadosPersonaCard } from "../../components/profesional/paciente/CuidadosPersonaCard";
 import { ReferidoPor } from "../../components/profesional/ReferidoPor";
 import { ResumenModal } from "../../components/resumen/ResumenModal";
@@ -36,7 +37,7 @@ import { PermisosPaciente } from "../../components/profesional/paciente/Permisos
 import { textoEdad } from "../../lib/edad";
 import { MARCA } from "../../lib/tituloPagina";
 
-type Tab = "evaluacion" | "semana" | "planificar" | "asistente" | "movimiento" | "cuentas";
+type Tab = "evaluacion" | "semana" | "planificar" | "asistente" | "movimiento" | "nutricion" | "cuentas";
 
 const respondenteLabel: Record<string, string> = {
   propia_persona: "la propia persona",
@@ -136,6 +137,7 @@ export function Paciente() {
         { id: "asistente", label: "Asistente", dot: asistentePendiente },
         { id: "evaluacion", label: "Valoración y perfil" },
         { id: "movimiento", label: "Movimiento" },
+        { id: "nutricion", label: "Nutrición" },
         { id: "cuentas", label: "Cuentas" },
       ];
   const requested = searchParams.get("tab") as Tab | null;
@@ -290,6 +292,7 @@ export function Paciente() {
 
       {tab === "asistente" && <AsistenteTab patientId={patient.id} />}
       {tab === "movimiento" && <MovimientoTab patientId={patient.id} patientNombre={patient.nombre} />}
+      {tab === "nutricion" && <NutricionTab patientId={patient.id} patientNombre={patient.nombre} answers={answers ?? null} onAviso={(m, e) => changed(m, e)} />}
       {tab === "cuentas" && (
         <>
           <Caja nivel={2} eyebrow="Programa" titulo="Programa y referido" descripcion="El programa lo elige la familia; la clínica lo puede ajustar.">

@@ -114,6 +114,21 @@ Deno.serve(async (req) => {
           lo_que_preocupo: ultimo.review_preocupacion,
         };
   const intereses = Array.isArray(answers?.intereses_actuales) ? answers!.intereses_actuales.slice(0, 6) : [];
+  // Nutrición: si anotaron comidas o agua la semana pasada (sin cifras).
+  const desde = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
+  const [{ data: comidas }, { data: agua }] = await Promise.all([
+    admin.from("ingesta_comidas").select("fecha, porcion").eq("patient_id", e.patientId).gte("fecha", desde),
+    admin.from("hidratacion_dia").select("fecha").eq("patient_id", e.patientId).gte("fecha", desde),
+  ]);
+  const porDia = new Map<string, number[]>();
+  for (const i of (comidas ?? []) as { fecha: string; porcion: number }[]) porDia.set(i.fecha, [...(porDia.get(i.fecha) ?? []), i.porcion]);
+  const comida_y_agua =
+    e.primeraVez || (!porDia.size && !(agua ?? []).length)
+      ? null
+      : {
+          anotaron: true,
+          varios_dias_comio_poco: [...porDia.values()].filter((v) => v.length >= 2 && v.reduce((a, b) => a + b, 0) / v.length <= 50).length >= 3,
+        };
 
   const prompt = `Sos parte del equipo de IntegraMente en Casa (estimulación cognitiva y funcional en casa para personas mayores, Costa Rica). Redactá el mensaje corto que ${aFamilia ? "la familia" : "la persona"} recibe por WhatsApp y correo cuando publicamos ${e.primeraVez ? "su primera semana" : "la semana nueva"}.
 
@@ -124,11 +139,12 @@ Reglas:
 - Entre 2 y 4 oraciones, máximo 420 caracteres. Cálido, concreto, sin exagerar, sin signos de exclamación seguidos.
 - Mencioná 1 o 2 actividades o áreas de esta semana por su nombre, y si sirve, conectalas con un interés.
 - Si hay datos de la semana anterior: reconocé lo que hicieron sin dar cifras ni porcentajes. Si casi no hubo registros, animá sin culpar y ofrecé ayuda por WhatsApp. Si contaron una preocupación, mostrá que la tuvimos en cuenta, sin repetirla literal.
+- Si "comida_y_agua" viene: agradecé en pocas palabras que anoten comidas y agua. Si "varios_dias_comio_poco" es true, sugerí con suavidad ofrecer porciones pequeñas y comer acompañados, y que nos escriban si sigue igual; sin alarmar ni hablar de peso.
 - Prohibido: diagnósticos, nombres de enfermedades, colores o «semáforos», puntajes, medicamentos, promesas de mejoría, rayas largas (—).
 - Devolvé solo el JSON pedido.
 
 DATOS:
-${JSON.stringify({ semana: e.semana ?? null, actividades: e.actividades.slice(0, 20), intereses, semana_anterior: anterior })}`;
+${JSON.stringify({ semana: e.semana ?? null, actividades: e.actividades.slice(0, 20), intereses, semana_anterior: anterior, comida_y_agua })}`;
 
   try {
     const res = await fetchGemini(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`, {

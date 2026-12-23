@@ -12,6 +12,7 @@ import type { Escena, Guion, Opcion, Respuestas } from "./tipos";
 import type { NutricionFlags } from "../reglasRecursos";
 import { cuidadosQueAplican } from "./cuidados";
 import { aCasa } from "./aCasa";
+import { adaptarTextura } from "../nutricion";
 
 export type { Carta, Escena, Guion, Momento, Opcion, Parte, PasoGuia, Progreso, Respuestas, UsoSesion } from "./tipos";
 export { NOMBRE_PARTE, PARTES, avanceDeParte, conUmbral, mapaDe, parteEn, partesDe, sinRegistro } from "./partes";
@@ -76,12 +77,27 @@ export const esDesafio = (e: Escena) => e.tipo === "reto" || !!e.doble;
 // solo con la doble tarea activada y si no dijeron «Ahora no» (`_reto`).
 // Los cuidados de nutrición, solo si alguno le aplica a la persona.
 export const escenasVisibles = (g: Guion, r: Respuestas, o: OpcionesVisibles = { dobleTarea: true }): Escena[] =>
-  g.escenas.filter((e) => {
-    if (e.si && !e.si.es.includes(valorUno(r, e.si.clave) ?? "")) return false;
-    if (esDesafio(e) && (!o.dobleTarea || valorUno(r, "_reto") === "no")) return false;
-    if (e.tipo === "cuidados" && o.nutricion && cuidadosQueAplican(e.items, o.nutricion).length === 0) return false;
-    return true;
-  });
+  conTextura(
+    g,
+    g.escenas.filter((e) => {
+      if (e.si && !e.si.es.includes(valorUno(r, e.si.clave) ?? "")) return false;
+      if (esDesafio(e) && (!o.dobleTarea || valorUno(r, "_reto") === "no")) return false;
+      if (e.tipo === "cuidados" && o.nutricion && cuidadosQueAplican(e.items, o.nutricion).length === 0) return false;
+      return true;
+    }),
+    o.nutricion,
+  );
+
+// Recetas (PRE): si la clínica cargó una textura (IDDSI), antes del primer
+// paso va cómo adaptar la receta a esa textura.
+function conTextura(g: Guion, es: Escena[], nut: NutricionFlags | null | undefined): Escena[] {
+  if (!g.codigo.startsWith("PRE-")) return es;
+  const items = adaptarTextura(nut);
+  const i = es.findIndex((e) => e.tipo === "consigna" || e.tipo === "pasos");
+  if (!items.length || i < 0) return es;
+  const escena: Escena = { tipo: "cuidados", titulo: "Su textura", nota: "La que indicó su profesional.", items: items.map((texto) => ({ icono: "cuchara", texto })) };
+  return [...es.slice(0, i), escena, ...es.slice(i)];
+}
 
 // Menos pantallas sin quitar contenido: las pantallas previas seguidas
 // (cuándo parar, cuidados, qué preparar) van juntas en una; los cuidados

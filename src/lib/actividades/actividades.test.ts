@@ -51,7 +51,7 @@ test("cada tipo del registro está completo y su configuración por defecto vali
       assert.ok(def.consigna(config).length > 10);
     }
   }
-  assert.equal(ACTIVIDADES.length, 20);
+  assert.equal(ACTIVIDADES.length, 21);
 });
 
 test("misma semilla, mismos ejercicios; otra semilla, otros", () => {
@@ -751,4 +751,42 @@ test("agenda: el banco no tiene datos de salud y las horas existen en la pizarra
     }
     for (const r of d.reglas) assert.ok(d.tareas.some((t) => t.id === r.antes) && d.tareas.some((t) => t.id === r.despues), `${d.id}: ${r.texto}`);
   }
+});
+
+// ─── Nutrición (2026-12-23) ───
+import { ARTICULOS_FERIA, articulo, generarPresupuesto, presupuesto, revisarCompra } from "./presupuesto.ts";
+import { crearAzar as azarNut } from "./azar.ts";
+
+test("feria del sábado: la compra más barata siempre alcanza, en todos los niveles", () => {
+  for (const nivel of ["suave", "medio", "retador"] as const) {
+    for (let s = 1; s <= 40; s++) {
+      const ej = generarPresupuesto(presupuesto.porNivel[nivel], azarNut(s));
+      const barata = Object.fromEntries(ej.grupos.map((g) => [g.grupo, [...g.opciones].sort((a, b) => articulo(a).precio - articulo(b).precio)[0]]));
+      const r = revisarCompra(ej, barata);
+      assert.equal(r.faltan.length, 0);
+      assert.equal(r.sePasa, 0, `${nivel} semilla ${s}`);
+      assert.equal(ej.plata % 500, 0);
+    }
+  }
+});
+
+test("feria del sábado: falta un puesto y pasarse se detectan", () => {
+  const ej = { plata: 1000, grupos: [{ grupo: "frutas" as const, opciones: ["papaya", "banano"] }, { grupo: "verduras" as const, opciones: ["chayote", "ayote"] }] };
+  assert.deepEqual(revisarCompra(ej, { frutas: "papaya" }).faltan, ["verduras"]);
+  assert.equal(revisarCompra(ej, { frutas: "papaya", verduras: "ayote" }).sePasa, 800);
+  assert.ok(ARTICULOS_FERIA.every((x) => x.precio % 50 === 0));
+  assert.ok(prepararSesion(ex("feria-presupuesto", { nivel: "medio" }), 3).ok);
+});
+
+test("ordenar pasos: las recetas no entran solas en «El café de la tarde»", () => {
+  const s = prepararSesion(ex("ordenar-pasos", { nivel: "suave", ejercicios: 10 }), 5);
+  assert.ok(s.ok);
+  if (s.ok) for (const e of s.ejercicios as { titulo?: string }[]) assert.ok(!["Ensalada de frutas", "Sopa de verduras", "Batido de papaya"].includes(e.titulo ?? ""));
+  const r = prepararSesion(ex("ordenar-pasos", { nivel: "suave", config: { rutinas: ["receta-sopa-verduras"] } }), 5);
+  assert.ok(r.ok);
+});
+
+test("armá el plato y sabores: se pueden jugar en los tres niveles", () => {
+  for (const paquete of ["plato", "sabores"])
+    for (const nivel of ["suave", "medio", "retador"] as const) assert.ok(prepararSesion(ex("clasificar-objetos", { nivel, config: { paquete } }), 2).ok, `${paquete} ${nivel}`);
 });

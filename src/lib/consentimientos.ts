@@ -23,7 +23,8 @@ export type TipoConsentimiento =
   | "ia_equipo"
   | "voz"
   | "whatsapp"
-  | "compartir_referidor";
+  | "compartir_referidor"
+  | "ia_cocina";
 
 export type RolCuenta = "familiar" | "paciente" | "profesional" | "equipo" | "referidor";
 
@@ -105,6 +106,15 @@ export const CONSENTIMIENTOS: DefConsentimiento[] = [
     resumen: "El equipo puede usar inteligencia artificial para preparar resúmenes; siempre decide una persona.",
     texto: () =>
       "Autorizo que el equipo use herramientas de inteligencia artificial (Google Gemini, Estados Unidos) para preparar el resumen del cuestionario, el panorama del caso y ajustes del plan semanal. Se envían los datos mínimos necesarios, nunca números de identificación, y siempre una persona del equipo revisa y decide. Sin esta autorización el equipo hace ese trabajo sin IA.",
+  },
+  {
+    tipo: "ia_cocina",
+    titulo: "Ideas de cocina con inteligencia artificial",
+    obligatorio: false,
+    roles: ["familiar", "paciente"],
+    resumen: "Con una foto o una lista de lo que hay en casa, la inteligencia artificial propone recetas y estima cuánto se comió. La nutricionista revisa lo que propone.",
+    texto: () =>
+      "Quiero usar ideas de cocina con inteligencia artificial (Google Gemini, Estados Unidos). Se envían la foto o la lista de alimentos que yo elija y las indicaciones de alimentación de la persona (por ejemplo, textura, alergias o dieta), nunca su nombre ni números de identificación. Las fotos no se guardan. Las recetas propuestas quedan para que la nutricionista del programa las revise. Es una ayuda, no reemplaza las indicaciones de su profesional.",
   },
   {
     tipo: "voz",

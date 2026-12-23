@@ -25,6 +25,9 @@ import { BadgeRol } from "../../components/ui/AccountMenu";
 import { RowMenu } from "../../components/ui/RowMenu";
 import { Caja, CajaAviso, CajaCuerpo, Pagina } from "../../components/profesional/Caja";
 
+// Pendientes de nutrición: se abren en la pestaña Nutrición de la persona.
+const NUTRICION_PC = new Set(["nutricion_peso", "nutricion_ingesta", "nutricion_medida", "mna_sf", "receta_ia", "menu_ia"]);
+
 // Panel de la clínica: una sola cola de pendientes, agrupada por tipo y en
 // orden de urgencia, con la acción de cada familia a un toque. El
 // administrador ve además las métricas generales del programa.
@@ -145,7 +148,7 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
   clinica: {
     titulo: "Revisión clínica",
     corto: "Clínica",
-    desc: "Valoraciones de base o de control, etapas sin confirmar, ejes a revisar, perfiles que cambiaron y actividades para ajustar.",
+    desc: "Valoraciones de base o de control, etapas sin confirmar, ejes a revisar, perfiles que cambiaron, actividades para ajustar y señales de nutrición (peso, comidas, MNA-SF, lo que propuso la IA).",
     tinta: "bg-[#e6eeef] text-verde-profundo",
     icono: (
       <>
@@ -317,7 +320,7 @@ export function Panel() {
     porGrupo.get("cuidador")?.reverse();
 
     // Lo clínico: primero ejes a revisar y perfiles que cambiaron.
-    const PESO: Record<string, number> = { cognitivo_a_revisar: 0, perfil_cambio: 1, nivel: 2, valoracion_control: 3, etapa_sin_confirmar: 4, valoracion_inicial: 5 };
+    const PESO: Record<string, number> = { nutricion_peso: 0, cognitivo_a_revisar: 0, nutricion_ingesta: 1, perfil_cambio: 1, nivel: 2, receta_ia: 2, menu_ia: 2, valoracion_control: 3, mna_sf: 3, nutricion_medida: 4, etapa_sin_confirmar: 4, valoracion_inicial: 5 };
     const pesoDe = (pc: PendienteClinico) => Math.min(...pc.motivos.map((m) => PESO[m.tipo] ?? 9));
     for (const pc of [...(clinicosQ.data ?? [])].sort((a, b) => pesoDe(a) - pesoDe(b))) sumar("clinica", { kind: "clinica", id: `clinica-${pc.patient_id}`, pc });
 
@@ -488,10 +491,17 @@ export function Panel() {
                               avatarId={it.pc.patient_id}
                               nombre={it.pc.nombre}
                               detalle={it.pc.motivos.map((m) => m.texto).join(" ")}
-                              alerta={it.pc.motivos.some((m) => m.tipo === "cognitivo_a_revisar")}
-                              boton={it.pc.motivos.every((m) => m.tipo === "nivel") ? "Ajustar" : "Abrir valoración"}
+                              alerta={it.pc.motivos.some((m) => m.tipo === "cognitivo_a_revisar" || m.tipo === "nutricion_peso" || m.tipo === "nutricion_ingesta")}
+                              boton={it.pc.motivos.every((m) => m.tipo === "nivel") ? "Ajustar" : it.pc.motivos.every((m) => NUTRICION_PC.has(m.tipo)) ? "Abrir nutrición" : "Abrir valoración"}
                               primero={enTodo && gi === 0 && i === 0}
-                              onAbrir={() => navigate(patientPath(it.pc.patient_id, it.pc.motivos.every((m) => m.tipo === "nivel" || m.tipo === "perfil_cambio") ? "planificar" : "evaluacion"))}
+                              onAbrir={() =>
+                                navigate(
+                                  patientPath(
+                                    it.pc.patient_id,
+                                    it.pc.motivos.every((m) => m.tipo === "nivel" || m.tipo === "perfil_cambio") ? "planificar" : it.pc.motivos.every((m) => NUTRICION_PC.has(m.tipo)) ? "nutricion" : "evaluacion",
+                                  ),
+                                )
+                              }
                             />
                           ) : it.kind === "datos" ? (
                             <FilaSimple

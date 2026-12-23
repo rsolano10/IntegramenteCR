@@ -127,6 +127,8 @@ export function Uso() {
             </ul>
           </Seccion>
 
+          <ComidaYPeso dias={dias} />
+
           <PorTipo filas={m.por_actividad} />
 
           <Seccion titulo="Por actividad">
@@ -237,6 +239,70 @@ function PorTipo({ filas }: { filas: PorActividad[] }) {
             })}
           </tbody>
         </table>
+      </div>
+    </Seccion>
+  );
+}
+
+// Comida y peso: si las familias anotan, si la IA de cocina se usa y si la
+// nutricionista va revisando (recetas, menús, recetas por dieta).
+interface MetricasNutricion {
+  personas_activas: number;
+  medidas: { registros: number; personas: number; con_pantorrilla: number };
+  ingesta: { registros: number; personas: number; dias: number; con_foto: number };
+  agua: { dias: number; personas: number };
+  mna: { aplicados: number; riesgo: number; desnutricion: number };
+  recetas: { pedidos: number; personas: number; bloqueadas: number; errores: number; revisadas: number; corregir: number };
+  menus: { propuestos: number; aprobados: number; descartados: number };
+  recetas_dietas: { total: number; revisadas: number };
+}
+
+function ComidaYPeso({ dias }: { dias: string }) {
+  const { data: n } = useQuery({
+    queryKey: ["metricas-nutricion", dias],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("metricas_nutricion", { p_dias: Number(dias) });
+      if (error) throw error;
+      return data as MetricasNutricion;
+    },
+  });
+  if (!n) return null;
+  const sinRevisar = n.recetas.pedidos - n.recetas.bloqueadas - n.recetas.errores - n.recetas.revisadas;
+  return (
+    <Seccion titulo="Comida y peso">
+      <p className="m-0 -mt-1 text-[13.5px] text-tinta-suave">De las {n.personas_activas} personas con semana en el período: cuántas anotan medidas, comida y agua, y cómo va la IA de cocina.</p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <Indicador
+          valor={pct(n.medidas.personas, n.personas_activas)}
+          etiqueta="Anotaron el peso"
+          detalle={`${n.medidas.registros} medidas · ${n.medidas.con_pantorrilla} con pantorrilla`}
+        />
+        <Indicador valor={pct(n.ingesta.personas, n.personas_activas)} etiqueta="Anotan cuánto comen" detalle={`${n.ingesta.dias} días anotados · ${n.ingesta.con_foto} con foto`} />
+        <Indicador valor={pct(n.agua.personas, n.personas_activas)} etiqueta="Anotan el agua" detalle={`${n.agua.dias} días con vasos`} />
+        <Indicador
+          valor={String(n.mna.aplicados)}
+          etiqueta="MNA-SF aplicados"
+          detalle={n.mna.aplicados ? `${n.mna.riesgo} en riesgo · ${n.mna.desnutricion} con desnutrición` : "En la ficha, pestaña Nutrición"}
+          tono={n.mna.desnutricion > 0 ? "aviso" : "normal"}
+        />
+        <Indicador
+          valor={String(n.recetas.pedidos)}
+          etiqueta="«¿Qué hay en la refri?»"
+          detalle={n.recetas.pedidos ? `${n.recetas.personas} personas · ${n.recetas.bloqueadas} frenadas por su dieta · ${n.recetas.errores} con error` : "Todavía nadie lo usó"}
+        />
+        <Indicador
+          valor={pct(n.recetas.revisadas, n.recetas.pedidos - n.recetas.bloqueadas - n.recetas.errores)}
+          etiqueta="Recetas de IA revisadas"
+          detalle={`${n.recetas.corregir} para corregir · ${Math.max(0, sinRevisar)} sin revisar`}
+          tono={sinRevisar > 5 ? "aviso" : "normal"}
+        />
+        <Indicador valor={String(n.menus.aprobados)} etiqueta="Menús aprobados" detalle={`${n.menus.propuestos} propuestos · ${n.menus.descartados} descartados`} />
+        <Indicador
+          valor={`${n.recetas_dietas.revisadas} de ${n.recetas_dietas.total}`}
+          etiqueta="Recetas revisadas por dieta"
+          detalle="En Biblioteca, «Recetas por dieta»"
+          tono={n.recetas_dietas.revisadas < n.recetas_dietas.total ? "aviso" : "normal"}
+        />
       </div>
     </Seccion>
   );

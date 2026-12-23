@@ -46,6 +46,8 @@ interface Entrada {
     restricciones: string[];
     /** «¿Cómo estás vos?» de este mes: con «alta», la semana tiene que pesar menos. */
     carga_cuidador?: "baja" | "media" | "alta" | null;
+    /** Nutrición (lo calcula el servidor): días de la última semana con la mitad o menos de lo servido. */
+    come_poco_dias?: number;
   };
   tareas: TareaIA[];
 }
@@ -83,6 +85,7 @@ Reglas obligatorias:
 - Si la semana ya se adapta bien, devolvé "cambios": [].
 - Cada cambio lleva una "justificacion" corta (máximo 20 palabras), concreta y sin diagnósticos.
 - Si "carga_cuidador" es "alta", quien cuida está muy cansado: priorizá cambios que alivianen (mover tareas para que ningún día tenga más de 2, y reemplazar por candidatos que la persona pueda hacer sin ayuda o que sean más cortos), y decilo en la justificación sin dramatizar.
+- Si "come_poco_dias" es 3 o más, viene comiendo poco: si hay un candidato de nutrición que sume compañía en la mesa o una merienda sencilla, preferilo, sin hablar de peso ni de enfermedad.
 - Respondé solo el JSON.
 
 PERFIL:
@@ -142,7 +145,13 @@ Deno.serve(async (req) => {
       })
       .slice(0, 15),
   }));
-  const entradaLimpia = { ...entrada, tareas };
+  // Nutrición: cuántos días de la última semana comió la mitad o menos (igual que diasIngestaBaja en src/lib/nutricion.ts).
+  const desde = new Date(Date.now() - 6 * 86_400_000).toISOString().slice(0, 10);
+  const { data: ingesta } = await admin.from("ingesta_comidas").select("fecha, porcion").eq("patient_id", entrada.patientId).gte("fecha", desde);
+  const porDia = new Map<string, number[]>();
+  for (const i of (ingesta ?? []) as { fecha: string; porcion: number }[]) porDia.set(i.fecha, [...(porDia.get(i.fecha) ?? []), i.porcion]);
+  const comePoco = [...porDia.values()].filter((v) => v.length >= 2 && v.reduce((a, b) => a + b, 0) / v.length <= 50).length;
+  const entradaLimpia = { ...entrada, paciente: { ...entrada.paciente, ...(comePoco ? { come_poco_dias: comePoco } : {}) }, tareas };
 
   async function registrar(estado: "ok" | "invalida" | "error", salidaRaw: string | null, resultado: unknown, error: string | null) {
     const { data } = await admin

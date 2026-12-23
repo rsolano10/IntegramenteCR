@@ -15,7 +15,7 @@
 // Puro; lo prueba instrumentos.test.ts. El servidor valida el rango del
 // puntaje (guardar_valoracion_clinica).
 
-export type InstrumentoId = "iqcode16" | "lawton" | "gds15" | "cdr" | "gds_fast";
+export type InstrumentoId = "iqcode16" | "lawton" | "gds15" | "cdr" | "gds_fast" | "mna_sf";
 export type Etapa = "preventivo" | "dcl" | "leve" | "moderada" | "avanzada";
 
 export interface Opcion {
@@ -273,7 +273,59 @@ const GDS_FAST: Instrumento = {
   etapaDe: (p) => FAST_NIVELES.find((n) => Number(n.value) === p)?.etapa ?? "preventivo",
 };
 
-export const INSTRUMENTOS: Record<InstrumentoId, Instrumento> = { iqcode16: IQCODE, lawton: LAWTON, gds15: GDS15, cdr: CDR, gds_fast: GDS_FAST };
+// ─── MNA-SF (Mini Nutritional Assessment, forma corta) ───
+// Rubenstein y otros (2001), Kaiser y otros (2009). © Nestlé: uso clínico
+// libre; se identifica la fuente. Con la pantorrilla (F2) en lugar del IMC,
+// porque la app no tiene la talla. Lo aplica la nutricionista (evaluación
+// de nutrición, 2026-12-23); src/lib/nutricion.ts propone las respuestas.
+const MNA_SF: Instrumento = {
+  id: "mna_sf",
+  nombre: "Mini Nutritional Assessment, forma corta (MNA-SF)",
+  corto: "MNA-SF",
+  que: "Riesgo de desnutrición",
+  quien: "Con la persona y quien la acompaña. La pantorrilla se mide en la parte más ancha, sentada, con la pierna relajada.",
+  items: [
+    { id: "A", texto: "¿Ha comido menos por falta de apetito, problemas digestivos, dificultades de masticación o deglución en los últimos 3 meses?", opciones: [
+      { value: "0", label: "Ha comido mucho menos", puntos: 0 },
+      { value: "1", label: "Ha comido menos", puntos: 1 },
+      { value: "2", label: "Ha comido igual", puntos: 2 },
+    ] },
+    { id: "B", texto: "Pérdida reciente de peso (menos de 3 meses)", opciones: [
+      { value: "0", label: "Pérdida de peso mayor a 3 kg", puntos: 0 },
+      { value: "1", label: "No lo sabe", puntos: 1 },
+      { value: "2", label: "Pérdida de peso entre 1 y 3 kg", puntos: 2 },
+      { value: "3", label: "No ha habido pérdida de peso", puntos: 3 },
+    ] },
+    { id: "C", texto: "Movilidad", opciones: [
+      { value: "0", label: "De la cama al sillón", puntos: 0 },
+      { value: "1", label: "Autonomía en el interior", puntos: 1 },
+      { value: "2", label: "Sale del domicilio", puntos: 2 },
+    ] },
+    { id: "D", texto: "¿Ha tenido una enfermedad aguda o situación de estrés psicológico en los últimos 3 meses?", opciones: [
+      { value: "0", label: "Sí", puntos: 0 },
+      { value: "2", label: "No", puntos: 2 },
+    ] },
+    { id: "E", texto: "Problemas neuropsicológicos", opciones: [
+      { value: "0", label: "Demencia o depresión grave", puntos: 0 },
+      { value: "1", label: "Demencia leve", puntos: 1 },
+      { value: "2", label: "Sin problemas psicológicos", puntos: 2 },
+    ] },
+    { id: "F", texto: "Circunferencia de la pantorrilla (CP, en cm)", opciones: [
+      { value: "0", label: "CP menor a 31", puntos: 0 },
+      { value: "3", label: "CP de 31 o más", puntos: 3 },
+    ] },
+  ],
+  puntuar: (r) => {
+    if (MNA_SF.items.some((i) => !r[i.id])) return null;
+    const p = MNA_SF.items.reduce((s, i) => s + (i.opciones.find((o) => o.value === r[i.id])?.puntos ?? 0), 0);
+    const resultado = p >= 12 ? "Estado nutricional normal." : p >= 8 ? "Riesgo de desnutrición." : "Desnutrición.";
+    return { puntaje: p, resultado, alerta: p < 12 };
+  },
+};
+
+export const INSTRUMENTOS: Record<InstrumentoId, Instrumento> = { iqcode16: IQCODE, lawton: LAWTON, gds15: GDS15, cdr: CDR, gds_fast: GDS_FAST, mna_sf: MNA_SF };
+// Nutrición: cada 3 meses si hay riesgo (pendientes_nutricion).
+export const DE_NUTRICION: InstrumentoId[] = ["mna_sf"];
 // La valoración de base y de control (cada 6 meses).
 export const BASICOS: InstrumentoId[] = ["iqcode16", "lawton", "gds15"];
 export const DE_ETAPA: InstrumentoId[] = ["cdr", "gds_fast"];
@@ -285,9 +337,9 @@ export function tendencia(id: InstrumentoId, antes: number, ahora: number): "mej
   const umbral = id === "iqcode16" ? 0.15 : id === "gds15" ? 2 : 1;
   const d = ahora - antes;
   if (Math.abs(d) < umbral) return "igual";
-  const peor = id === "lawton" ? d < 0 : d > 0;
+  const peor = id === "lawton" || id === "mna_sf" ? d < 0 : d > 0;
   return peor ? "peor" : "mejor";
 }
 
 export const formatoPuntaje = (id: InstrumentoId, p: number) =>
-  id === "iqcode16" ? p.toFixed(2).replace(".", ",") : id === "lawton" ? `${p}/8` : id === "gds15" ? `${p}/15` : String(p).replace(".", ",");
+  id === "iqcode16" ? p.toFixed(2).replace(".", ",") : id === "lawton" ? `${p}/8` : id === "gds15" ? `${p}/15` : id === "mna_sf" ? `${p}/14` : String(p).replace(".", ",");

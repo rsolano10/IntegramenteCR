@@ -19,6 +19,7 @@ import { orientacionHoy } from "./orientacionHoy";
 import { pagoExacto } from "./pagoExacto";
 import { parejas } from "./parejas";
 import { recordarPosiciones } from "./recordarPosiciones";
+import { presupuesto } from "./presupuesto";
 
 // Registro único de las actividades interactivas (lógica, sin interfaz). Los
 // componentes de cada tipo están en components/actividades/interactivas.
@@ -48,6 +49,8 @@ export const ACTIVIDADES: Def[] = [
   pizarra,
   corral,
   agenda,
+  // Nutrición
+  presupuesto,
 ];
 
 export const actividadPorTipo = (tipo: string | undefined): Def | undefined => ACTIVIDADES.find((a) => a.tipo === tipo);

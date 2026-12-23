@@ -31,6 +31,7 @@ import { ActividadPasos } from "./pages/familiar/ActividadPasos";
 import { Plan } from "./pages/familiar/Plan";
 import { HistorialSemanas } from "./pages/familiar/HistorialSemanas";
 import { Album } from "./pages/familiar/Album";
+import { Comida } from "./pages/familiar/Comida";
 import { Revision } from "./pages/familiar/Revision";
 import { Resumen } from "./pages/familiar/Resumen";
 import { ResumenMedico } from "./pages/familiar/ResumenMedico";
@@ -317,6 +318,7 @@ export default function AppLayout() {
           <Route path="plan/actividad/:taskId" element={<Actividad />} />
           <Route path="historial" element={<HistorialSemanas />} />
           <Route path="album" element={<Album />} />
+          <Route path="comida" element={<Comida />} />
           {/* Reorganización del menú familiar: Plan+Semana → Mi semana,
               Dudas+Mensajes → Ayuda, Actividades → dentro de Mi semana
               (filtradas por perfil). Las rutas viejas redirigen para no
@@ -335,6 +337,7 @@ export default function AppLayout() {
           <Route path="hoy" element={<ParticipanteHoy />} />
           <Route path="actividad/:taskId" element={<ParticipanteActividad />} />
           <Route path="ayuda" element={<Ayuda />} />
+          <Route path="comida" element={<Comida participante />} />
           <Route path="emergencia" element={<Emergencia participante />} />
           <Route path="revision" element={<Revision />} />
           <Route path="resumen" element={<Resumen />} />

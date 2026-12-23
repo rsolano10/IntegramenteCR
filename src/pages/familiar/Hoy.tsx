@@ -10,6 +10,7 @@ import { estaRegistrada } from "../../lib/estadoActividad";
 import { semanaTerminada } from "../../lib/planWeek";
 import { AvisoReferidor } from "../../components/familiar/AvisoReferidor";
 import { PreguntaConformidad } from "../../components/familiar/PreguntaConformidad";
+import { CajaComidaHoy } from "../../components/familiar/ComidaHoy";
 
 const rutaActividad = (id: string) => `/app/hoy/actividad/${id}`;
 
@@ -41,6 +42,7 @@ export function Hoy() {
             <EnlaceExtras to={extras} />
           </div>
         )}
+        {myPatient && <CajaComidaHoy patientId={myPatient.id} quien={quien} />}
         <AvisoReferidor />
         {!planMeta.family_reviewed_at && <AvisoEvaluarSemana completa={weekComplete} publishAt={planMeta.publish_at} to={`/app/revision?plan=${planMeta.id}`} />}
       </div>
@@ -71,6 +73,7 @@ export function Hoy() {
           <EnlaceExtras to={extras} />
         </div>
       )}
+      {myPatient && <CajaComidaHoy patientId={myPatient.id} quien={quien} />}
       <PreguntaConformidad />
     </div>
   );
