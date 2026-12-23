@@ -33,6 +33,7 @@ export function CalendarioRevision({
   onActividad,
   onCelda,
   etiqueta = "Calendario en revisión",
+  atenuar,
 }: {
   columnas: { dia: number; titulo: string; detalle?: string }[];
   actividades: ActividadCal[];
@@ -40,6 +41,8 @@ export function CalendarioRevision({
   onActividad?: (a: ActividadCal) => void;
   onCelda?: (p: Pos) => void;
   etiqueta?: string;
+  // Las actividades que no son del área de quien revisa se ven tenues.
+  atenuar?: (a: ActividadCal) => boolean;
 }) {
   const marcas = marcasPorActividad(items);
   const horaDeFila = (fila: number | null) => (fila === null ? "" : `${String(fila).padStart(2, "0")}:00`);
@@ -59,13 +62,15 @@ export function CalendarioRevision({
               {acts.map((a) => {
                 const m = marcas.get(claveAct(a.dia, a.hora, a.recursoId));
                 const d = m?.cambio ? describirCambio(m.cambio) : null;
+                const tenue = !m && !!atenuar?.(a);
                 return (
                   <button
                     key={a.key}
                     type="button"
                     onClick={() => onActividad?.(a)}
+                    title={tenue ? "De otra área" : undefined}
                     className={`relative text-left rounded-lg px-2 py-1.5 text-[12px] leading-tight cursor-pointer font-sans ${
-                      m?.sug ? "bg-mostaza-vital/30 text-tinta border-[1.5px] border-dashed border-[#c99a45]" : "bg-verde-profundo text-white border-0 hover:bg-tinta"
+                      m?.sug ? "bg-mostaza-vital/30 text-tinta border-[1.5px] border-dashed border-[#c99a45]" : tenue ? "bg-campo text-tinta-suave border border-borde hover:border-verde-profundo" : "bg-verde-profundo text-white border-0 hover:bg-tinta"
                     }`}
                   >
                     {m && m.com + m.sug > 0 && (

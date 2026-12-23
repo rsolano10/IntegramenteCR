@@ -12,19 +12,20 @@ test("señales de la semana: solo lo que vale mirar", () => {
   assert.deepEqual(senalesDeLaSemana(s({ pedidos_sin_ver: 2 })), []);
 });
 
-test("tareas del equipo para la coordinación: vencidas y respuestas recientes con cambios o comentarios", () => {
+test("tareas del equipo para la coordinación: vencidas, respuestas sin mirar y propuestas sin decidir", () => {
   const ahora = new Date("2026-12-23T15:00:00").getTime();
   const t = (x: Partial<TareaEquipo>) => ({ id: "t", estado: "pendiente", resultado: null, vence: null, resuelta_en: null, archivada: false, ...x }) as TareaEquipo;
   const r = tareasParaCoordinar(
     [
       t({ id: "vencida", vence: "2026-12-22" }),
       t({ id: "vence-hoy", vence: "2026-12-23" }),
-      t({ id: "respuesta", estado: "resuelta", resultado: "con_cambios", resuelta_en: "2026-12-22T10:00:00" }),
-      t({ id: "aprobada", estado: "resuelta", resultado: "aprobado", resuelta_en: "2026-12-22T10:00:00" }),
-      t({ id: "vieja", estado: "resuelta", resultado: "comentario", resuelta_en: "2026-12-10T10:00:00" }),
+      t({ id: "respuesta", estado: "resuelta", resultado: "con_cambios", resuelta_en: "2026-12-22T10:00:00", vista_en: null }),
+      t({ id: "aprobada-vista", estado: "resuelta", resultado: "aprobado", resuelta_en: "2026-12-22T10:00:00", vista_en: "2026-12-22T11:00:00" }),
+      t({ id: "vista-sin-decidir", estado: "resuelta", resultado: "con_cambios", resuelta_en: "2026-12-10T10:00:00", vista_en: "2026-12-11T10:00:00", por_decidir: 2 }),
+      t({ id: "vieja-vista", estado: "resuelta", resultado: "comentario", resuelta_en: "2026-12-10T10:00:00", vista_en: "2026-12-11T10:00:00", por_decidir: 0 }),
       t({ id: "archivada", vence: "2026-12-01", archivada: true }),
     ],
     ahora,
   );
-  assert.deepEqual(r.map((x) => `${x.t.id}:${x.motivo}`), ["vencida:vencida", "respuesta:respuesta"]);
+  assert.deepEqual(r.map((x) => `${x.t.id}:${x.motivo}`), ["vencida:vencida", "respuesta:respuesta", "vista-sin-decidir:respuesta"]);
 });

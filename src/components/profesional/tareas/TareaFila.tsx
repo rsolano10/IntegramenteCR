@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ESTADO_TAREA, RESULTADO_TAREA, TIPO_TAREA, sobreQue, type TareaEquipo } from "../../../lib/tareasEquipo";
+import { ESTADO_TAREA, RESULTADO_TAREA, TIPO_TAREA, resumenDecision, sobreQue, type TareaEquipo } from "../../../lib/tareasEquipo";
 
 // Una tarea del equipo en una fila: qué es, de quién, para quién y cómo va.
 const fechaCorta = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString("es-CR", { day: "numeric", month: "short" }).replace(".", "");
@@ -23,11 +23,18 @@ export function TareaFila({ t, mostrarAsignada = true, acciones, onAbrir }: { t:
             .filter(Boolean)
             .join(" · ")}
         </span>
-        {t.respuesta && (
+        {resumenDecision(t) ? (
           <span className="mt-1.5 block rounded-xl bg-campo px-3 py-2 text-[13.5px] leading-snug text-tinta">
-            {t.resultado && <strong className="font-semibold">{RESULTADO_TAREA[t.resultado]}: </strong>}
-            {t.respuesta}
+            <strong className="font-semibold">{resumenDecision(t)}</strong>
+            {t.respuesta ? `. «${t.respuesta}»` : ""}
           </span>
+        ) : (
+          t.respuesta && (
+            <span className="mt-1.5 block rounded-xl bg-campo px-3 py-2 text-[13.5px] leading-snug text-tinta">
+              {t.resultado && <strong className="font-semibold">{RESULTADO_TAREA[t.resultado]}: </strong>}
+              {t.respuesta}
+            </span>
+          )
         )}
       </span>
       <span className="flex flex-col items-start sm:items-end gap-1">

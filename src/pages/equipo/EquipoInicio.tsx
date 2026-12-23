@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useSession } from "../../lib/useSession";
-import { TIPO_TAREA, sobreQue, useTareasEquipo, type TareaEquipo } from "../../lib/tareasEquipo";
+import { TIPO_TAREA, resumenDecision, sobreQue, useTareasEquipo, type TareaEquipo } from "../../lib/tareasEquipo";
 import { Pagina } from "../../components/profesional/Caja";
 import { RevisionTarea } from "../../components/revision/RevisionTarea";
 
@@ -103,8 +103,12 @@ export function EquipoInicio() {
                       onClick={() => abrir(t.id)}
                       className={`w-full text-left rounded-2xl bg-white px-3.5 py-3 grid gap-0.5 cursor-pointer font-sans ${on ? "border-2 border-verde-profundo" : "border border-borde hover:border-verde-serenidad"}`}
                     >
-                      <span className="text-[14px] font-bold uppercase tracking-[0.08em] text-tinta-tenue">{TIPO_TAREA[t.tipo]}</span>
+                      <span className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="text-[14px] font-bold uppercase tracking-[0.08em] text-tinta-tenue">{TIPO_TAREA[t.tipo]}</span>
+                        {t.area && <span className="rounded-full bg-verde-tenue px-2 py-0.5 text-[12px] font-semibold text-verde-profundo">{t.area}</span>}
+                      </span>
                       <span className="text-[14.5px] font-semibold text-tinta">{sobreQue(t) || t.titulo}</span>
+                      {t.estado === "resuelta" && resumenDecision(t) && <span className="text-[13px] text-tinta-suave">{resumenDecision(t)}</span>}
                       <span className="flex justify-between gap-2 text-[12px]">
                         <span className={v.tarde && t.estado !== "resuelta" ? "font-bold text-alerta-texto" : "text-tinta-tenue"}>{t.estado === "resuelta" ? "Resuelta" : t.estado === "cancelada" ? "Cancelada" : v.texto}</span>
                         {t.aportes > 0 && <span className="text-verde-profundo font-semibold">{t.aportes} {t.aportes === 1 ? "aporte" : "aportes"}</span>}

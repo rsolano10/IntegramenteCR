@@ -1,14 +1,13 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../../lib/supabase";
 import { usePatients } from "../../../lib/patients";
 import { rangoSemana } from "../../../lib/planWeek";
-import { ROL_ETIQUETA } from "../../../lib/areasSalud";
-import { TIPO_TAREA, useEquipoClinico, type TipoTarea } from "../../../lib/tareasEquipo";
+import { AREAS_SALUD, ROL_ETIQUETA } from "../../../lib/areasSalud";
+import { INTENCIONES, TIPO_TAREA, useCrearTarea, useEquipoClinico, type TipoTarea } from "../../../lib/tareasEquipo";
 import { AREAS_MOVIMIENTO } from "../../../lib/areasSalud";
 import { Modal } from "../../ui/Modal";
 import { Button } from "../../ui/Button";
-import { callAdminAccounts } from "../../../lib/adminAccounts";
 import { EJES, ejeLabel, type Eje } from "../../../lib/revisiones";
 
 // «Pedir revisión al equipo»: la coordinación le asigna una tarea a alguien
@@ -41,7 +40,6 @@ const tituloSugerido = (tipo: TipoTarea, c: ContextoTarea) => {
 const campo = "w-full min-h-11 px-3.5 rounded-xl border-[1.5px] border-borde-control bg-white font-sans text-[15px] text-tinta focus:border-verde-profundo";
 
 export function NuevaTareaModal({ contexto = {}, onClose, onCreada }: { contexto?: ContextoTarea; onClose: () => void; onCreada: (msg: string) => void }) {
-  const qc = useQueryClient();
   const [tipo, setTipo] = useState<TipoTarea>(contexto.tipo ?? (contexto.plantillaId ? "revisar_plantilla" : contexto.planId ? "revisar_semana" : "revisar_paciente"));
   const [titulo, setTitulo] = useState(() => tituloSugerido(contexto.tipo ?? (contexto.plantillaId ? "revisar_plantilla" : contexto.planId ? "revisar_semana" : "revisar_paciente"), contexto));
   const [tituloEditado, setTituloEditado] = useState(false);
@@ -52,6 +50,8 @@ export function NuevaTareaModal({ contexto = {}, onClose, onCreada }: { contexto
   const [plantillaId, setPlantillaId] = useState(contexto.plantillaId ?? "");
   const [vence, setVence] = useState("");
   const [detalle, setDetalle] = useState("");
+  // Desde qué área responde (por defecto, la especialidad de quien revisa).
+  const [area, setArea] = useState("");
   const { data: equipoTodo } = useEquipoClinico();
   // Sesiones de movimiento: las áreas que pueden dirigirlas (decisión D8).
   const areasSugeridas = contexto.areas ?? (tipo === "valorar_paciente" ? (EJES.find((e) => e.id === eje)?.area ?? []) : tipo === "sesion_movimiento" ? [...AREAS_MOVIMIENTO] : []);
@@ -86,35 +86,50 @@ export function NuevaTareaModal({ contexto = {}, onClose, onCreada }: { contexto
     if (!tituloEditado) setTitulo(tituloSugerido(t, { ...contexto, patientNombre: nombrePaciente }));
   };
 
-  const crear = useMutation({
-    mutationFn: async () => {
-      if (!asignada) throw new Error("Elegí a quién se lo pedís.");
-      if (!titulo.trim()) throw new Error("Poné un título.");
-      if (conPaciente && !patientId) throw new Error("Elegí el paciente.");
-      if (tipo === "revisar_semana" && !planId) throw new Error("Elegí la semana.");
-      if (tipo === "revisar_plantilla" && !plantillaId) throw new Error("Elegí la plantilla.");
-      const { error } = await supabase.rpc("crear_tarea_equipo", {
-        p_tipo: tipo,
-        p_titulo: titulo.trim(),
-        p_detalle: detalle.trim() || null,
-        p_asignada_a: asignada,
-        p_patient: conPaciente ? patientId : null,
-        p_plan: tipo === "revisar_semana" ? planId : null,
-        p_plantilla: tipo === "revisar_plantilla" ? plantillaId : null,
-        p_vence: vence || null,
-        p_eje: tipo === "valorar_paciente" ? eje : null,
-      });
-      if (error) throw error;
-      // Aviso por correo a quien revisa (si falla, la tarea igual quedó).
-      callAdminAccounts("avisar_tarea_equipo", { asignadaA: asignada, titulo: titulo.trim(), vence: vence || null }).catch(() => {});
+  const crearTarea = useCrearTarea();
+  const especialidad = equipo?.find((m) => m.profile_id === asignada)?.especialidad ?? "";
+  const areaFinal = area || especialidad;
+  const crear = {
+    isPending: crearTarea.isPending,
+    isError: crearTarea.isError,
+    error: crearTarea.error,
+    mutate: () => {
+      const falta = !asignada
+        ? "Elegí a quién se lo pedís."
+        : !titulo.trim()
+          ? "Poné un título."
+          : conPaciente && !patientId
+            ? "Elegí el paciente."
+            : tipo === "revisar_semana" && !planId
+              ? "Elegí la semana."
+              : tipo === "revisar_plantilla" && !plantillaId
+                ? "Elegí la plantilla."
+                : null;
+      if (falta) return setFalta(falta);
+      setFalta(null);
+      crearTarea.mutate(
+        {
+          tipo,
+          titulo,
+          detalle,
+          asignadaA: asignada,
+          patientId: conPaciente ? patientId : null,
+          planId: tipo === "revisar_semana" ? planId : null,
+          plantillaId: tipo === "revisar_plantilla" ? plantillaId : null,
+          vence: vence || null,
+          eje: tipo === "valorar_paciente" ? eje : null,
+          area: areaFinal || null,
+        },
+        {
+          onSuccess: ({ existia }) => {
+            const quien = equipo?.find((m) => m.profile_id === asignada)?.nombre.split(" ")[0] ?? "el equipo";
+            onCreada(existia ? `${quien} ya tenía ese pedido abierto: no se duplicó.` : `Le pediste la revisión a ${quien}.`);
+          },
+        },
+      );
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["tareas-equipo"] });
-      qc.invalidateQueries({ queryKey: ["equipo-clinico"] });
-      const quien = equipo?.find((m) => m.profile_id === asignada)?.nombre.split(" ")[0];
-      onCreada(`Le pediste la revisión a ${quien ?? "el equipo"}.`);
-    },
-  });
+  };
+  const [falta, setFalta] = useState<string | null>(null);
 
   return (
     <Modal onClose={onClose} size="lg">
@@ -124,11 +139,16 @@ export function NuevaTareaModal({ contexto = {}, onClose, onCreada }: { contexto
         <label className="grid gap-1.5 text-[14px] font-semibold text-tinta">
           Qué necesitás
           <select value={tipo} onChange={(e) => elegirTipo(e.target.value as TipoTarea)} className={campo}>
-            {(Object.keys(TIPO_TAREA) as TipoTarea[]).map((t) => (
-              <option key={t} value={t}>
-                {TIPO_TAREA[t]}
-              </option>
+            {INTENCIONES.map((g) => (
+              <optgroup key={g.id} label={g.label}>
+                {g.tipos.map((t) => (
+                  <option key={t} value={t}>
+                    {TIPO_TAREA[t]}
+                  </option>
+                ))}
+              </optgroup>
             ))}
+            {tipo === "revisar_paciente" && <option value="revisar_paciente">{TIPO_TAREA.revisar_paciente}</option>}
           </select>
         </label>
         <label className="grid gap-1.5 text-[14px] font-semibold text-tinta">
@@ -143,6 +163,20 @@ export function NuevaTareaModal({ contexto = {}, onClose, onCreada }: { contexto
             ))}
           </select>
         </label>
+        {asignada && (
+          <label className="grid gap-1.5 text-[14px] font-semibold text-tinta">
+            Desde qué área responde
+            <select value={areaFinal} onChange={(e) => setArea(e.target.value)} className={campo}>
+              <option value="">Sin área</option>
+              {[...new Set([especialidad, ...AREAS_SALUD].filter(Boolean))].map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </select>
+            <span className="text-[12.5px] font-normal text-tinta-tenue">Define qué ve: en una semana se resaltan las actividades de esa área y sus criterios.</span>
+          </label>
+        )}
         {tipo === "valorar_paciente" && (
           <label className="grid gap-1.5 text-[14px] font-semibold text-tinta">
             Qué valorar
@@ -217,7 +251,7 @@ export function NuevaTareaModal({ contexto = {}, onClose, onCreada }: { contexto
           Para cuándo (opcional)
           <input type="date" value={vence} onChange={(e) => setVence(e.target.value)} className={campo} />
         </label>
-        {crear.isError && <p className="m-0 text-[14px] text-alerta-texto">{(crear.error as Error).message}</p>}
+        {(falta || crear.isError) && <p className="m-0 text-[14px] text-alerta-texto">{falta ?? (crear.error as Error).message}</p>}
         <Button variant="principal" onClick={() => crear.mutate()} disabled={crear.isPending}>
           {crear.isPending ? "Enviando…" : "Pedir revisión"}
         </Button>

@@ -157,6 +157,15 @@ export function areasDeModulos(modulos: (string | null | undefined)[]): string[]
   return out;
 }
 
+// Si una actividad (por su módulo) es del área de quien revisa. Sin área o
+// con un área que no tiene módulos propios, todo cuenta como suyo.
+export function moduloEsDeArea(modulo: string | null | undefined, area: string | null | undefined): boolean {
+  if (!area || !tieneModulos(area)) return true;
+  const a = area.trim().toLowerCase();
+  return (AREA_MODULO[modulo ?? ""] ?? []).some((x) => x.toLowerCase() === a);
+}
+export const tieneModulos = (area: string | null | undefined) => !!area && Object.values(AREA_MODULO).some((l) => l.some((x) => x.toLowerCase() === area.trim().toLowerCase()));
+
 // Un color por área (avatares de quien revisa).
 const COLORES = ["#6f8f4e", "#b0883a", "#5b7489", "#c0664f", "#6a969c", "#8a6a9c", "#3f6a70"];
 export function colorArea(area: string | null | undefined) {

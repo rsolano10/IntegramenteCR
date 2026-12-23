@@ -31,9 +31,14 @@ export function senalesDeLaSemana(s: SenalFamilia): string[] {
   return out;
 }
 
+// Respuestas del equipo que la coordinación todavía no miró («Visto») o que
+// tienen propuestas sin decidir.
+export function paraDecidir(t: TareaEquipo): boolean {
+  return t.estado === "resuelta" && !t.archivada && ((t.por_decidir ?? 0) > 0 || (!t.vista_en && t.resultado !== null));
+}
+
 // Del equipo, lo que le toca mirar a la coordinación: tareas abiertas que ya
-// vencieron y respuestas con cambios o comentarios de los últimos días.
-export const DIAS_RESPUESTA_NUEVA = 3;
+// vencieron y respuestas sin mirar o sin decidir.
 export function tareasParaCoordinar(tareas: TareaEquipo[], ahora = Date.now()): { t: TareaEquipo; motivo: "vencida" | "respuesta" }[] {
   const hoy = new Date(ahora);
   const hoyIso = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
@@ -42,8 +47,7 @@ export function tareasParaCoordinar(tareas: TareaEquipo[], ahora = Date.now()): 
     if (t.archivada) continue;
     const abierta = t.estado === "pendiente" || t.estado === "en_curso";
     if (abierta && t.vence && t.vence.slice(0, 10) < hoyIso) out.push({ t, motivo: "vencida" });
-    else if (t.estado === "resuelta" && (t.resultado === "con_cambios" || t.resultado === "comentario") && t.resuelta_en && ahora - new Date(t.resuelta_en).getTime() < DIAS_RESPUESTA_NUEVA * 864e5)
-      out.push({ t, motivo: "respuesta" });
+    else if (paraDecidir(t)) out.push({ t, motivo: "respuesta" });
   }
   return out;
 }

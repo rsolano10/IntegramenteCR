@@ -12,7 +12,7 @@ import type { ManagedAccount } from "../../lib/adminAccounts";
 import { motivoLabel, usePendientesAsistente, type PendienteRevision } from "../../lib/asistenteRevision";
 import type { Semaforo } from "../../lib/mockData";
 import { senalesDeLaSemana, tareasParaCoordinar, useMetricasPrograma, usePanelSenales, useSolicitudesPendientes, type MetricasPrograma, type SenalFamilia, type SolicitudPendiente } from "../../lib/panelClinica";
-import { TIPO_TAREA, useTareasEquipo, type TareaEquipo } from "../../lib/tareasEquipo";
+import { TIPO_TAREA, resumenDecision, useTareasEquipo, type TareaEquipo } from "../../lib/tareasEquipo";
 import { AlertasRiesgoBanner } from "../../components/profesional/AlertasRiesgoBanner";
 import { EjesRojosSinRevisar } from "../../components/revision/EjesRojosSinRevisar";
 import { AccountDetailModal } from "../../components/profesional/AccountDetailModal";
@@ -454,12 +454,12 @@ export function Panel() {
                               detalle={
                                 it.motivo === "vencida"
                                   ? `${TIPO_TAREA[it.t.tipo]} · ${it.t.asignada_nombre} · venció el ${fechaCorta(it.t.vence!.slice(0, 10))}`
-                                  : `${it.t.asignada_nombre} respondió ${it.t.resultado === "con_cambios" ? "con cambios sugeridos" : "con comentarios"} · ${TIPO_TAREA[it.t.tipo].toLowerCase()}`
+                                  : `${it.t.asignada_nombre} respondió: ${resumenDecision(it.t) ?? (it.t.resultado === "con_cambios" ? "con cambios sugeridos" : it.t.resultado === "aprobado" ? "aprobado" : "con comentarios")}${it.t.por_decidir ? ` · ${it.t.por_decidir} sin decidir` : ""}`
                               }
                               alerta={it.motivo === "vencida"}
-                              boton={it.motivo === "vencida" ? "Ver la tarea" : "Leer la respuesta"}
+                              boton={it.motivo === "vencida" ? "Ver la tarea" : "Decidir"}
                               primero={enTodo && gi === 0 && i === 0}
-                              onAbrir={() => navigate("/app/profesional/tareas")}
+                              onAbrir={() => navigate(it.motivo === "vencida" ? "/app/profesional/tareas" : "/app/profesional/tareas?vista=decidir")}
                             />
                           )}
                         </li>

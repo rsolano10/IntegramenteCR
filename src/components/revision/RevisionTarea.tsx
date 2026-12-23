@@ -6,7 +6,7 @@ import { DIAS, rangoSemana, weekDays } from "../../lib/planWeek";
 import { esInteractivo } from "../../lib/clasificarNumeros";
 import { nivelCognitivoLabel, type ResourceExtras } from "../../lib/mediaResources";
 import { RESULTADO_TAREA, TIPO_TAREA, sobreQue, useResponderTarea, type TareaEquipo } from "../../lib/tareasEquipo";
-import { hora5, useEstadoRevision, useItemsRevision, type Eje, type ObjetoRevision } from "../../lib/revisiones";
+import { EJES, hora5, moduloEsDeArea, tieneModulos, useEstadoRevision, useItemsRevision, useValoracion, type Eje, type ObjetoRevision } from "../../lib/revisiones";
 import type { Nivel } from "../../lib/actividades/contrato";
 import type { DraftTask } from "../profesional/paciente/TaskEditorModal";
 import { ResumenSeguimiento, type ResumenDatos } from "../resumen/ResumenSeguimiento";
@@ -14,6 +14,8 @@ import { CalendarioRevision, type ActividadCal } from "./CalendarioRevision";
 import { PanelRevision } from "./PanelRevision";
 import { SugerirModal, type Objetivo } from "./SugerirModal";
 import { ValoracionCard } from "./ValoracionCard";
+import { CriteriosDelArea, ExpedienteEje } from "./ExpedienteEje";
+import { ejesDeArea } from "../../lib/expedienteEje";
 import { EstadoRevisionChip } from "./EstadoRevision";
 import { textoEdad } from "../../lib/edad";
 
@@ -62,6 +64,7 @@ export function RevisionTarea({ t, onTerminada }: { t: TareaEquipo; onTerminada?
   const [verNota, setVerNota] = useState(false);
   const [aviso, setAviso] = useState<{ text: string; error?: boolean } | null>(null);
   const [objetivo, setObjetivo] = useState<Objetivo | null>(null);
+  const [verTodo, setVerTodo] = useState(false);
   const obj = objetoDe(t);
   const { data: items } = useItemsRevision(obj?.objeto ?? "plantilla", obj?.objeto === "valoracion" ? null : (obj?.id ?? null));
   const { data: estado } = useEstadoRevision(obj?.objeto ?? "plantilla", obj?.id ?? null, (t.eje as Eje) ?? undefined);
@@ -132,6 +135,17 @@ export function RevisionTarea({ t, onTerminada }: { t: TareaEquipo; onTerminada?
     columnas = weekDays(new Date(ctx.semana.inicio)).map((d) => ({ dia: d.date.getDay(), titulo: d.dia, detalle: d.date.toLocaleDateString("es-CR", { day: "numeric", month: "short" }) }));
   }
   const conCalendario = obj && obj.objeto !== "valoracion";
+  // Valorar un eje: el expediente de ese eje, con su propia decisión.
+  const conExpediente = t.tipo === "valorar_paciente" && !!t.eje && !!t.patient_id;
+  // El lente del área de quien revisa: sus actividades resaltadas y los
+  // criterios de su eje al costado.
+  const area = t.area;
+  const conFoco = !!conCalendario && tieneModulos(area) && actividades.some((a) => moduloEsDeArea(a.modulo, area));
+  const ejesArea = conCalendario && t.patient_id ? ejesDeArea(area, EJES) : [];
+  const { data: val } = useValoracion(ejesArea.length > 0 ? t.patient_id : null);
+  const valores: Partial<Record<Eje, string | null>> = val
+    ? { etapa: val.etapa.ajuste ?? (val.etapa.derivadas.join(",") || null), ...Object.fromEntries(Object.entries(val.ejes).map(([k, v]) => [k, v.ajuste ?? v.motor])) }
+    : {};
   const paraProxima = obj?.objeto === "plan";
 
   return (
@@ -151,7 +165,9 @@ export function RevisionTarea({ t, onTerminada }: { t: TareaEquipo; onTerminada?
             </div>
             {obj && <EstadoRevisionChip estado={estado} />}
           </div>
-          {abierta ? (
+          {abierta && conExpediente ? (
+            <p className="m-0 text-[14px] text-[#e1ecec]">Revisá las respuestas y lo que pasó en casa, y decidí en el recuadro «Tu decisión».</p>
+          ) : abierta ? (
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -217,8 +233,17 @@ export function RevisionTarea({ t, onTerminada }: { t: TareaEquipo; onTerminada?
                 {t.tipo === "armar_semana" ? "La semana está vacía: tocá las celdas para proponer las actividades." : "La clínica todavía no guardó el borrador de esta semana."}
               </p>
             )}
+            {conFoco && (
+              <div className="flex flex-wrap items-center gap-2 text-[13.5px] text-tinta-suave">
+                <span>{verTodo ? "Se ven todas las actividades por igual." : `Resaltadas: las actividades de ${area}. Las demás se ven tenues.`}</span>
+                <button type="button" onClick={() => setVerTodo((v) => !v)} className="min-h-9 rounded-full border-[1.5px] border-borde-control bg-white px-3 text-[13.5px] font-semibold text-tinta cursor-pointer font-sans">
+                  {verTodo ? `Resaltar ${area}` : "Ver todo igual"}
+                </button>
+              </div>
+            )}
             <div className="rounded-[22px] border border-borde bg-white overflow-hidden">
               <CalendarioRevision
+                atenuar={conFoco && !verTodo ? (a) => !moduloEsDeArea(a.modulo, area) : undefined}
                 columnas={columnas}
                 actividades={actividades}
                 items={items}
@@ -233,6 +258,7 @@ export function RevisionTarea({ t, onTerminada }: { t: TareaEquipo; onTerminada?
           </div>
           <div className="grid gap-4 xl:sticky xl:top-4">
             {ctx?.perfil && <PerfilAlCostado p={ctx.perfil} />}
+            <CriteriosDelArea ejes={ejesArea} valores={valores} />
             <div className="rounded-[22px] border border-borde bg-white p-4">
               <PanelRevision objeto={obj.objeto} objetoId={obj.id} modo="revisor" tareaId={t.id} sinComentar={!abierta} />
             </div>
@@ -243,11 +269,13 @@ export function RevisionTarea({ t, onTerminada }: { t: TareaEquipo; onTerminada?
       {/* Sesiones de movimiento con cámara: el mismo panel que la ficha. */}
       {t.tipo === "sesion_movimiento" && t.patient_id && <MovimientoTab patientId={t.patient_id} patientNombre={t.paciente ?? undefined} tareaId={t.id} />}
 
-      {obj?.objeto === "valoracion" && t.patient_id && (
+      {conExpediente && <ExpedienteEje t={t} onAviso={(text, error) => { setAviso({ text, error }); if (!error) onTerminada?.(); }} />}
+
+      {obj?.objeto === "valoracion" && t.patient_id && !conExpediente && (
         <ValoracionCard patientId={t.patient_id} patientNombre={t.paciente ?? ""} modo="revisor" tareaId={t.id} ejeTarea={(t.eje as Eje) ?? null} onAviso={(text, error) => setAviso({ text, error })} />
       )}
 
-      {ctx?.resumen && (
+      {ctx?.resumen && !conExpediente && (
         <details className="rounded-[22px] border border-borde bg-white px-4 py-3" open={obj?.objeto === "valoracion"}>
           <summary className="cursor-pointer font-serif text-[20px] text-tinta">Seguimiento en casa</summary>
           <div className="mt-3">

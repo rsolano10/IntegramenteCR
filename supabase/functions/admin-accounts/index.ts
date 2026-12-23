@@ -306,6 +306,17 @@ Deno.serve(async (req) => {
     }
   }
 
+  // Quien revisa terminó: aviso a quien le pidió la revisión.
+  if (payload.action === "avisar_respuesta_tarea") {
+    if (callerProfile?.role !== "equipo" && callerProfile?.role !== "profesional") return json({ error: "No autorizado." }, 403);
+    try {
+      return await handleAvisarRespuestaTarea(admin, user.id, payload);
+    } catch (err) {
+      console.error(err);
+      return json({ error: err instanceof Error ? err.message : "Error inesperado." }, 500);
+    }
+  }
+
   if (callerProfile?.role !== "profesional") return json({ error: "Solo el equipo clínico puede hacer esto." }, 403);
 
   try {
@@ -349,6 +360,48 @@ async function handleAvisarTareaEquipo(admin: ReturnType<typeof createClient>, p
       "Tenés una revisión nueva",
       `<p>Hola ${escapeHtml(String(p.nombre ?? "").split(" ")[0])}:</p><p>La coordinación te pidió: <strong>${escapeHtml(titulo)}</strong>${vence ? `, para el ${vence}` : ""}.</p><p>Se abre en el mismo calendario que usa la clínica: tocá una actividad para sugerir un cambio o comentar.</p>`,
       { label: "Abrir la revisión", url: destino },
+    ),
+    true,
+  );
+  return json({ ok: true, enviado: !err });
+}
+
+// Aviso a quien pidió la revisión: el equipo respondió. Sin datos clínicos
+// en el correo: solo qué tipo de respuesta es y el enlace para decidir.
+async function handleAvisarRespuestaTarea(admin: ReturnType<typeof createClient>, callerId: string, payload: Record<string, unknown>) {
+  const tareaId = String(payload.tareaId ?? "");
+  if (!tareaId) return json({ error: "Faltan datos." }, 400);
+  const { data: t } = await admin.from("tareas_equipo").select("titulo, estado, resultado, decision, asignada_a, creada_por, area").eq("id", tareaId).maybeSingle();
+  if (!t || t.asignada_a !== callerId || t.estado !== "resuelta" || !t.creada_por || t.creada_por === callerId) return json({ ok: true, enviado: false });
+  const [{ data: u }, { data: quien }, { data: creador }] = await Promise.all([
+    admin.auth.admin.getUserById(t.creada_por),
+    admin.from("profiles").select("nombre, especialidad").eq("id", callerId).maybeSingle(),
+    admin.from("profiles").select("nombre").eq("id", t.creada_por).maybeSingle(),
+  ]);
+  const email = u?.user?.email;
+  if (!email) return json({ ok: true, enviado: false });
+  const decision = (t.decision ?? null) as { tipo?: string } | null;
+  const que =
+    decision?.tipo === "confirma"
+      ? "confirmó la valoración"
+      : decision?.tipo === "cambia"
+        ? "propone un cambio en la valoración"
+        : decision?.tipo === "presencial"
+          ? "pide ver a la persona antes de decidir"
+          : t.resultado === "aprobado"
+            ? "aprobó"
+            : t.resultado === "con_cambios"
+              ? "dejó sugerencias para decidir"
+              : "dejó comentarios";
+  const nombre = String(quien?.nombre ?? "Alguien del equipo");
+  const area = t.area ?? quien?.especialidad ?? null;
+  const err = await sendMail(
+    email,
+    `${nombre.split(" ")[0]} respondió: ${t.titulo}`,
+    brandedEmail(
+      "El equipo respondió",
+      `<p>Hola ${escapeHtml(String(creador?.nombre ?? "").split(" ")[0])}:</p><p><strong>${escapeHtml(nombre)}</strong>${area ? ` (${escapeHtml(area)})` : ""} ${que} en <strong>${escapeHtml(t.titulo)}</strong>.</p><p>Lo encontrás en Tareas del equipo › Para decidir.</p>`,
+      { label: "Ver la respuesta", url: `${SITE_URL}/app/profesional/tareas?vista=decidir` },
     ),
     true,
   );

@@ -13,6 +13,16 @@ import {
 import { EstadoRevisionChip } from "./EstadoRevision";
 import { Tarjeta } from "./PanelRevision";
 import { NuevaTareaModal } from "../profesional/tareas/NuevaTareaModal";
+import { enDias, useCrearTarea, useEquipoClinico, useTareasEquipo, type MiembroEquipo } from "../../lib/tareasEquipo";
+
+const tituloValorar = (eje: Eje, primer: string) => `Valorar ${eje === "etapa" ? "la etapa" : `el eje ${EJES.find((e) => e.id === eje)?.label.toLowerCase()}`} de ${primer}`;
+// Quién conviene para un eje: alguien de sus áreas, con menos pendientes.
+function sugeridoPara(eje: Eje, equipo: MiembroEquipo[] | undefined): MiembroEquipo | null {
+  const areas = EJES.find((e) => e.id === eje)?.area ?? [];
+  const cand = (equipo ?? []).filter((m) => m.especialidad && areas.includes(m.especialidad));
+  cand.sort((a, b) => areas.indexOf(a.especialidad!) - areas.indexOf(b.especialidad!) || a.pendientes - b.pendientes);
+  return cand[0] ?? null;
+}
 
 // Valoración del paciente: la etapa y los cuatro ejes, cada uno con de
 // dónde sale (cuestionario, motor o ajuste de la clínica), su estado de
@@ -45,6 +55,38 @@ export function ValoracionCard({
   const { data: items } = useItemsRevision("valoracion", patientId);
   const [pedir, setPedir] = useState<Eje | null>(null);
   const primer = patientNombre.split(" ")[0];
+  const duena = modo === "duena";
+  const { data: equipo } = useEquipoClinico(duena);
+  const { data: tareas } = useTareasEquipo();
+  const crear = useCrearTarea();
+  // Pedidos de valoración abiertos para esta persona, por eje.
+  const abiertos = new Map<Eje, string>();
+  for (const t of tareas ?? [])
+    if (t.tipo === "valorar_paciente" && t.patient_id === patientId && t.eje && (t.estado === "pendiente" || t.estado === "en_curso")) abiertos.set(t.eje as Eje, t.asignada_nombre?.split(" ")[0] ?? "el equipo");
+  async function pedirA(eje: Eje, m: MiembroEquipo) {
+    try {
+      await crear.mutateAsync({ tipo: "valorar_paciente", titulo: tituloValorar(eje, primer), asignadaA: m.profile_id, patientId, eje, vence: enDias(3), area: m.especialidad });
+      onAviso?.(`Le pediste a ${m.nombre.split(" ")[0]} que valore ${eje === "etapa" ? "la etapa" : `el eje ${EJES.find((e) => e.id === eje)?.label.toLowerCase()}`}.`);
+    } catch (e) {
+      onAviso?.((e as Error).message, true);
+    }
+  }
+  const faltan = duena ? EJES.filter((e) => !abiertos.has(e.id) && sugeridoPara(e.id, equipo)) : [];
+  async function pedirTodas() {
+    let n = 0;
+    for (const e of faltan) {
+      const m = sugeridoPara(e.id, equipo);
+      if (!m) continue;
+      try {
+        await crear.mutateAsync({ tipo: "valorar_paciente", titulo: tituloValorar(e.id, primer), asignadaA: m.profile_id, patientId, eje: e.id, vence: enDias(3), area: m.especialidad });
+        n++;
+      } catch (err) {
+        onAviso?.((err as Error).message, true);
+        return;
+      }
+    }
+    onAviso?.(`Listo: ${n} ${n === 1 ? "pedido" : "pedidos"} de valoración, cada uno a su área.`);
+  }
 
   if (isLoading) return <p className="m-0 text-[14px] text-tinta-tenue">Cargando la valoración…</p>;
   if (!v) return null;
@@ -67,6 +109,14 @@ export function ValoracionCard({
         </div>
         <p className="m-0 text-[12.5px] text-tinta-tenue">Solo para el equipo · nunca la ve la familia</p>
       </div>
+      {duena && faltan.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-campo px-4 py-3">
+          <button type="button" onClick={pedirTodas} disabled={crear.isPending} className={`${btn} min-h-10 border-0 bg-verde-profundo text-white text-[13.5px]`}>
+            {crear.isPending ? "Pidiendo…" : "Pedir valoración a todas las áreas"}
+          </button>
+          <span className="text-[13px] text-tinta-suave">Cada eje a su área ({faltan.map((e) => `${e.label}: ${sugeridoPara(e.id, equipo)?.nombre.split(" ")[0]}`).join(" · ")}), para dentro de 3 días.</span>
+        </div>
+      )}
       <ul className="m-0 p-0 list-none grid gap-2.5">
         {filas.map((f) => (
           <Fila
@@ -83,6 +133,10 @@ export function ValoracionCard({
             patientId={patientId}
             tareaId={tareaId}
             onPedir={() => setPedir(f.eje.id)}
+            sugerido={duena ? sugeridoPara(f.eje.id, equipo) : null}
+            pedidaA={abiertos.get(f.eje.id) ?? null}
+            onPedirA={(m) => pedirA(f.eje.id, m)}
+            pidiendo={crear.isPending}
             onAviso={onAviso}
           />
         ))}
@@ -135,6 +189,10 @@ function Fila({
   patientId,
   tareaId,
   onPedir,
+  sugerido,
+  pedidaA,
+  onPedirA,
+  pidiendo,
   onAviso,
 }: {
   eje: Eje;
@@ -149,6 +207,10 @@ function Fila({
   patientId: string;
   tareaId: string | null;
   onPedir: () => void;
+  sugerido: MiembroEquipo | null;
+  pedidaA: string | null;
+  onPedirA: (m: MiembroEquipo) => void;
+  pidiendo: boolean;
   onAviso?: (msg: string, error?: boolean) => void;
 }) {
   const ajustar = useAjustarValoracion();
@@ -256,9 +318,22 @@ function Fila({
       <div className="flex flex-wrap gap-1.5">
         {modo === "duena" ? (
           <>
-            <button type="button" onClick={onPedir} className={`${btn} border-[1.5px] border-borde bg-white text-tinta hover:border-verde-serenidad`}>
-              Pedir revisión
-            </button>
+            {pedidaA ? (
+              <span className={`${btn} cursor-default border-0 bg-verde-tenue text-verde-profundo`}>Pedida a {pedidaA}</span>
+            ) : sugerido ? (
+              <>
+                <button type="button" onClick={() => onPedirA(sugerido)} disabled={pidiendo} className={`${btn} border-[1.5px] border-verde-profundo bg-white text-verde-profundo hover:bg-verde-tenue`}>
+                  Pedir a {sugerido.nombre.split(" ")[0]} ({sugerido.especialidad})
+                </button>
+                <button type="button" onClick={onPedir} className={`${btn} border-0 bg-transparent text-tinta-tenue underline decoration-dotted`}>
+                  Otra persona…
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={onPedir} className={`${btn} border-[1.5px] border-borde bg-white text-tinta hover:border-verde-serenidad`}>
+                Pedir revisión
+              </button>
+            )}
             <button type="button" onClick={() => setForma(forma === "ajustar" ? null : "ajustar")} className={`${btn} border-[1.5px] border-borde bg-white text-tinta hover:border-verde-serenidad`}>
               Ajustar
             </button>

@@ -1,22 +1,35 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Caja, CajaAviso, CajaCuerpo, CajaPestanas, Pagina, type PestanaCaja } from "../../components/profesional/Caja";
 import { Button } from "../../components/ui/Button";
 import { RowMenu } from "../../components/ui/RowMenu";
 import { NuevaTareaModal } from "../../components/profesional/tareas/NuevaTareaModal";
 import { TareaFila } from "../../components/profesional/tareas/TareaFila";
-import { dondeVive, useEquipoClinico, useResponderTarea, useTareasEquipo } from "../../lib/tareasEquipo";
+import { dondeVive, paraDecidir, useEquipoClinico, useResponderTarea, useTareasEquipo } from "../../lib/tareasEquipo";
+import { ParaDecidir } from "../../components/profesional/tareas/ParaDecidir";
 import { ROL_ETIQUETA } from "../../lib/areasSalud";
 
 // Tareas del equipo (clínica y coordinación): las revisiones pedidas al
 // equipo clínico, quién las tiene y qué respondieron.
-type Vista = "abiertas" | "resueltas" | "equipo";
+type Vista = "decidir" | "abiertas" | "resueltas" | "equipo";
 
 export function TareasEquipo() {
   const { data: tareas, isLoading } = useTareasEquipo();
   const { data: equipo } = useEquipoClinico();
   const responder = useResponderTarea();
-  const [vista, setVista] = useState<Vista>("abiertas");
+  const [params, setParams] = useSearchParams();
+  const decidir = (tareas ?? []).filter(paraDecidir);
+  const pedida = params.get("vista") as Vista | null;
+  const [elegida, setElegida] = useState<Vista | null>(null);
+  // Por defecto, lo que hay para decidir (si hay); si no, las abiertas.
+  const vista: Vista = elegida ?? pedida ?? (tareas === undefined ? "abiertas" : decidir.length > 0 ? "decidir" : "abiertas");
+  const setVista = (v: Vista) => {
+    setElegida(v);
+    if (params.has("vista")) {
+      params.delete("vista");
+      setParams(params, { replace: true });
+    }
+  };
   const [persona, setPersona] = useState("");
   const [nueva, setNueva] = useState(false);
   const [aviso, setAviso] = useState<{ text: string; error?: boolean } | null>(null);
@@ -32,6 +45,7 @@ export function TareasEquipo() {
   );
   const abiertas = (tareas ?? []).filter((t) => t.estado === "pendiente" || t.estado === "en_curso").length;
   const pestanas: PestanaCaja<Vista>[] = [
+    { id: "decidir", label: decidir.length ? `Para decidir (${decidir.length})` : "Para decidir" },
     { id: "abiertas", label: abiertas ? `Abiertas (${abiertas})` : "Abiertas" },
     { id: "resueltas", label: "Resueltas" },
     { id: "equipo", label: "El equipo" },
@@ -52,7 +66,9 @@ export function TareasEquipo() {
       >
         {aviso && <CajaAviso texto={aviso.text} error={aviso.error} onCerrar={() => setAviso(null)} />}
         <CajaCuerpo>
-          {vista === "equipo" ? (
+          {vista === "decidir" ? (
+            isLoading ? <p className="m-0 text-[15px] text-tinta-tenue">Cargando…</p> : <ParaDecidir tareas={persona ? decidir.filter((t) => t.asignada_a === persona) : decidir} onAviso={(text, error) => setAviso({ text, error })} />
+          ) : vista === "equipo" ? (
             <ul className="list-none m-0 p-0 rounded-[20px] border border-borde bg-white overflow-hidden">
               {(equipo ?? []).map((m) => (
                 <li key={m.profile_id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-borde-suave last:border-b-0">
