@@ -79,6 +79,16 @@
   "text": "¡Casi te salvás! Pero Simón no lo dijo.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
+ "de-pie": {
+  "model": "eleven_multilingual_v2",
+  "text": "Mejor en la silla. Cuando estés con la espalda apoyada otra vez, seguimos.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "de-pie-sigue": {
+  "model": "eleven_multilingual_v2",
+  "text": "Listo, seguimos con calma.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
  "end-atento": {
   "model": "eleven_multilingual_v2",
   "text": "¡Terminamos! Simón no te pudo engañar. ¡Qué atención!",
@@ -582,6 +592,16 @@
  "oops-rightUpLeftOut": {
   "model": "eleven_multilingual_v2",
   "text": "Ups, al revés: era el derecho arriba y el izquierdo al costado.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "respira-fin": {
+  "model": "eleven_multilingual_v2",
+  "text": "Muy bien. Así se termina con calma. Gracias por moverte conmigo.",
+  "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "respira-intro": {
+  "model": "eleven_multilingual_v2",
+  "text": "Terminamos con calma. Subí los brazos despacio mientras tomás aire, y bajalos mientras lo soltás. Seguí a la flor.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
  "rest": {
