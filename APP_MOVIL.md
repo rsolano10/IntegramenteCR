@@ -77,6 +77,12 @@ supabase secrets set APNS_KEY_P8="$(cat AuthKey_XXXX.p8)" APNS_KEY_ID=XXXX APNS_
 3. *Keys* → nueva clave con *Apple Push Notifications service (APNs)* → descargar el `.p8` (se baja una sola vez) y anotar *Key ID* y *Team ID*.
 4. appstoreconnect.apple.com → *Mis apps* → nueva app con ese bundle ID → TestFlight para probar.
 
+### Ingreso con Apple (web y iPhone)
+- iPhone: App ID `com.integramentecr.app` con *Sign in with Apple*. Web: Services ID `com.integramentecr.app.web`, con dominios `vamjqcmklwrkjcgzwsnm.supabase.co` y `encasa.integramentecr.com` y regreso a `https://vamjqcmklwrkjcgzwsnm.supabase.co/auth/v1/callback`.
+- Clave *Sign in with Apple*: `docs/auth/AuthKey_XNQB84XR42.p8` (fuera del repositorio; respaldala). En Supabase: Client IDs `com.integramentecr.app.web,com.integramentecr.app`.
+- **La firma de la web vence cada 6 meses** (la próxima: 2027-06-21). Si vence, «Continuar con Apple» deja de andar en la web (el iPhone sigue). Renovar: `SUPABASE_ACCESS_TOKEN=… node scripts/apple-secreto.mjs docs/auth/AuthKey_XNQB84XR42.p8`.
+- Al borrar o cerrar una cuenta que entró con Apple se le avisa a Apple (lo pide la App Store): la función `apple-token` guarda el token al entrar (tabla `apple_tokens`, sin acceso desde la app) y `derechos-datos` / `admin-accounts` lo revocan. Secretos de las funciones: `APPLE_P8`, `APPLE_KEY_ID`, `APPLE_TEAM_ID`.
+
 ### Paquete para Google Play (.aab)
 
 Identificador en Android: **`integramente.en.casa`** (el que reservó Google Play; `applicationId` en `android/app/build.gradle`). En iPhone sigue `com.integramentecr.app`.

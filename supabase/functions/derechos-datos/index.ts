@@ -7,6 +7,7 @@
 // Los correos de derechos siempre salen (no dependen del interruptor de
 // correos de Administración): son constancias legales.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { revocarApple } from "../_shared/apple.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -77,6 +78,8 @@ async function tick() {
     const { data: u } = await admin.auth.admin.getUserById(s.profile_id);
     const { data: id, error } = await admin.rpc("ejecutar_eliminacion", { p_id: s.id });
     if (error || !id) continue;
+    // Si entró con Apple, se le avisa a Apple que la cuenta se cerró.
+    await revocarApple(admin, s.profile_id);
     await admin.auth.admin.updateUserById(s.profile_id, { ban_duration: "876000h" });
     hechas++;
     if (u?.user?.email) {

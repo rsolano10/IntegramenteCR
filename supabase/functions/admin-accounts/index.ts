@@ -5,6 +5,7 @@
 // API (service role), which must never reach the browser bundle — this
 // function is the one place that key is used.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { revocarApple } from "../_shared/apple.ts";
 import { controlServicios } from "../_shared/control.ts";
 import { enviarPush } from "../_shared/push.ts";
 import { cuentasConAppActiva, cuentasConWhatsapp } from "../_shared/avisosApp.ts";
@@ -590,6 +591,8 @@ async function handlePermanentlyDeleteUser(admin: ReturnType<typeof createClient
   if (!profile) return json({ error: "No encontramos esa cuenta." }, 404);
   if (profile.is_active) return json({ error: "Solo se puede eliminar por completo una cuenta ya desactivada." }, 400);
 
+  // Si entró con Apple, se le avisa a Apple antes de borrarla.
+  await revocarApple(admin, userId);
   const { error } = await admin.auth.admin.deleteUser(userId);
   if (error) return json({ error: error.message }, 400);
   return json({ ok: true, message: `${profile.nombre} fue eliminado permanentemente.` });

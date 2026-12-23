@@ -84,8 +84,9 @@ function iniciar() {
   // Sin await dentro del aviso de supabase-js (puede trabar su candado).
   supabase.auth.onAuthStateChange((event, session) => {
     void resolver(session);
-    // Al volver de Google/Apple: «para quién es la cuenta» elegido antes de salir.
-    if (event === "SIGNED_IN" && session) setTimeout(() => void aplicarDatosPendientes(session.user), 0);
+    // Al volver de Google/Apple: «para quién es la cuenta» elegido antes de
+    // salir (y, con Apple en la web, su token para poder revocarlo).
+    if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session) setTimeout(() => void aplicarDatosPendientes(session), 0);
   });
 }
 

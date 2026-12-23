@@ -1,13 +1,15 @@
-import type { User } from "@supabase/supabase-js";
+import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 import { esNativa, plataforma } from "./plataforma";
 
 // Entrar con Google o Apple.
-// - Web: Google por redirección (Supabase → Google → /app/login). Apple en
-//   la web necesita un Services ID y una clave de Apple que todavía no hay.
+// - Web: Apple y Google por redirección (Supabase → Apple/Google →
+//   /app/login). Apple en la web usa el Services ID com.integramentecr.app.web
+//   y una firma que vence cada 6 meses (scripts/apple-secreto.mjs).
 // - App: el ingreso nativo del teléfono (Google bloquea su pantalla dentro
 //   de un WebView) y el token va a Supabase con signInWithIdToken. En el
-//   iPhone, Apple primero (la App Store pide Apple si hay Google).
+//   iPhone, Apple primero (la App Store pide Apple si hay Google). En
+//   Android solo Google: Apple ahí sería su página dentro de un navegador.
 // A la vuelta, RouteGuard (App.tsx) lleva a consentimientos y cuestionario
 // como con cualquier cuenta nueva.
 
@@ -18,8 +20,8 @@ const GOOGLE_WEB = "171462535713-t1v5cn8fom9hgstt5tthdblqa5d1q9vv.apps.googleuse
 const GOOGLE_IOS = "171462535713-9h6u2cj537cu1c63eko5s8tks87mifm1.apps.googleusercontent.com";
 
 export function proveedoresDisponibles(): Proveedor[] {
-  if (esNativa && plataforma === "ios") return ["apple", "google"];
-  return ["google"];
+  if (esNativa && plataforma === "android") return ["google"];
+  return ["apple", "google"];
 }
 
 // «¿Para quién es la cuenta?» viaja en los metadatos del registro con
@@ -27,27 +29,39 @@ export function proveedoresDisponibles(): Proveedor[] {
 // y se pasa a la cuenta al volver (aplicarDatosPendientes).
 const CLAVE_PENDIENTE = "im-ingreso-social";
 
-function guardarPendiente(para?: string) {
+function guardarPendiente(proveedor: Proveedor, para?: string) {
   try {
-    if (para) localStorage.setItem(CLAVE_PENDIENTE, JSON.stringify({ para, t: Date.now() }));
-    else localStorage.removeItem(CLAVE_PENDIENTE);
+    localStorage.setItem(CLAVE_PENDIENTE, JSON.stringify({ proveedor, para, t: Date.now() }));
   } catch {
     // Sin almacenamiento: el cuestionario lo pregunta igual.
   }
 }
 
-export async function aplicarDatosPendientes(user: User) {
-  let pendiente: { para?: string; t?: number } | null = null;
+export async function aplicarDatosPendientes(session: Session) {
+  let pendiente: { proveedor?: Proveedor; para?: string; t?: number } | null = null;
   try {
     pendiente = JSON.parse(localStorage.getItem(CLAVE_PENDIENTE) ?? "null");
     localStorage.removeItem(CLAVE_PENDIENTE);
   } catch {
     return;
   }
-  // Solo si es de hace un rato (no de otra visita) y la cuenta no lo tiene.
-  if (!pendiente?.para || Date.now() - (pendiente.t ?? 0) > 30 * 60_000) return;
-  if (user.user_metadata?.para) return;
-  await supabase.auth.updateUser({ data: { para: pendiente.para } });
+  // Solo si es de hace un rato (no de otra visita).
+  if (!pendiente || Date.now() - (pendiente.t ?? 0) > 30 * 60_000) return;
+  // Web con Apple: Supabase trae el token de renovación de Apple solo en
+  // esta primera sesión.
+  if (pendiente.proveedor === "apple" && session.provider_refresh_token) {
+    guardarTokenApple({ refresh_token: session.provider_refresh_token });
+  }
+  if (pendiente.para && !session.user.user_metadata?.para) {
+    await supabase.auth.updateUser({ data: { para: pendiente.para } });
+  }
+}
+
+// Apple exige que, al borrar una cuenta que entró con Apple, se le avise
+// (revocar). Para eso el servidor guarda el token de renovación de Apple
+// (función apple-token). Si falla, la persona igual entró.
+export function guardarTokenApple(body: { code: string } | { refresh_token: string }) {
+  supabase.functions.invoke("apple-token", { body }).catch(() => {});
 }
 
 // ¿La cuenta tiene contraseña? Las que entraron solo con Google/Apple no:
@@ -92,7 +106,7 @@ const ERROR_GENERAL = "No pudimos entrar. Probá de nuevo o entrá con tu correo
 // Devuelve un mensaje para mostrar, o null si entró (o si la persona cerró
 // la ventana).
 export async function ingresarCon(proveedor: Proveedor, para?: string): Promise<string | null> {
-  guardarPendiente(para);
+  guardarPendiente(proveedor, para);
   if (!esNativa) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: proveedor,
@@ -125,6 +139,10 @@ export async function ingresarCon(proveedor: Proveedor, para?: string): Promise<
       await supabase.auth.updateUser({ data: { full_name: nombre } });
       await supabase.from("profiles").update({ nombre }).eq("id", data.user.id);
     }
+    // Para poder avisarle a Apple si se borra la cuenta (en modo «legacy»
+    // del plugin, el código de autorización viene como accessToken).
+    const code = r.result.authorizationCode ?? r.result.accessToken?.token;
+    if (code) guardarTokenApple({ code });
     return null;
   } catch (e) {
     return cancelado(e) ? null : ERROR_GENERAL;
