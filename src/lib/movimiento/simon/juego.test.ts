@@ -4,7 +4,7 @@ import { crearAzar } from "../../actividades/azar";
 import type { PoseFrame } from "../pose/tipos";
 import { crearJuego, EXCLUIDAS_CASA, GRAN_FINAL, ruletaPara, type ConfigSimon, type EstadoSimon, type JuegoSimon } from "./juego";
 import { articulaciones, espejo, familia, ruleta } from "./movimientos";
-import { CUMPLE, espejar, poseDe } from "./poseDe";
+import { CUMPLE, espejar, poseDe, REPOSO } from "./poseDe";
 import { multiplicador, ganancia, record } from "./puntos";
 import { resumenSimon, describirError } from "./resumen";
 
@@ -447,4 +447,101 @@ test("el yigüirro canta: el zanate es la trampa y sus frases son propias", () =
   // Con los movimientos a evitar, quedan al menos dos brazos.
   assert.deepEqual(ruletaPara(1, ["leftArmUp"], false, "yiguirro"), ["rightArmUp", "bothArmsUp"]);
   assert.deepEqual(ruletaPara(1, ["leftArmUp", "rightArmUp"], false, "yiguirro"), ["rightArmUp", "leftArmUp", "bothArmsUp"]);
+});
+
+// De pie: el cuerpo de la cintura para arriba sube un tronco (las rodillas quedan).
+const PARADO = (() => {
+  const c: Record<string, [number, number]> = {};
+  for (const j of ["nose", "neck", "rightShoulder", "leftShoulder", "rightElbow", "leftElbow", "rightWrist", "leftWrist", "root", "rightHip", "leftHip"] as const) {
+    const [x, y] = REPOSO[j];
+    c[j] = [x, y - 1.0];
+  }
+  return c as Partial<Record<keyof typeof REPOSO, [number, number]>>;
+})();
+
+test("casa: la pausa congela todo y al seguir retoma donde estaba", () => {
+  const j = crearJuego(base({ modo: "casa", trampas: false, depurar: true }), crearAzar(4));
+  let t = 0;
+  let e = j.comenzar(t);
+  while (e.fase !== "orden") {
+    t += DT;
+    if (e.vozPendiente) j.vozTermino(e.vozPendiente.ficha, t);
+    e = j.actualizar(poseDe(), t, true);
+  }
+  // Clara terminó de decir la orden.
+  if (e.vozPendiente) j.vozTermino(e.vozPendiente.ficha, t);
+  j.pausar(t);
+  // 30 s en pausa sin moverse: ni se termina la ronda ni se pierde.
+  for (let i = 0; i < 900; i++) {
+    t += DT;
+    e = j.actualizar(poseDe(), t, true);
+  }
+  assert.equal(e.pausado, true);
+  assert.equal(e.fase, "orden");
+  assert.equal(j.resultados().length, 0);
+  j.pausar(t);
+  const m = e.movimiento!;
+  for (let i = 0; i < 60; i++) {
+    t += DT;
+    e = j.actualizar(poseDe(CUMPLE[m]), t, true);
+  }
+  assert.equal(e.pausado, false);
+  assert.equal(j.resultados()[0]?.outcome, "ok");
+});
+
+test("de pie en un juego sentado: espera sin contar error y sigue al volver a la silla", () => {
+  const j = crearJuego(base({ modo: "casa", trampas: false, depurar: true }), crearAzar(5));
+  let parado = false;
+  let vioDePie = false;
+  let t0 = 0;
+  const { e, pedidas } = simular(
+    j,
+    (x, t) => {
+      // En la segunda orden se para 4 s.
+      if (x.fase === "orden" && x.ronda === 1 && !t0) t0 = t;
+      parado = t0 > 0 && t - t0 < 4;
+      if (parado) return poseDe(PARADO);
+      return obediente(x, t);
+    },
+    { cada: (x) => x.dePie && (vioDePie = true) },
+  );
+  assert.ok(vioDePie);
+  assert.ok(pedidas.includes("de-pie") && pedidas.includes("de-pie-sigue"), pedidas.join(","));
+  assert.equal(e.fase, "terminado");
+  // Pararse no es un fallo: todas bien.
+  assert.ok(j.resultados().every((r) => r.outcome === "ok"), JSON.stringify(j.resultados().map((r) => r.outcome)));
+});
+
+test("sentado y moviéndose (rodillas, brazos, inclinarse) nunca cuenta como de pie", () => {
+  for (const semilla of [1, 2, 3]) {
+    const j = crearJuego(base({ modo: "casa", nivel: 3, rondas: 12 }), crearAzar(semilla));
+    let vio = false;
+    simular(j, obediente, { cada: (x) => x.dePie && (vio = true) });
+    assert.equal(vio, false);
+  }
+});
+
+test("casa con rango de la clínica: dos fallos seguidos bajan un nivel, sin decirlo y sin salir del rango", () => {
+  const nunca: Jugador = () => poseDe();
+  const j = crearJuego(base({ modo: "casa", nivel: 2, nivelMin: 1, rondas: 8, trampas: false, depurar: true }), crearAzar(6));
+  const { pedidas } = simular(j, nunca);
+  const niveles = j.resultados().map((r) => r.level);
+  assert.equal(niveles[0], 2);
+  assert.ok(niveles.includes(1), niveles.join(","));
+  assert.ok(niveles.every((n) => n >= 1));
+  // Bajar no se anuncia: ni «movimientos nuevos» ni niveles.
+  assert.ok(!pedidas.some((k) => /^levelup-|^casa-nuevos|^level-1/.test(k)), pedidas.join(","));
+  // Sin rango (nivelMin = nivel de inicio): no baja.
+  const k = crearJuego(base({ modo: "casa", nivel: 2, rondas: 8, trampas: false, depurar: true }), crearAzar(6));
+  simular(k, nunca);
+  assert.ok(k.resultados().every((r) => r.level === 2));
+});
+
+test("casa con rango de la clínica: sube hasta el máximo y no más", () => {
+  const j = crearJuego(base({ modo: "casa", nivel: 1, nivelMax: 2, rondas: 12, trampas: false, depurar: true }), crearAzar(7));
+  const { pedidas } = simular(j, obediente);
+  const niveles = j.resultados().map((r) => r.level);
+  assert.ok(niveles.includes(2), niveles.join(","));
+  assert.ok(!niveles.includes(3));
+  assert.ok(pedidas.includes("casa-nuevos-2"));
 });

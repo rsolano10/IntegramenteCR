@@ -1,5 +1,5 @@
 import type { Azar } from "../../actividades/azar";
-import { inclinacionLateral, rodillaDe } from "../pose/metricas";
+import { caderas, inclinacionLateral, largoTronco, rodillaDe } from "../pose/metricas";
 import { SIDES, type Joint, type PoseFrame, type Side } from "../pose/tipos";
 import { SimonDetector, type KneeLift } from "./detector";
 import frases from "./frases.json";
@@ -79,6 +79,12 @@ export interface ConfigSimon {
   secuencias?: boolean;
   // En casa: sumar movimientos nuevos tras 5 aciertos seguidos (si la clínica lo permite).
   subirEnCasa?: boolean;
+  // Rango de la clínica para la dificultad adaptativa en casa: el juego sube
+  // un nivel tras 5 aciertos seguidos y baja uno tras 2 fallos seguidos, sin
+  // decirlo y sin salir de este rango. Por defecto, sin bajar del nivel de
+  // inicio y subiendo hasta 3 solo si subirEnCasa.
+  nivelMin?: NivelNum;
+  nivelMax?: NivelNum;
   // Un familiar hace de Simón: Clara no dice las órdenes.
   simonFamiliar?: boolean;
   // «El yigüirro canta»: el canto del pájaro reemplaza a «Simón dice».
@@ -128,6 +134,10 @@ export interface EstadoSimon {
   esperaFamiliar: boolean;
   // La última ronda («gran final»).
   granFinal: boolean;
+  // Pausa pedida (botón «Pausa» en casa, panel del terapeuta en el consultorio).
+  pausado: boolean;
+  // Se puso de pie en un juego sentado: el juego espera a que vuelva a la silla.
+  dePie: boolean;
   // Frase del cierre (según cómo fue la sesión, nunca con números).
   fraseFinal: string | null;
   variante: Variante;
@@ -142,7 +152,7 @@ export interface JuegoSimon {
   // Consultorio: «Omitir» (resultado skipped). Casa: «Pasar a la siguiente».
   // Sin cámara: «Listo, siguiente».
   pasar(now: number): void;
-  // Solo consultorio: pausa o la retoma.
+  // Pausa o la retoma (botón «Pausa» en casa, panel en el consultorio).
   pausar(now: number): void;
   // «Escuchar otra vez»: Clara repite la orden (el reloj se congela mientras habla).
   repetirOrden(now: number): void;
@@ -188,11 +198,14 @@ export const textoFrase = (clave: string): string => (frases as Record<string, s
 export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
   const casa = config.modo === "casa";
   const yiguirro = config.variante === "yiguirro";
+  // Rango de niveles: en casa lo fija la clínica; en el consultorio, de 1 a 3.
+  const nivelMax: NivelNum = casa ? (config.nivelMax ?? (config.subirEnCasa ? 3 : config.nivel)) : 3;
+  const nivelMin: NivelNum = casa ? Math.min(config.nivel, config.nivelMin ?? config.nivel) as NivelNum : config.nivel;
   const cfg: ConfigSimon = {
     ...config,
     variante: yiguirro ? "yiguirro" : "simon",
     // En casa no hay marcador; solo se suman movimientos nuevos si la clínica lo permitió.
-    subirSolo: casa ? !!config.subirEnCasa && !config.sinCamara : config.subirSolo,
+    subirSolo: casa ? nivelMax > config.nivel && !config.sinCamara : config.subirSolo,
     mostrarPuntos: casa ? false : config.mostrarPuntos,
     sinCamara: casa ? !!config.sinCamara : false,
     // Sin cámara no hay quién mire la secuencia ni al familiar.
@@ -273,6 +286,9 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
   let consecutiveFails = 0;
   let levelStreak = 0;
   let pendingLevelUp = false;
+  let pendingLevelDown = false;
+  // Fallos seguidos que cuentan para bajar de nivel (el «casi» no cuenta).
+  let fallosBajar = 0;
   let recentLines: string[] = [];
   // Reloj congelado por voz o por seguimiento (se suma a la ventana).
   let congelado = 0;
@@ -280,9 +296,18 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
   let sinVer = 0;
   let viendo = 0;
   let pausaDesde: number | null = null;
-  // Pausa del terapeuta.
+  // Pausa pedida (terapeuta o familia) o porque se puso de pie.
   let pausado = false;
   let pausadoDesde = 0;
+  let dePie = false;
+  // La pausa del botón sigue aunque ya se haya sentado.
+  let pausaBoton = false;
+  const pausadoPorBoton = () => pausaBoton;
+  let pieProgreso = 0;
+  let sentadoProgreso = 0;
+  // Referencia sentada: altura de la pelvis y largo del tronco en reposo.
+  let caderaSamples: number[] = [];
+  let troncoSamples: number[] = [];
   // Sin cámara.
   let esperaListo = false;
   let nocamDicho = false;
@@ -606,6 +631,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       racha += 1;
       mejorRacha = Math.max(mejorRacha, racha);
       consecutiveFails = 0;
+      fallosBajar = 0;
       levelStreak += 1;
       if (o.tipo === "success") {
         lastGain = ganancia({ tipo: "acierto", reaccion: reaction, ventana: reglas().window + extraTime + assist, corregido: o.corrected, racha });
@@ -623,13 +649,17 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       if (!casa && racha >= 3) celebrar = now;
       sonar(!casa && racha >= 3 ? "win" : "rep");
       // El yigüirro no sube de nivel: su ruleta es siempre la de los brazos.
-      if (cfg.subirSolo && !yiguirro && nivel < 3 && levelStreak >= RITMO.aciertosParaSubir) pendingLevelUp = true;
+      if (cfg.subirSolo && !yiguirro && nivel < nivelMax && levelStreak >= (casa ? RITMO.aciertosParaSubirCasa : RITMO.aciertosParaSubir)) pendingLevelUp = true;
     } else {
       racha = 0;
       levelStreak = 0;
       consecutiveFails += 1;
+      if (o.tipo !== "almost") fallosBajar += 1;
       // Ayuda silenciosa: dos fallos seguidos dan más tiempo, sin decirlo.
       if (consecutiveFails >= 2) assist = RITMO.ayudaSilenciosa;
+      // En casa, dentro del rango de la clínica: dos fallos seguidos bajan un
+      // nivel, sin decirlo (no cuenta el «casi»).
+      if (casa && !yiguirro && !cfg.sinCamara && nivel > nivelMin && o.tipo !== "almost" && fallosBajar >= RITMO.fallosParaBajar) pendingLevelDown = true;
       lastGain = 0;
       sonar("oops");
       if (o.tipo === "mistake") mark(articulaciones(o.hizo), false, now);
@@ -707,6 +737,16 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       finish(now);
       return;
     }
+    if (pendingLevelDown) {
+      pendingLevelDown = false;
+      pendingLevelUp = false;
+      levelStreak = 0;
+      fallosBajar = 0;
+      nivel = Math.max(nivelMin, nivel - 1) as NivelNum;
+      wheel = ruedaDe(nivel);
+      startSpin(now);
+      return;
+    }
     if (pendingLevelUp) {
       pendingLevelUp = false;
       levelStreak = 0;
@@ -747,6 +787,58 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     voz(fraseFinal);
   }
 
+  // Pausa (pedida o de pie): todo quieto; al seguir, lo que duró no cuenta.
+  let congeladoDesde: number | null = null;
+  function congelar(now: number) {
+    pausado = true;
+    pausadoDesde = now;
+    if (congeladoDesde === null) congeladoDesde = now;
+  }
+  function descongelar(now: number) {
+    if (congeladoDesde === null) return;
+    const d = now - congeladoDesde;
+    congeladoDesde = null;
+    phaseStart += d;
+    if (listenStart !== null) listenStart += d;
+    callStart += d;
+    lastUpdate = now;
+  }
+  const mediana = (xs: number[]) => {
+    const o = [...xs].sort((a, b) => a - b);
+    return o[Math.floor(o.length / 2)];
+  };
+  // Devuelve true mientras el juego espera a que vuelva a sentarse.
+  function vigilarPie(pose: PoseFrame | null, dt: number, now: number): boolean {
+    if (caderaSamples.length < 10) return dePie;
+    const c = pose ? caderas(pose) : null;
+    const sube = c ? (mediana(caderaSamples) - c.y) / mediana(troncoSamples) : null;
+    if (!dePie) {
+      if (sube !== null && sube > RITMO.pieSube) pieProgreso += dt;
+      else pieProgreso = Math.max(0, pieProgreso - dt);
+      if (pieProgreso < RITMO.piePersistencia) return false;
+      dePie = true;
+      pieProgreso = 0;
+      sentadoProgreso = 0;
+      congelar(now);
+      voz("de-pie");
+      return true;
+    }
+    // De pie: vuelve cuando la pelvis está otra vez cerca de la altura sentada.
+    if (sube !== null && sube < RITMO.pieVuelve) sentadoProgreso += dt;
+    else sentadoProgreso = 0;
+    if (sentadoProgreso >= RITMO.pieRetoma) {
+      dePie = false;
+      sentadoProgreso = 0;
+      if (!pausadoPorBoton()) {
+        pausado = false;
+        descongelar(now);
+        voz("de-pie-sigue");
+      }
+      return false;
+    }
+    return true;
+  }
+
   function estado(): EstadoSimon {
     const enOrden = fase === "orden";
     let tiempoRestante: number | null = null;
@@ -784,6 +876,8 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       granFinal,
       fraseFinal,
       variante: cfg.variante ?? "simon",
+      pausado: pausaBoton,
+      dePie,
     };
   }
 
@@ -808,8 +902,10 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       ahora = now;
       const dt = Math.min(0.2, Math.max(0, now - (lastUpdate ?? now)));
       lastUpdate = now;
+      // ¿Se puso de pie? Juego sentado: la pelvis sube casi medio tronco.
+      if (!cfg.sinCamara && fase !== "intro" && fase !== "terminado" && vigilarPie(pose, dt, now)) return estado();
       if (pausado) {
-        // Pausa del terapeuta: todo quieto.
+        // Pausa: todo quieto.
         return estado();
       }
       const elapsed = now - phaseStart;
@@ -822,7 +918,14 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
         }
         const l = inclinacionLateral(pose);
         if (l !== null) leanSamples.push(l);
+        const c = caderas(pose);
+        const t = largoTronco(pose);
+        if (c && t) {
+          caderaSamples = [...caderaSamples, c.y].slice(-60);
+          troncoSamples = [...troncoSamples, t].slice(-60);
+        }
       }
+
 
       switch (fase) {
         case "intro":
@@ -932,24 +1035,24 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       listenStart = now + RITMO.lecturaFamiliar;
     },
     pausar(now) {
-      if (casa) return;
       ahora = now;
-      if (!pausado) {
-        pausado = true;
-        pausadoDesde = now;
+      if (fase === "terminado") return;
+      if (!pausaBoton) {
+        pausaBoton = true;
+        congelar(now);
       } else {
-        pausado = false;
-        // Lo que duró la pausa no cuenta: se corre el inicio de la fase y el reloj.
-        const d = now - pausadoDesde;
-        phaseStart += d;
-        if (listenStart !== null) listenStart += d;
-        callStart += d;
-        lastUpdate = now;
+        pausaBoton = false;
+        if (!dePie) {
+          pausado = false;
+          descongelar(now);
+        }
       }
     },
     terminar(now) {
       ahora = now;
       pausado = false;
+      pausaBoton = false;
+      dePie = false;
       finish(now);
     },
     resultados() {
@@ -966,7 +1069,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
         erroresLado,
         reaccionMedia: reacciones.length ? reacciones.reduce((a, b) => a + b, 0) / reacciones.length : null,
         puntos,
-        pausado,
+        pausado: pausaBoton,
       };
     },
   };

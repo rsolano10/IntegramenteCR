@@ -91,7 +91,7 @@ export function useBucleSimon({
       if (cuarto > pasoSostener && cuarto >= 1 && cuarto <= 3) sonarPaso(cuarto - 1);
       pasoSostener = cuarto;
       if (fondo) {
-        if (CON_MUSICA.has(e.fase)) {
+        if (CON_MUSICA.has(e.fase) && !e.pausado && !e.dePie) {
           fondo.tempo(PULSO_NIVEL[e.nivel] / factor);
           fondo.empezar();
           fondo.bajar(!!e.vozPendiente);

@@ -38,6 +38,7 @@ export function EscenarioSimon({
   videoRef,
   poseRef,
   onParar,
+  onPausa,
   onPasar,
   onRepetir,
   onElegirFamiliar,
@@ -52,6 +53,8 @@ export function EscenarioSimon({
   videoRef: React.RefObject<HTMLVideoElement | null> | null;
   poseRef: React.RefObject<PoseFrame | null> | null;
   onParar: () => void;
+  // Casa: «Pausa» grande, siempre a la vista (en el consultorio va en el panel).
+  onPausa?: () => void;
   onPasar: () => void;
   onRepetir?: () => void;
   // Un familiar hace de Simón: eligió decir (o no) «Simón dice».
@@ -105,7 +108,8 @@ export function EscenarioSimon({
         <div className="absolute inset-0 flex flex-col gap-4 overflow-y-auto p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]">
           <div className="flex items-start justify-between gap-3">
             <Ronda e={e} />
-            <BotonParar onParar={onParar} />
+            {onPausa && <BotonPausa onPausa={onPausa} />}
+<BotonParar onParar={onParar} />
           </div>
           <div className={`mx-auto flex w-full flex-1 items-center justify-center gap-4 ${horizontal ? "max-w-4xl flex-row" : "max-w-lg flex-col"}`}>
             <div className="shrink-0">
@@ -121,7 +125,8 @@ export function EscenarioSimon({
         <>
           <div className="absolute right-[max(16px,env(safe-area-inset-right))] top-[max(16px,env(safe-area-inset-top))] flex items-center gap-2">
             <BotonConcentracion activo onAlternar={alternarConcentracion} />
-            <BotonParar onParar={onParar} />
+            {onPausa && <BotonPausa onPausa={onPausa} />}
+<BotonParar onParar={onParar} />
           </div>
           <div className="absolute bottom-[max(16px,env(safe-area-inset-bottom))] left-[max(16px,env(safe-area-inset-left))] max-w-[min(30rem,70vw)]">
             <OrdenCompacta e={e} />
@@ -137,7 +142,8 @@ export function EscenarioSimon({
           <div className="flex min-h-0 min-w-0 flex-col items-end gap-3 overflow-y-auto" style={{ width: col }}>
             <div className="flex flex-wrap items-center justify-end gap-2">
               <BotonConcentracion activo={false} onAlternar={alternarConcentracion} />
-              <BotonParar onParar={onParar} />
+              {onPausa && <BotonPausa onPausa={onPausa} />}
+<BotonParar onParar={onParar} />
             </div>
             <Ronda e={e} />
             {e.marcador && <Marcador m={e.marcador} animar={e.fase === "resultado"} />}
@@ -156,11 +162,12 @@ export function EscenarioSimon({
         </div>
       ) : (
         <div className="absolute inset-0 flex flex-col justify-between gap-3 p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))]">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
             <Ronda e={e} />
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <BotonConcentracion activo={false} onAlternar={alternarConcentracion} />
-              <BotonParar onParar={onParar} />
+              {onPausa && <BotonPausa onPausa={onPausa} />}
+<BotonParar onParar={onParar} />
             </div>
           </div>
           <div className="grid gap-3">
@@ -175,6 +182,13 @@ export function EscenarioSimon({
         </div>
       )}
 
+      {/* De pie en un juego sentado: el juego espera, sin contar error. */}
+      {e.dePie && !terminado && (
+        <div className="absolute inset-x-0 top-[max(16px,env(safe-area-inset-top))] flex justify-center px-4" role="status" aria-live="polite">
+          <p className="m-0 max-w-xl rounded-3xl bg-mostaza-vital px-5 py-3 text-center text-[20px] font-semibold text-tinta shadow-elevada bajo:text-[18px]">Mejor en la silla. Cuando te sentés otra vez con la espalda apoyada, seguimos.</p>
+        </div>
+      )}
+      {e.pausado && onPausa && !terminado && <CapaPausa onSeguir={onPausa} onParar={onParar} />}
       {/* Perder el seguimiento nunca es un fallo: aviso arriba, solo en pantalla. */}
       {e.fase === "pausaSeguimiento" && (
         <div className="absolute inset-x-0 top-[max(16px,env(safe-area-inset-top))] flex flex-col items-center gap-3 px-4" role="status" aria-live="polite">
@@ -259,6 +273,40 @@ function OrdenCompacta({ e }: { e: EstadoSimon }) {
 }
 
 // «Parar» pide confirmación: un toque accidental no termina la sesión.
+function BotonPausa({ onPausa }: { onPausa: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onPausa}
+      className={`${MIN_TOQUE} inline-flex items-center justify-center gap-2 rounded-full border-0 bg-fondo-papel px-6 text-[19px] font-bold text-tinta shadow-elevada cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital`}
+    >
+      <span className="inline-flex gap-1" aria-hidden="true">
+        <span className="inline-block h-4 w-1.5 rounded-sm bg-tinta" />
+        <span className="inline-block h-4 w-1.5 rounded-sm bg-tinta" />
+      </span>
+      Pausa
+    </button>
+  );
+}
+
+// En pausa: todo quieto hasta que toquen «Seguir».
+function CapaPausa({ onSeguir, onParar }: { onSeguir: () => void; onParar: () => void }) {
+  return (
+    <div className="absolute inset-0 z-10 flex items-center justify-center bg-tinta/55 p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-pausa">
+      <div className="grid w-full max-w-md gap-4 rounded-[28px] bg-fondo-papel p-6 text-center text-tinta shadow-elevada">
+        <h2 id="titulo-pausa" className="m-0 font-serif text-[30px] font-normal leading-tight">En pausa</h2>
+        <p className="m-0 text-[18px] leading-relaxed">Tomate el tiempo que necesités. Si algo duele o marea, mejor terminar por hoy.</p>
+        <button type="button" onClick={onSeguir} autoFocus className="min-h-14 rounded-full border-0 bg-verde-profundo px-6 text-[19px] font-bold text-white cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital">
+          Seguir
+        </button>
+        <button type="button" onClick={onParar} className="min-h-14 rounded-full border-[1.5px] border-borde bg-white px-6 text-[17px] font-semibold text-tinta cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital">
+          Terminar por hoy
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function BotonParar({ onParar }: { onParar: () => void }) {
   const [confirmando, setConfirmando] = useState(false);
   useEffect(() => {

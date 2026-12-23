@@ -48,6 +48,7 @@ export function SinCamara({
         clara.detener();
         onParar(jugadas);
       }}
+      onPausa={() => juego.pausar(ahoraSeg())}
       onPasar={() => juego.pasar(ahoraSeg())}
       cierre={cierre(() => onTerminado(estado.rondas), textoFrase("end-nocam"))}
     />

@@ -172,6 +172,15 @@ export const RITMO = {
   lecturaFamiliar: 2.5,
   // Sin voz de resultado (familiar), cuánto se queda el resultado en pantalla.
   resultadoSinVoz: 1.8,
+  // De pie en un juego sentado: la pelvis sube más de 0,45 troncos sobre su
+  // altura sentada durante 0,8 s. Vuelve a seguir cuando está a menos de
+  // 0,2 troncos durante 1 s.
+  pieSube: 0.45,
+  piePersistencia: 0.8,
+  pieVuelve: 0.2,
+  pieRetoma: 1,
+  // En casa, con rango de la clínica: dos fallos seguidos bajan un nivel.
+  fallosParaBajar: 2,
 } as const;
 
 export const RONDAS = {
