@@ -13,10 +13,81 @@
 //   - En la app del iPhone no alcanza: con la cámara prendida WebKit deja el
 //     audio de la página en el teléfono. Ahí todo lo reproduce la app
 //     (audioNativo.ts) con los mismos archivos.
+//   - Fuera del iPhone (computadora, Android) no hace falta AirPlay y el
+//     <audio> llegaba tarde: cambiar el src en cada sonido obliga al
+//     navegador a cargarlo de nuevo (se oía corrido respecto del video). Ahí
+//     suena por Web Audio con los sonidos ya decodificados en memoria: el
+//     sonido arranca en el mismo cuadro en que se pide.
 
 import { alFinDeVozNativa, audioNativo, cargarNativo, pararNativo, tocarNativo, volumenNativo } from "./audioNativo";
 
 const TASA = 22050;
+
+// ——— Web Audio (computadora y Android): sin espera al sonar ———
+const esIOS = typeof navigator !== "undefined" && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+const conWebAudio = !audioNativo && !esIOS && typeof window !== "undefined" && !!(window.AudioContext ?? (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext);
+let ctx: AudioContext | null = null;
+let ganVoz: GainNode | null = null;
+let ganMusica: GainNode | null = null;
+const buffers = new Map<string, Promise<AudioBuffer | null>>();
+
+function contexto(): AudioContext | null {
+  if (!conWebAudio) return null;
+  if (!ctx) {
+    try {
+      const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      ctx = new Ctor({ latencyHint: "interactive" });
+      ganVoz = ctx.createGain();
+      ganVoz.connect(ctx.destination);
+      ganMusica = ctx.createGain();
+      ganMusica.connect(ctx.destination);
+    } catch {
+      return null;
+    }
+  }
+  if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+  return ctx;
+}
+
+// Decodifica una vez (al dibujar el sonido o al precargar la voz), para que
+// al pedirlo ya esté listo.
+export function prepararAudio(url: string): Promise<AudioBuffer | null> | null {
+  if (!conWebAudio) return null;
+  let p = buffers.get(url);
+  if (!p) {
+    const c = contexto();
+    if (!c) return null;
+    p = fetch(url)
+      .then((r) => r.arrayBuffer())
+      .then(
+        (datos) =>
+          new Promise<AudioBuffer>((ok, mal) => {
+            const r = c.decodeAudioData(datos, ok, mal);
+            if (r && typeof r.then === "function") r.then(ok, mal);
+          }),
+      )
+      .catch(() => null);
+    buffers.set(url, p);
+  }
+  return p;
+}
+
+function fuente(b: AudioBuffer, destino: AudioNode, volumen = 1): AudioBufferSourceNode | null {
+  const c = contexto();
+  if (!c) return null;
+  const src = c.createBufferSource();
+  src.buffer = b;
+  if (volumen !== 1) {
+    const g = c.createGain();
+    g.gain.value = volumen;
+    src.connect(g).connect(destino);
+  } else src.connect(destino);
+  src.start();
+  return src;
+}
+
+let fuenteVoz: AudioBufferSourceNode | null = null;
+let fuenteMusica: AudioBufferSourceNode | null = null;
 
 type Dibujo = (ctx: BaseAudioContext) => void;
 const clips = new Map<string, Promise<string | null>>();
@@ -70,6 +141,7 @@ export function clip(nombre: string, segundos: number, dibujar: Dibujo): Promise
         const b = await ctx.startRendering();
         const u = URL.createObjectURL(aWav(b.getChannelData(0), b.sampleRate));
         if (audioNativo) void cargarNativo(u);
+        else void prepararAudio(u);
         return u;
       } catch {
         return null;
@@ -138,6 +210,8 @@ function elementoMusica(): HTMLAudioElement | null {
 // Llamar SIN await antes, dentro del toque en «Empezar».
 export function desbloquearSalida() {
   if (audioNativo) return;
+  // Web Audio: el contexto se crea (o se reanuda) con el toque.
+  if (contexto()) return;
   for (const a of [...grupo(), elementoVoz(), elementoMusica()]) {
     if (!a) continue;
     try {
@@ -154,6 +228,13 @@ export function tocar(url: string | null, volumen = 1) {
   if (!url) return;
   if (audioNativo) {
     void tocarNativo(url, "efecto", volumen);
+    return;
+  }
+  const c = contexto();
+  if (c) {
+    void prepararAudio(url)?.then((b) => {
+      if (b) fuente(b, c.destination, volumen);
+    });
     return;
   }
   const lista = grupo();
@@ -193,6 +274,20 @@ export function decirAudio(url: string, alTerminar: () => void): Promise<number 
       return d;
     });
   }
+  if (contexto() && ganVoz) {
+    const salida = ganVoz;
+    return (prepararAudio(url) ?? Promise.resolve(null)).then((b) => {
+      if (ficha !== fichaVoz) return null;
+      const src = b ? fuente(b, salida) : null;
+      if (!src || !b) {
+        fin();
+        return null;
+      }
+      fuenteVoz = src;
+      src.onended = fin;
+      return b.duration;
+    });
+  }
   const a = elementoVoz();
   if (!a) {
     fin();
@@ -220,6 +315,15 @@ export function pararAudioVoz() {
     pararNativo("voz");
     return;
   }
+  if (fuenteVoz) {
+    fuenteVoz.onended = null;
+    try {
+      fuenteVoz.stop();
+    } catch {
+      // Ya había terminado.
+    }
+    fuenteVoz = null;
+  }
   const a = voz;
   if (!a) return;
   a.onended = null;
@@ -234,6 +338,21 @@ export function ponerMusica(url: string) {
     void tocarNativo(url, "musica", 1);
     return;
   }
+  if (contexto() && ganMusica) {
+    const salida = ganMusica;
+    pararMusica();
+    salida.gain.value = 1;
+    void prepararAudio(url)?.then((b) => {
+      if (!b) return;
+      pararMusica();
+      const src = fuente(b, salida);
+      if (src) {
+        src.loop = true;
+        fuenteMusica = src;
+      }
+    });
+    return;
+  }
   const a = elementoMusica();
   if (!a) return;
   a.src = url;
@@ -245,10 +364,18 @@ export function ponerMusica(url: string) {
 // En el iPhone (por la app) sí se puede bajar; en un <audio> de iOS, no.
 export function volumenMusica(v: number) {
   if (audioNativo) volumenNativo("musica", v);
+  else if (ganMusica && ctx) ganMusica.gain.setTargetAtTime(v, ctx.currentTime, 0.08);
   else if (musica) musica.volume = v;
 }
 
 export function pararMusica() {
   if (audioNativo) pararNativo("musica");
-  else musica?.pause();
+  else if (fuenteMusica) {
+    try {
+      fuenteMusica.stop();
+    } catch {
+      // Ya estaba parada.
+    }
+    fuenteMusica = null;
+  } else musica?.pause();
 }

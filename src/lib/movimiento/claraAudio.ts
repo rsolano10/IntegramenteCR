@@ -1,6 +1,6 @@
 import { detenerVoz, leerEnVoz } from "../voz";
 import { activarAudioJuego, audioNativo, cargarNativo } from "./audioNativo";
-import { aWavDesde, decirAudio, pararAudioVoz } from "./salidaAudio";
+import { aWavDesde, decirAudio, pararAudioVoz, prepararAudio } from "./salidaAudio";
 import { DURACION_AVE, prepararSonidos, urlAve, type Ave } from "./sonidos";
 import { textoFrase } from "./simon/juego";
 import FRASES from "./simon/frases.json";
@@ -76,6 +76,7 @@ export class ClaraAudio {
           const u = URL.createObjectURL(wav ?? new Blob([datos], { type: "audio/mpeg" }));
           this.urls.set(k, u);
           if (audioNativo) void cargarNativo(u);
+          else void prepararAudio(u);
         } catch {
           this.faltantes.add(k);
         }
