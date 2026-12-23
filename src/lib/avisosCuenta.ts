@@ -104,7 +104,7 @@ export function avisosDe(patient: MyPatient | null | undefined, fuentes: Fuentes
   }
 
   for (const s of porEvaluar) {
-    const anterior = semanaTerminada(s.publishAt);
+    const anterior = semanaTerminada(s.publishAt, new Date(ahora));
     lista.push({
       id: `evaluar:${s.id}`,
       version: "1",
@@ -139,7 +139,7 @@ export function avisosDe(patient: MyPatient | null | undefined, fuentes: Fuentes
     });
   }
 
-  if (semanaActual && !semanaTerminada(semanaActual.publishAt) && patient.estado_cuenta !== "pendiente_aprobacion") {
+  if (semanaActual && !semanaTerminada(semanaActual.publishAt, new Date(ahora)) && patient.estado_cuenta !== "pendiente_aprobacion") {
     lista.push({
       id: `semana:${semanaActual.id}`,
       version: "1",
