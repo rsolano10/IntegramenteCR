@@ -10,7 +10,7 @@ import type { PoseFrame } from "../../../lib/movimiento/pose/tipos";
 import { movimientoParaCasa } from "../../../lib/movimiento/sesiones";
 import type { KneeLift } from "../../../lib/movimiento/simon/detector";
 import { configCasa, defMovimiento, tipoMovimiento, type ExtrasMovimiento } from "../../../lib/movimiento/simon/def";
-import { crearJuego, RUEDA_YIGUIRRO, textoFrase, type Variante } from "../../../lib/movimiento/simon/juego";
+import { crearJuego, RUEDA_SEMAFORO, RUEDA_YIGUIRRO, textoFrase, type Variante } from "../../../lib/movimiento/simon/juego";
 import { ruleta, type SimonMove } from "../../../lib/movimiento/simon/movimientos";
 import { RITMO_ETIQUETA, RITMOS, type Ritmo } from "../../../lib/movimiento/simon/reglas";
 import { guardarMusica, leerMusica } from "../../../lib/movimiento/sonidos";
@@ -103,8 +103,8 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
   const config = useMemo(() => configCasa(extras), [extras]);
   const tipo = tipoMovimiento(extras);
   const def = defMovimiento(extras);
-  const variante: Variante = tipo === "yiguirro" ? "yiguirro" : "simon";
-  const conMotorSimon = tipo === "simon-dice" || tipo === "yiguirro";
+  const variante: Variante = tipo === "yiguirro" ? "yiguirro" : tipo === "semaforo" ? "semaforo" : "simon";
+  const conMotorSimon = tipo === "simon-dice" || tipo === "yiguirro" || tipo === "semaforo";
   const [paso, setPaso] = useState<Paso>("inicio");
   const [conCamara, setConCamara] = useState(true);
   const [rodillas, setRodillas] = useState<KneeLift | null>(null);
@@ -165,7 +165,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
         })
         .catch(() => {});
     setCargandoClara(0);
-    const claves = tipo === "carretas" ? CLAVES_CARRETAS : tipo === "lluvia" ? CLAVES_LLUVIA : clavesDeNivel(tipo === "yiguirro" ? RUEDA_YIGUIRRO : ruleta(config.nivel), "casa", false, variante);
+    const claves = tipo === "carretas" ? CLAVES_CARRETAS : tipo === "lluvia" ? CLAVES_LLUVIA : clavesDeNivel(tipo === "yiguirro" ? RUEDA_YIGUIRRO : tipo === "semaforo" ? RUEDA_SEMAFORO : ruleta(config.nivel), "casa", false, variante);
     void clara.precargar([...claves, ...CLAVES_RESPIRACION], (h, t) => setCargandoClara(t ? h / t : 1)).then(() => setCargandoClara(1));
     const elegido = leerAviso();
     if (elegido === null) setPaso("aviso");
@@ -289,7 +289,7 @@ export default function ActividadMovimiento({ extras, size = "compact" }: { extr
               }}
               onSinCamara={() => irSinCamara(camara.estado === "denegada" ? "denegada" : camara.estado === "lenta" ? "lenta" : "no")}
               contraluz={camara.contraluz}
-              rodillas={tipo === "yiguirro" ? "no" : conMotorSimon ? "si" : "necesarias"}
+              rodillas={tipo === "yiguirro" || tipo === "semaforo" ? "no" : conMotorSimon ? "si" : "necesarias"}
               onEmpezar={(igual, seg, op) => {
                 tel.current.camara = "si";
                 tel.current.empezoIgual = igual;

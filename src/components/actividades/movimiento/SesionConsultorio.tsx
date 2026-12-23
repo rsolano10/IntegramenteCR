@@ -71,7 +71,7 @@ export function SesionConsultorio({ patientId, patientNombre, tareaId, variante 
   }, [clara]);
 
   function comenzar() {
-    desbloquearAudio(ajustes.variante === "yiguirro" ? "yiguirro" : "simon");
+    desbloquearAudio(ajustes.variante ?? "simon");
     // Si cambiaron los movimientos a evitar, queda una versión nueva de la
     // calibración (con las mismas rodillas): así también vale para casa.
     const antes = [...(baseline?.valores.evitar ?? [])].sort().join();
@@ -286,28 +286,31 @@ function Ajustes({
 }) {
   const fila = "flex min-h-12 items-center justify-between gap-3 rounded-xl border border-borde bg-white px-4 py-2 text-[16px] font-semibold";
   const yiguirro = ajustes.variante === "yiguirro";
+  const semaforo = ajustes.variante === "semaforo";
   return (
     <div className="grid w-full max-w-xl gap-4 rounded-[26px] bg-white p-5 sm:p-7 text-tinta shadow-elevada">
       <div>
         <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.16em] text-tinta-tenue">Sesión en consultorio</p>
-        <h2 className="m-0 font-serif text-[28px] font-normal leading-tight">{yiguirro ? "El yigüirro canta" : "Simón dice"}{patientNombre ? ` con ${patientNombre.split(" ")[0]}` : ""}</h2>
+        <h2 className="m-0 font-serif text-[28px] font-normal leading-tight">{yiguirro ? "El yigüirro canta" : semaforo ? "Colores del semáforo" : "Simón dice"}{patientNombre ? ` con ${patientNombre.split(" ")[0]}` : ""}</h2>
         {!conPaciente && <p className="m-0 mt-1 text-[15px] text-tinta-suave">Prueba sin paciente: no se guarda nada.</p>}
       </div>
       <div className="grid gap-2">
         <span className="text-[15px] font-semibold">Juego</span>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {(
             [
               ["simon", "Simón dice"],
               ["yiguirro", "El yigüirro canta"],
+              ["semaforo", "Colores del semáforo"],
             ] as const
           ).map(([v, t]) => (
-            <button key={v} type="button" aria-pressed={(ajustes.variante ?? "simon") === v} onClick={() => onCambiar({ ...ajustes, variante: v })} className={`min-h-12 rounded-xl border-2 text-[16px] font-semibold cursor-pointer ${(ajustes.variante ?? "simon") === v ? "border-verde-profundo bg-[#e7f0f0] text-verde-profundo" : "border-borde bg-white"}`}>
+            <button key={v} type="button" aria-pressed={(ajustes.variante ?? "simon") === v} onClick={() => onCambiar({ ...ajustes, variante: v })} className={`min-h-12 rounded-xl border-2 px-2 text-[16px] font-semibold leading-tight cursor-pointer ${(ajustes.variante ?? "simon") === v ? "border-verde-profundo bg-[#e7f0f0] text-verde-profundo" : "border-borde bg-white"}`}>
               {t}
             </button>
           ))}
         </div>
         {yiguirro && <p className="m-0 text-[14px] leading-snug text-tinta-suave">Solo brazos. Antes de cada orden canta un pájaro: con el yigüirro se hace, con el zanate se queda quieto. Sin secuencias ni subida de nivel.</p>}
+        {semaforo && <p className="m-0 text-[14px] leading-snug text-tinta-suave">Solo brazos. Aparece una palabra de color y se responde al color de las letras: verde, brazo derecho; rojo, izquierdo; amarillo, los dos. Nivel 1: una de cada cuatro no coincide; nivel 2: la mitad; nivel 3: además, a mitad del juego vale lo que dice la palabra.</p>}
       </div>
       <div className="grid gap-2">
         <span className="text-[15px] font-semibold">Nivel inicial</span>
@@ -332,7 +335,7 @@ function Ajustes({
           ["cambioDeRegla", "A mitad del juego, la regla al revés (flexibilidad mental)"],
           ["musica", "Música de fondo"],
         ] as const
-      ).filter(([k]) => !(yiguirro && (k === "subirSolo" || k === "secuencias" || k === "cambioDeRegla"))).map(([k, t]) => (
+      ).filter(([k]) => !(yiguirro && (k === "subirSolo" || k === "secuencias" || k === "cambioDeRegla")) && !(semaforo && (k === "trampas" || k === "subirSolo" || k === "secuencias" || k === "cambioDeRegla"))).map(([k, t]) => (
         <label key={k} className={`${fila} cursor-pointer`}>
           {t}
           <input type="checkbox" checked={!!ajustes[k]} onChange={(e) => onCambiar({ ...ajustes, [k]: e.target.checked })} className="h-6 w-6 accent-[#3f6a70]" />

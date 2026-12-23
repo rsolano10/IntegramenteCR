@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { PoseFrame } from "../../../lib/movimiento/pose/tipos";
-import { textoFrase, type EstadoSimon, type Modo } from "../../../lib/movimiento/simon/juego";
+import { textoFrase, type ColorSemaforo, type EstadoSimon, type Modo } from "../../../lib/movimiento/simon/juego";
 import { CONSIGNA, consignaMayuscula, ETIQUETA } from "../../../lib/movimiento/simon/movimientos";
 import { Confeti, MarcasCuerpo, Ruleta } from "./PiezasSimon";
 import { useConcentracion } from "./useConcentracion";
@@ -94,7 +94,7 @@ export function EscenarioSimon({
   return (
     // El video lo pone el contenedor (uno solo, para no cortar la cámara entre
     // la preparación y el juego). Acá va todo lo de encima.
-    <div className="absolute inset-0 overflow-hidden text-tinta" role="application" aria-label={e.variante === "yiguirro" ? "El yigüirro canta" : "Simón dice"}>
+    <div className="absolute inset-0 overflow-hidden text-tinta" role="application" aria-label={e.variante === "yiguirro" ? "El yigüirro canta" : e.variante === "semaforo" ? "Colores del semáforo" : "Simón dice"}>
       {!videoRef && <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,#f7f4e9,#ebe6ce)]" aria-hidden="true" />}
       {/* En vertical la franja de abajo tapa rodillas y manos: ahí las marcas van encima (más abajo en el código). */}
       {videoRef && poseRef && !marcasEncima && <MarcasCuerpo e={e} poseRef={poseRef} videoRef={videoRef} />}
@@ -113,7 +113,7 @@ export function EscenarioSimon({
           </div>
           <div className={`mx-auto flex w-full flex-1 items-center justify-center gap-4 ${horizontal ? "max-w-4xl flex-row" : "max-w-lg flex-col"}`}>
             <div className="shrink-0">
-              <Ruleta e={e} diametro={horizontal ? Math.min(w * 0.3, h * 0.55, 300) : Math.min(w * 0.62, h * 0.32, 300)} />
+              <RuedaOLeyenda e={e} diametro={horizontal ? Math.min(w * 0.3, h * 0.55, 300) : Math.min(w * 0.62, h * 0.32, 300)} />
             </div>
             <div className={horizontal ? "min-w-0 max-w-lg flex-1" : "w-full"}>
               <TarjetaOrden e={e} modo={modo} sinCamara onPasar={onPasar} ocultarTiempo={ocultarTiempo} onElegirFamiliar={onElegirFamiliar} />
@@ -136,7 +136,7 @@ export function EscenarioSimon({
       ) : horizontal || consultorio ? (
         <div className="absolute inset-0 flex justify-between gap-4 p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]">
           <div className="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto" style={{ width: col }}>
-            <Ruleta e={e} diametro={diametro} centro={consultorio ? String(e.nivel) : undefined} />
+            <RuedaOLeyenda e={e} diametro={diametro} centro={consultorio ? String(e.nivel) : undefined} />
             <TarjetaOrden e={e} modo={modo} sinCamara={sinCamara} onPasar={onPasar} ocultarTiempo={ocultarTiempo} onElegirFamiliar={onElegirFamiliar} />
           </div>
           <div className="flex min-h-0 min-w-0 flex-col items-end gap-3 overflow-y-auto" style={{ width: col }}>
@@ -172,7 +172,7 @@ export function EscenarioSimon({
           </div>
           <div className="grid gap-3">
             <div className="flex items-end gap-3">
-              <Ruleta e={e} diametro={diametro} />
+              <RuedaOLeyenda e={e} diametro={diametro} />
               <div className="min-w-0 flex-1">
                 <TarjetaOrden e={e} modo={modo} sinCamara={sinCamara} onPasar={onPasar} ocultarTiempo={ocultarTiempo} onElegirFamiliar={onElegirFamiliar} />
               </div>
@@ -252,7 +252,7 @@ function AvisoTrampa({ e }: { e: EstadoSimon }) {
 
 // ¿Va «Simón dice:» antes de la orden? Lo que dijo Clara (con la regla al
 // revés no coincide con lo que hay que hacer). El yigüirro: si cantó.
-const conPrefijo = (e: EstadoSimon) => (e.variante === "yiguirro" ? e.esSimon : e.dijoSimon);
+const conPrefijo = (e: EstadoSimon) => (e.variante === "semaforo" ? false : e.variante === "yiguirro" ? e.esSimon : e.dijoSimon);
 
 // Lo que va antes de la orden cuando hay que hacerla.
 const PREFIJO = (e: EstadoSimon) => (e.variante === "yiguirro" ? "Cantó el yigüirro:" : "Simón dice:");
@@ -267,8 +267,9 @@ function OrdenCompacta({ e }: { e: EstadoSimon }) {
     <div className="grid gap-1 rounded-2xl bg-fondo-papel/95 px-4 py-2.5 backdrop-blur-sm" aria-live="polite">
       <p className="m-0 text-[22px] font-bold leading-tight text-tinta">
         {conPrefijo(e) && !e.esperaFamiliar && <span className="font-serif font-normal text-verde-profundo">{PREFIJO(e)} </span>}
-        {e.secuencia ? <Secuencia e={e} /> : consignaMayuscula(e.movimiento!)}
+        {e.semaforo ? <PalabraSemaforo s={e.semaforo} chica /> : e.secuencia ? <Secuencia e={e} /> : consignaMayuscula(e.movimiento!)}
       </p>
+      {e.semaforo && e.fase === "resultado" && <p className="m-0 text-[16px] font-semibold text-tinta">Era: {ETIQUETA[e.movimiento!].toLowerCase()}</p>}
       {e.pista && e.fase === "orden" && <p className="m-0 text-[16px] font-bold leading-snug text-tinta">{e.pista.texto}</p>}
       {e.fase === "resultado" && !e.esSimon && <AvisoTrampa e={e} />}
       {e.fase === "resultado" && e.resultado && <p className="m-0 text-[16px] font-semibold leading-snug text-verde-profundo">{textoFrase(e.resultado.clave)}</p>}
@@ -404,7 +405,13 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
   let cuerpo: ReactNode = null;
   switch (e.fase) {
     case "intro":
-      cuerpo = e.variante === "yiguirro" ? (
+      cuerpo = e.variante === "semaforo" ? (
+        <>
+          <p className={ceja}>Colores del semáforo</p>
+          <p className="m-0 text-[20px] font-semibold leading-snug bajo:text-[17px]">Aparece una palabra. Fijate en el <strong>color de las letras</strong>, no en lo que dice.</p>
+          <ListaColores />
+        </>
+      ) : e.variante === "yiguirro" ? (
         <>
           <p className={ceja}>El yigüirro canta</p>
           <p className="m-0 text-[20px] font-semibold leading-snug bajo:text-[17px]">Escuchá el pájaro antes de cada movimiento.</p>
@@ -439,7 +446,13 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
       );
       break;
     case "cambioRegla":
-      cuerpo = (
+      cuerpo = e.variante === "semaforo" ? (
+        <>
+          <p className={ceja}>Cambio de regla</p>
+          <p className="m-0 text-[20px] font-semibold leading-snug bajo:text-[17px]">Ahora vale <strong>lo que dice la palabra</strong>, no el color de las letras.</p>
+          <ListaColores />
+        </>
+      ) : (
         <>
           <p className={ceja}>Cambio de regla</p>
           <p className="m-0 text-[20px] font-semibold leading-snug bajo:text-[17px]">Ahora es al revés.</p>
@@ -466,7 +479,7 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
       cuerpo = (
         <>
           <p className={ceja}>{e.granFinal ? "Gran final" : `Ronda ${e.ronda + 1} de ${e.rondas}`}</p>
-          <p className="m-0 font-serif text-[26px] text-verde-profundo">Gira la ruleta…</p>
+          <p className="m-0 font-serif text-[26px] text-verde-profundo">{e.variante === "semaforo" ? "Atención…" : "Gira la ruleta…"}</p>
         </>
       );
       break;
@@ -474,8 +487,8 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
       cuerpo = (
         <>
           <p className={ceja}>{e.granFinal ? "Gran final" : `Ronda ${e.ronda + 1} de ${e.rondas}`}</p>
-          {e.movimiento && <p className="m-0 text-[22px] font-bold">{e.secuencia ? (e.secuencia.length === 3 ? "Tres movimientos seguidos" : "Dos movimientos seguidos") : ETIQUETA[e.movimiento]}</p>}
-          <p className="m-0 text-[17px] font-medium text-tinta-suave">{e.variante === "yiguirro" ? "Escuchá el pájaro…" : sinCamara ? "Escuchá a Clara…" : "Manos abajo, con atención…"}</p>
+          {e.movimiento && e.variante !== "semaforo" && <p className="m-0 text-[22px] font-bold">{e.secuencia ? (e.secuencia.length === 3 ? "Tres movimientos seguidos" : "Dos movimientos seguidos") : ETIQUETA[e.movimiento]}</p>}
+          <p className="m-0 text-[17px] font-medium text-tinta-suave">{e.variante === "yiguirro" ? "Escuchá el pájaro…" : e.variante === "semaforo" ? (e.reglaInvertida ? "Leé bien la palabra…" : "Mirá bien el color…") : sinCamara ? "Escuchá a Clara…" : "Manos abajo, con atención…"}</p>
         </>
       );
       break;
@@ -483,6 +496,30 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
     case "pausaSeguimiento":
     case "resultado":
       if (e.movimiento && e.esperaFamiliar && onElegirFamiliar) cuerpo = <EleccionFamiliar e={e} onElegir={onElegirFamiliar} />;
+      else if (e.movimiento && e.semaforo)
+        cuerpo = (
+          <>
+            <p className={ceja}>{e.semaforo.modo === "palabra" ? "Lo que dice la palabra" : "El color de las letras"}</p>
+            <PalabraSemaforo s={e.semaforo} />
+            <div aria-live="polite">
+              {e.pista && e.fase !== "resultado" && <p className="m-0 mt-1 rounded-xl bg-mostaza-vital px-3 py-2 text-[16px] font-bold leading-snug text-tinta">{e.pista.texto}</p>}
+              {e.fase === "resultado" && (
+                <p className="m-0 mt-1 text-[17px] font-semibold text-tinta">
+                  Era: {ETIQUETA[e.movimiento].toLowerCase()}
+                </p>
+              )}
+              {e.fase === "resultado" && e.resultado && (
+                <p className={`m-0 mt-1 rounded-xl px-3 py-2 text-[18px] font-bold leading-snug ${e.resultado.positivo ? "text-verde-profundo bg-[#e7f0f0]" : "text-tinta bg-mostaza-vital/70"}`}>{textoFrase(e.resultado.clave)}</p>
+              )}
+            </div>
+            {(e.fase === "orden" || e.fase === "pausaSeguimiento") && !sinCamara && <BarraTiempo restante={ocultarTiempo ? null : e.tiempoRestante} sostener={e.progresoSostener} />}
+            {sinCamara && e.esperaListo && (
+              <button type="button" onClick={onPasar} className={`${MIN_TOQUE} mt-2 rounded-2xl border-0 bg-verde-profundo px-5 text-[19px] font-bold text-white cursor-pointer hover:bg-tinta focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital`}>
+                Listo, siguiente
+              </button>
+            )}
+          </>
+        );
       else if (e.movimiento)
         cuerpo = (
           <>
@@ -565,6 +602,65 @@ function BarraTiempo({ restante, sostener }: { restante: number | null; sostener
     <div className="relative mt-2 h-3 overflow-hidden rounded-full bg-tinta/10" aria-hidden="true">
       {restante !== null && <div className={`absolute inset-y-0 left-0 rounded-full ${restante < 0.25 ? "bg-mostaza-vital" : "bg-verde-serenidad/55"}`} style={{ width: `${restante * 100}%` }} />}
       <div className="absolute inset-y-0 left-0 rounded-full bg-verde-profundo" style={{ width: `${sostener * 100}%` }} />
+    </div>
+  );
+}
+
+// «Colores del semáforo»: el color de cada respuesta, con forma (no depende
+// solo del color) y en letras claras sobre fondo oscuro (buen contraste).
+const SEMAFORO: Record<ColorSemaforo, { tinta: string; nombre: string; brazo: string }> = {
+  verde: { tinta: "#62d38f", nombre: "VERDE", brazo: "Brazo derecho" },
+  rojo: { tinta: "#ff8070", nombre: "ROJO", brazo: "Brazo izquierdo" },
+  amarillo: { tinta: "#ffd23f", nombre: "AMARILLO", brazo: "Los dos brazos" },
+};
+
+function FormaColor({ c, size }: { c: ColorSemaforo; size: number }) {
+  const f = SEMAFORO[c].tinta;
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true" className="shrink-0">
+      {c === "verde" ? <circle cx="10" cy="10" r="8" fill={f} /> : c === "rojo" ? <rect x="2.5" y="2.5" width="15" height="15" rx="2" fill={f} /> : <path d="M10 2 L18.5 17.5 H1.5 Z" fill={f} />}
+    </svg>
+  );
+}
+
+// La palabra, pintada de su color.
+function PalabraSemaforo({ s, chica = false }: { s: NonNullable<EstadoSimon["semaforo"]>; chica?: boolean }) {
+  return (
+    <span className={`inline-flex items-center gap-3 rounded-2xl bg-tinta ${chica ? "px-3 py-1.5" : "px-5 py-3"}`} role="img" aria-label={`La palabra ${SEMAFORO[s.palabra].nombre.toLowerCase()}, escrita en ${s.tinta}`}>
+      <FormaColor c={s.tinta} size={chica ? 22 : 34} />
+      <span className={`font-extrabold tracking-wide ${chica ? "text-[24px]" : "text-[clamp(34px,4.4vw,56px)] bajo:text-[30px]"}`} style={{ color: SEMAFORO[s.tinta].tinta }}>
+        {SEMAFORO[s.palabra].nombre}
+      </span>
+    </span>
+  );
+}
+
+function ListaColores() {
+  return (
+    <ul className="m-0 mt-1 grid list-none gap-1.5 p-0 text-[16px] leading-snug bajo:text-[15px]">
+      {(["verde", "rojo", "amarillo"] as ColorSemaforo[]).map((c) => (
+        <li key={c} className="flex items-center gap-3 rounded-xl bg-tinta px-3 py-2 text-white">
+          <FormaColor c={c} size={22} />
+          <span className="font-bold" style={{ color: SEMAFORO[c].tinta }}>{SEMAFORO[c].nombre}</span>
+          <span>→ {SEMAFORO[c].brazo.toLowerCase()}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// En el semáforo no hay ruleta (mostraría la respuesta): queda la guía de colores.
+function RuedaOLeyenda({ e, diametro, centro }: { e: EstadoSimon; diametro: number; centro?: string }) {
+  if (e.variante !== "semaforo") return <Ruleta e={e} diametro={diametro} centro={centro} />;
+  const colores = (["verde", "rojo", "amarillo"] as ColorSemaforo[]).filter((c) => e.ruleta.includes(c === "verde" ? "rightArmUp" : c === "rojo" ? "leftArmUp" : "bothArmsUp"));
+  return (
+    <div className="grid shrink-0 content-center gap-2 rounded-[22px] bg-tinta p-3 shadow-elevada" style={{ width: Math.max(diametro, 170) }} aria-label="Guía de colores">
+      {colores.map((c) => (
+        <div key={c} className="flex items-center gap-2 text-white">
+          <FormaColor c={c} size={22} />
+          <span className="min-w-0 text-[15px] font-semibold leading-tight">{SEMAFORO[c].brazo}</span>
+        </div>
+      ))}
     </div>
   );
 }

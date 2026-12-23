@@ -51,6 +51,8 @@ export interface SimonRoundInfo {
   familiar?: boolean;
   // Con la regla al revés: «Simón dice» era quedarse quieto.
   invertida?: boolean;
+  // Colores del semáforo: si la palabra no coincidía con el color.
+  incongruente?: boolean;
 }
 
 export interface ConfigSimon {
@@ -96,7 +98,18 @@ export interface ConfigSimon {
   cambioDeRegla?: boolean;
 }
 
-export type Variante = "simon" | "yiguirro";
+export type Variante = "simon" | "yiguirro" | "semaforo";
+// «Colores del semáforo» (tipo Stroop): una palabra de color pintada de un
+// color. Se responde al color de las letras (o, desde la mitad en retador, a
+// lo que dice la palabra). Verde: brazo derecho; rojo: brazo izquierdo;
+// amarillo: los dos.
+export type ColorSemaforo = "verde" | "rojo" | "amarillo";
+export const COLORES_SEMAFORO: ColorSemaforo[] = ["verde", "rojo", "amarillo"];
+export const MOVIMIENTO_COLOR: Record<ColorSemaforo, SimonMove> = { verde: "rightArmUp", rojo: "leftArmUp", amarillo: "bothArmsUp" };
+export const RUEDA_SEMAFORO: SimonMove[] = ["rightArmUp", "leftArmUp", "bothArmsUp"];
+const colorDe = (m: SimonMove): ColorSemaforo => (m === "rightArmUp" ? "verde" : m === "leftArmUp" ? "rojo" : "amarillo");
+// Chance de que la palabra no coincida con el color, por nivel.
+export const INCONGRUENTE: Record<NivelNum, number> = { 1: 0.25, 2: 0.5, 3: 0.5 };
 // Los brazos solos: el yigüirro canta rápido y no da tiempo a más.
 export const RUEDA_YIGUIRRO: SimonMove[] = ["rightArmUp", "leftArmUp", "bothArmsUp"];
 // Chance de que cante el zanate (desde la tercera ronda).
@@ -150,6 +163,8 @@ export interface EstadoSimon {
   // coincide con esSimon, que es si hay que hacerlo).
   dijoSimon: boolean;
   reglaInvertida: boolean;
+  // «Colores del semáforo»: la palabra, su color y a qué se responde.
+  semaforo: { palabra: ColorSemaforo; tinta: ColorSemaforo; modo: "color" | "palabra" } | null;
 }
 
 export interface JuegoSimon {
@@ -185,6 +200,10 @@ const CON_RODILLAS = (m: SimonMove) => articulaciones(m).some((j) => j === "righ
 // 3, se completa con lo permitido de los otros niveles (del más cercano).
 export function ruletaPara(nivel: NivelNum, evitar: SimonMove[] = [], sinRodillas = false, variante: Variante = "simon"): SimonMove[] {
   const no = new Set(evitar);
+  if (variante === "semaforo") {
+    const brazos = RUEDA_SEMAFORO.filter((m) => !no.has(m));
+    return brazos.length >= 2 ? brazos : RUEDA_SEMAFORO;
+  }
   if (variante === "yiguirro") {
     const brazos = RUEDA_YIGUIRRO.filter((m) => !no.has(m));
     // Si alguno no se puede, con los que quedan (al menos dos para que haya ruleta).
@@ -207,25 +226,32 @@ export const textoFrase = (clave: string): string => (frases as Record<string, s
 export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
   const casa = config.modo === "casa";
   const yiguirro = config.variante === "yiguirro";
+  const semaforo = config.variante === "semaforo";
+  // Lo que comparten el yigüirro y el semáforo: brazos solos, sin trampas de
+  // «Simón dice», sin secuencias, familiar ni subir de nivel.
+  const soloBrazos = yiguirro || semaforo;
   // Rango de niveles: en casa lo fija la clínica; en el consultorio, de 1 a 3.
   const nivelMax: NivelNum = casa ? (config.nivelMax ?? (config.subirEnCasa ? 3 : config.nivel)) : 3;
   const nivelMin: NivelNum = casa ? Math.min(config.nivel, config.nivelMin ?? config.nivel) as NivelNum : config.nivel;
   const cfg: ConfigSimon = {
     ...config,
-    variante: yiguirro ? "yiguirro" : "simon",
+    variante: yiguirro ? "yiguirro" : semaforo ? "semaforo" : "simon",
+    trampas: semaforo ? false : config.trampas,
     // En casa no hay marcador; solo se suman movimientos nuevos si la clínica lo permitió.
     subirSolo: casa ? nivelMax > config.nivel && !config.sinCamara : config.subirSolo,
     mostrarPuntos: casa ? false : config.mostrarPuntos,
     sinCamara: casa ? !!config.sinCamara : false,
     // Sin cámara no hay quién mire la secuencia ni al familiar.
     // El yigüirro no tiene secuencias ni familiar que haga de pájaro.
-    secuencias: !yiguirro && !!config.secuencias && !(casa && config.sinCamara),
-    simonFamiliar: !yiguirro && !!config.simonFamiliar && !config.sinCamara,
-    cambioDeRegla: !yiguirro && !!config.cambioDeRegla && config.trampas && !config.simonFamiliar,
+    secuencias: !soloBrazos && !!config.secuencias && !(casa && config.sinCamara),
+    simonFamiliar: !soloBrazos && !!config.simonFamiliar && !config.sinCamara,
+    // En el semáforo, el cambio (del color a la palabra) es del nivel retador.
+    cambioDeRegla: semaforo ? config.nivel === 3 : !soloBrazos && !!config.cambioDeRegla && config.trampas && !config.simonFamiliar,
   };
   // La regla se da vuelta en la mitad (nunca en el calentamiento).
   const rondaCambio = cfg.cambioDeRegla ? Math.max(RITMO.calentamiento + 1, Math.floor(cfg.rondas / 2)) : -1;
   let reglaInvertida = false;
+  let estimulo: EstadoSimon["semaforo"] = null;
   const familiarSimon = !!cfg.simonFamiliar;
   const detector = new SimonDetector(cfg.kneeLift ?? null);
 
@@ -334,7 +360,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
   const reglas = (): Tiempos => {
     const t = tiempos(cfg.modo, nivel);
     const f = FACTOR_RITMO[cfg.ritmo ?? "normal"];
-    return { ...t, window: t.window * f.ventana, trapWindow: t.trapWindow * f.ventana, gap: t.gap * f.pausa, spin: t.spin * f.giro * (ronda >= 2 ? GIRO_DESDE_TERCERA : 1) };
+    return { ...t, window: t.window * f.ventana, trapWindow: t.trapWindow * f.ventana, gap: t.gap * f.pausa, spin: semaforo ? 0.8 : t.spin * f.giro * (ronda >= 2 ? GIRO_DESDE_TERCERA : 1) };
   };
 
   // Una frase, o varias seguidas (cada una con su ficha; la siguiente sale
@@ -397,7 +423,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       if (suaves.length) options = suaves;
     }
     // Gran final: el movimiento festivo del nivel (si se puede hacer y no se repite).
-    granFinal = !yiguirro && ronda === cfg.rondas - 1 && cfg.rondas > 1;
+    granFinal = !soloBrazos && ronda === cfg.rondas - 1 && cfg.rondas > 1;
     const festivo = GRAN_FINAL[nivel];
     const chosen = granFinal && wheel.includes(festivo) && festivo !== prev ? festivo : options.length ? options[Math.floor(azar() * options.length)] : wheel[0];
     const index = Math.max(0, wheel.indexOf(chosen));
@@ -434,6 +460,13 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       }
     }
     previaSecuencia = !!secuencia;
+    // Semáforo: la palabra y el color (a veces no coinciden).
+    if (semaforo) {
+      const meta = colorDe(chosen);
+      const otro = COLORES_SEMAFORO.filter((c) => c !== meta && wheel.includes(MOVIMIENTO_COLOR[c]));
+      const distinto = otro.length && azar() < INCONGRUENTE[nivel] ? otro[Math.floor(azar() * otro.length)] : meta;
+      estimulo = reglaInvertida ? { palabra: meta, tinta: distinto, modo: "palabra" } : { palabra: distinto, tinta: meta, modo: "color" };
+    }
     if (granFinal) voz("final");
     enter("girando", now);
   }
@@ -478,6 +511,8 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     if (secuencia) voz(secuencia.length === 3 ? "seq3-intro" : "seq-intro", ...secuencia.flatMap((m, i) => (i === 0 ? ["trap-" + m] : ["seq-despues", "trap-" + m])));
     // Primero canta el pájaro y después Clara dice el movimiento (igual en los dos).
     else if (yiguirro) voz(esSimon ? "ave-yiguirro" : "ave-zanate", "trap-" + move);
+    // Semáforo: Clara no dice el movimiento (sería la respuesta), solo avisa.
+    else if (semaforo) voz(pick(["sem-ya-1", "sem-ya-2", "sem-ya-3"]));
     // Con la regla al revés, «Simón dice» es la trampa.
     else voz((dijoSimon() ? "simon-" : "trap-") + move);
   }
@@ -535,7 +570,9 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     sinVer = 0;
 
     const meta = objetivo() ?? move;
-    const doing = pose ? detector.detect(meta, pose) : false;
+    // Semáforo: los dos brazos arriba no valen por uno solo (amarillo no es verde).
+    const dosBrazos = semaforo && pose && meta !== "bothArmsUp" ? detector.detect("bothArmsUp", pose) : false;
+    const doing = pose && !dosBrazos ? detector.detect(meta, pose) : false;
     if (doing && firstDetect === null) firstDetect = now;
     const r = reglas();
     hold = doing ? Math.min(1, hold + dt / r.hold) : Math.max(0, hold - dt / r.hold);
@@ -568,7 +605,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       }
       // ¿Lo hizo con el otro lado?
       const m = espejo(move);
-      if (m && pose && !doing && detector.detect(m, pose)) wrongProgress += dt / RITMO.persistenciaLado;
+      if (m && pose && !doing && !dosBrazos && detector.detect(m, pose)) wrongProgress += dt / RITMO.persistenciaLado;
       else wrongProgress = Math.max(0, wrongProgress - dt / RITMO.persistenciaLado);
       if (wrongProgress >= 1 && m) {
         const side = lado(move);
@@ -580,7 +617,8 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
           erroresLado += 1;
           sonar("oops");
           mark(articulaciones(m), false, now);
-          const clave = side === "right" ? "fix-right" : "fix-left";
+          // En el semáforo no se dice el lado (sería la respuesta): se vuelve a mirar.
+          const clave = semaforo ? (reglaInvertida ? "sem-otro-palabra" : "sem-otro-color") : side === "right" ? "fix-right" : "fix-left";
           pista = { texto: textoFrase(clave), tipo: "equivocada" };
           voz(clave);
         } else {
@@ -621,12 +659,13 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       // ¿Hizo un movimiento de otra parte del cuerpo y lo sostiene?
       const current = move;
       const otro =
-        pose &&
+        dosBrazos ||
+        (pose &&
         !hint &&
         partError === null &&
         familia(current) !== "combo" &&
         hold < 0.2 &&
-        wheel.some((x) => x !== current && x !== espejo(current) && familia(x) !== familia(current) && familia(x) !== "combo" && detector.detect(x, pose));
+        wheel.some((x) => x !== current && x !== espejo(current) && familia(x) !== familia(current) && familia(x) !== "combo" && detector.detect(x, pose)));
       if (otro) otherProgress += dt / RITMO.persistenciaOtroMovimiento;
       else otherProgress = Math.max(0, otherProgress - dt);
       if (otherProgress >= 1) {
@@ -673,7 +712,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       if (!casa && racha >= 3) celebrar = now;
       sonar(!casa && racha >= 3 ? "win" : "rep");
       // El yigüirro no sube de nivel: su ruleta es siempre la de los brazos.
-      if (cfg.subirSolo && !yiguirro && nivel < nivelMax && levelStreak >= (casa ? RITMO.aciertosParaSubirCasa : RITMO.aciertosParaSubir)) pendingLevelUp = true;
+      if (cfg.subirSolo && !soloBrazos && nivel < nivelMax && levelStreak >= (casa ? RITMO.aciertosParaSubirCasa : RITMO.aciertosParaSubir)) pendingLevelUp = true;
     } else {
       racha = 0;
       levelStreak = 0;
@@ -683,7 +722,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       if (consecutiveFails >= 2) assist = RITMO.ayudaSilenciosa;
       // En casa, dentro del rango de la clínica: dos fallos seguidos bajan un
       // nivel, sin decirlo (no cuenta el «casi»).
-      if (casa && !yiguirro && !cfg.sinCamara && nivel > nivelMin && o.tipo !== "almost" && fallosBajar >= RITMO.fallosParaBajar) pendingLevelDown = true;
+      if (casa && !soloBrazos && !cfg.sinCamara && nivel > nivelMin && o.tipo !== "almost" && fallosBajar >= RITMO.fallosParaBajar) pendingLevelDown = true;
       lastGain = 0;
       sonar("oops");
       if (o.tipo === "mistake") mark(articulaciones(o.hizo), false, now);
@@ -719,7 +758,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
           did = partError;
         } else outcome = o.tipo;
     }
-    results.push({ round: ronda + 1, level: nivel, simon: esSimon, move, outcome, did, reaction: success && esSimon ? reaction : null, ...(secuencia ? { secuencia: [...secuencia] } : {}), ...(familiarSimon ? { familiar: true } : {}), ...(reglaInvertida ? { invertida: true } : {}) });
+    results.push({ round: ronda + 1, level: nivel, simon: esSimon, move, outcome, did, reaction: success && esSimon ? reaction : null, ...(secuencia ? { secuencia: [...secuencia] } : {}), ...(familiarSimon ? { familiar: true } : {}), ...(reglaInvertida ? { invertida: true } : {}), ...(estimulo && estimulo.palabra !== estimulo.tinta ? { incongruente: true } : {}) });
 
     const clave = linea(o);
     resultado = { clave, positivo: success };
@@ -745,7 +784,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       case "caught":
         return yiguirro ? "ave-atrapado" : reglaInvertida ? "reves-atrapado" : pick(["caught-1", "caught-2", "caught-3"]);
       case "mistake":
-        return `oops-${move}`;
+        return semaforo ? (reglaInvertida ? "sem-otro-palabra" : "sem-otro-color") : `oops-${move}`;
       case "wrong":
         return "wrong";
       case "almost":
@@ -767,7 +806,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       // La primera ronda después del cambio nunca es trampa.
       previousTrap = true;
       pendingLevelUp = false;
-      voz("regla-cambia");
+      voz(semaforo ? "sem-cambio-palabra" : "regla-cambia");
       enter("cambioRegla", now);
       return;
     }
@@ -812,7 +851,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     sonar("win");
     if (casa) {
       // Una frase según lo que pasó, sin números ni desempeño.
-      fraseFinal = cfg.sinCamara ? "end-nocam" : yiguirro ? "end-yiguirro" : reglaInvertida ? "end-reves" : familiarSimon ? "end-familiar" : subioEnCasa ? "end-nuevos" : trampasEvitadas > 0 && atrapadas === 0 ? "end-atento" : corregidas > 0 ? "end-corrigio" : "end-great";
+      fraseFinal = cfg.sinCamara ? "end-nocam" : yiguirro ? "end-yiguirro" : semaforo ? "end-semaforo" : reglaInvertida ? "end-reves" : familiarSimon ? "end-familiar" : subioEnCasa ? "end-nuevos" : trampasEvitadas > 0 && atrapadas === 0 ? "end-atento" : corregidas > 0 ? "end-corrigio" : "end-great";
     } else {
       const aciertos = results.filter((r) => ["ok", "fixed", "avoided"].includes(r.outcome)).length;
       const ratio = results.length ? aciertos / results.length : 0;
@@ -910,6 +949,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       fraseFinal,
       variante: cfg.variante ?? "simon",
       dijoSimon: dijoSimon(),
+      semaforo: semaforo ? estimulo : null,
       reglaInvertida,
       pausado: pausaBoton,
       dePie,
@@ -923,6 +963,10 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       ahora = now;
       lastUpdate = now;
       enter("intro", now);
+      if (semaforo) {
+        voz("intro-semaforo");
+        return estado();
+      }
       if (yiguirro) {
         // Siempre se presentan los dos cantos (la intro corta no aplica: hay que reconocerlos).
         voz("intro-yiguirro", "este-yiguirro", "ave-yiguirro", "este-zanate", "ave-zanate");
@@ -965,7 +1009,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       switch (fase) {
         case "intro":
           if ((voiceDone && now - voiceDoneAt > 0.6) || elapsed > 22) {
-            if (yiguirro) startSpin(now);
+            if (soloBrazos) startSpin(now);
             else {
               voz(nivel === 1 ? "level-1b" : `level-${nivel}`);
               enter("subeNivel", now);

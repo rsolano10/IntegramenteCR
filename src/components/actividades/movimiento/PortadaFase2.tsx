@@ -11,7 +11,7 @@ export function PortadaMovimiento({ tipo, className = "", conEtiqueta = true }: 
   if (tipo === "simon-dice") return <PortadaSimon className={className} conEtiqueta={conEtiqueta} />;
   return (
     <div className={`relative overflow-hidden rounded-[22px] ${className}`} style={{ background: P.cal }}>
-      {tipo === "yiguirro" ? <Yiguirro /> : tipo === "carretas" ? <Carretas /> : <Lluvia />}
+      {tipo === "yiguirro" ? <Yiguirro /> : tipo === "semaforo" ? <Semaforo /> : tipo === "carretas" ? <Carretas /> : <Lluvia />}
       {conEtiqueta && (
         <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[15px] font-semibold text-tinta shadow-sm">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -23,6 +23,23 @@ export function PortadaMovimiento({ tipo, className = "", conEtiqueta = true }: 
       )}
       {conEtiqueta && <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[15px] font-medium text-tinta-suave shadow-sm">La imagen no sale de tu dispositivo</span>}
     </div>
+  );
+}
+
+// Un semáforo de pueblo y la palabra ROJO escrita en verde (así se juega).
+function Semaforo() {
+  return (
+    <svg viewBox="0 0 320 180" className="block h-auto w-full bajo:max-h-[40vh]" role="img" aria-label="Colores del semáforo: un semáforo con sus tres luces y la palabra rojo escrita en verde">
+      <rect width="320" height="180" fill={P.cal} />
+      <rect x="66" y="150" width="200" height="8" rx="4" fill={P.maderaClara} />
+      <rect x="92" y="96" width="8" height="58" fill={P.tierra} />
+      <rect x="70" y="22" width="52" height="104" rx="14" fill={P.tierra} />
+      <circle cx="96" cy="44" r="12" fill="#d9503f" />
+      <circle cx="96" cy="74" r="12" fill="#f2c230" />
+      <circle cx="96" cy="104" r="12" fill="#3f9a63" />
+      <rect x="146" y="58" width="140" height="56" rx="14" fill={P.tierra} />
+      <text x="216" y="97" textAnchor="middle" fontSize="30" fontWeight="800" fontFamily="Manrope, system-ui, sans-serif" fill="#62d38f">ROJO</text>
+    </svg>
   );
 }
 

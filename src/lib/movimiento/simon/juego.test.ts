@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { crearAzar } from "../../actividades/azar";
 import type { PoseFrame } from "../pose/tipos";
-import { crearJuego, EXCLUIDAS_CASA, GRAN_FINAL, ruletaPara, type ConfigSimon, type EstadoSimon, type JuegoSimon } from "./juego";
+import { crearJuego, EXCLUIDAS_CASA, GRAN_FINAL, MOVIMIENTO_COLOR, ruletaPara, type ConfigSimon, type EstadoSimon, type JuegoSimon } from "./juego";
 import { articulaciones, espejo, familia, ruleta } from "./movimientos";
 import { CUMPLE, espejar, poseDe, REPOSO } from "./poseDe";
 import { multiplicador, ganancia, record } from "./puntos";
@@ -614,4 +614,68 @@ test("secuencias en retador: tres movimientos, en orden", () => {
     assert.ok(k.resultados().every((x) => !x.secuencia || x.secuencia.length === 2));
   }
   assert.ok(vistas > 0);
+});
+
+// Colores del semáforo: responde al color de las letras (o a la palabra, si cambió la regla).
+const atento: Jugador = (e) => (e.fase === "orden" && e.escuchando && e.semaforo ? poseDe(CUMPLE[MOVIMIENTO_COLOR[e.semaforo.modo === "color" ? e.semaforo.tinta : e.semaforo.palabra]]) : poseDe());
+// Lee la palabra siempre (el error típico del Stroop).
+const lector: Jugador = (e) => (e.fase === "orden" && e.escuchando && e.semaforo ? poseDe(CUMPLE[MOVIMIENTO_COLOR[e.semaforo.palabra]]) : poseDe());
+
+test("semáforo: se responde al color de las letras y Clara nunca dice el movimiento", () => {
+  let distintas = 0;
+  for (const semilla of [1, 2, 3, 4]) {
+    const j = crearJuego(base({ modo: "casa", depurar: true, variante: "semaforo", rondas: 12, secuencias: true, subirEnCasa: true }), crearAzar(semilla));
+    const vistos: NonNullable<EstadoSimon["semaforo"]>[] = [];
+    const { e, pedidas } = simular(j, atento, { cada: (x) => x.fase === "orden" && x.semaforo && vistos.push(x.semaforo) });
+    assert.equal(e.fase, "terminado");
+    assert.equal(e.variante, "semaforo");
+    assert.equal(pedidas[0], "intro-semaforo");
+    assert.equal(e.fraseFinal, "end-semaforo");
+    assert.ok(!pedidas.some((k) => /^simon-|^trap-|^seq|^final$|^level|^sem-cambio/.test(k)), pedidas.join(","));
+    const r = j.resultados();
+    assert.equal(r.length, 12);
+    assert.ok(r.every((x) => x.outcome === "ok" && x.simon && !x.secuencia), JSON.stringify(r.map((x) => x.outcome)));
+    // El color de las letras siempre es la respuesta.
+    for (const v of vistos) assert.equal(v.modo, "color");
+    distintas += new Set(vistos.filter((v) => v.palabra !== v.tinta).map((v) => v.tinta + v.palabra)).size;
+    assert.ok(e.ruleta.every((m) => ["rightArmUp", "leftArmUp", "bothArmsUp"].includes(m)));
+  }
+  assert.ok(distintas > 0, "hubo palabras que no coinciden con su color");
+});
+
+test("semáforo: quien lee la palabra falla cuando no coincide con el color", () => {
+  let fallos = 0;
+  for (const semilla of [1, 2, 3]) {
+    const j = crearJuego(base({ variante: "semaforo", nivel: 2, rondas: 12 }), crearAzar(semilla));
+    const incongruentes: number[] = [];
+    simular(j, lector, { cada: (x) => x.fase === "orden" && x.semaforo && x.semaforo.palabra !== x.semaforo.tinta && !incongruentes.includes(x.ronda) && incongruentes.push(x.ronda) });
+    const r = j.resultados();
+    for (const i of incongruentes) assert.notEqual(r[i].outcome, "ok");
+    fallos += incongruentes.length;
+  }
+  assert.ok(fallos > 0);
+});
+
+test("semáforo en retador: a mitad del juego vale la palabra", () => {
+  for (const semilla of [1, 2, 3]) {
+    const j = crearJuego(base({ variante: "semaforo", nivel: 3, rondas: 12 }), crearAzar(semilla));
+    const { pedidas, e } = simular(j, atento);
+    assert.ok(pedidas.includes("sem-cambio-palabra"));
+    assert.ok(!pedidas.includes("regla-cambia"));
+    assert.equal(e.reglaInvertida, true);
+    const r = j.resultados();
+    assert.ok(r.every((x) => x.outcome === "ok"), JSON.stringify(r.map((x) => x.outcome)));
+    assert.ok(r.slice(0, 6).every((x) => !x.invertida) && r.slice(6).every((x) => x.invertida));
+  }
+  // En suave y medio, no cambia.
+  const k = crearJuego(base({ variante: "semaforo", nivel: 2, rondas: 12 }), crearAzar(1));
+  assert.ok(!simular(k, atento).pedidas.includes("sem-cambio-palabra"));
+});
+
+test("semáforo: el resumen nota cuando cuestan las palabras que no coinciden", () => {
+  const j = crearJuego(base({ variante: "semaforo", nivel: 2, rondas: 12 }), crearAzar(1));
+  simular(j, lector);
+  const r = j.resultados();
+  assert.ok(r.some((x) => x.incongruente));
+  assert.ok(resumenSimon(r).lectura.some((l) => l.includes("no coincidían con su color")), JSON.stringify(resumenSimon(r).lectura));
 });

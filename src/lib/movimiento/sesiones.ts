@@ -111,7 +111,7 @@ export function usePuedeDirigirMovimiento(patientId?: string | null) {
 
 // El récord del paciente: el máximo de puntos de sus sesiones con puntos.
 // El récord de cada juego por separado (el yigüirro tiene menos movimientos).
-export const actividadDe = (variante: Variante | undefined) => (variante === "yiguirro" ? "yiguirro" : "simon-dice");
+export const actividadDe = (variante: Variante | undefined) => (variante === "yiguirro" ? "yiguirro" : variante === "semaforo" ? "semaforo" : "simon-dice");
 export const recordDe = (sesiones: SesionMovimiento[] | undefined, variante?: Variante) => record((sesiones ?? []).filter((s) => (s.actividad ?? "simon-dice") === actividadDe(variante)));
 
 // Una versión nueva de la calibración (rodillas y movimientos a evitar).

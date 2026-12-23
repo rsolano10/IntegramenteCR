@@ -255,7 +255,7 @@ export function gotaZinc(lado: "left" | "right") {
 
 // Al tocar «Empezar»: desbloquea la salida y dibuja de antemano lo que va a
 // sonar (así el primer acierto no llega tarde).
-export function prepararSonidos(juego: "simon" | "yiguirro" | "carretas" | "lluvia") {
+export function prepararSonidos(juego: "simon" | "yiguirro" | "semaforo" | "carretas" | "lluvia") {
   desbloquearSalida();
   if (juego === "carretas") {
     void tambor(true);

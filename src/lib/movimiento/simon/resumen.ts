@@ -32,8 +32,10 @@ const NOMBRE_FAMILIA: [Familia, string][] = [
 
 export function resumenSimon(rondas: SimonRoundInfo[], seguimiento?: { valido: number | null; pausas: number }) {
   const cuenta = (o: string) => rondas.filter((r) => r.outcome === o).length;
-  const sideErrors = cuenta("side");
-  const corrected = rondas.filter((r) => r.outcome === "fixed" && !corrigioParte(r)).length;
+  // En el semáforo, equivocar el lado con una palabra que no coincide es
+  // atención (la lectura ganó), no lateralidad: esas rondas no cuentan acá.
+  const sideErrors = rondas.filter((r) => r.outcome === "side" && !r.incongruente).length;
+  const corrected = rondas.filter((r) => r.outcome === "fixed" && !corrigioParte(r) && !r.incongruente).length;
   const partErrors = cuenta("part");
   const partCorrected = rondas.filter(corrigioParte).length;
   const caught = cuenta("caught");
@@ -45,7 +47,7 @@ export function resumenSimon(rondas: SimonRoundInfo[], seguimiento?: { valido: n
   const errores = rondas.filter(esError);
 
   // Confusiones de lado según el lado pedido.
-  const conLado = rondas.filter((r) => r.outcome === "side" || (r.outcome === "fixed" && !corrigioParte(r)));
+  const conLado = rondas.filter((r) => !r.incongruente && (r.outcome === "side" || (r.outcome === "fixed" && !corrigioParte(r))));
   const ladoPedido = { right: conLado.filter((r) => lado(r.move) === "right").length, left: conLado.filter((r) => lado(r.move) === "left").length };
 
   const porFamilia: Grupo[] = NOMBRE_FAMILIA.flatMap(([f, nombre]) => {
@@ -93,6 +95,15 @@ export function resumenSimon(rondas: SimonRoundInfo[], seguimiento?: { valido: n
     if (bien / secuencias.length < 0.5) lectura.push(`Completó ${bien} de ${secuencias.length} secuencias: la memoria de trabajo es un buen objetivo; probar con secuencias de dos movimientos en nivel 1.`);
   }
   // Regla al revés: ¿cayó más en las trampas después del cambio?
+  // Colores del semáforo: ¿le cuestan las palabras que no coinciden con su color?
+  const bienDe = (rs: SimonRoundInfo[]) => rs.filter((r) => r.outcome === "ok" || r.outcome === "fixed").length;
+  const incong = rondas.filter((r) => r.incongruente && r.outcome !== "skipped");
+  if (incong.length >= 2) {
+    const cong = rondas.filter((r) => !r.incongruente && r.outcome !== "skipped");
+    const tasaI = bienDe(incong) / incong.length;
+    const tasaC = cong.length ? bienDe(cong) / cong.length : 1;
+    if (tasaI < 0.6 && tasaC - tasaI >= 0.25) lectura.push(`Acertó ${bienDe(incong)} de ${incong.length} palabras que no coincidían con su color (frente a ${bienDe(cong)} de ${cong.length} que sí): la atención selectiva y frenar la lectura automática son un buen objetivo. Mantener el nivel suave, con ritmo tranquilo.`);
+  }
   const trampasAntes = rondas.filter((r) => !r.simon && !r.invertida && r.outcome !== "skipped");
   const trampasDespues = rondas.filter((r) => !r.simon && r.invertida && r.outcome !== "skipped");
   if (trampasDespues.length >= 2) {

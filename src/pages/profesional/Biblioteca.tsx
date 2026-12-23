@@ -96,7 +96,10 @@ export function Biblioteca() {
   const [probando, setProbando] = useState<MediaResource | null>(null);
   // Simón dice (o El yigüirro canta): probar el modo consultorio sin paciente (no guarda nada).
   const [consultorio, setConsultorio] = useState<Variante | null>(null);
-  const varianteDe = (ex: MediaResource["extras"]): Variante => (tipoMovimiento(esMovimiento(ex) ? ex : null) === "yiguirro" ? "yiguirro" : "simon");
+  const varianteDe = (ex: MediaResource["extras"]): Variante => {
+    const t = tipoMovimiento(esMovimiento(ex) ? ex : null);
+    return t === "yiguirro" ? "yiguirro" : t === "semaforo" ? "semaforo" : "simon";
+  };
   const { data: metricas } = useMetricasSesiones();
 
   const filtered = useMemo(() => {

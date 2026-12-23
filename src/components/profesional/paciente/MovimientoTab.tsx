@@ -89,7 +89,7 @@ export function MovimientoTab({ patientId, patientNombre, tareaId }: { patientId
                     <span className="grid">
                       <span className="text-[16px] font-semibold text-tinta">
                         {fecha(s.inicio)}
-                        {s.actividad === "yiguirro" ? " · El yigüirro canta" : ""}
+                        {s.actividad === "yiguirro" ? " · El yigüirro canta" : s.actividad === "semaforo" ? " · Colores del semáforo" : ""}
                       </span>
                       <span className="text-[14px] text-tinta-suave">
                         Nivel {s.ajustes?.nivel ?? "-"}

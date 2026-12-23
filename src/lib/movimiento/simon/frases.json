@@ -189,5 +189,13 @@
  "reves-quieto-1": "¡Bien! Dije «Simón dice» y no te moviste.",
  "reves-quieto-2": "¡Qué bien te acordaste de la regla nueva!",
  "reves-atrapado": "¡Uy! Ahora es al revés: con «Simón dice», no te movés.",
- "end-reves": "¡Terminamos! Cambiaste de regla en pleno juego. ¡Muy bien!"
+ "end-reves": "¡Terminamos! Cambiaste de regla en pleno juego. ¡Muy bien!",
+ "intro-semaforo": "Jugamos a los colores del semáforo. Va a aparecer una palabra: fijate en el color de las letras, no en lo que dice. Verde: el brazo derecho. Rojo: el brazo izquierdo. Amarillo: los dos brazos.",
+ "sem-ya-1": "¡Ahora!",
+ "sem-ya-2": "¡Mirá!",
+ "sem-ya-3": "¡Ya!",
+ "sem-otro-color": "Fijate otra vez en el color de las letras.",
+ "sem-otro-palabra": "Fijate otra vez en lo que dice la palabra.",
+ "sem-cambio-palabra": "¡Cambio de regla! Ahora vale lo que dice la palabra, no el color de las letras.",
+ "end-semaforo": "¡Terminamos los colores del semáforo! Qué buena atención."
 }

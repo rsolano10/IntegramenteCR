@@ -7,10 +7,10 @@ import { RITMO_ETIQUETA, RITMOS, RONDAS, type Ritmo } from "./reglas";
 // Los juegos de movimiento con cámara como recursos de la Biblioteca (modo
 // casa). No usan modo "interactiva": esas viven dentro de Marco.tsx y estos
 // necesitan su propio contenedor a pantalla completa, con cámara.
-// Tipos: Simón dice y los de la Fase 2 (El yigüirro canta, El desfile de
-// carretas y La lluvia en el zinc).
+// Tipos: Simón dice, los de la Fase 2 (El yigüirro canta, El desfile de
+// carretas y La lluvia en el zinc) y Colores del semáforo.
 
-export const TIPOS_MOVIMIENTO = ["simon-dice", "yiguirro", "carretas", "lluvia"] as const;
+export const TIPOS_MOVIMIENTO = ["simon-dice", "yiguirro", "semaforo", "carretas", "lluvia"] as const;
 export type TipoMovimiento = (typeof TIPOS_MOVIMIENTO)[number];
 
 export interface ExtrasMovimiento {
@@ -48,10 +48,10 @@ export interface ExtrasMovimiento {
 export const esMovimiento = (ex: { modo?: string } | null | undefined): ex is ExtrasMovimiento => ex?.modo === "movimiento";
 // El tipo de juego (los recursos viejos no lo traen o traen uno desconocido: Simón dice).
 export const tipoMovimiento = (ex: Partial<ExtrasMovimiento> | null | undefined): TipoMovimiento => (ex?.tipo && (TIPOS_MOVIMIENTO as readonly string[]).includes(ex.tipo) ? ex.tipo : "simon-dice");
-// Solo Simón dice (y su variante del yigüirro) se juega en la sesión del consultorio.
+// Solo Simón dice (y sus variantes: el yigüirro y el semáforo) se juega en la sesión del consultorio.
 export const conSesionConsultorio = (ex: Partial<ExtrasMovimiento> | null | undefined) => {
   const t = tipoMovimiento(ex);
-  return t === "simon-dice" || t === "yiguirro";
+  return t === "simon-dice" || t === "yiguirro" || t === "semaforo";
 };
 
 export interface ConfigCasa {
@@ -175,6 +175,24 @@ export const YIGUIRRO_DEF: DefMovimiento = {
   },
 };
 
+export const SEMAFORO_DEF: DefMovimiento = {
+  tipo: "semaforo",
+  version: 1,
+  nombre: "Colores del semáforo",
+  area: "Atención selectiva y control inhibitorio (tipo Stroop) con movilidad de brazos",
+  explicacion: "Aparece una palabra de color. Se responde al color de las letras, no a lo que dice: verde, el brazo derecho; rojo, el izquierdo; amarillo, los dos. En retador, a mitad del juego vale lo que dice la palabra. Siempre con la espalda apoyada.",
+  ajustes: { nivel: true, rondas: true, trampas: false, correccionDeLado: false, secuencias: false, subirEnCasa: false, pasos: false, patrones: false },
+  campos: [
+    { clave: "rondas", tipo: "numero", etiqueta: "Rondas por sesión", min: RONDAS.casa.min, max: RONDAS.casa.max, ayuda: "Entre 6 y 12. Por defecto, 8. En suave, una de cada cuatro palabras no coincide con su color; desde medio, la mitad. En retador, la regla cambia a mitad del juego." },
+    CAMPO_RITMO,
+  ],
+  validar: (ex) => SIMON_DEF.validar(ex),
+  resumen(ex) {
+    const c = configCasa(ex);
+    return `${nombreNivel(c)} · ${c.rondas} rondas${c.nivel === 3 ? " · cambia a la palabra a mitad" : ""} · brazos · con cámara (o sin cámara)`;
+  },
+};
+
 export const CARRETAS_DEF: DefMovimiento = {
   tipo: "carretas",
   version: 1,
@@ -205,7 +223,7 @@ export const LLUVIA_DEF: DefMovimiento = {
   },
 };
 
-export const DEFS_MOVIMIENTO: Record<TipoMovimiento, DefMovimiento> = { "simon-dice": SIMON_DEF, yiguirro: YIGUIRRO_DEF, carretas: CARRETAS_DEF, lluvia: LLUVIA_DEF };
+export const DEFS_MOVIMIENTO: Record<TipoMovimiento, DefMovimiento> = { "simon-dice": SIMON_DEF, yiguirro: YIGUIRRO_DEF, semaforo: SEMAFORO_DEF, carretas: CARRETAS_DEF, lluvia: LLUVIA_DEF };
 export const defMovimiento = (ex: Partial<ExtrasMovimiento> | null | undefined): DefMovimiento => DEFS_MOVIMIENTO[tipoMovimiento(ex)];
 
 export const EXTRAS_POR_DEFECTO: ExtrasMovimiento = { modo: "movimiento", tipo: "simon-dice", version: 1, nivel: "suave", rondas: 8, trampas: true, correccionDeLado: true, requiereConsultorio: true };

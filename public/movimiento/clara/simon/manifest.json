@@ -139,6 +139,16 @@
   "text": "¡Terminamos! Y hoy hiciste tu mejor marca. ¡Felicitaciones!",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
+ "end-reves": {
+  "text": "¡Terminamos! Cambiaste de regla en pleno juego. ¡Muy bien!",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
+ },
+ "end-semaforo": {
+  "text": "¡Terminamos los colores del semáforo! Qué buena atención.",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
+ },
  "end-yiguirro": {
   "model": "eleven_multilingual_v2",
   "text": "¡Terminamos! Qué buen oído para el yigüirro.",
@@ -389,6 +399,11 @@
   "text": "¡Hola! Soy Clara. Empieza a llover en el zinc. Mirá y escuchá dónde cae la lluvia, y después repetilo con palmadas en tus rodillas.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
+ "intro-semaforo": {
+  "text": "Jugamos a los colores del semáforo. Va a aparecer una palabra: fijate en el color de las letras, no en lo que dice. Verde: el brazo derecho. Rojo: el brazo izquierdo. Amarillo: los dos brazos.",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
+ },
  "intro-short": {
   "model": "eleven_multilingual_v2",
   "text": "¡Hola! Soy Clara. ¿Jugamos a Simón dice? Solo hacé lo que Simón dice.",
@@ -594,6 +609,11 @@
   "text": "Ups, al revés: era el derecho arriba y el izquierdo al costado.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
+ "regla-cambia": {
+  "text": "¡Cambio de regla! Ahora es al revés: hacelo solo si no digo «Simón dice». Si digo «Simón dice», no te movés.",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
+ },
  "respira-fin": {
   "model": "eleven_multilingual_v2",
   "text": "Muy bien. Así se termina con calma. Gracias por moverte conmigo.",
@@ -614,6 +634,51 @@
   "text": "Bajá los brazos y esperá la próxima.",
   "voice": "m7yTemJqdIqrcNleANfX"
  },
+ "reves-atrapado": {
+  "text": "¡Uy! Ahora es al revés: con «Simón dice», no te movés.",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
+ },
+ "reves-quieto-1": {
+  "text": "¡Bien! Dije «Simón dice» y no te moviste.",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
+ },
+ "reves-quieto-2": {
+  "text": "¡Qué bien te acordaste de la regla nueva!",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
+ },
+ "sem-cambio-palabra": {
+  "text": "¡Cambio de regla! Ahora vale lo que dice la palabra, no el color de las letras.",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
+ },
+ "sem-otro-color": {
+  "text": "Fijate otra vez en el color de las letras.",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
+ },
+ "sem-otro-palabra": {
+  "text": "Fijate otra vez en lo que dice la palabra.",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
+ },
+ "sem-ya-1": {
+  "text": "¡Ahora!",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
+ },
+ "sem-ya-2": {
+  "text": "¡Mirá!",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
+ },
+ "sem-ya-3": {
+  "text": "¡Ya!",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
+ },
  "seq-despues": {
   "model": "eleven_multilingual_v2",
   "text": "Y después:",
@@ -628,6 +693,16 @@
   "model": "eleven_multilingual_v2",
   "text": "¡Los dos, en orden! Muy bien.",
   "voice": "m7yTemJqdIqrcNleANfX"
+ },
+ "seq3-intro": {
+  "text": "Simón dice: tres movimientos, uno después del otro. Primero:",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
+ },
+ "seq3-ok": {
+  "text": "¡Los tres, en orden! Qué memoria.",
+  "voice": "m7yTemJqdIqrcNleANfX",
+  "model": "eleven_multilingual_v2"
  },
  "simon-armsOut": {
   "model": "eleven_multilingual_v2",
