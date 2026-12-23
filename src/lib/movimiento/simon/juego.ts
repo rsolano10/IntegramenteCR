@@ -31,7 +31,7 @@ import { FACTOR_RITMO, GIRO_DESDE_TERCERA, RITMO, tiempos, type Modo, type Nivel
 // Tiempos en segundos.
 
 export type { Modo, NivelNum };
-export type Fase = "intro" | "subeNivel" | "girando" | "listo" | "orden" | "resultado" | "pausaSeguimiento" | "terminado";
+export type Fase = "intro" | "subeNivel" | "cambioRegla" | "girando" | "listo" | "orden" | "resultado" | "pausaSeguimiento" | "terminado";
 export type ResultadoRonda = "ok" | "fixed" | "avoided" | "side" | "part" | "caught" | "wrong" | "almost" | "timeout" | "skipped";
 export type Sonido = "spin" | "rep" | "win" | "levelUp" | "oops";
 export type { Ritmo };
@@ -49,6 +49,8 @@ export interface SimonRoundInfo {
   secuencia?: SimonMove[];
   // Un familiar hizo de Simón en esta ronda.
   familiar?: boolean;
+  // Con la regla al revés: «Simón dice» era quedarse quieto.
+  invertida?: boolean;
 }
 
 export interface ConfigSimon {
@@ -89,6 +91,9 @@ export interface ConfigSimon {
   simonFamiliar?: boolean;
   // «El yigüirro canta»: el canto del pájaro reemplaza a «Simón dice».
   variante?: Variante;
+  // A mitad del juego la regla se da vuelta: se hace solo lo que Clara dice
+  // SIN «Simón dice» (flexibilidad mental). Solo con trampas.
+  cambioDeRegla?: boolean;
 }
 
 export type Variante = "simon" | "yiguirro";
@@ -127,7 +132,7 @@ export interface EstadoSimon {
   // Más de 15 s sin ver bien a la persona.
   pausaLarga: boolean;
   nuevoRecord: boolean;
-  // «Seguí la secuencia»: los dos movimientos y en cuál va (0 o 1).
+  // «Seguí la secuencia»: los dos (o tres, en retador) movimientos y en cuál va.
   secuencia: SimonMove[] | null;
   pasoSecuencia: number;
   // Un familiar hace de Simón y todavía no eligió si dice «Simón dice».
@@ -141,6 +146,10 @@ export interface EstadoSimon {
   // Frase del cierre (según cómo fue la sesión, nunca con números).
   fraseFinal: string | null;
   variante: Variante;
+  // Lo que dijo Clara: con «Simón dice» o sin (con la regla al revés no
+  // coincide con esSimon, que es si hay que hacerlo).
+  dijoSimon: boolean;
+  reglaInvertida: boolean;
 }
 
 export interface JuegoSimon {
@@ -212,7 +221,11 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     // El yigüirro no tiene secuencias ni familiar que haga de pájaro.
     secuencias: !yiguirro && !!config.secuencias && !(casa && config.sinCamara),
     simonFamiliar: !yiguirro && !!config.simonFamiliar && !config.sinCamara,
+    cambioDeRegla: !yiguirro && !!config.cambioDeRegla && config.trampas && !config.simonFamiliar,
   };
+  // La regla se da vuelta en la mitad (nunca en el calentamiento).
+  const rondaCambio = cfg.cambioDeRegla ? Math.max(RITMO.calentamiento + 1, Math.floor(cfg.rondas / 2)) : -1;
+  let reglaInvertida = false;
   const familiarSimon = !!cfg.simonFamiliar;
   const detector = new SimonDetector(cfg.kneeLift ?? null);
 
@@ -407,9 +420,18 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     // ¿Secuencia? Nunca en una trampa, ni dos seguidas, ni en el gran final.
     secuencia = null;
     pasoSecuencia = 0;
-    if (cfg.secuencias && !proximaTrampa && !familiarSimon && ronda >= 2 && !granFinal && !previaSecuencia && azar() < RITMO.chanceSecuencia) {
-      const segundas = wheel.filter((m) => m !== chosen && m !== espejo(chosen) && familia(m) !== "combo" && familia(m) !== familia(chosen));
-      if (familia(chosen) !== "combo" && segundas.length) secuencia = [chosen, segundas[Math.floor(azar() * segundas.length)]];
+    if (cfg.secuencias && !reglaInvertida && !proximaTrampa && !familiarSimon && ronda >= 2 && !granFinal && !previaSecuencia && azar() < RITMO.chanceSecuencia) {
+      const siguiente = (prev: SimonMove, usados: SimonMove[]) => {
+        const op = wheel.filter((m) => !usados.includes(m) && m !== espejo(prev) && familia(m) !== "combo" && familia(m) !== familia(prev));
+        return op.length ? op[Math.floor(azar() * op.length)] : null;
+      };
+      const b = familia(chosen) !== "combo" ? siguiente(chosen, [chosen]) : null;
+      if (b) {
+        secuencia = [chosen, b];
+        // En retador, tres movimientos.
+        const c = nivel === 3 ? siguiente(b, [chosen, b]) : null;
+        if (c) secuencia.push(c);
+      }
     }
     previaSecuencia = !!secuencia;
     if (granFinal) voz("final");
@@ -453,17 +475,20 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
 
   function decirOrden() {
     if (!move) return;
-    if (secuencia) voz("seq-intro", "trap-" + secuencia[0], "seq-despues", "trap-" + secuencia[1]);
+    if (secuencia) voz(secuencia.length === 3 ? "seq3-intro" : "seq-intro", ...secuencia.flatMap((m, i) => (i === 0 ? ["trap-" + m] : ["seq-despues", "trap-" + m])));
     // Primero canta el pájaro y después Clara dice el movimiento (igual en los dos).
     else if (yiguirro) voz(esSimon ? "ave-yiguirro" : "ave-zanate", "trap-" + move);
-    else voz((esSimon ? "simon-" : "trap-") + move);
+    // Con la regla al revés, «Simón dice» es la trampa.
+    else voz((dijoSimon() ? "simon-" : "trap-") + move);
   }
+
+  const dijoSimon = () => (reglaInvertida ? !esSimon : esSimon);
 
   // Lo que hay que hacer ahora (en una secuencia, el paso en el que va).
   const objetivo = (): SimonMove | null => (secuencia ? secuencia[pasoSecuencia] : move);
 
   // Ventana total para responder en esta orden.
-  const ventana = () => (esSimon ? reglas().window * (secuencia ? RITMO.ventanaSecuencia : 1) + extraTime + assist : reglas().trapWindow) + congelado;
+  const ventana = () => (esSimon ? reglas().window * (secuencia ? RITMO.ventanaSecuencia * (secuencia.length === 3 ? 1.4 : 1) : 1) + extraTime + assist : reglas().trapWindow) + congelado;
 
   function calling(pose: PoseFrame | null, dt: number, now: number, seguimientoOk: boolean) {
     if (!move) return;
@@ -520,10 +545,10 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     // lado ni pistas (ya es bastante con recordar el orden).
     if (secuencia && esSimon) {
       if (hold >= 1) {
-        if (pasoSecuencia === 0) {
-          mark(articulaciones(secuencia[0]), true, now);
+        if (pasoSecuencia < secuencia.length - 1) {
+          mark(articulaciones(secuencia[pasoSecuencia]), true, now);
           sonar("rep");
-          pasoSecuencia = 1;
+          pasoSecuencia += 1;
           hold = 0;
           detector.olvidar();
           return;
@@ -643,7 +668,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
         puntos += lastGain;
         gainAt = now;
       }
-      if (esSimon) mark(articulaciones(secuencia ? secuencia[1] : move), true, now);
+      if (esSimon) mark(articulaciones(secuencia ? secuencia[secuencia.length - 1] : move), true, now);
       if (o.tipo === "success" && o.corrected) corregidas += 1;
       if (!casa && racha >= 3) celebrar = now;
       sonar(!casa && racha >= 3 ? "win" : "rep");
@@ -694,7 +719,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
           did = partError;
         } else outcome = o.tipo;
     }
-    results.push({ round: ronda + 1, level: nivel, simon: esSimon, move, outcome, did, reaction: success && esSimon ? reaction : null, ...(secuencia ? { secuencia: [...secuencia] } : {}), ...(familiarSimon ? { familiar: true } : {}) });
+    results.push({ round: ronda + 1, level: nivel, simon: esSimon, move, outcome, did, reaction: success && esSimon ? reaction : null, ...(secuencia ? { secuencia: [...secuencia] } : {}), ...(familiarSimon ? { familiar: true } : {}), ...(reglaInvertida ? { invertida: true } : {}) });
 
     const clave = linea(o);
     resultado = { clave, positivo: success };
@@ -712,13 +737,13 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     switch (o.tipo) {
       case "success":
         if (o.corrected) return "fixed";
-        if (secuencia) return "seq-ok";
+        if (secuencia) return secuencia.length === 3 ? "seq3-ok" : "seq-ok";
         if (!casa && racha >= 3 && racha <= 10) return `streak-${racha}`;
         return pick(!casa && o.fast ? ["fast-1", "fast-2", "fast-3"] : ["ok-1", "ok-2", "ok-3", "ok-4", "ok-5", "ok-6"]);
       case "avoided":
-        return pick(yiguirro ? ["ave-quieto-1", "ave-quieto-2"] : ["avoided-1", "avoided-2", "avoided-3"]);
+        return pick(yiguirro ? ["ave-quieto-1", "ave-quieto-2"] : reglaInvertida ? ["reves-quieto-1", "reves-quieto-2"] : ["avoided-1", "avoided-2", "avoided-3"]);
       case "caught":
-        return yiguirro ? "ave-atrapado" : pick(["caught-1", "caught-2", "caught-3"]);
+        return yiguirro ? "ave-atrapado" : reglaInvertida ? "reves-atrapado" : pick(["caught-1", "caught-2", "caught-3"]);
       case "mistake":
         return `oops-${move}`;
       case "wrong":
@@ -734,6 +759,16 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     ronda += 1;
     if (ronda >= cfg.rondas) {
       finish(now);
+      return;
+    }
+    // A mitad del juego, la regla se da vuelta.
+    if (ronda === rondaCambio && !reglaInvertida) {
+      reglaInvertida = true;
+      // La primera ronda después del cambio nunca es trampa.
+      previousTrap = true;
+      pendingLevelUp = false;
+      voz("regla-cambia");
+      enter("cambioRegla", now);
       return;
     }
     if (pendingLevelDown) {
@@ -777,7 +812,7 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
     sonar("win");
     if (casa) {
       // Una frase según lo que pasó, sin números ni desempeño.
-      fraseFinal = cfg.sinCamara ? "end-nocam" : yiguirro ? "end-yiguirro" : familiarSimon ? "end-familiar" : subioEnCasa ? "end-nuevos" : trampasEvitadas > 0 && atrapadas === 0 ? "end-atento" : corregidas > 0 ? "end-corrigio" : "end-great";
+      fraseFinal = cfg.sinCamara ? "end-nocam" : yiguirro ? "end-yiguirro" : reglaInvertida ? "end-reves" : familiarSimon ? "end-familiar" : subioEnCasa ? "end-nuevos" : trampasEvitadas > 0 && atrapadas === 0 ? "end-atento" : corregidas > 0 ? "end-corrigio" : "end-great";
     } else {
       const aciertos = results.filter((r) => ["ok", "fixed", "avoided"].includes(r.outcome)).length;
       const ratio = results.length ? aciertos / results.length : 0;
@@ -874,6 +909,8 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
       granFinal,
       fraseFinal,
       variante: cfg.variante ?? "simon",
+      dijoSimon: dijoSimon(),
+      reglaInvertida,
       pausado: pausaBoton,
       dePie,
     };
@@ -937,6 +974,10 @@ export function crearJuego(config: ConfigSimon, azar: Azar): JuegoSimon {
           break;
         case "subeNivel":
           if ((voiceDone && now - voiceDoneAt > 0.5 && elapsed > 1.2) || elapsed > 8) startSpin(now);
+          break;
+        case "cambioRegla":
+          // Un respiro más largo para entender la regla nueva.
+          if ((voiceDone && now - voiceDoneAt > 1.5 && elapsed > 3) || elapsed > 18) startSpin(now);
           break;
         case "girando": {
           const t = Math.min(1, elapsed / reglas().spin);

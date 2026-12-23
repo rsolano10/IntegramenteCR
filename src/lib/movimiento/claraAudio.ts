@@ -39,7 +39,7 @@ export function desbloquearAudio(juego: "simon" | "yiguirro" | "carretas" | "llu
 
 export function clavesDeNivel(ruletaNivel: string[], modo: "consultorio" | "casa", sinCamara = false, variante: "simon" | "yiguirro" = "simon"): string[] {
   const yiguirro = variante === "yiguirro" ? ["intro-yiguirro", "este-yiguirro", "este-zanate", "ave-quieto-1", "ave-quieto-2", "ave-atrapado", "end-yiguirro"] : [];
-  const generales = ["intro-2", "intro-short", "intro-familiar", "sin-rodillas", "level-1b", "level-2", "level-3", "rest-2", "last", "final", "fixed", "wrong", "almost", "fix-right", "fix-left", "end-great", "end-nocam", "end-nuevos", "end-atento", "end-corrigio", "end-familiar", "nocam-ready", "seq-intro", "seq-despues", "seq-ok", "de-pie", "de-pie-sigue"];
+  const generales = ["intro-2", "intro-short", "intro-familiar", "sin-rodillas", "level-1b", "level-2", "level-3", "rest-2", "last", "final", "fixed", "wrong", "almost", "fix-right", "fix-left", "end-great", "end-nocam", "end-nuevos", "end-atento", "end-corrigio", "end-familiar", "nocam-ready", "seq-intro", "seq-despues", "seq-ok", "de-pie", "de-pie-sigue", "seq3-intro", "seq3-ok", "regla-cambia", "reves-quieto-1", "reves-quieto-2", "reves-atrapado", "end-reves"];
   const ok = ["ok-1", "ok-2", "ok-3", "ok-4", "ok-5", "ok-6", "avoided-1", "avoided-2", "avoided-3", "caught-1", "caught-2", "caught-3"];
   const consultorio = ["fast-1", "fast-2", "fast-3", "streak-3", "streak-4", "streak-5", "streak-6", "streak-7", "streak-8", "streak-9", "streak-10", "levelup-2", "levelup-3", "timeout-1", "timeout-2", "end-record", "end-ok"];
   const casa = ["next-1", "next-3", "casa-nuevos-2", "casa-nuevos-3"];

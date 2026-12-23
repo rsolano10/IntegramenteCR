@@ -90,7 +90,15 @@ export function resumenSimon(rondas: SimonRoundInfo[], seguimiento?: { valido: n
   const secuencias = rondas.filter((r) => r.secuencia && r.outcome !== "skipped");
   if (secuencias.length >= 2) {
     const bien = secuencias.filter((r) => r.outcome === "ok").length;
-    if (bien / secuencias.length < 0.5) lectura.push(`Completó ${bien} de ${secuencias.length} secuencias de dos movimientos: la memoria de trabajo es un buen objetivo; probar con secuencias en nivel 1.`);
+    if (bien / secuencias.length < 0.5) lectura.push(`Completó ${bien} de ${secuencias.length} secuencias: la memoria de trabajo es un buen objetivo; probar con secuencias de dos movimientos en nivel 1.`);
+  }
+  // Regla al revés: ¿cayó más en las trampas después del cambio?
+  const trampasAntes = rondas.filter((r) => !r.simon && !r.invertida && r.outcome !== "skipped");
+  const trampasDespues = rondas.filter((r) => !r.simon && r.invertida && r.outcome !== "skipped");
+  if (trampasDespues.length >= 2) {
+    const tasa = (xs: SimonRoundInfo[]) => (xs.length ? xs.filter((r) => r.outcome === "caught").length / xs.length : 0);
+    const cayo = trampasDespues.filter((r) => r.outcome === "caught").length;
+    if (tasa(trampasDespues) >= 0.5 && tasa(trampasDespues) > tasa(trampasAntes) + 0.25) lectura.push(`Después del cambio de regla cayó en ${cayo} de ${trampasDespues.length} trampas: le cuesta cambiar de regla (flexibilidad mental). Practicar el cambio con pocas rondas y ritmo tranquilo.`);
   }
   if (seguimiento?.valido !== null && seguimiento?.valido !== undefined && seguimiento.valido < 0.85) {
     lectura.push(`El seguimiento fue válido el ${Math.round(seguimiento.valido * 100)} % del tiempo: tomar estos números con cautela (revisar luz, distancia y que se vean rodillas y manos).`);

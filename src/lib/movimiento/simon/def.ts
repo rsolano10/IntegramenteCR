@@ -26,8 +26,10 @@ export interface ExtrasMovimiento {
   correccionDeLado?: boolean;
   // Ritmo sugerido por la clínica (la familia lo puede cambiar).
   ritmo?: Ritmo;
-  // A veces, dos movimientos seguidos («Seguí la secuencia»).
+  // A veces, dos movimientos seguidos («Seguí la secuencia»; tres en retador).
   secuencias?: boolean;
+  // A mitad del juego la regla se da vuelta (solo con trampas).
+  cambioDeRegla?: boolean;
   // Sumar movimientos nuevos en casa tras 5 aciertos seguidos (viejo: hoy es nivelMax).
   subirEnCasa?: boolean;
   // Dificultad adaptativa en casa, dentro de este rango: sube un nivel tras
@@ -61,6 +63,7 @@ export interface ConfigCasa {
   correccionDeLado: boolean;
   ritmo: Ritmo;
   secuencias: boolean;
+  cambioDeRegla: boolean;
   subirEnCasa: boolean;
   pasos: number;
   patrones: number;
@@ -84,6 +87,7 @@ export function configCasa(ex: Partial<ExtrasMovimiento>): ConfigCasa {
     correccionDeLado: ex.correccionDeLado !== false,
     ritmo: ex.ritmo && RITMOS.includes(ex.ritmo) ? ex.ritmo : "normal",
     secuencias: ex.secuencias === true,
+    cambioDeRegla: ex.cambioDeRegla === true,
     subirEnCasa: max > n,
     pasos: rango(ex.pasos, PASOS),
     patrones: rango(ex.patrones, PATRONES),
@@ -105,7 +109,7 @@ export interface DefMovimiento {
   // Para la portada (casa).
   explicacion: string;
   // Qué ajustes muestra el editor de la clínica.
-  ajustes: { nivel: boolean; rondas: boolean; trampas: boolean; correccionDeLado: boolean; secuencias: boolean; subirEnCasa: boolean; pasos: boolean; patrones: boolean };
+  ajustes: { nivel: boolean; rondas: boolean; trampas: boolean; correccionDeLado: boolean; secuencias: boolean; cambioDeRegla?: boolean; subirEnCasa: boolean; pasos: boolean; patrones: boolean };
   campos: Campo[];
   validar(ex: Partial<ExtrasMovimiento>): string[];
   resumen(ex: Partial<ExtrasMovimiento>): string;
@@ -132,13 +136,14 @@ export const SIMON_DEF: DefMovimiento = {
   // Metadato interno para la clínica; nunca se muestra a la familia.
   area: "Movilidad, lateralidad y control inhibitorio",
   explicacion: "Clara dice qué movimiento hacer. Solo se hace si dice «Simón dice». Siempre con la espalda apoyada y con calma.",
-  ajustes: { nivel: true, rondas: true, trampas: true, correccionDeLado: true, secuencias: true, subirEnCasa: true, pasos: false, patrones: false },
+  ajustes: { nivel: true, rondas: true, trampas: true, correccionDeLado: true, secuencias: true, cambioDeRegla: true, subirEnCasa: true, pasos: false, patrones: false },
   campos: [
     { clave: "rondas", tipo: "numero", etiqueta: "Rondas por sesión", min: RONDAS.casa.min, max: RONDAS.casa.max, ayuda: "Entre 6 y 12. Por defecto, 8." },
     { clave: "trampas", tipo: "booleano", etiqueta: "Con trampas (órdenes sin «Simón dice»)" },
     { clave: "correccionDeLado", tipo: "booleano", etiqueta: "Una oportunidad de corregir el lado", ayuda: "Solo en el nivel suave." },
     CAMPO_RITMO,
-    { clave: "secuencias", tipo: "booleano", etiqueta: "A veces, dos movimientos seguidos («Seguí la secuencia»)", ayuda: "Trabaja memoria. Desde la tercera ronda, nunca dos seguidas." },
+    { clave: "secuencias", tipo: "booleano", etiqueta: "A veces, dos movimientos seguidos («Seguí la secuencia»)", ayuda: "Trabaja memoria. Desde la tercera ronda, nunca dos seguidas. En retador, tres movimientos." },
+    { clave: "cambioDeRegla", tipo: "booleano", etiqueta: "A mitad del juego, la regla al revés", ayuda: "Flexibilidad mental: desde la mitad se hace solo lo que Clara dice sin «Simón dice». Necesita trampas. Mejor desde el nivel medio." },
     { clave: "nivelMax", tipo: "opcion", etiqueta: "Si le sale bien, puede subir hasta", opciones: NIVELES.map((v) => ({ valor: v, etiqueta: nivelLabel[v] })), ayuda: "Tras 5 aciertos seguidos suma movimientos nuevos, sin decirle «nivel» a la familia." },
     { clave: "nivelMin", tipo: "opcion", etiqueta: "Si le cuesta, puede bajar hasta", opciones: NIVELES.map((v) => ({ valor: v, etiqueta: nivelLabel[v] })), ayuda: "Tras 2 fallos seguidos vuelve a movimientos más simples, sin decirlo." },
   ],
@@ -147,7 +152,7 @@ export const SIMON_DEF: DefMovimiento = {
   },
   resumen(ex) {
     const c = configCasa(ex);
-    return `${nombreNivel(c)}${rangoTexto(c)} · ${c.rondas} rondas${c.trampas ? " · con trampas" : ""}${c.secuencias ? " · con secuencias" : ""} · con cámara (o sin cámara)`;
+    return `${nombreNivel(c)}${rangoTexto(c)} · ${c.rondas} rondas${c.trampas ? " · con trampas" : ""}${c.secuencias ? " · con secuencias" : ""}${c.cambioDeRegla && c.trampas ? " · regla al revés a mitad" : ""} · con cámara (o sin cámara)`;
   },
 };
 

@@ -50,9 +50,18 @@ export function EditorMovimiento({ valor, onChange }: { valor: ExtrasMovimiento;
         <input type="checkbox" checked={c.correccionDeLado} onChange={(e) => onChange({ ...valor, correccionDeLado: e.target.checked })} className="h-5 w-5 accent-[#3f6a70]" />
       </label>}
       {a.secuencias && <label className={`${fila} cursor-pointer`}>
-        A veces, dos movimientos seguidos («Seguí la secuencia»)
+        A veces, movimientos seguidos («Seguí la secuencia»; tres en retador)
         <input type="checkbox" checked={c.secuencias} onChange={(e) => onChange({ ...valor, secuencias: e.target.checked })} className="h-5 w-5 accent-[#3f6a70]" />
       </label>}
+      {a.cambioDeRegla && (
+        <label className={`${fila} cursor-pointer`}>
+          <span>
+            A mitad del juego, la regla al revés
+            <span className="block text-[13px] font-normal text-tinta-suave">Flexibilidad mental. Necesita trampas; mejor desde el nivel medio.</span>
+          </span>
+          <input type="checkbox" checked={c.cambioDeRegla} disabled={!c.trampas} onChange={(e) => onChange({ ...valor, cambioDeRegla: e.target.checked })} className="h-5 w-5 accent-[#3f6a70]" />
+        </label>
+      )}
       {a.subirEnCasa && (
         <div className="grid gap-2 rounded-xl border border-borde bg-white px-4 py-3">
           <span className="text-[15px] font-semibold text-tinta">Dificultad que se ajusta sola en casa</span>

@@ -545,3 +545,73 @@ test("casa con rango de la clínica: sube hasta el máximo y no más", () => {
   assert.ok(!niveles.includes(3));
   assert.ok(pedidas.includes("casa-nuevos-2"));
 });
+
+test("regla al revés: a mitad del juego «Simón dice» pasa a ser la trampa", () => {
+  for (const semilla of [1, 2, 3]) {
+    const j = crearJuego(base({ rondas: 12, cambioDeRegla: true }), crearAzar(semilla));
+    let antesDelCambio = 0;
+    const { e, pedidas } = simular(j, obediente, {
+      cada: (x) => {
+        if (!x.reglaInvertida) antesDelCambio = x.ronda;
+      },
+    });
+    assert.equal(e.fase, "terminado");
+    assert.ok(pedidas.includes("regla-cambia"), pedidas.join(","));
+    assert.equal(antesDelCambio, 5);
+    const r = j.resultados();
+    // Quien sigue la regla nueva no falla nunca.
+    assert.ok(r.every((x) => x.outcome === "ok" || x.outcome === "avoided"), JSON.stringify(r.map((x) => x.outcome)));
+    assert.ok(r.slice(0, 6).every((x) => !x.invertida));
+    assert.ok(r.slice(6).every((x) => x.invertida));
+    // La primera ronda después del cambio no es trampa.
+    assert.equal(r[6].simon, true);
+  }
+});
+
+test("regla al revés: quien sigue con la regla vieja cae en «Simón dice» y Clara se lo explica", () => {
+  // Hace lo que dijo Clara con «Simón dice», como antes del cambio.
+  const viejo: Jugador = (e) => (e.fase === "orden" && e.dijoSimon && e.escuchando && e.movimiento ? poseDe(CUMPLE[e.movimiento]) : poseDe());
+  let cayo = 0;
+  for (const semilla of [1, 2, 3, 5, 6, 7]) {
+    const j = crearJuego(base({ rondas: 20, cambioDeRegla: true, nivel: 3 }), crearAzar(semilla));
+    const { pedidas } = simular(j, viejo);
+    const r = j.resultados();
+    const atrapadas = r.filter((x) => x.invertida && x.outcome === "caught").length;
+    cayo += atrapadas;
+    if (atrapadas) assert.ok(pedidas.includes("reves-atrapado"));
+    // Antes del cambio le va bien; después, nunca las frases de la regla vieja.
+    assert.ok(r.filter((x) => !x.invertida).every((x) => x.outcome === "ok" || x.outcome === "avoided"));
+    const desde = pedidas.indexOf("regla-cambia");
+    assert.ok(!pedidas.slice(desde).some((k) => /^caught-|^avoided-/.test(k)), pedidas.slice(desde).join(","));
+  }
+  assert.ok(cayo > 0);
+});
+
+test("sin trampas o con el yigüirro, la regla no se da vuelta", () => {
+  for (const c of [{ trampas: false }, { variante: "yiguirro" as const }]) {
+    const j = crearJuego(base({ rondas: 12, cambioDeRegla: true, ...c }), crearAzar(2));
+    const { pedidas, e } = simular(j, obediente);
+    assert.ok(!pedidas.includes("regla-cambia"));
+    assert.equal(e.reglaInvertida, false);
+  }
+});
+
+test("secuencias en retador: tres movimientos, en orden", () => {
+  let vistas = 0;
+  for (const semilla of [1, 2, 3, 4, 5, 6]) {
+    const j = crearJuego(base({ nivel: 3, rondas: 20, secuencias: true, trampas: false }), crearAzar(semilla));
+    const { pedidas } = simular(j, obediente);
+    const de3 = j.resultados().filter((x) => x.secuencia?.length === 3);
+    vistas += de3.length;
+    for (const x of de3) {
+      assert.equal(x.outcome, "ok");
+      assert.equal(new Set(x.secuencia).size, 3);
+    }
+    if (de3.length) assert.ok(pedidas.includes("seq3-intro") && pedidas.includes("seq3-ok"));
+    // En los niveles 1 y 2, nunca de tres.
+    const k = crearJuego(base({ nivel: 2, rondas: 20, secuencias: true, trampas: false, subirSolo: false }), crearAzar(semilla));
+    simular(k, obediente);
+    assert.ok(k.resultados().every((x) => !x.secuencia || x.secuencia.length === 2));
+  }
+  assert.ok(vistas > 0);
+});

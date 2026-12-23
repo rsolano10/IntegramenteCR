@@ -27,7 +27,7 @@ export function SinCamara({
   const juego = useMemo(
     () =>
       crearJuego(
-        { modo: "casa", nivel: config.nivel, rondas: config.rondas, trampas: config.trampas, correccionDeLado: config.correccionDeLado, subirSolo: false, mostrarPuntos: false, sinCamara: true, ritmo: opciones.ritmo, evitar: opciones.evitar, introCorta: opciones.introCorta, variante: opciones.variante },
+        { modo: "casa", nivel: config.nivel, rondas: config.rondas, trampas: config.trampas, correccionDeLado: config.correccionDeLado, subirSolo: false, mostrarPuntos: false, sinCamara: true, cambioDeRegla: config.cambioDeRegla, ritmo: opciones.ritmo, evitar: opciones.evitar, introCorta: opciones.introCorta, variante: opciones.variante },
         crearAzar(nuevaSemilla()),
       ),
     // La configuración se fija al empezar.

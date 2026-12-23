@@ -328,10 +328,11 @@ function Ajustes({
           ["trampas", yiguirro ? "Con el zanate" : "Con trampas"],
           ["subirSolo", "Subir de nivel solo (4 aciertos seguidos)"],
           ["puntos", "Mostrar puntos"],
-          ["secuencias", "A veces, dos movimientos seguidos («Seguí la secuencia»)"],
+          ["secuencias", "A veces, movimientos seguidos («Seguí la secuencia»; tres en nivel 3)"],
+          ["cambioDeRegla", "A mitad del juego, la regla al revés (flexibilidad mental)"],
           ["musica", "Música de fondo"],
         ] as const
-      ).filter(([k]) => !(yiguirro && (k === "subirSolo" || k === "secuencias"))).map(([k, t]) => (
+      ).filter(([k]) => !(yiguirro && (k === "subirSolo" || k === "secuencias" || k === "cambioDeRegla"))).map(([k, t]) => (
         <label key={k} className={`${fila} cursor-pointer`}>
           {t}
           <input type="checkbox" checked={!!ajustes[k]} onChange={(e) => onCambiar({ ...ajustes, [k]: e.target.checked })} className="h-6 w-6 accent-[#3f6a70]" />
@@ -428,6 +429,7 @@ function JuegoConsultorio({
           mejorAnterior,
           ritmo: ajustes.ritmo,
           secuencias: ajustes.secuencias,
+          cambioDeRegla: ajustes.cambioDeRegla,
           evitar: ajustes.evitar,
           introCorta: mejorAnterior > 0,
           variante: ajustes.variante,

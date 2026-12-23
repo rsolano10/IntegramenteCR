@@ -23,6 +23,8 @@ export interface AjustesSesion {
   ritmo?: Ritmo;
   musica?: boolean;
   secuencias?: boolean;
+  // A mitad del juego, la regla al revés.
+  cambioDeRegla?: boolean;
   // Guardar los puntos del cuerpo (nunca video) para ajustar la detección.
   grabar?: boolean;
   // Movimientos que esta persona no hace (también valen para casa).

@@ -182,5 +182,12 @@
  "de-pie": "Mejor en la silla. Cuando estés con la espalda apoyada otra vez, seguimos.",
  "de-pie-sigue": "Listo, seguimos con calma.",
  "respira-intro": "Terminamos con calma. Subí los brazos despacio mientras tomás aire, y bajalos mientras lo soltás. Seguí a la flor.",
- "respira-fin": "Muy bien. Así se termina con calma. Gracias por moverte conmigo."
+ "respira-fin": "Muy bien. Así se termina con calma. Gracias por moverte conmigo.",
+ "seq3-intro": "Simón dice: tres movimientos, uno después del otro. Primero:",
+ "seq3-ok": "¡Los tres, en orden! Qué memoria.",
+ "regla-cambia": "¡Cambio de regla! Ahora es al revés: hacelo solo si no digo «Simón dice». Si digo «Simón dice», no te movés.",
+ "reves-quieto-1": "¡Bien! Dije «Simón dice» y no te moviste.",
+ "reves-quieto-2": "¡Qué bien te acordaste de la regla nueva!",
+ "reves-atrapado": "¡Uy! Ahora es al revés: con «Simón dice», no te movés.",
+ "end-reves": "¡Terminamos! Cambiaste de regla en pleno juego. ¡Muy bien!"
 }

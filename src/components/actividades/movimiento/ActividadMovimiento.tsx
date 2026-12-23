@@ -504,6 +504,7 @@ function JuegoConCamara({
           nivelMin: config.nivelMin,
           nivelMax: config.nivelMax,
           secuencias: config.secuencias,
+          cambioDeRegla: config.cambioDeRegla,
           mostrarPuntos: false,
           kneeLift: rodillas,
           depurar,

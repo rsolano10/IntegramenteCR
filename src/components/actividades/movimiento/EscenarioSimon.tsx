@@ -247,8 +247,12 @@ function useOcultarTiempo() {
 
 // Chip no punitivo: cuando la ronda era una trampa, se dice con claridad en pantalla.
 function AvisoTrampa({ e }: { e: EstadoSimon }) {
-  return <span className="inline-block w-fit rounded-full bg-tinta px-3 py-1 text-[15px] font-bold text-white">{e.variante === "yiguirro" ? "Era el zanate: quieto" : "Esta vez Simón no lo dijo: quieto"}</span>;
+  return <span className="inline-block w-fit rounded-full bg-tinta px-3 py-1 text-[15px] font-bold text-white">{e.variante === "yiguirro" ? "Era el zanate: quieto" : e.reglaInvertida ? "Al revés: con «Simón dice», quieto" : "Esta vez Simón no lo dijo: quieto"}</span>;
 }
+
+// ¿Va «Simón dice:» antes de la orden? Lo que dijo Clara (con la regla al
+// revés no coincide con lo que hay que hacer). El yigüirro: si cantó.
+const conPrefijo = (e: EstadoSimon) => (e.variante === "yiguirro" ? e.esSimon : e.dijoSimon);
 
 // Lo que va antes de la orden cuando hay que hacerla.
 const PREFIJO = (e: EstadoSimon) => (e.variante === "yiguirro" ? "Cantó el yigüirro:" : "Simón dice:");
@@ -262,7 +266,7 @@ function OrdenCompacta({ e }: { e: EstadoSimon }) {
   return (
     <div className="grid gap-1 rounded-2xl bg-fondo-papel/95 px-4 py-2.5 backdrop-blur-sm" aria-live="polite">
       <p className="m-0 text-[22px] font-bold leading-tight text-tinta">
-        {e.esSimon && !e.esperaFamiliar && <span className="font-serif font-normal text-verde-profundo">{PREFIJO(e)} </span>}
+        {conPrefijo(e) && !e.esperaFamiliar && <span className="font-serif font-normal text-verde-profundo">{PREFIJO(e)} </span>}
         {e.secuencia ? <Secuencia e={e} /> : consignaMayuscula(e.movimiento!)}
       </p>
       {e.pista && e.fase === "orden" && <p className="m-0 text-[16px] font-bold leading-snug text-tinta">{e.pista.texto}</p>}
@@ -434,6 +438,22 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
         </>
       );
       break;
+    case "cambioRegla":
+      cuerpo = (
+        <>
+          <p className={ceja}>Cambio de regla</p>
+          <p className="m-0 text-[20px] font-semibold leading-snug bajo:text-[17px]">Ahora es al revés.</p>
+          <ul className="m-0 mt-1 grid list-none gap-1.5 p-0 text-[16px] leading-snug bajo:text-[15px]">
+            <li className="rounded-xl bg-[#e7f0f0] px-3 py-2">
+              <strong>Levantá el brazo</strong> (sin «Simón dice») → ✔ lo hacés
+            </li>
+            <li className="rounded-xl bg-mostaza-vital/60 px-3 py-2">
+              <span className="font-serif text-verde-profundo">Simón dice:</span> <strong>levantá el brazo</strong> → ✋ quieto
+            </li>
+          </ul>
+        </>
+      );
+      break;
     case "subeNivel":
       cuerpo = (
         <>
@@ -454,7 +474,7 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
       cuerpo = (
         <>
           <p className={ceja}>{e.granFinal ? "Gran final" : `Ronda ${e.ronda + 1} de ${e.rondas}`}</p>
-          {e.movimiento && <p className="m-0 text-[22px] font-bold">{e.secuencia ? "Dos movimientos seguidos" : ETIQUETA[e.movimiento]}</p>}
+          {e.movimiento && <p className="m-0 text-[22px] font-bold">{e.secuencia ? (e.secuencia.length === 3 ? "Tres movimientos seguidos" : "Dos movimientos seguidos") : ETIQUETA[e.movimiento]}</p>}
           <p className="m-0 text-[17px] font-medium text-tinta-suave">{e.variante === "yiguirro" ? "Escuchá el pájaro…" : sinCamara ? "Escuchá a Clara…" : "Manos abajo, con atención…"}</p>
         </>
       );
@@ -466,7 +486,8 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
       else if (e.movimiento)
         cuerpo = (
           <>
-            {e.esSimon && <p className={`m-0 font-serif text-[clamp(22px,2.4vw,30px)] leading-tight text-verde-profundo ${sinCamara ? "" : "bajo:text-[19px]"}`}>{PREFIJO(e)}</p>}
+            {e.reglaInvertida && <p className={ceja}>Regla al revés</p>}
+            {conPrefijo(e) && <p className={`m-0 font-serif text-[clamp(22px,2.4vw,30px)] leading-tight text-verde-profundo ${sinCamara ? "" : "bajo:text-[19px]"}`}>{PREFIJO(e)}</p>}
             <p className={`m-0 font-bold leading-tight ${grande}`}>{e.secuencia ? <Secuencia e={e} /> : consignaMayuscula(e.movimiento)}</p>
             <div aria-live="polite">
               {e.pista && e.fase !== "resultado" && (
@@ -483,7 +504,7 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
                 <button type="button" onClick={onPasar} className={`${MIN_TOQUE} mt-2 rounded-2xl border-0 bg-verde-profundo px-5 text-[19px] font-bold text-white cursor-pointer hover:bg-tinta focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital`}>
                   Listo, siguiente
                 </button>
-                {trampaAyuda && <p className="m-0 text-[14px] leading-snug text-tinta-suave">{e.variante === "yiguirro" ? "Cantó el zanate: quedarse quieto era lo correcto." : "¿Simón lo dijo? Si no lo dijo, quedarse quieto era lo correcto."}</p>}
+                {trampaAyuda && <p className="m-0 text-[14px] leading-snug text-tinta-suave">{e.variante === "yiguirro" ? "Cantó el zanate: quedarse quieto era lo correcto." : e.reglaInvertida ? "Con la regla al revés, «Simón dice» era quedarse quieto." : "¿Simón lo dijo? Si no lo dijo, quedarse quieto era lo correcto."}</p>}
               </>
             )}
           </>
@@ -502,13 +523,15 @@ function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onEl
 // «Seguí la secuencia»: los dos, con el que va resaltado.
 function Secuencia({ e }: { e: EstadoSimon }) {
   if (!e.secuencia) return null;
-  const [a, b] = e.secuencia;
-  const paso = e.fase === "resultado" ? 2 : e.pasoSecuencia;
+  const paso = e.fase === "resultado" ? e.secuencia.length : e.pasoSecuencia;
   const estilo = (i: number) => (paso === i ? "text-tinta" : paso > i ? "text-verde-profundo line-through decoration-2" : "text-tinta-suave");
   return (
     <span className="grid gap-1">
-      <span className={estilo(0)}>1. {consignaMayuscula(a)}</span>
-      <span className={estilo(1)}>2. {consignaMayuscula(b)}</span>
+      {e.secuencia.map((m, i) => (
+        <span key={i} className={estilo(i)}>
+          {i + 1}. {consignaMayuscula(m)}
+        </span>
+      ))}
     </span>
   );
 }
