@@ -4,12 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { usePlanMeta } from "../../lib/usePlan";
 import { claveMensajeLeido, marcarHecho } from "../../lib/avisosCuenta";
-import { BotonWhatsApp } from "../../components/ui/BotonWhatsApp";
 import { ModuloIcon } from "../../components/ui/ModuloIcon";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { useParaMi } from "../../lib/useParaMi";
 import { useSession } from "../../lib/useSession";
-import { waEquipo } from "../../lib/whatsapp";
 import { moduloLabelFamilia, moduloTheme, type ResourceModulo } from "../../lib/modulos";
 import { calcularResumen, titularSemana, DIAS_SEMANA, type TareaResumen } from "../../lib/resumenSemana";
 import { BotonVolver } from "../../components/ui/BotonVolver";
@@ -231,10 +229,6 @@ export function Resumen() {
           <p className="m-0 mt-1 text-base leading-relaxed text-tinta">{preocupacion}</p>
         </section>
       )}
-
-      <BotonWhatsApp variant="outline" fullWidth href={waEquipo("Tengo una consulta sobre la semana.", myPatient?.nombre)}>
-        Escribile al equipo por WhatsApp
-      </BotonWhatsApp>
     </div>
   );
 }

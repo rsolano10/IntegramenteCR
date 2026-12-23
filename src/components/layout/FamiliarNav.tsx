@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { useMyPatient } from "../../lib/useMyPatient";
 
 interface NavItem {
   label: string;
@@ -93,6 +94,10 @@ export function FamiliarNav() {
 
 export function PestanasFamilia() {
   const { pathname } = useLocation();
+  const { data: persona } = useMyPatient();
+  // Con el cuestionario sin terminar (en Mi cuenta o Contactanos), estas
+  // pestañas solo devolverían al cuestionario: no se muestran.
+  if (!persona || persona.needsReregistration) return null;
   return (
     <nav aria-label="Secciones" className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-white/70 border border-borde">
       {items.map((item) => {

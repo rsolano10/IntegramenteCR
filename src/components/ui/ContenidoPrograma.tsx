@@ -1,13 +1,11 @@
 import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { type MyPatient } from "../../lib/useMyPatient";
 import { programas, type Programa } from "../../lib/programasData";
 import { planTiers } from "../../lib/mockData";
 import { estadoPrograma } from "../../lib/estadoPrograma";
 import { FORMA_GOTA } from "../pagina/Ajustes";
 import { iniciarCompra } from "../../lib/pagos";
-import { waEquipo } from "../../lib/whatsapp";
-import { BotonWhatsApp } from "./BotonWhatsApp";
 import { ClaraAvatar } from "../clara/ClaraAvatar";
 import { contextoParaProgramas } from "../../lib/claraActividad";
 
@@ -60,7 +58,6 @@ export function ContenidoPrograma({ patient, nombreCuenta }: { patient: MyPatien
                 key={p.id}
                 programa={p}
                 esActual={!clinico && actual?.id === p.id}
-                patient={patient}
                 pie={
                   estado.activar ? (
                     <div className="grid gap-2">
@@ -196,8 +193,8 @@ function CarruselProgramas({ nombres, inicial, children }: { nombres: string[]; 
 
 // Un programa, con el mismo formato para los dos: nombre, frase, precio,
 // para quién es ideal y qué incluye. El de la familia se marca como «Tu
-// programa»; el otro ofrece escribir por WhatsApp.
-function Cuadro({ programa, esActual, patient, pie }: { programa: Programa; esActual: boolean; patient: MyPatient; pie: ReactNode }) {
+// programa»; el otro lleva a Contactanos.
+function Cuadro({ programa, esActual, pie }: { programa: Programa; esActual: boolean; pie: ReactNode }) {
   const sesiones = programa.id === "orientado";
   return (
     <article
@@ -231,9 +228,12 @@ function Cuadro({ programa, esActual, patient, pie }: { programa: Programa; esAc
       {esActual && <div className="px-5 sm:px-6 pb-5 mt-auto">{pie}</div>}
       {!esActual && (
         <div className="px-5 sm:px-6 pb-5 mt-auto">
-          <BotonWhatsApp fullWidth href={waEquipo(`Quiero saber más del programa ${programa.nombre}.`, patient.nombre)}>
-            Quiero saber más
-          </BotonWhatsApp>
+          <p className="m-0 text-center text-base text-tinta-suave">
+            ¿Querés este programa?{" "}
+            <Link to="/app/contacto" className="font-semibold text-verde-profundo underline underline-offset-4">
+              Contactanos
+            </Link>
+          </p>
         </div>
       )}
     </article>

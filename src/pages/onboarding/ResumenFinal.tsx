@@ -257,14 +257,17 @@ export function ResumenFinal() {
           <Button onClick={activar} disabled={activando} fullWidth>
             {activando ? "Enviando…" : "Pedir mi semana gratis"}
           </Button>
-          <a
-            href={wa}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 min-h-11 text-verde-profundo font-semibold text-base underline underline-offset-4 decoration-verde-serenidad/60"
-          >
-            <WhatsAppIcon size={18} /> ¿Dudas? Hablá con el equipo por WhatsApp
-          </a>
+          {/* Una sola invitación a escribir: si ya está la de la consulta, no se repite. */}
+          {!sugiereConsulta && (
+            <a
+              href={wa}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 min-h-11 text-verde-profundo font-semibold text-base underline underline-offset-4 decoration-verde-serenidad/60"
+            >
+              <WhatsAppIcon size={18} /> ¿Dudas? Hablá con el equipo por WhatsApp
+            </a>
+          )}
         </div>
         {error && <p className="m-0 mt-4 text-base text-alerta-texto">{error}</p>}
       </section>

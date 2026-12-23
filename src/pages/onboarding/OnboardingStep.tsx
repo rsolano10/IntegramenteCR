@@ -27,7 +27,7 @@ function hasAnswer(value: string | string[] | undefined): boolean {
 function AntesDeEmpezar() {
   const puntos = [
     { icono: "◷", titulo: "De 15 a 20 minutos", detalle: "Respondés a tu ritmo. Casi todas se contestan tocando una opción." },
-    { icono: "✓", titulo: "Se guarda solo", detalle: "Podés pausar y seguir después desde donde te quedaste." },
+    { icono: "✓", titulo: "Se guarda solo", detalle: "Tocá «Guardar y seguir después» cuando quieras: al volver, seguís donde te quedaste." },
     { icono: "♡", titulo: "Sin respuestas incorrectas", detalle: "Lo que importa es cómo es su día a día, no cómo debería ser." },
   ];
   return (
@@ -109,9 +109,39 @@ function OpcionTarjeta({
   );
 }
 
+// El estado real del guardado. «al-final»: la clínica llena la encuesta de
+// alguien, o es un cuestionario que se repite; ahí se guarda al terminar.
+type Guardado = "guardando" | "guardado" | "error" | "al-final";
+
+function EstadoGuardado({ estado, onReintentar }: { estado: Guardado; onReintentar: () => void }) {
+  if (estado === "error")
+    return (
+      <span role="alert" className="shrink-0 flex flex-col items-end sm:flex-row sm:items-center sm:gap-2 text-base text-alerta-texto">
+        <span>Sin guardar</span>
+        <button
+          type="button"
+          onClick={onReintentar}
+          className="min-h-11 border-none bg-transparent p-0 font-sans text-base font-semibold text-verde-profundo underline underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+        >
+          Reintentar
+        </button>
+      </span>
+    );
+  if (estado === "al-final") return <span className="shrink-0 text-base text-tinta-tenue">Se guarda al terminar</span>;
+  if (estado === "guardando") return <span className="shrink-0 text-base text-tinta-tenue">Guardando…</span>;
+  return (
+    <span className="shrink-0 text-base text-semaforo-verde-texto inline-flex items-center gap-1.5">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      Guardado
+    </span>
+  );
+}
+
 // Encabezado de la categoría: ícono, nombre, "parte X de N" y una barra con
 // un tramo por categoría (la actual, llenándose según la pregunta).
-function ProgresoCuestionario({ modulo, modulos, idxModulo, fraccionModulo }: { modulo: string; modulos: string[]; idxModulo: number; fraccionModulo: number }) {
+function ProgresoCuestionario({ modulo, modulos, idxModulo, fraccionModulo, guardado }: { modulo: string; modulos: string[]; idxModulo: number; fraccionModulo: number; guardado: ReactNode }) {
   const cat = categoriaDe(modulo);
   const total = modulos.length;
   return (
@@ -128,12 +158,7 @@ function ProgresoCuestionario({ modulo, modulos, idxModulo, fraccionModulo }: { 
             </span>
           </span>
         </span>
-        <span className="shrink-0 text-base text-semaforo-verde-texto inline-flex items-center gap-1.5">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Guardado
-        </span>
+        {guardado}
       </div>
       <div className="flex gap-1" role="progressbar" aria-label="Avance del cuestionario" aria-valuemin={0} aria-valuemax={total} aria-valuenow={idxModulo + fraccionModulo}>
         {modulos.map((m, i) => (
@@ -280,20 +305,69 @@ export function OnboardingStep() {
   // otro dispositivo o si el navegador borró los datos.
   const userId = session.status === "authed" ? session.session.user.id : null;
   const guardaBorrador = !!userId && !assistedPatientId && !myPatient && !editando && idx > 0;
+  const [guardado, setGuardado] = useState<Guardado>("guardando");
+  const [intento, setIntento] = useState(0);
+  const [pausando, setPausando] = useState(false);
+  const [pausaFallo, setPausaFallo] = useState(false);
+  // Solo el último guardado decide lo que se muestra.
+  const turno = useRef(0);
+  async function guardarBorrador(): Promise<boolean> {
+    const mio = ++turno.current;
+    setGuardado("guardando");
+    const { error } = await supabase.from("onboarding_borradores").upsert({ profile_id: userId, answers, paso: stepId, updated_at: new Date().toISOString() });
+    if (mio === turno.current) setGuardado(error ? "error" : "guardado");
+    return !error;
+  }
   useEffect(() => {
     if (!guardaBorrador || !stepId) return;
-    const t = window.setTimeout(() => {
-      supabase.from("onboarding_borradores").upsert({ profile_id: userId, answers, paso: stepId, updated_at: new Date().toISOString() }).then(() => {});
-    }, 700);
+    setGuardado("guardando");
+    const t = window.setTimeout(guardarBorrador, 700);
     return () => window.clearTimeout(t);
-  }, [guardaBorrador, userId, answers, stepId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guardaBorrador, userId, answers, stepId, intento]);
+  // Al volver la conexión, guardar lo que quedó pendiente.
+  useEffect(() => {
+    const reintentar = () => setIntento((n) => n + 1);
+    window.addEventListener("online", reintentar);
+    return () => window.removeEventListener("online", reintentar);
+  }, []);
+
+  // «Guardar y seguir después»: solo sale si de verdad quedó guardado.
+  async function pausar() {
+    setPausando(true);
+    const ok = await guardarBorrador();
+    setPausando(false);
+    setPausaFallo(!ok);
+    if (!ok) return;
+    if (nuevoFamiliar) terminarNuevoFamiliar();
+    navigate("/app/perfil/pausa", { state: { parte: idxModulo + 1, total: modulos.length, modulo, nuevo: nuevoFamiliar } });
+  }
+  const botonPausa = guardaBorrador && (
+    <div className="mt-5 text-center">
+      <button
+        type="button"
+        onClick={pausar}
+        disabled={pausando || submitting}
+        className="min-h-11 px-3 border-none bg-transparent font-sans text-base font-semibold text-verde-profundo underline underline-offset-4 decoration-verde-serenidad/60 cursor-pointer disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo rounded-lg"
+      >
+        {pausando ? "Guardando…" : "Guardar y seguir después"}
+      </button>
+      {/* Se va solo en cuanto un guardado sale bien. */}
+      {pausaFallo && guardado === "error" && (
+        <p role="alert" className="m-0 mt-2 text-base text-alerta-texto">
+          No pudimos guardar tus respuestas. Revisá la conexión y probá de nuevo antes de salir.
+        </p>
+      )}
+    </div>
+  );
 
   // Al volver a entrar (RouteGuard → /app/consent → bienvenida con
   // state.reanudar), seguir donde quedó.
   const reanudado = useRef(false);
   useEffect(() => {
     if (reanudado.current || !userId || assistedPatientId || myPatient || stepId !== "bienvenida") return;
-    if (!(location.state as { reanudar?: boolean } | null)?.reanudar) return;
+    // «Inscribir a otra persona» también retoma, si quedó a medias.
+    if (!(location.state as { reanudar?: boolean } | null)?.reanudar && !nuevoFamiliar) return;
     reanudado.current = true;
     supabase
       .from("onboarding_borradores")
@@ -306,7 +380,7 @@ export function OnboardingStep() {
         if (Object.keys(data.answers ?? {}).length >= local) hydrateOnboarding(data.answers);
         navigate(`/app/perfil/${data.paso}`, { replace: true });
       });
-  }, [userId, assistedPatientId, myPatient, stepId, location.state, answers, hydrateOnboarding, navigate]);
+  }, [userId, assistedPatientId, myPatient, nuevoFamiliar, stepId, location.state, answers, hydrateOnboarding, navigate]);
 
   // Elegir una opción la deja marcada y se puede cambiar: solo «Continuar»
   // avanza (un toque sin querer no registra una respuesta del plan).
@@ -579,6 +653,7 @@ export function OnboardingStep() {
         <Button onClick={goNext} disabled={idx === 0 && !assistedPatientId && !myPatient && !consentimiento}>
           {question.cta}
         </Button>
+        {botonPausa}
       </div>
     );
   }
@@ -602,6 +677,7 @@ export function OnboardingStep() {
             modulos={modulos}
             idxModulo={idxModulo}
             fraccionModulo={preguntasDelModulo.length ? (posEnModulo + 1) / preguntasDelModulo.length : 0}
+            guardado={<EstadoGuardado estado={guardaBorrador ? guardado : "al-final"} onReintentar={() => setIntento((n) => n + 1)} />}
           />
         )
       )}
@@ -715,6 +791,7 @@ export function OnboardingStep() {
                   : "Continuar"}
         </Button>
       </div>
+      {botonPausa}
     </div>
   );
 }

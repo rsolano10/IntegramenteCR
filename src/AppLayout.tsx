@@ -21,6 +21,7 @@ import { Consent } from "./pages/Consent";
 import { OnboardingStep } from "./pages/onboarding/OnboardingStep";
 import { PerfilResumen } from "./pages/onboarding/PerfilResumen";
 import { ResumenFinal } from "./pages/onboarding/ResumenFinal";
+import { PausaCuestionario } from "./pages/onboarding/PausaCuestionario";
 import { InvitarContraparte } from "./pages/onboarding/InvitarContraparte";
 import { ElegirPrograma } from "./pages/onboarding/ElegirPrograma";
 
@@ -72,6 +73,7 @@ import { Cambio } from "./pages/alertas/Cambio";
 import { Extravio } from "./pages/alertas/Extravio";
 import { Rechazo } from "./pages/alertas/Rechazo";
 
+import { esRutaDeLaCuenta } from "./lib/rutasCuenta";
 import { Offline } from "./pages/estados/Offline";
 import { Vacio } from "./pages/estados/Vacio";
 
@@ -224,11 +226,15 @@ function RouteGuard({ children }: { children: ReactNode }) {
                 : roleHome(role);
     return <Navigate to={home} replace />;
   }
+  // Mi cuenta, Contactanos y Mis datos y permisos son de todas las cuentas,
+  // también con el cuestionario sin terminar (el menú las ofrece siempre, y
+  // los derechos sobre los datos no dependen de completarlo).
+  const deLaCuenta = esRutaDeLaCuenta(pathname);
   const onOnboardingPath = pathname === "/app/consent" || pathname.startsWith("/app/perfil");
-  if ((role === "familiar" || role === "paciente") && !myPatient && !onOnboardingPath) {
+  if ((role === "familiar" || role === "paciente") && !myPatient && !onOnboardingPath && !deLaCuenta) {
     return <Navigate to="/app/consent" replace />;
   }
-  if (needsReregistration && !pathname.startsWith("/app/perfil")) {
+  if (needsReregistration && !pathname.startsWith("/app/perfil") && !deLaCuenta) {
     return <Navigate to="/app/perfil/bienvenida" replace />;
   }
   if ((role === "familiar" || role === "paciente") && myPatient && !needsReregistration && pathname === "/app/consent") {
@@ -249,8 +255,6 @@ function RouteGuard({ children }: { children: ReactNode }) {
   // Cada rol nuevo, solo en lo suyo.
   if (pathname.startsWith("/app/equipo") && role !== "equipo") return <Navigate to="/app/login" replace />;
   if (pathname.startsWith("/app/referidor") && role !== "referidor") return <Navigate to="/app/login" replace />;
-  // Mi cuenta, Contactanos y Mis datos y permisos son de todas las cuentas.
-  const deLaCuenta = pathname === "/app/cuenta" || pathname === "/app/contacto" || pathname.startsWith("/app/mis-datos");
   if ((role === "equipo" || role === "referidor") && !pathname.startsWith(`/app/${role}`) && !deLaCuenta && !["/app/consentimiento", "/app/cambiar-password", "/app/login"].includes(pathname)) {
     return <Navigate to={roleHome(role)} replace />;
   }
@@ -301,6 +305,7 @@ export default function AppLayout() {
         <Route path="contacto" element={<ContactoPagina />} />
         <Route path="perfil/resumen" element={<PerfilResumen />} />
         <Route path="perfil/final" element={<ResumenFinal />} />
+        <Route path="perfil/pausa" element={<PausaCuestionario />} />
         <Route path="perfil/invitar" element={<InvitarContraparte />} />
         <Route path="perfil/programa" element={<ElegirPrograma />} />
         <Route path="perfil/:step" element={<OnboardingStep />} />
