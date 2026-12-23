@@ -14,7 +14,7 @@ const NUMERO: Record<Parte, number> = { antes: 1, durante: 2, despues: 3 };
 export function BarraPartes({ parte, n, de }: { parte: Parte; n: number; de: number }) {
   const actual = NUMERO[parte];
   return (
-    <div className="flex-1 flex gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={3} aria-valuenow={actual} aria-valuetext={`Parte ${actual} de 3, ${NOMBRE_PARTE[parte]}: pantalla ${n} de ${de}`}>
+    <div className="flex-1 flex gap-1.5" role="progressbar" aria-label="Avance de la actividad" aria-valuemin={1} aria-valuemax={3} aria-valuenow={actual} aria-valuetext={`Parte ${actual} de 3, ${NOMBRE_PARTE[parte]}: pantalla ${n} de ${de}`}>
       {PARTES.map((p) => {
         const k = NUMERO[p];
         const lleno = k < actual ? 1 : k === actual ? Math.max(0.12, n / de) : 0;

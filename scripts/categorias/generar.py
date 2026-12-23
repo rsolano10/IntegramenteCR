@@ -144,6 +144,17 @@ L["nutricion"] = ("Nutrición", "#e1ecd3", mezcla("#cfe0b8","#6f8f4e",0.5), f'''
 <rect x="96" y="198" width="48" height="10" rx="5" fill="{INK}"/>
 ''')
 
+# Vida diaria: camisa doblada con sus botones, sobre una mesa.
+L["vida_diaria"] = ("Vida diaria", "#e6e1ef", mezcla("#d5cfe3","#7d709c",0.6), f'''
+{escenario()}
+<path d="M84 58 L156 58 L190 84 L176 112 L166 106 L166 184 L74 184 L74 106 L64 112 L50 84 Z" fill="{PAPEL}" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>
+<path d="M98 58 L120 84 L142 58 Z" fill="{MOST}" stroke="{INK}" stroke-width="5" stroke-linejoin="round"/>
+<path d="M120 84 V184" stroke="{INK}" stroke-width="4"/>
+<circle cx="130" cy="106" r="5" fill="{TERRAF}"/><circle cx="130" cy="132" r="5" fill="{TERRAF}"/><circle cx="130" cy="158" r="5" fill="{TERRAF}"/>
+<rect x="84" y="122" width="26" height="24" rx="4" fill="{VS}" stroke="{INK}" stroke-width="4"/>
+<path d="M36 198 H204" stroke="{INK}" stroke-width="8" stroke-linecap="round"/>
+''')
+
 # Juegos en pantalla (el piso de mosaico, las parejas…): cuatro baldosas;
 # dos boca abajo y dos dadas vuelta con la misma gota, la pareja encontrada.
 def baldosa(x, y, s, abierta, motivo=""):

@@ -150,6 +150,7 @@ const AREA_MODULO: Record<string, string[]> = {
   reminiscencia: ["Estimulación cognitiva", "Psicología"],
   musica: ["Estimulación cognitiva", "Terapia ocupacional"],
   sentidos: ["Terapia ocupacional", "Estimulación cognitiva"],
+  vida_diaria: ["Terapia ocupacional"],
 };
 export function areasDeModulos(modulos: (string | null | undefined)[]): string[] {
   const out: string[] = [];

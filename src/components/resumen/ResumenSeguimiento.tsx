@@ -9,6 +9,8 @@ import { MEDICAMENTOS_RIESGO, riesgoCaida } from "../../lib/riesgoCaida";
 import { interpretarMna, perdidaPeso } from "../../lib/nutricion";
 import { etiquetasSentidos, sentidosDe } from "../../lib/sentidos";
 import { etiquetasMetas } from "../../lib/metas";
+import { cambiosDesempeno, textoCambios } from "../../lib/desempeno";
+import { etiquetasMusculoesqueleticas } from "../../lib/musculoesqueletico";
 
 // Resumen de seguimiento en casa: lo que ve el médico (por enlace o
 // impreso), el profesional que refirió (con permiso), el equipo clínico en
@@ -54,6 +56,9 @@ export interface ResumenDatos {
     cantidadMedicamentos?: string | null;
     medicamentosRiesgo?: string[];
     rutaFijadaPorProfesional?: boolean;
+    cambioDesempeno?: string | null;
+    actividadesConCambio?: string[];
+    tiposCambio?: string[];
   } | null;
   // Comida y peso: medidas del mes, MNA-SF y lo que anotaron en casa (30 días).
   nutricion?: {
@@ -79,8 +84,10 @@ function paraTenerEnCuenta(perfil: ResumenDatos["perfil"]) {
     medicamentos_riesgo_caida: perfil.medicamentosRiesgo ?? [],
   });
   const medicamentos = (perfil.medicamentosRiesgo ?? []).map((m) => MEDICAMENTOS_RIESGO.find((x) => x.value === m)?.label).filter((x): x is string => !!x);
-  if (!metas.length && !sentidos.length && !riesgo.motivos.length) return null;
-  return { metas, sentidos, riesgo, medicamentos, rutaFijada: !!perfil.rutaFijadaPorProfesional };
+  const huesos = etiquetasMusculoesqueleticas(perfil.antecedentes);
+  const cambios = cambiosDesempeno({ cambio_desempeno: perfil.cambioDesempeno, actividades_con_cambio: perfil.actividadesConCambio, tipos_cambio_desempeno: perfil.tiposCambio });
+  if (!metas.length && !sentidos.length && !riesgo.motivos.length && !huesos.length && !cambios) return null;
+  return { huesos, cambios: cambios ? textoCambios(cambios) : null, metas, sentidos, riesgo, medicamentos, rutaFijada: !!perfil.rutaFijadaPorProfesional };
 }
 
 const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-CR", { day: "numeric", month: "long", year: "numeric" });
@@ -349,12 +356,24 @@ function ParaTenerEnCuenta({ perfil }: { perfil: ResumenDatos["perfil"] }) {
   const etiqueta = "m-0 text-[13px] font-semibold uppercase tracking-[0.12em] text-tinta-tenue";
   return (
     <section>
-      <Titulo ceja="Para tener en cuenta">Metas, vista y oído, caídas</Titulo>
+      <Titulo ceja="Para tener en cuenta">Metas, vida diaria, sentidos y caídas</Titulo>
       <div className="grid gap-4 rounded-[22px] border border-borde px-5 py-5">
         {d.metas.length > 0 && (
           <div className={fila}>
             <p className={etiqueta}>Quiere seguir</p>
             <p className="m-0 text-[15px] leading-relaxed text-tinta">{d.metas.join(" · ")}</p>
+          </div>
+        )}
+        {d.cambios && (
+          <div className={fila}>
+            <p className={etiqueta}>Cambios en su día</p>
+            <p className="m-0 text-[15px] leading-relaxed text-tinta">{d.cambios}</p>
+          </div>
+        )}
+        {d.huesos.length > 0 && (
+          <div className={fila}>
+            <p className={etiqueta}>Huesos y músculos</p>
+            <p className="m-0 text-[15px] leading-relaxed text-tinta">{d.huesos.join(" · ")}</p>
           </div>
         )}
         {d.sentidos.length > 0 && (

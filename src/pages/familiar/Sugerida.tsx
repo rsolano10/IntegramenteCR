@@ -22,7 +22,7 @@ import { ClaraElige } from "../../components/clara/ClaraElige";
 
 // Sin «Bienvenida»: son presentaciones de la app y de las áreas, no un tipo
 // de actividad (siguen en el plan de la primera semana).
-const ORDEN_TEMAS: ResourceModulo[] = ["cognicion", "movimiento", "gerontogimnasia", "musica", "reminiscencia", "sentidos", "nutricion"];
+const ORDEN_TEMAS: ResourceModulo[] = ["cognicion", "vida_diaria", "movimiento", "gerontogimnasia", "musica", "reminiscencia", "sentidos", "nutricion"];
 const POR_PAGINA = 10;
 
 // Una idea distinta cada día, igual para toda la jornada.

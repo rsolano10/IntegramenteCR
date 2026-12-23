@@ -53,6 +53,7 @@ const AREA: Record<string, string> = {
   movimiento: "movimiento",
   musica: "música",
   sentidos: "sentidos",
+  vida_diaria: "vida diaria",
   bienvenida: "bienvenida",
 };
 const area = (m: string) => AREA[m] ?? m;

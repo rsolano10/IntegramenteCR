@@ -1,3 +1,4 @@
+import { NIVELES_AYUDA, type Ayuda } from "../../lib/desempeno";
 import { Suspense, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ExtrasInteractiva } from "../../lib/actividades/contrato";
 import { cuandoParar } from "../../lib/bloquesGerontogimnasia";
@@ -1294,7 +1295,7 @@ export function Cuidados({ e }: { e: De<"cuidados"> }) {
   return (
     <>
       <Titulo>{e.titulo}</Titulo>
-      {(conPerfil || e.nota) && <Nota className="mt-2">{conPerfil ? (participante ? "Por lo que tu equipo sabe de vos:" : `Por lo que su equipo sabe de ${nombrePila(datos.nombre) ?? "tu familiar"}:`) : e.nota}</Nota>}
+      {(conPerfil || e.nota) && <Nota className="mt-2">{conPerfil ? (participante ? "Por lo que tu equipo sabe de vos:" : `Por lo que su equipo sabe de ${nombrePila(datos.nombre) ?? "la persona que acompañás"}:`) : e.nota}</Nota>}
       <ul className="m-0 mt-5 p-0 list-none grid gap-2.5">
         {items.map((it, i) => (
           <li key={it.texto} className="ses-sube flex items-center gap-4 rounded-[22px] bg-white border border-borde px-4 py-4" style={{ animationDelay: `${i * 70}ms` }}>
@@ -1367,8 +1368,11 @@ function Pregunta<T extends string>({
   opciones,
   valor,
   onElegir,
+  enDos = false,
 }: {
   titulo: string;
+  // Cuatro opciones: en dos columnas.
+  enDos?: boolean;
   ayuda?: string;
   opciones: { id: T; texto: string }[];
   valor: T | null;
@@ -1381,7 +1385,7 @@ function Pregunta<T extends string>({
       <legend className={`w-full p-0 mb-1 font-semibold text-tinta [text-wrap:balance] ${t.cuerpo}`}>{titulo}</legend>
       {ayuda && <p className={`m-0 -mt-1 mb-1 text-tinta-tenue [text-wrap:pretty] ${t.chico}`}>{ayuda}</p>}
       {/* Las opciones toman el ancho de su texto, sin cortarlo («Más o menos»). */}
-      <div className="flex gap-2" role="radiogroup" aria-label={titulo}>
+      <div className={enDos ? "grid grid-cols-2 gap-2" : "flex gap-2"} role="radiogroup" aria-label={titulo}>
         {opciones.map((o) => (
           <button
             key={o.id}
@@ -1389,7 +1393,7 @@ function Pregunta<T extends string>({
             role="radio"
             aria-checked={valor === o.id}
             onClick={() => onElegir(o.id)}
-            className={`flex-1 min-h-14 px-3 rounded-2xl border-2 font-semibold leading-tight whitespace-nowrap cursor-pointer transition-colors ${t.chico} ${
+            className={`flex-1 min-h-14 px-3 rounded-2xl border-2 font-semibold leading-tight ${enDos ? "" : "whitespace-nowrap"} cursor-pointer transition-colors ${t.chico} ${
               valor === o.id ? "border-verde-profundo bg-verde-tenue text-verde-profundo" : "border-borde bg-white text-tinta"
             }`}
           >
@@ -1418,6 +1422,9 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
   const sentir = valorUno(respuestas, "sentir") as "bien" | "cansado" | "molestia" | null;
   const t = useTam();
   const [v, setV] = useState<"partial" | "no" | null>(null);
+  // Vida diaria: cuánta ayuda hizo falta (opcional), para ver el cambio.
+  const deVidaDiaria = registro && datos.modulo === "vida_diaria";
+  const [ayuda, setAyuda] = useState<Ayuda | null>(null);
   const [motivos, setMotivos] = useState<string[]>([]);
   // Al elegir «En parte» o «Hoy no», los motivos quedan a la vista.
   const motivosRef = useRef<HTMLDivElement>(null);
@@ -1436,14 +1443,16 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
     setError(false);
     const comentario = [...motivos, texto.trim()].filter(Boolean).join(". ");
     try {
-      await terminar(registro && r ? { v: r, comentario: r === "done" ? undefined : comentario || undefined } : undefined);
+      await terminar(registro && r ? { v: r, comentario: r === "done" ? undefined : comentario || undefined, ...(ayuda && r !== "no" ? { ayuda } : {}) } : undefined);
     } catch {
       setGuardando(false);
       setError(true);
     }
   }
 
-  const opcionesMotivo = v === "no" ? (participante ? RAZONES_NO_PROPIA : RAZONES_NO) : participante ? AYUDAS_PROPIA : AYUDAS;
+  // En Vida diaria la ayuda ya se preguntó arriba: acá, qué pasó.
+  const porQue = v === "no" || deVidaDiaria;
+  const opcionesMotivo = porQue ? (participante ? RAZONES_NO_PROPIA : RAZONES_NO) : participante ? AYUDAS_PROPIA : AYUDAS;
   const boton = (activo: boolean) =>
     `w-full min-h-[60px] px-5 rounded-2xl border-2 font-semibold cursor-pointer transition-colors disabled:opacity-60 ${t.cuerpo} ${
       activo ? "border-verde-profundo bg-verde-tenue text-verde-profundo" : "border-borde bg-white text-tinta hover:border-verde-serenidad"
@@ -1484,12 +1493,22 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
         )}
         {/* Una sola calificación por actividad: en los juegos ya se
             preguntó en su cierre; en las extras (sin registro) no se pregunta. */}
-        {preguntarFacil && registro && !tieneJuego && (
+        {preguntarFacil && registro && !tieneJuego && !deVidaDiaria && (
           <CalificacionFacil
             valor={clara ? dificultadDeClara[clara] : null}
             deVos={participante}
             large={large}
             onElegir={(d) => responder("_clara", d ? claraDeDificultad[d] : "")}
+          />
+        )}
+
+        {deVidaDiaria && (
+          <Pregunta
+            titulo={participante ? "¿Cuánta ayuda necesitaste? (opcional)" : "¿Cuánta ayuda necesitó? (opcional)"}
+            opciones={NIVELES_AYUDA.map((n) => ({ id: n.valor, texto: participante ? n.deVos : n.familia }))}
+            valor={ayuda}
+            onElegir={(x) => setAyuda(ayuda === x ? null : x)}
+            enDos
           />
         )}
 
@@ -1517,7 +1536,7 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
             {v && (
               <div ref={motivosRef} className="ses-sube mt-2 grid gap-3 rounded-[22px] bg-white border border-borde px-4 py-4 scroll-mb-32">
                 <p className={`m-0 font-semibold text-tinta ${t.chico}`}>
-                  {v === "partial" ? (participante ? "¿Qué ayuda necesitaste? (opcional)" : "¿Qué ayuda necesitó? (opcional)") : "¿Por qué? (opcional)"}
+                  {!porQue ? (participante ? "¿Qué ayuda necesitaste? (opcional)" : "¿Qué ayuda necesitó? (opcional)") : "¿Por qué? (opcional)"}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {opcionesMotivo.map((r) => (
@@ -1685,7 +1704,7 @@ function Umbral({ e }: { e: De<"umbral"> }) {
   const { mapa, participante, guion, datos } = useSesion();
   const t = useTam();
   const durante = mapa[1];
-  const quien = nombrePila(datos.nombre) ?? "tu familiar";
+  const quien = nombrePila(datos.nombre) ?? "la persona que acompañás";
   const m = MOMENTO[durante.momento];
   // Si lo que sigue también es solo de la familia (cocinar), no hay a quién
   // llamar todavía: «manos a la obra».

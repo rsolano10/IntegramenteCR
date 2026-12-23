@@ -12,6 +12,7 @@ import { cuidadoAplica } from "../../lib/sesiones/cuidados";
 import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
 import { useParaMi } from "../../lib/useParaMi";
 import { metaDeActividad } from "../../lib/metas";
+import { cuidadoHuesos } from "../../lib/musculoesqueletico";
 import { consejosSentidos, sentidosDe } from "../../lib/sentidos";
 import type { PlanDay, PlanTask } from "../../lib/mockData";
 import { cuandoEsElDia, diaConFecha } from "../../lib/planWeek";
@@ -76,7 +77,8 @@ export function PanelActividad({
   const frase = guion?.frase ?? task.intro ?? task.detalle ?? "";
   // Para qué sirve, en palabras de la familia (sus metas), y cómo preparar
   // el lugar si le cuesta ver u oír.
-  const meta = metaDeActividad(perfil?.metas, task.modulo);
+  const meta = metaDeActividad(perfil?.metas, task.modulo, task.codigo);
+  const huesos = cuidadoHuesos(perfil?.antecedentes, task.modulo, deVos);
   const consejos = perfil ? consejosSentidos(sentidosDe(perfil.vistaOido, perfil.antecedentes), deVos) : [];
   const t = {
     titulo: large ? "text-[32px]" : "text-[28px]",
@@ -160,6 +162,14 @@ export function PanelActividad({
           </svg>
           {cuidado}
         </p>
+      )}
+
+      {/* Huesos y articulaciones: cómo moverse (lo contó la familia). */}
+      {huesos && !hecha && (
+        <section className="rounded-[22px] bg-white border border-borde px-4 py-3.5">
+          <p className={`m-0 mb-1 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${t.seccion}`}>Para cuidar huesos y articulaciones</p>
+          <p className={`m-0 leading-relaxed text-tinta ${t.cuerpo}`}>{huesos}</p>
+        </section>
       )}
 
       {/* Vista y oído: cómo preparar el lugar (lo contó la familia). */}

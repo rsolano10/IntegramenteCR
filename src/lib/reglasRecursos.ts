@@ -84,6 +84,9 @@ const soloAvanzada = (etapas: Etapa[]) => etapas.length > 0 && etapas.every((e) 
 
 export function evaluarAsignacion(r: RecursoAsignable, perfil: PerfilRecursos, ctx: ContextoAsignacion = {}): Resultado {
   if (r.estado_clinico === "bloqueado") return no("Recurso bloqueado por el equipo clínico.");
+  // Baño, vestido y tareas de la casa: hasta que Terapia Ocupacional las
+  // apruebe, solo las asigna una persona del equipo, a mano.
+  if (r.modulo === "vida_diaria" && r.estado_clinico !== "aprobado" && !ctx.asignacionManual) return no("Falta que Terapia Ocupacional la apruebe.");
   if (requiereConsultorio(r) && !ctx.asignacionManual) return no("Requiere una sesión en el consultorio marcada «apta para casa».");
 
   if (r.niveles_cognitivos?.length && perfil.etapas.length && !r.niveles_cognitivos.some((n) => perfil.etapas.includes(n as Etapa))) {

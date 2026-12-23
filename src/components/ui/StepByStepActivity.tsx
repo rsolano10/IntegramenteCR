@@ -168,7 +168,7 @@ export function StepByStepActivity({
           // «¿Cómo le resultó?» del juego (sirve para sugerir el nivel).
           const d = p.respuestas?._dificultad;
           const dificultad = d === "facil" || d === "justo" || d === "dificil" ? d : null;
-          if (reg) await markRegistro(task.id, reg.v, reg.comentario, dificultad);
+          if (reg) await markRegistro(task.id, reg.v, reg.comentario, dificultad, reg.ayuda);
           // El cierre de la sesión ya festejó: se vuelve directo a la lista
           // con un aviso breve, sin otra pantalla. Solo el participante que
           // no pudo hacerla ve el final con «Necesito ayuda».

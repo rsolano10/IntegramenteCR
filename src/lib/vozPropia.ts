@@ -364,6 +364,29 @@ export const vozPropia: Record<string, VozPropia> = {
       siempre_necesito_apoyo: "No, siempre he necesitado este apoyo",
     },
   },
+  cambio_desempeno: {
+    title: "En los últimos meses, ¿cambió la forma en que hacés tus actividades de todos los días?",
+    subtitle: "Aunque todavía las hagás sin ayuda. Por ejemplo, si tardás más o te cansás más.",
+    options: { no: "No, las hago igual que antes", si: "Sí, noté cambios" },
+  },
+  actividades_con_cambio: {
+    title: "¿En cuáles actividades lo notaste?",
+    options: { banarse: "Bañarme", vestirse: "Vestirme", rutina: "Organizar mi rutina" },
+  },
+  tipos_cambio_desempeno: {
+    title: "¿Qué cambió en la forma de hacerlas?",
+    options: {
+      tarda_mas: "Tardo más",
+      se_cansa: "Me canso más",
+      mas_simple: "Lo hago de forma más simple que antes",
+      queda_peor: "No me queda igual que antes",
+      cuesta_empezar: "Me cuesta empezar u organizarme",
+      recordatorios: "Necesito que me recuerden algunos pasos",
+    },
+  },
+  seguridad_casa: {
+    title: "¿Hay algo de esto en tu casa?",
+  },
   transicion_avdi: {
     body: "Ahora queremos conocer cómo te desenvolvés en algunas actividades cotidianas. Si nunca hiciste una actividad por costumbre o por cómo se organizaba tu familia, podés indicarlo. Eso no significa que tengas una dificultad.",
   },
@@ -446,7 +469,7 @@ export const vozPropia: Record<string, VozPropia> = {
     title: "Cuando caminás o hacés algún esfuerzo, ¿tenés alguna de estas molestias?",
   },
   zonas_limitacion_fisica: {
-    title: "¿En qué parte del cuerpo tenés dolor o dificultad para moverte?",
+    title: "¿En qué parte del cuerpo tenés dolor, una lesión o dificultad para moverte?",
   },
   restriccion_profesional_ejercicio: {
     title: "¿Algún profesional te ha indicado que debés evitar o cambiar ciertos movimientos o ejercicios?",

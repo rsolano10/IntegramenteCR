@@ -35,7 +35,7 @@ export function Hoy() {
   if (planMeta && semanaTerminada(planMeta.publish_at)) {
     return (
       <div className="grid gap-6">
-        <AvisoPedidoAyuda patientId={myPatient?.id} nombre={quien ?? "Tu familiar"} />
+        <AvisoPedidoAyuda patientId={myPatient?.id} nombre={quien ?? "La persona que acompañás"} />
         <CajaProximaSemana detalle={`El equipo está armando las actividades${quien ? ` de ${quien}` : ""}. Te avisamos cuando estén listas.`} />
         {extras && (
           <div className="text-center -mt-2">
@@ -51,7 +51,7 @@ export function Hoy() {
 
   return (
     <div className="grid gap-6">
-      <AvisoPedidoAyuda patientId={myPatient?.id} nombre={quien ?? "Tu familiar"} />
+      <AvisoPedidoAyuda patientId={myPatient?.id} nombre={quien ?? "La persona que acompañás"} />
       {tasks.length === 0 ? (
         <>
           <DiaLibre mensaje="No hay actividades programadas para hoy. Podés mirar lo que viene en la pestaña de la semana." extras={extras} />

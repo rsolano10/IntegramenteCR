@@ -1,3 +1,4 @@
+import { NIVELES_AYUDA, cambiosDesempeno, textoCambios } from "../../lib/desempeno";
 import { useMemo, useState } from "react";
 import { describeAnswer, questions, resolveText, type Answers } from "../../lib/onboardingSchema";
 import { CRITERIOS, CRUCE_EJE, PREGUNTAS_EJE, explicarEje, type Motivo } from "../../lib/expedienteEje";
@@ -56,6 +57,7 @@ function Expediente({ t, x, onAviso }: { t: TareaEquipo; x: Datos; onAviso: (tex
   const motor = eje === "etapa" ? (x.valor.derivadas ?? []).join(",") || null : (x.valor.motor ?? null);
   const ajustado = !!x.valor.ajuste && x.valor.ajuste !== motor;
   const motivos = useMemo(() => (eje === "etapa" ? [] : explicarEje(a, eje)), [a, eje]);
+  const cambios = cambiosDesempeno(a, motor);
   const claveMotivo = new Set(motivos.flatMap((m) => m.claves));
   const primer = x.persona?.nombre.split(" ")[0] ?? "";
   const abierta = t.estado === "pendiente" || t.estado === "en_curso";
@@ -112,6 +114,15 @@ function Expediente({ t, x, onAviso }: { t: TareaEquipo; x: Datos; onAviso: (tex
           )}
         </section>
 
+        {/* Terapia ocupacional: la señal temprana, aparte del color */}
+        {eje === "funcional" && cambios && (
+          <section className="rounded-[22px] border border-borde bg-aviso px-5 py-4 grid gap-1">
+            <h4 className="m-0 font-serif font-normal text-[20px] text-aviso-texto">{cambios.temprano ? "Señal temprana: cambió la forma de hacerlo" : "Cambió la forma de hacerlo"}</h4>
+            <p className="m-0 text-[14.5px] leading-relaxed text-tinta">{textoCambios(cambios)}</p>
+            <p className="m-0 text-[13.5px] leading-relaxed text-tinta-suave">No cambia el color por sí sola. Puede venir de dolor, ánimo, vista, memoria o la casa.</p>
+          </section>
+        )}
+
         {/* Las respuestas del eje */}
         <section className="rounded-[22px] border border-borde bg-white overflow-hidden">
           <div className="px-5 pt-4 pb-2">
@@ -167,6 +178,7 @@ function MotivoFila({ m, a }: { m: Motivo; a: Answers }) {
 
 function EnCasa({ x }: { x: Datos }) {
   const act = x.actividades;
+  const ayudas = NIVELES_AYUDA.filter((n) => act?.ayuda?.[n.valor]).map((n) => `${act!.ayuda![n.valor]} ${n.clinica}`);
   const hay = (act && act.total > 0) || x.movimiento || x.alertas.length > 0 || x.historial.length > 0;
   return (
     <section className="rounded-[22px] border border-borde bg-white px-5 py-4 grid gap-3">
@@ -178,6 +190,7 @@ function EnCasa({ x }: { x: Datos }) {
             Últimas 4 semanas, actividades de esta área: <strong>{act.total}</strong> asignadas · {act.hechas} hechas · {act.parcial} en parte · {act.no} no se pudieron
             {act.dificiles ? ` · ${act.dificiles} le resultaron difíciles` : ""}.
           </p>
+          {ayudas.length > 0 && <p className="m-0 text-[14.5px] text-tinta">Ayuda en las de Vida diaria: {ayudas.join(" · ")}.</p>}
           {act.comentarios.length > 0 && (
             <ul className="m-0 grid list-none gap-1 p-0">
               {act.comentarios.map((c, i) => (

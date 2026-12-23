@@ -2,6 +2,10 @@ import type { Answers } from "../../../lib/onboardingSchema";
 import { riesgoCaida } from "../../../lib/riesgoCaida";
 import { notasSentidos, sentidosDe } from "../../../lib/sentidos";
 import { etiquetasMetas } from "../../../lib/metas";
+import { cambiosDesempeno, textoCambios } from "../../../lib/desempeno";
+import { notasMusculoesqueleticas } from "../../../lib/musculoesqueletico";
+import { notasCasa } from "../../../lib/casaSegura";
+import { computeProfiles } from "../../../lib/clinicalEngine";
 import { usePerfilRecursos } from "../../../lib/usePerfilRecursos";
 import { useChequeosClinica } from "../../../lib/useChequeoCuidador";
 import { resumenChequeo } from "../../../lib/chequeoCuidador";
@@ -32,6 +36,9 @@ export function CuidadosPersonaCard({ patientId, nombre, answers }: { patientId:
   const riesgo = riesgoCaida(answers);
   const sentidos = notasSentidos(sentidosDe(answers.vista_oido, answers.antecedentes_medicos));
   const metas = etiquetasMetas(answers.metas_funcionales, answers.metas_funcionales_otra);
+  const cambios = cambiosDesempeno(answers, computeProfiles(answers).funcional);
+  const huesos = notasMusculoesqueleticas(answers.antecedentes_medicos);
+  const casa = notasCasa(answers.seguridad_casa);
   const deEsta = (chequeos ?? []).filter((c) => c.patient_id === patientId);
   const rutaFijada = !!perfil?.rutaOverride;
   const sinMedicamentos = answers.manejo_medicamentos && answers.manejo_medicamentos !== "no_toma" && answers.medicamentos_riesgo_caida === undefined;
@@ -39,8 +46,19 @@ export function CuidadosPersonaCard({ patientId, nombre, answers }: { patientId:
   return (
     <section aria-labelledby="cuidados-persona" className="mb-5 rounded-3xl border border-borde bg-white px-5 py-4 grid gap-4">
       <h2 id="cuidados-persona" className="m-0 text-[15.5px] font-semibold text-tinta">
-        Seguridad, sentidos y metas de {primer}
+        Vida diaria, seguridad y metas de {primer}
       </h2>
+
+      {/* Terapia ocupacional: sigue haciéndolo sin ayuda, pero distinto. */}
+      {cambios && (
+        <div className="grid gap-1 rounded-2xl bg-aviso px-4 py-3">
+          <p className="m-0 text-[14.5px] font-semibold text-aviso-texto">
+            {cambios.temprano ? "Cambio temprano en sus actividades, todavía sin necesitar ayuda" : "Cambió la forma de hacer sus actividades"}
+          </p>
+          <p className="m-0 text-[14px] leading-snug text-tinta">{textoCambios(cambios)}</p>
+          <p className="m-0 text-[13.5px] leading-snug text-tinta-suave">No cambia el semáforo. Conviene buscar la causa: dolor, ánimo, vista, memoria o la casa.</p>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid content-start gap-1.5">
@@ -82,6 +100,22 @@ export function CuidadosPersonaCard({ patientId, nombre, answers }: { patientId:
               <p className="m-0 text-[14px] text-tinta-suave">Todavía no lo contaron.</p>
             )}
           </div>
+          {[
+            { titulo: "Huesos y articulaciones", notas: huesos },
+            { titulo: "La casa", notas: casa },
+          ].map(
+            (b) =>
+              b.notas.length > 0 && (
+                <div key={b.titulo} className="grid gap-1.5">
+                  <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.1em] text-tinta-tenue">{b.titulo}</p>
+                  <ul className="m-0 pl-5 grid gap-0.5 text-[14px] leading-snug text-tinta">
+                    {b.notas.map((n) => (
+                      <li key={n}>{n}</li>
+                    ))}
+                  </ul>
+                </div>
+              ),
+          )}
           {sentidos.length > 0 && (
             <div className="grid gap-1.5">
               <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.1em] text-tinta-tenue">Vista y oído</p>

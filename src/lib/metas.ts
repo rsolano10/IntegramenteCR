@@ -12,17 +12,19 @@ export interface Meta {
   /** Para la pantalla de la actividad: «Para seguir …». */
   para: string;
   modulos: ResourceModulo[];
+  /** Vida diaria: cada tarea sostiene una meta distinta. */
+  codigos?: string[];
 }
 
 export const METAS: Meta[] = [
-  { value: "cocinar", label: "Cocinar", para: "Para seguir cocinando", modulos: ["nutricion", "cognicion"] },
-  { value: "mandados", label: "Salir a hacer mandados", para: "Para seguir saliendo a hacer mandados", modulos: ["cognicion", "gerontogimnasia", "movimiento"] },
+  { value: "cocinar", label: "Cocinar", para: "Para seguir cocinando", modulos: ["nutricion", "cognicion"], codigos: ["VID-005", "VID-008"] },
+  { value: "mandados", label: "Salir a hacer mandados", para: "Para seguir saliendo a hacer mandados", modulos: ["cognicion", "gerontogimnasia", "movimiento"], codigos: ["VID-009"] },
   { value: "caminar", label: "Caminar y pasear", para: "Para seguir caminando y paseando", modulos: ["gerontogimnasia", "movimiento"] },
   { value: "reuniones", label: "Ir a la iglesia, a reuniones o a un grupo", para: "Para seguir yendo a reuniones y grupos", modulos: ["musica", "reminiscencia"] },
   { value: "familia", label: "Compartir con la familia y los nietos", para: "Para seguir compartiendo con la familia", modulos: ["reminiscencia", "musica", "sentidos"] },
-  { value: "casa", label: "Las tareas de la casa o las plantas", para: "Para seguir con las tareas de la casa", modulos: ["movimiento", "gerontogimnasia", "sentidos"] },
-  { value: "dinero", label: "Manejar el dinero y las cuentas", para: "Para seguir manejando el dinero", modulos: ["cognicion"] },
-  { value: "aseo", label: "Bañarse y vestirse sin ayuda", para: "Para seguir con el baño y el vestido sin ayuda", modulos: ["gerontogimnasia", "movimiento"] },
+  { value: "casa", label: "Las tareas de la casa o las plantas", para: "Para seguir con las tareas de la casa", modulos: ["movimiento", "gerontogimnasia", "sentidos"], codigos: ["VID-005", "VID-006", "VID-007", "VID-010"] },
+  { value: "dinero", label: "Manejar el dinero y las cuentas", para: "Para seguir manejando el dinero", modulos: ["cognicion"], codigos: ["VID-009"] },
+  { value: "aseo", label: "Bañarse y vestirse sin ayuda", para: "Para seguir con el baño y el vestido sin ayuda", modulos: ["gerontogimnasia", "movimiento"], codigos: ["VID-001", "VID-002", "VID-003", "VID-004"] },
   { value: "leer_conversar", label: "Leer, conversar y seguir el hilo", para: "Para seguir leyendo y conversando", modulos: ["cognicion", "reminiscencia"] },
 ];
 
@@ -35,8 +37,9 @@ export function metasDe(valores: unknown): Meta[] {
 }
 
 // La primera meta elegida que esta actividad sostiene.
-export function metaDeActividad(valores: unknown, modulo: string | null | undefined): Meta | null {
+export function metaDeActividad(valores: unknown, modulo: string | null | undefined, codigo?: string | null): Meta | null {
   if (!modulo) return null;
+  if (modulo === "vida_diaria") return metasDe(valores).find((m) => !!codigo && m.codigos?.includes(codigo)) ?? null;
   return metasDe(valores).find((m) => m.modulos.includes(modulo as ResourceModulo)) ?? null;
 }
 

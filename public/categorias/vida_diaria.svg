@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Vida diaria">
+<defs>
+<linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6e1ef"/><stop offset="1" stop-color="#a096b8"/></linearGradient>
+<radialGradient id="luz" cx="0.22" cy="0.18" r="0.75"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="0.6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<filter id="grano" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.2  0 0 0 0 0.22  0 0 0 0.09 0"/></filter>
+</defs>
+<rect width="240" height="240" fill="url(#f)"/>
+<rect width="240" height="240" fill="url(#luz)"/>
+
+<path d="M120.0,30 A72.0,72.0 0 0 1 192,102.0 L192,174 L120.0,174 A72.0,72.0 0 0 1 48,102.0 A72.0,72.0 0 0 1 120.0,30 Z" fill="#fff" opacity="0.36" transform="rotate(45 120.0 102.0)" />
+<path d="M84 58 L156 58 L190 84 L176 112 L166 106 L166 184 L74 184 L74 106 L64 112 L50 84 Z" fill="#f7f4e9" stroke="#1f3338" stroke-width="6" stroke-linejoin="round"/>
+<path d="M98 58 L120 84 L142 58 Z" fill="#f4d096" stroke="#1f3338" stroke-width="5" stroke-linejoin="round"/>
+<path d="M120 84 V184" stroke="#1f3338" stroke-width="4"/>
+<circle cx="130" cy="106" r="5" fill="#c0664f"/><circle cx="130" cy="132" r="5" fill="#c0664f"/><circle cx="130" cy="158" r="5" fill="#c0664f"/>
+<rect x="84" y="122" width="26" height="24" rx="4" fill="#6a969c" stroke="#1f3338" stroke-width="4"/>
+<path d="M36 198 H204" stroke="#1f3338" stroke-width="8" stroke-linecap="round"/>
+
+<rect width="240" height="240" filter="url(#grano)"/>
+</svg>

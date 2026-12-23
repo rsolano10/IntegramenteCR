@@ -7,6 +7,9 @@ import { vozPropia } from "./vozPropia";
 import { MEDICAMENTOS_RIESGO } from "./riesgoCaida";
 import { OPCIONES_VISTA_OIDO } from "./sentidos";
 import { METAS } from "./metas";
+import { ACTIVIDADES_CON_CAMBIO, TIPOS_CAMBIO } from "./desempeno";
+import { OPCIONES_CASA, medidasCasa } from "./casaSegura";
+import { OPCIONES_MUSCULOESQUELETICAS, conMusculoesqueletico } from "./musculoesqueletico";
 
 export type Answers = Record<string, string | string[]>;
 
@@ -80,6 +83,12 @@ function avdiNecesitaAyuda(a: Answers): boolean {
   return avdiKeys.some((k) => ["recordatorios_supervision", "ayuda_directa", "otra_persona"].includes(a[k] as string));
 }
 
+// Para todos, aunque lo hagan sin ayuda; no tiene sentido si otra persona ya
+// hace todo.
+function cambioDesempenoAplicable(a: Answers): boolean {
+  return !avdiKeys.every((k) => a[k] === "otra_persona");
+}
+
 function avdiAyudaDirectaCount(a: Answers): number {
   return avdiKeys.filter((k) => ["ayuda_directa", "otra_persona"].includes(a[k] as string)).length;
 }
@@ -112,16 +121,16 @@ function avdbAplicable(a: Answers): boolean {
   return demenciaAvanzada || dosOMasAvdi || otraGuiaTodo;
 }
 
-// §9.6: aparece si se reportó dolor crónico/artritis (Bloque 1), dolor
-// durante el movimiento, una caída con lesión persistente, o cirugía
+// §9.6: aparece si se reportó dolor crónico/artritis u otra condición de
+// huesos, músculos o articulaciones (Bloque 1), dolor durante el movimiento, una caída con lesión persistente, o cirugía
 // reciente.
 function zonasLimitacionAplicable(a: Answers): boolean {
-  const dolorCronico = Array.isArray(a.antecedentes_medicos) && a.antecedentes_medicos.includes("dolor_cronico");
+  const musculoesqueletico = conMusculoesqueletico(a.antecedentes_medicos);
   const dolorMovimiento = Array.isArray(a.sintomas_durante_movimiento) && a.sintomas_durante_movimiento.includes("dolor");
   const caidaConLesion =
     Array.isArray(a.consecuencias_caida) && (a.consecuencias_caida.includes("fractura") || a.consecuencias_caida.includes("dolor_continua"));
   const cirugiaReciente = Array.isArray(a.eventos_salud_ultimo_anio) && a.eventos_salud_ultimo_anio.includes("cirugia");
-  return dolorCronico || dolorMovimiento || caidaConLesion || cirugiaReciente;
+  return musculoesqueletico || dolorMovimiento || caidaConLesion || cirugiaReciente;
 }
 
 // Una sola pantalla de transición por bloque: el agradecimiento por lo que
@@ -166,7 +175,7 @@ function acuseMovimiento(a: Answers): string {
   }
   const tieneRestricciones =
     a.restriccion_profesional_ejercicio === "si" ||
-    (Array.isArray(a.zonas_limitacion_fisica) && a.zonas_limitacion_fisica.length > 0) ||
+    (Array.isArray(a.zonas_limitacion_fisica) && a.zonas_limitacion_fisica.some((z) => z !== "ninguna")) ||
     (Array.isArray(a.movimientos_restringidos) && a.movimientos_restringidos.length > 0);
   if (tieneRestricciones) {
     return "Gracias. Tomaremos en cuenta las molestias y restricciones que nos indicaste. Solo vamos a elegir actividades compatibles con esa información y vamos a señalar cuándo conviene contar con compañía.";
@@ -174,6 +183,12 @@ function acuseMovimiento(a: Answers): string {
   return propia
     ? "Gracias. Con lo que nos contaste vamos a adaptar la posición, la duración y la dificultad de tus ejercicios."
     : "Gracias. Con lo que nos contaste vamos a adaptar la posición, la duración y la dificultad de sus ejercicios.";
+}
+
+// Las medidas para la casa quedan en el perfil de la persona.
+function acuseCasa(a: Answers): string | null {
+  if (medidasCasa(a.seguridad_casa).length === 0) return null;
+  return participanteEsRespondente(a) ? "En tu perfil vas a encontrar ideas para que tu casa sea más segura." : "En su perfil vas a encontrar ideas para que la casa sea más segura.";
 }
 
 function acuseAlimentacion(a: Answers): string {
@@ -450,7 +465,7 @@ export const questions: Question[] = [
       { value: "renal", label: "Enfermedad renal" },
       { value: "respiratoria", label: "Enfermedad respiratoria" },
       { value: "tiroides", label: "Enfermedad de tiroides" },
-      { value: "dolor_cronico", label: "Dolor crónico, artritis o artrosis" },
+      ...OPCIONES_MUSCULOESQUELETICAS,
       { value: "vision", label: "Problemas de visión" },
       { value: "audicion", label: "Problemas de audición" },
       { value: "cancer", label: "Cáncer" },
@@ -1287,6 +1302,38 @@ export const questions: Question[] = [
     ],
   },
 
+  // Cambios en la forma de hacerlas, aunque no necesite ayuda (terapia
+  // ocupacional). Una pregunta para todos y dos más solo si hubo cambio.
+  {
+    id: "cambio_desempeno",
+    module: "Actividades cotidianas",
+    type: "single",
+    title: (a) => `En los últimos meses, ¿cambió la forma en que ${nombreConTratamiento(a)} hace sus actividades de todos los días?`,
+    subtitle: "Aunque todavía las haga sin ayuda. Por ejemplo, si tarda más o se cansa más.",
+    applicable: cambioDesempenoAplicable,
+    options: [
+      { value: "no", label: "No, las hace igual que antes" },
+      { value: "si", label: "Sí, notamos cambios" },
+      { value: "no_se", label: "No lo sé" },
+    ],
+  },
+  {
+    id: "actividades_con_cambio",
+    module: "Actividades cotidianas",
+    type: "multi",
+    title: "¿En cuáles actividades lo notaron?",
+    applicable: (a) => cambioDesempenoAplicable(a) && a.cambio_desempeno === "si",
+    options: ACTIVIDADES_CON_CAMBIO,
+  },
+  {
+    id: "tipos_cambio_desempeno",
+    module: "Actividades cotidianas",
+    type: "multi",
+    title: "¿Qué cambió en la forma de hacerlas?",
+    applicable: (a) => cambioDesempenoAplicable(a) && a.cambio_desempeno === "si",
+    options: TIPOS_CAMBIO,
+  },
+
   // §8.5 Actividades básicas de la vida diaria (AVDB) — bloque condicional.
   {
     id: "transicion_avdb",
@@ -1540,9 +1587,9 @@ export const questions: Question[] = [
     id: "zonas_limitacion_fisica",
     module: "Movimiento y seguridad",
     type: "multi",
-    title: "¿En qué parte del cuerpo presenta dolor o dificultad para moverse?",
+    title: "¿En qué parte del cuerpo tiene dolor, una lesión o dificultad para moverse?",
     applicable: zonasLimitacionAplicable,
-    exclusive: ["no_se"],
+    exclusive: ["ninguna", "no_se"],
     options: [
       { value: "cuello", label: "Cuello" },
       { value: "hombros_brazos", label: "Hombros o brazos" },
@@ -1554,6 +1601,7 @@ export const questions: Question[] = [
       { value: "un_lado_cuerpo", label: "En un lado del cuerpo" },
       { value: "varias_zonas", label: "En varias zonas" },
       { value: "otra", label: "Otra" },
+      { value: "ninguna", label: "Ninguna por ahora" },
       { value: "no_se", label: "No lo sé" },
     ],
   },
@@ -1662,12 +1710,23 @@ export const questions: Question[] = [
     ],
   },
 
+  // La casa (terapia ocupacional): lo que se puede cambiar para evitar caídas.
+  {
+    id: "seguridad_casa",
+    module: "Movimiento y seguridad",
+    type: "multi",
+    title: (a) => `¿Hay algo de esto en la casa de ${nombreConTratamiento(a)}?`,
+    subtitle: "Muchas caídas se evitan con cambios sencillos en la casa.",
+    exclusive: ["ninguna", "no_se"],
+    options: OPCIONES_CASA,
+  },
+
   // §10 Bloque 4 — Alimentación, hidratación y condiciones nutricionales.
   {
     id: "transicion_nutricion",
     type: "info",
     title: "Alimentación e hidratación",
-    body: (a) => conAcuse(acuseMovimiento(a), ((a) => {
+    body: (a) => conAcuse([acuseMovimiento(a), acuseCasa(a)].filter(Boolean).join(" "), ((a) => {
       const intro = participanteEsRespondente(a)
         ? "Ahora queremos conocer un poco sobre tu alimentación e hidratación. Esta información nos ayudará a ofrecerte recomendaciones generales que se ajusten mejor a tus hábitos y condiciones de salud."
         : `Ahora queremos conocer un poco sobre la alimentación e hidratación de ${nombreConTratamiento(a)}. Esta información nos ayudará a ofrecer recomendaciones generales que se ajusten mejor a sus hábitos, necesidades y condiciones de salud.`;

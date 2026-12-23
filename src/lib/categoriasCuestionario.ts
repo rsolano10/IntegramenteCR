@@ -43,7 +43,7 @@ export function mensajeDeAnimo(completadas: number, total: number): string | nul
   if (faltan === 1) return "¡Última parte! Ya casi terminamos.";
   if (faltan === 2) return "Solo quedan dos partes.";
   // Solo la parte que cruza la mitad lo dice; las demás tienen su propia frase.
-  if (completadas / total >= 0.5 && (completadas - 1) / total < 0.5) return "¡Ya pasaste la mitad!";
+  if (completadas / total >= 0.5 && (completadas - 1) / total < 0.5) return "¡Ya pasaste la mitad! Se guarda solo: si necesitás una pausa, podés seguir después.";
   const frases = [
     "¡Gracias! Cada respuesta nos ayuda a elegir mejor.",
     "Vas a tu ritmo, y se guarda solo.",

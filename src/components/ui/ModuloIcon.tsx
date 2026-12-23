@@ -48,6 +48,12 @@ const paths: Record<ResourceModulo, React.ReactNode> = {
       <path d="M12 7c0-2 1-3.5 3-4" />
     </>
   ),
+  vida_diaria: (
+    <>
+      <path d="M4 11.5 12 4l8 7.5V20H4z" />
+      <path d="m9 14.5 2.2 2.2L15.5 12.5" />
+    </>
+  ),
   cognicion: (
     <>
       <path d="M9 18h6M10 21h4" />

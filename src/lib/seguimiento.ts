@@ -21,6 +21,8 @@ export interface TaskRow {
   comentario: string | null;
   // Juegos: «¿Cómo le resultó?» al cerrar (lo que perciben, no un puntaje).
   dificultad_percibida?: "facil" | "justo" | "dificil" | null;
+  // Vida diaria: cuánta ayuda hizo falta (desempeno.ts).
+  ayuda_recibida?: string | null;
   sort_order: number;
   modulo: string | null;
 }

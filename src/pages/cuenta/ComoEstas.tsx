@@ -31,7 +31,7 @@ export function ComoEstas() {
   const [r, setR] = useState<RespuestasChequeo>({});
   const [comentario, setComentario] = useState("");
   const [resultado, setResultado] = useState<Carga | null>(null);
-  const primer = persona?.nombre.split(" ")[0] ?? "tu familiar";
+  const primer = persona?.nombre.split(" ")[0] ?? "la persona que acompañás";
   const ultimo = mios?.[0] ?? null;
   const yaEsteMes = !!ultimo && !tocaChequeo(ultimo.created_at);
 

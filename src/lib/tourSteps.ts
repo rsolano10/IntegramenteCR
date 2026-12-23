@@ -7,7 +7,7 @@ export const familiarTourSteps = (paraMi = false): TourStep[] => [
     title: "Te damos la bienvenida a IntegraMente en Casa",
     body: paraMi
       ? "Este es tu espacio para hacer tus actividades día a día. Te mostramos rápido dónde está cada cosa: son solo tres lugares."
-      : "Este es tu espacio para acompañar a tu familiar día a día. Te mostramos rápido dónde está cada cosa: son solo tres lugares.",
+      : "Este es tu espacio para acompañar en casa, día a día. Te mostramos rápido dónde está cada cosa: son solo tres lugares.",
   },
   {
     title: "Hoy",
@@ -31,7 +31,7 @@ export const familiarTourSteps = (paraMi = false): TourStep[] => [
     destino: "cuenta",
     body: paraMi
       ? "Arriba a la derecha, en el círculo con tu foto o tus iniciales, están tu cuenta, tu perfil y los avisos en tu teléfono."
-      : "Arriba a la derecha, en el círculo con tu foto o tus iniciales, están tu cuenta, el perfil de tu familiar y los avisos en tu teléfono.",
+      : "Arriba a la derecha, en el círculo con tu foto o tus iniciales, están tu cuenta, el perfil de la persona que acompañás y los avisos en tu teléfono.",
   },
   {
     title: "Avisos",

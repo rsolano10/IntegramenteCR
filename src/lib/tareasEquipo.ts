@@ -194,7 +194,7 @@ export interface ExpedienteEje {
   respuestas: Record<string, string | string[]>;
   respondido_en: string | null;
   cruce: Partial<Record<Eje, string | null>>;
-  actividades: { total: number; hechas: number; parcial: number; no: number; dificiles: number; comentarios: { titulo: string; comentario: string; fecha: string | null }[] } | null;
+  actividades: { total: number; hechas: number; parcial: number; no: number; dificiles: number; ayuda?: Record<string, number> | null; comentarios: { titulo: string; comentario: string; fecha: string | null }[] } | null;
   movimiento: { sesiones: number; casa: number; consultorio: number; ultima: string | null } | null;
   alertas: { tipo: string; fecha: string }[];
   historial: { clase: string; valor: string | null; texto: string | null; estado: string; autor: string | null; area: string | null; fecha: string }[];

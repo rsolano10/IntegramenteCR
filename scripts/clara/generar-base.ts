@@ -75,6 +75,7 @@ const CATEGORIAS: Record<ResourceModulo, string> = {
   movimiento: "Juegos con el cuerpo que combinan moverse y pensar: pelota, ritmo, caminatas cortas.",
   musica: "Actividades con música, ritmo y canciones conocidas para estimular la memoria y el ánimo.",
   reminiscencia: "Recuerdos de la propia historia con fotos, objetos y conversaciones.",
+  vida_diaria: "Tareas de todos los días (vestirse, alistar el baño, lavar los platos, doblar la ropa, las compras) en pasos cortos y con la menor ayuda posible.",
   sentidos: "Estimulación de los sentidos: olores, texturas, sonidos y sabores conocidos.",
   nutricion: "Fichas de alimentación saludable con recetas y consejos prácticos; respetan las indicaciones de salud de cada persona.",
   bienvenida: "Recursos para empezar: conocer la app y al equipo.",
@@ -121,7 +122,7 @@ function ficha(r: Recurso): string {
 
 const porModulo = new Map<ResourceModulo, Recurso[]>();
 for (const r of recursos) porModulo.set(r.modulo, [...(porModulo.get(r.modulo) ?? []), r]);
-const orden: ResourceModulo[] = ["cognicion", "gerontogimnasia", "movimiento", "musica", "reminiscencia", "sentidos", "nutricion", "bienvenida"];
+const orden: ResourceModulo[] = ["cognicion", "gerontogimnasia", "movimiento", "musica", "reminiscencia", "sentidos", "vida_diaria", "nutricion", "bienvenida"];
 
 const md: string[] = [];
 md.push(`# Base de conocimiento de Clara: las actividades de IntegraMente en Casa

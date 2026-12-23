@@ -402,7 +402,7 @@ function ListaCompras({ lista, onCambiar }: { lista: ListaLocal; onCambiar: (l: 
 
 // Guía para quien cuida: señales de alarma (punto 21).
 function GuiaCuidador({ nombre }: { nombre: string | null }) {
-  const quien = nombre ?? "tu familiar";
+  const quien = nombre ?? "la persona que acompañás";
   const bloques: { titulo: string; items: string[]; urgente?: string }[] = [
     {
       titulo: "Al tragar",

@@ -28,7 +28,7 @@ const pasosRevision = (paraMi: boolean) => [
   { titulo: "Cuestionario recibido", detalle: "Ya tenemos toda la información que nos compartiste.", estado: "hecho" },
   {
     titulo: "Revisión del equipo clínico",
-    detalle: `Una profesional revisa cada respuesta para entender ${paraMi ? "tus necesidades y fortalezas" : "las necesidades y fortalezas de tu familiar"}.`,
+    detalle: `Una profesional revisa cada respuesta para entender ${paraMi ? "tus necesidades y fortalezas" : "las necesidades y fortalezas de la persona que acompañás"}.`,
     estado: "actual",
   },
   {
@@ -221,7 +221,7 @@ export function FamiliarShell() {
         {rechazada && myPatient ? (
           <CuentaRechazada patient={myPatient} />
         ) : pendiente ? (
-          <PendienteRevision nombre={myPatient?.nombre ?? "tu familiar"} paraMi={paraMi} desdeAyuda={pathname === "/app/ayuda"} programaElegido={myPatient?.programa_elegido ?? true} />
+          <PendienteRevision nombre={myPatient?.nombre ?? "la persona que acompañás"} paraMi={paraMi} desdeAyuda={pathname === "/app/ayuda"} programaElegido={myPatient?.programa_elegido ?? true} />
         ) : (
           <>
             {pathname === "/app/hoy" && <SaludoDelDia nombre={nombreFamiliar} paciente={paraMi ? null : myPatient?.nombre?.split(" ")[0] ?? null} />}

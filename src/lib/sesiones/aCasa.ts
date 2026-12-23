@@ -164,7 +164,7 @@ const TELEFONO: Record<Familia, string> = {
   MUS: "Sentate al lado, con el teléfono entre los dos y el volumen alto.",
   SEN: "Sentate al lado, con el teléfono entre los dos y lo que van a usar a mano.",
   PRE: "Dejalo en la cocina, a la vista: los pasos van todos en una pantalla.",
-  BIE: "Leelo con calma, solo o con tu familiar.",
+  BIE: "Leelo con calma, por tu cuenta o con tu familiar.",
 };
 const CONSEJO: Record<Familia, Item> = {
   GER: { icono: "corazon", texto: "Hacé el movimiento vos primero y esperá." },

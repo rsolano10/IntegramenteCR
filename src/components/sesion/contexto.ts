@@ -4,6 +4,7 @@ import type { ResourceModulo } from "../../lib/modulos";
 import type { Guion, Respuestas } from "../../lib/sesiones";
 import type { EntradaMapa } from "../../lib/sesiones/partes";
 import type { NutricionFlags } from "../../lib/reglasRecursos";
+import type { Ayuda } from "../../lib/desempeno";
 
 // Lo que la sesión necesita del recurso o de la tarea del plan.
 export interface DatosSesion {
@@ -26,7 +27,8 @@ export interface DatosSesion {
   // Perfil de nutrición de la persona: filtra los cuidados (null = sin datos).
   nutricion?: NutricionFlags | null;
   // El nombre de la persona (el primero), para hablarle a la familia de
-  // ella: «Llamá a Ana» en vez de «llamá a tu familiar».
+  // ella: «Llamá a Ana» en vez de «llamá a tu familiar». Sin nombre,
+  // «la persona que acompañás».
   nombre?: string | null;
 }
 
@@ -41,6 +43,8 @@ export interface Tema {
 export interface RegistroSesion {
   v: "done" | "partial" | "no";
   comentario?: string;
+  // Vida diaria: cuánta ayuda hizo falta.
+  ayuda?: Ayuda;
 }
 
 export interface CtxSesion {

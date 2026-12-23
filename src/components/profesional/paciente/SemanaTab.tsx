@@ -1,3 +1,4 @@
+import { textoAyuda } from "../../../lib/desempeno";
 import { dificultadLabel } from "../../../lib/actividades/nivelSugerido";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -102,6 +103,8 @@ function DiaActividades({ list }: { list: TaskRow[] }) {
   );
 }
 
+const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
 function TarjetaTarea({ t }: { t: TaskRow }) {
   return (
     <div className="rounded-xl bg-campo border border-borde-suave px-3.5 py-2.5">
@@ -116,12 +119,17 @@ function TarjetaTarea({ t }: { t: TaskRow }) {
               Le resultó {dificultadLabel[t.dificultad_percibida].toLowerCase()}
             </span>
           )}
+          {textoAyuda(t.ayuda_recibida) && (
+            <span className="text-[14px] font-semibold rounded-full px-2 py-0.5 bg-white border border-borde text-tinta-suave" title="Cuánta ayuda necesitó, según la familia">
+              {capital(textoAyuda(t.ayuda_recibida)!)}
+            </span>
+          )}
           <span className={`text-[14px] font-semibold rounded-full px-2 py-0.5 ${estadoMeta[t.estado].chip}`}>{estadoMeta[t.estado].label}</span>
         </span>
       </div>
       {t.comentario && (
         <p className="m-0 mt-1.5 text-[13px] leading-relaxed text-aviso-texto">
-          <strong>Ayuda que necesitó:</strong> {t.comentario}
+          <strong>{t.modulo === "vida_diaria" ? "Lo que contaron:" : "Ayuda que necesitó:"}</strong> {t.comentario}
         </p>
       )}
     </div>

@@ -106,7 +106,7 @@ export function AppHeader() {
               ? "Tu cuenta"
               : myPatient
                 ? `Familiar de ${myPatient.nombre}`
-                : "Completá el perfil de tu familiar"
+                : "Completá el perfil de la persona que acompañás"
           }
           // Agrupado: lo de la cuenta de quien entra, lo de la persona del
           // programa, y al final contacto y salir.

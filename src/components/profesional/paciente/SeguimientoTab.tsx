@@ -83,7 +83,7 @@ export function SeguimientoTab({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("plan_tasks")
-        .select("id, plan_id, dia, hora, titulo, estado, comentario, dificultad_percibida, sort_order, media_resources(modulo)")
+        .select("id, plan_id, dia, hora, titulo, estado, comentario, dificultad_percibida, ayuda_recibida, sort_order, media_resources(modulo)")
         .in("plan_id", planIds)
         .order("sort_order", { ascending: true });
       if (error) throw error;

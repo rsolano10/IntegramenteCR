@@ -1,3 +1,4 @@
+import { medidasCasa } from "../../lib/casaSegura";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -163,6 +164,7 @@ function LoQueContaron({ persona }: { persona: MyPatient }) {
     },
   });
   const toca = persona.estado_cuenta === "activa" && tocaRevisarCuestionario(revisadoEn);
+  const medidas = medidasCasa(answers?.seguridad_casa);
   const grupos = answers ? groupAnswerableByModule(answers) : [];
 
   function editar(questionId: string) {
@@ -179,6 +181,7 @@ function LoQueContaron({ persona }: { persona: MyPatient }) {
         <p className="m-0 text-base text-tinta-suave">Todavía no hay respuestas guardadas.</p>
       ) : (
         <>
+        {medidas.length > 0 && <CasaSegura medidas={medidas} />}
         {toca && <RevisionSeisMeses patientId={persona.id} primer={primer} />}
         <Grupo>
           {grupos.map((g) => (
@@ -216,6 +219,20 @@ function LoQueContaron({ persona }: { persona: MyPatient }) {
   );
 }
 
+// Una medida sencilla por cada cosa que marcaron de la casa.
+function CasaSegura({ medidas }: { medidas: string[] }) {
+  return (
+    <div className="mb-4 rounded-[20px] border border-borde bg-white px-5 sm:px-6 py-5 grid gap-2">
+      <h3 className="m-0 text-[17px] font-semibold leading-snug text-tinta">Para que la casa sea más segura</h3>
+      <ul className="m-0 pl-5 grid gap-1.5 text-base leading-relaxed text-tinta">
+        {medidas.map((m) => (
+          <li key={m}>{m}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 // Cada seis meses: repasar las respuestas. Editar una ya cuenta como revisado;
 // si no cambió nada, «Sigue todo igual» lo deja registrado.
 function RevisionSeisMeses({ patientId, primer }: { patientId: string; primer: string }) {
@@ -238,7 +255,7 @@ function RevisionSeisMeses({ patientId, primer }: { patientId: string; primer: s
     <div id="revision-6-meses" className="mb-4 rounded-[20px] border border-riesgo-borde bg-fila-calida px-5 sm:px-6 py-5 grid gap-2">
       <h3 className="m-0 text-[17px] font-semibold leading-snug text-tinta">Revisión de los seis meses</h3>
       <p className="m-0 text-base leading-relaxed text-tinta-suave">
-        Mirá sobre todo la memoria, cómo se mueve, el ánimo, la comida y la salud de {primer}. Si algo cambió, tocá «Editar» en esa respuesta. Si sigue todo igual, avisanos acá.
+        Mirá sobre todo la memoria, las actividades de todos los días, cómo se mueve, el ánimo, la comida y la salud de {primer}. Si algo cambió, tocá «Editar» en esa respuesta. Si sigue todo igual, avisanos acá.
       </p>
       <div className="mt-1">
         <button

@@ -112,6 +112,8 @@ export const PREGUNTAS_EJE: Record<Eje, string[]> = {
     "duracion_actividad_fisica",
     "preferencias_actividad_fisica",
     "disposicion_movimiento",
+    // La casa
+    "seguridad_casa",
   ],
   funcional: [
     ...BASE,
@@ -126,6 +128,11 @@ export const PREGUNTAS_EJE: Record<Eje, string[]> = {
     "avdi_telefono",
     "avdi_agenda_responsabilidades",
     "origen_cambio_funcional",
+    // Cambios en la forma de hacerlas, aunque no necesite ayuda (desempeno.ts)
+    "cambio_desempeno",
+    "actividades_con_cambio",
+    "tipos_cambio_desempeno",
+    "seguridad_casa",
     // Cuidado personal
     "avdb_bano_aseo",
     "avdb_vestido",
@@ -174,7 +181,7 @@ export const MODULOS_EJE: Record<Eje, string[]> = {
   etapa: ["cognicion", "reminiscencia"],
   cognitivo: ["cognicion", "reminiscencia", "musica", "sentidos"],
   fisico: ["gerontogimnasia", "movimiento"],
-  funcional: ["sentidos", "musica"],
+  funcional: ["vida_diaria", "sentidos", "musica"],
   nutricional: ["nutricion"],
 };
 
@@ -351,7 +358,10 @@ export const CRITERIOS: Record<Eje, { niveles: Criterio[]; notas: string[] }> = 
       { valor: "amarillo", criterios: "Recordatorios o supervisión en una o más actividades instrumentales, o ayuda directa en solo una; actividades básicas independientes o con recordatorios." },
       { valor: "rojo", criterios: "Ayuda directa o dependencia completa en dos o más actividades instrumentales; ayuda parcial o total en alguna actividad básica; otra persona organiza la mayor parte de la rutina." },
     ],
-    notas: ["La causa de la dependencia (cognitiva, física, mixta) no cambia el nivel, pero sí el tipo de contenido y recomendaciones."],
+    notas: [
+      "La causa de la dependencia (cognitiva, física, mixta) no cambia el nivel, pero sí el tipo de contenido y recomendaciones.",
+      "Un cambio en la forma de hacer las actividades (tarda más, se cansa, lo simplifica) no cambia el color: es una señal temprana. Buscar la causa: dolor, ánimo, vista, memoria o la casa.",
+    ],
   },
   nutricional: {
     niveles: [

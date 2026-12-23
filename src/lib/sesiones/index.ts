@@ -7,6 +7,7 @@ import { ger001, ger002, ger004, ger005, ger006, ger007, ger008, ger009, ger010 
 import { GERONTOGIMNASIA_2 } from "./guiones/gerontogimnasia2";
 import { pre005 } from "./guiones/pre005";
 import { NUTRICION } from "./guiones/nutricion";
+import { VIDA_DIARIA } from "./guiones/vidaDiaria";
 import { VIVENCIAS } from "./guiones/vivencias";
 import type { Escena, Guion, Opcion, Respuestas } from "./tipos";
 import type { NutricionFlags } from "../reglasRecursos";
@@ -43,6 +44,8 @@ export const GUIONES_ORIGINALES: Guion[] = [
   ...NUTRICION,
   // Reminiscencia, movimiento, música, sentidos y bienvenida
   ...VIVENCIAS,
+  // Vida diaria (terapia ocupacional)
+  ...VIDA_DIARIA,
 ];
 
 export const LISTA_GUIONES: Guion[] = GUIONES_ORIGINALES.map(aCasa);
@@ -379,10 +382,10 @@ export function nombrePila(nombre: string | null | undefined): string | null {
 }
 
 export function conNombre<T>(g: T, nombre: string | null | undefined): T {
+  // Sin nombre, «la persona que acompañás»: no siempre es un familiar.
   const n = nombrePila(nombre);
-  if (!n) return g;
   const cambiar = (v: unknown): unknown => {
-    if (typeof v === "string") return v.replace(/\b([Tt])u familiar\b(?!es)/g, n);
+    if (typeof v === "string") return v.replace(/\b([Tt])u familiar\b(?!es)/g, (_, t: string) => n ?? `${t === "T" ? "La" : "la"} persona que acompañás`);
     if (Array.isArray(v)) return v.map(cambiar);
     if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cambiar(x)]));
     return v;

@@ -2,6 +2,7 @@
 // role's view (familiar, participante, profesional) reads through these
 // helpers instead of re-deriving its own copy of the same fact.
 
+import { notasMusculoesqueleticas } from "./musculoesqueletico";
 import { questions, resolveOptions, type Answers } from "./onboardingSchema";
 import { computeProfiles } from "./clinicalEngine";
 import { computeActiveAlerts } from "./alertsEngine";
@@ -112,6 +113,7 @@ export function getPlanRestrictions(a: Answers): PlanRestriction[] {
     items.push({ texto: "Priorizar frutas, vegetales y agua sobre ultraprocesados.", color: "amarillo" });
   }
 
+  for (const texto of notasMusculoesqueleticas(a.antecedentes_medicos)) items.push({ texto, color: "amarillo" });
   for (const texto of notasSentidos(sentidosDe(a.vista_oido, a.antecedentes_medicos))) items.push({ texto, color: "amarillo" });
 
   if (items.length === 0) {
