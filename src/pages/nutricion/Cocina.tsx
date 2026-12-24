@@ -63,7 +63,7 @@ const PENSANDO = ["Leyendo lo que me contaste…", "Revisando sus indicaciones y
 
 function PedirIdeas({ patientId, nombre, enLista, onLista }: { patientId: string; nombre: string | null; enLista: (t: string) => boolean; onLista: (r: ParaLista) => void }) {
   const qc = useQueryClient();
-  const { data: pedidos } = useRecetasIA(patientId);
+  const { data: pedidos } = useRecetasIA(patientId, true);
   const [texto, setTexto] = useState("");
   const [cargando, setCargando] = useState(false);
   const [aviso, setAviso] = useState("");

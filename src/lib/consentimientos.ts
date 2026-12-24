@@ -115,9 +115,9 @@ export const CONSENTIMIENTOS: DefConsentimiento[] = [
     titulo: "Ideas de cocina con inteligencia artificial",
     obligatorio: false,
     roles: ["familiar", "paciente"],
-    resumen: "Con una foto de lo que hay en casa o contándole qué se les antoja, la inteligencia artificial propone recetas, reconoce lo que hay en el plato y estima cuánto se comió. La nutricionista revisa lo que propone.",
+    resumen: "La inteligencia artificial explica cómo preparar los platos del menú, propone recetas con una foto de lo que hay en casa o con lo que se les antoja, reconoce lo que hay en el plato y estima cuánto se comió. La nutricionista revisa lo que propone.",
     texto: () =>
-      "Quiero usar ideas de cocina con inteligencia artificial (Google Gemini, Estados Unidos). Se envían la foto o lo que yo escriba y las indicaciones de alimentación de la persona (por ejemplo, textura, alergias o dieta), nunca su nombre ni números de identificación. Las fotos no se guardan. Las recetas propuestas, los alimentos reconocidos en el plato y un estimado de su aporte quedan para que la nutricionista del programa los revise. Es una ayuda, no reemplaza las indicaciones de su profesional.",
+      "Quiero usar ideas de cocina con inteligencia artificial (Google Gemini, Estados Unidos). Se envían la foto, lo que yo escriba o el plato del menú, y las indicaciones de alimentación de la persona (por ejemplo, textura, alergias o dieta), nunca su nombre ni números de identificación. Las fotos no se guardan. Las recetas propuestas, los alimentos reconocidos en el plato y un estimado de su aporte quedan para que la nutricionista del programa los revise. Es una ayuda, no reemplaza las indicaciones de su profesional.",
   },
   {
     tipo: "ia_clara_nutricion",

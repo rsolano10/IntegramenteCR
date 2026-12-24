@@ -126,6 +126,9 @@ export interface RecetaIA {
   pasos: string[];
   como_nos_fue: string;
   textura?: string | null;
+  // Los platos del menú: ingredientes con medidas de la casa y el tiempo.
+  medidas?: { item: string; cantidad: string }[];
+  minutos?: number;
   // Está en el menú que aprobó la nutricionista.
   del_menu?: boolean;
 }
@@ -135,6 +138,8 @@ export interface PedidoRecetaIA {
   ingredientes: string[];
   // Lo que la familia le contó a Clara (un antojo, lo que tienen).
   pedido: string | null;
+  // El plato del menú que se explica (null: una idea que pidieron).
+  menu_opcion: string | null;
   recetas: RecetaIA[];
   estado: "mostrada" | "bloqueada" | "error";
   motivo: string | null;
@@ -144,17 +149,19 @@ export interface PedidoRecetaIA {
   created_at: string;
 }
 
-export function useRecetasIA(patientId: string | null | undefined) {
+// `soloIdeas`: sin los pasos de los platos del menú (la familia los ve en la
+// página de cada plato).
+export function useRecetasIA(patientId: string | null | undefined, soloIdeas = false) {
   return useQuery({
-    queryKey: ["recetas-ia", patientId],
+    queryKey: ["recetas-ia", patientId, soloIdeas],
     enabled: !!patientId,
     queryFn: async () => {
-      const { data, error } = await supabase
+      let q = supabase
         .from("recetas_ia")
-        .select("id, patient_id, ingredientes, pedido, recetas, estado, motivo, revision, comentario, revisada_en, created_at")
-        .eq("patient_id", patientId!)
-        .order("created_at", { ascending: false })
-        .limit(20);
+        .select("id, patient_id, ingredientes, pedido, menu_opcion, recetas, estado, motivo, revision, comentario, revisada_en, created_at")
+        .eq("patient_id", patientId!);
+      if (soloIdeas) q = q.is("menu_opcion", null);
+      const { data, error } = await q.order("created_at", { ascending: false }).limit(20);
       if (error) throw error;
       return (data ?? []) as PedidoRecetaIA[];
     },
@@ -180,6 +187,7 @@ export function useRevisarRecetaIA() {
 export type PedidoIA =
   | { accion: "refri"; patientId: string; texto?: string; foto?: { mime: string; base64: string } }
   | { accion: "perfil"; patientId: string }
+  | { accion: "receta_menu"; patientId: string; menuId: string; opcion: string }
   | { accion: "plato"; patientId: string; foto: { mime: string; base64: string } }
   | { accion: "plato_antes"; patientId: string; foto: { mime: string; base64: string } }
   | { accion: "menu"; patientId: string; semana: string }
@@ -195,6 +203,7 @@ export interface RespuestaIA {
   perfil?: string;
   menu_id?: string;
   pedido_id?: string;
+  revisada?: boolean;
   plato?: { alimentos: string[]; partes: PartesPlato; lo_bueno: string | null; sugerencia: string | null; alergias: string[]; aviso: string | null };
   medicion?: { fecha: string | null; valores: Valores; rangos: Rangos };
 }
@@ -203,6 +212,18 @@ export async function pedirNutricionIA(p: PedidoIA): Promise<RespuestaIA> {
   const { data, error } = await supabase.functions.invoke("nutricion-ia", { body: p });
   if (error) return { estado: "error", aviso: "No pudimos conectarnos. Probá de nuevo en un rato." };
   return data as RespuestaIA;
+}
+
+// Cómo se hace un plato del menú: se escribe una vez y queda guardado; el
+// servidor lo rehace si cambian el plato o las indicaciones.
+export function useRecetaMenu(patientId: string, menuId: string, opcion: string) {
+  return useQuery({
+    queryKey: ["receta-menu", patientId, menuId, opcion],
+    queryFn: () => pedirNutricionIA({ accion: "receta_menu", patientId, menuId, opcion }),
+    staleTime: 10 * 60_000,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
 }
 
 // ─── Menú de la semana ───

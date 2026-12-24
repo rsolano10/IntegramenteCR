@@ -36,6 +36,9 @@ import { Comida } from "./pages/familiar/Comida";
 import { Herramientas } from "./pages/herramientas/Herramientas";
 import { Cocina } from "./pages/nutricion/Cocina";
 import { MiMenu } from "./pages/nutricion/MiMenu";
+import { RecetaMenu } from "./pages/nutricion/RecetaMenu";
+import { Indicaciones } from "./pages/nutricion/Indicaciones";
+import { ListaCompras } from "./pages/nutricion/ListaCompras";
 import { EvaluarDia } from "./pages/nutricion/EvaluarDia";
 import { Mediciones } from "./pages/nutricion/Mediciones";
 import { AyudaNutricion, ClaraNutricion } from "./pages/nutricion/AyudaNutricion";
@@ -352,6 +355,9 @@ export default function AppLayout() {
             <Route index element={<Navigate to="menu" replace />} />
             <Route path="menu" element={<MiMenu />} />
             <Route path="dia" element={<EvaluarDia />} />
+            <Route path="receta" element={<RecetaMenu />} />
+            <Route path="indicaciones" element={<Indicaciones />} />
+            <Route path="compras" element={<ListaCompras />} />
             <Route path="mediciones" element={<Mediciones />} />
             <Route path="ayuda" element={<AyudaNutricion />} />
             <Route path="cocina" element={<Cocina />} />
@@ -383,6 +389,8 @@ export default function AppLayout() {
             <Route index element={<Navigate to="menu" replace />} />
             <Route path="menu" element={<MiMenu participante />} />
             <Route path="dia" element={<EvaluarDia participante />} />
+            <Route path="receta" element={<RecetaMenu participante />} />
+            <Route path="indicaciones" element={<Indicaciones participante />} />
             <Route path="mediciones" element={<Mediciones participante />} />
             <Route path="ayuda" element={<AyudaNutricion participante />} />
             <Route path="cocina" element={<Cocina participante />} />

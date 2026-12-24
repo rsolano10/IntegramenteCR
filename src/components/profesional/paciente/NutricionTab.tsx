@@ -316,8 +316,8 @@ function RecetasIA({ patientId, onAviso }: { patientId: string; onAviso?: (m: st
   const lista = (data ?? []).filter((p) => p.estado !== "error");
   return (
     <section className={seccion}>
-      <h3 className={titulo}>Lo que propuso la IA</h3>
-      <p className="m-0 text-[14px] text-tinta-suave">Ideas de cocina que pidió la familia con lo que tenían en casa. Revisalas: si algo no conviene, marcá «Corregir» y anotá qué; la familia lo ve la próxima vez que abra sus ideas.</p>
+      <h3 className={titulo}>Lo que escribió la IA</h3>
+      <p className="m-0 text-[14px] text-tinta-suave">Ideas de cocina que pidió la familia y los pasos para preparar los platos de su menú. Revisalas: si algo no conviene, marcá «Corregir» y anotá qué; en una idea, la familia ve tu comentario; en un plato del menú, los pasos se escriben de nuevo con tu corrección.</p>
       {!lista.length ? (
         <p className="m-0 text-[14px] text-tinta-tenue">Todavía no pidieron ideas.</p>
       ) : (
@@ -338,13 +338,14 @@ function PedidoIA({ p, onAviso }: { p: PedidoRecetaIA; onAviso?: (m: string, e?:
   return (
     <li className="grid gap-2 rounded-2xl border border-borde px-4 py-3">
       <p className="m-0 text-[13px] text-tinta-tenue">
-        {fecha(p.created_at)}{p.pedido ? ` · pidieron: «${p.pedido}»` : ""}{p.ingredientes.length ? ` · con ${p.ingredientes.slice(0, 8).join(", ")}` : ""}
+        {fecha(p.created_at)}{p.menu_opcion ? " · pasos de un plato del menú" : ""}{p.pedido ? ` · pidieron: «${p.pedido}»` : ""}{p.ingredientes.length ? ` · con ${p.ingredientes.slice(0, 8).join(", ")}` : ""}
         {p.estado === "bloqueada" ? " · no se generó (indicación que la IA no cubre)" : ""}
       </p>
       {p.recetas.map((r, i) => (
         <details key={i} className="rounded-xl bg-campo px-3 py-2">
           <summary className="cursor-pointer text-[14.5px] font-semibold text-tinta">{r.titulo}</summary>
           <p className="m-0 mt-1 text-[13.5px] text-tinta-suave">{r.porque}</p>
+          <p className="m-0 mt-1 text-[13.5px] text-tinta"><strong>Lleva:</strong> {(r.medidas ?? []).length ? r.medidas!.map((x) => `${x.item} (${x.cantidad})`).join(" · ") : r.ingredientes.join(" · ")}</p>
           <p className="m-0 mt-1 text-[13.5px] text-tinta"><strong>Alistarse:</strong> {r.alistarse.join(" · ")}</p>
           <p className="m-0 mt-1 text-[13.5px] text-tinta"><strong>Manos a la obra:</strong> {r.pasos.join(" · ")}</p>
         </details>

@@ -1,30 +1,30 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "../../components/ui/Button";
-import { Compras, useListaLocal } from "../../components/nutricion/Compras";
+import { useListaLocal } from "../../components/nutricion/Compras";
 import { PlatoPorcion, PlatoServido } from "../../components/nutricion/Plato";
-import { rutaNutricion } from "../../lib/areas";
+import { rutaNutricion, rutaReceta } from "../../lib/areas";
 import { MOMENTOS, NO_COMIO, aFecha, menuPara, momentoDeLaHora, normalizarMenu, semanaDe, sumarDias, type DiaMenu, type Momento, type OpcionMenu } from "../../lib/menuNutricion";
-import { adaptarTextura } from "../../lib/nutricion";
+import { listaCompras } from "../../lib/nutricion";
 import { nombrePila } from "../../lib/sesiones";
 import { useDiaMenu } from "../../lib/useDiaMenu";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { hoyLocal, useMenusSemana } from "../../lib/useNutricion";
-import { useAreaNutricion, useElecciones, useElegirComida, type AreaNutricion, type Eleccion } from "../../lib/useNutricionArea";
+import { useElecciones, useElegirComida, type Eleccion } from "../../lib/useNutricionArea";
 import { useParaMi } from "../../lib/useParaMi";
-import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
+import { useCuidados } from "../../lib/useCuidados";
 
-// «Mi menú»: la pantalla principal de Nutrición. El día se lee como una línea
-// de tiempo: solo la comida que toca está abierta, las demás son un renglón.
-// Un toque dice qué se comió. Al completar el día aparece «Evaluar el día»
+// «Mi menú»: la pantalla principal de Nutrición, y el menú es lo único
+// grande. El día se lee como una línea de tiempo con todos los platos a la
+// vista: tocar uno abre su página (RecetaMenu) y el círculo dice que se comió.
+// Las indicaciones y las compras tienen su página, con un acceso al final.
+// Al completar el día aparece «Evaluar el día»
 // (cuánto comió y el agua, en EvaluarDia). Nunca se muestran calorías.
 
-const h2 = "m-0 font-serif font-normal text-[25px] leading-tight text-tinta";
 const enlace = "min-h-11 border-0 bg-transparent p-0 text-left font-sans text-base font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer";
 const largo = (iso: string) => aFecha(iso).toLocaleDateString("es-CR", { weekday: "long", day: "numeric", month: "long" });
 const corto = (iso: string) => aFecha(iso).toLocaleDateString("es-CR", { day: "numeric", month: "long" });
 const LETRAS = ["L", "K", "M", "J", "V", "S", "D"];
-const ALERGIAS: Record<string, string> = { pescado: "pescado", frutos_secos: "frutos secos", huevo: "huevo", leche: "leche" };
 
 export function MiMenu({ participante = false }: { participante?: boolean }) {
   const { data: paciente } = useMyPatient();
@@ -32,23 +32,19 @@ export function MiMenu({ participante = false }: { participante?: boolean }) {
   const vos = participante || paraMi;
   const nombre = nombrePila(paciente?.nombre);
   const hoy = hoyLocal();
-  const [dia, setDia] = useState(hoy);
+  // El día va en la dirección, para volver al mismo desde un plato.
+  const [params, setParams] = useSearchParams();
+  const pedido = params.get("dia") ?? "";
+  const dia = /^\d{4}-\d{2}-\d{2}$/.test(pedido) ? pedido : hoy;
+  const setDia = (d: string) => setParams(d === hoy ? {} : { dia: d }, { replace: true });
   const { data: menus, isError } = useMenusSemana(paciente?.id);
-  const { data: area } = useAreaNutricion(paciente?.id);
   const diaMenu = useDiaMenu(paciente?.id);
-  const [lista, setLista] = useListaLocal(paciente?.id);
   const aprobados = useMemo(() => (menus ?? []).filter((m) => m.estado === "aprobado"), [menus]);
   if (!paciente) return null;
 
   const vale = menuPara(aprobados, dia);
-  const contenido = vale ? normalizarMenu(vale.menu.contenido) : null;
   const d = diaMenu?.(dia) ?? null;
   const puedeAnotar = dia <= hoy && dia >= sumarDias(hoy, -7);
-  const tituloLista = vale ? `Menú de la semana del ${corto(vale.menu.semana)}` : "";
-  const enLista = lista.recetas.some((r) => r.titulo === tituloLista);
-  const nota = vale?.menu.nota;
-  const notas = contenido?.notas ?? [];
-
   return (
     <div className="grid gap-7">
       <div className="grid gap-4">
@@ -74,28 +70,13 @@ export function MiMenu({ participante = false }: { participante?: boolean }) {
         ) : (
           <>
             {vale!.sigue && <p className="m-0 text-base leading-relaxed text-tinta-suave">Sigue el menú de la semana del {corto(vale!.menu.semana)}, hasta que la nutricionista apruebe otro.</p>}
-            <LineaDelDia key={dia} patientId={paciente.id} dia={dia} hoy={hoy} d={d} puedeAnotar={puedeAnotar} vos={vos} />
+            <LineaDelDia key={dia} patientId={paciente.id} dia={dia} hoy={hoy} d={d} puedeAnotar={puedeAnotar} vos={vos} participante={participante} />
             {puedeAnotar && (d.estado === "completo" || d.estado === "evaluado") && <CierreDelDia estado={d.estado} to={`${rutaNutricion("dia", participante)}?fecha=${dia}`} nombre={vos ? null : nombre} hoy={dia === hoy} />}
           </>
         )}
       </section>
 
-      <Cuidados patientId={paciente.id} area={area ?? null} nombre={vos ? null : nombre} nota={d?.estado === "sin_menu" ? null : nota} notas={d?.estado === "sin_menu" ? [] : notas} />
-
-      {!participante && (lista.recetas.length > 0 || (!!contenido?.compras.length && !enLista)) && (
-        <div className="grid gap-4 border-t border-borde pt-6">
-          {!!contenido?.compras.length && !enLista && (
-            <section aria-labelledby="compras-menu" className="grid gap-2">
-              <h2 id="compras-menu" className={h2}>Para comprar</h2>
-              <p className="m-0 text-[17px] leading-relaxed text-tinta">{contenido.compras.join(", ")}.</p>
-              <Button dense variant="secondary" className="mt-1 justify-self-start" onClick={() => setLista({ ...lista, recetas: [...lista.recetas, { titulo: tituloLista, ingredientes: contenido.compras }] })}>
-                Pasar a mi lista
-              </Button>
-            </section>
-          )}
-          <Compras lista={lista} onCambiar={setLista} />
-        </div>
-      )}
+      <Accesos patientId={paciente.id} participante={participante} />
     </div>
   );
 }
@@ -182,14 +163,12 @@ function Avance({ d }: { d: DiaMenu }) {
   );
 }
 
-function LineaDelDia({ patientId, dia, hoy, d, puedeAnotar, vos }: { patientId: string; dia: string; hoy: string; d: DiaMenu; puedeAnotar: boolean; vos: boolean }) {
+function LineaDelDia({ patientId, dia, hoy, d, puedeAnotar, vos, participante }: { patientId: string; dia: string; hoy: string; d: DiaMenu; puedeAnotar: boolean; vos: boolean; participante: boolean }) {
   const { data: elecciones } = useElecciones(patientId);
   const ahora = dia === hoy ? momentoDeLaHora(new Date()) : null;
-  const falta = (m: Momento) => !d.marcadas.includes(m);
-  // Se abre sola la comida que toca ahora, si falta marcarla.
-  const [abierta, setAbierta] = useState<Momento | null>(() => (ahora && d.asignadas.includes(ahora) && falta(ahora) ? ahora : puedeAnotar && dia !== hoy ? (d.asignadas.find(falta) ?? null) : null));
+  const orden = (m: Momento | null) => MOMENTOS.findIndex((x) => x.id === m);
   return (
-    <ol className="m-0 grid list-none gap-1 p-0">
+    <ol className="m-0 grid list-none gap-3 p-0">
       {d.asignadas.map((m, i) => (
         <Comida
           key={m}
@@ -199,138 +178,107 @@ function LineaDelDia({ patientId, dia, hoy, d, puedeAnotar, vos }: { patientId: 
           opciones={d.comidas[m]!}
           elegida={elecciones?.find((e) => e.fecha === dia && e.momento === m)}
           ahora={ahora === m}
+          yaPaso={dia < hoy || orden(m) <= orden(ahora)}
           ultima={i === d.asignadas.length - 1}
-          abierta={abierta === m}
-          onAbrir={(si) => setAbierta(si ? m : null)}
           puedeAnotar={puedeAnotar}
           vos={vos}
+          participante={participante}
         />
       ))}
     </ol>
   );
 }
 
-function Comida({ patientId, dia, momento, opciones, elegida, ahora, ultima, abierta, onAbrir, puedeAnotar, vos }: { patientId: string; dia: string; momento: Momento; opciones: OpcionMenu[]; elegida?: Eleccion; ahora: boolean; ultima: boolean; abierta: boolean; onAbrir: (si: boolean) => void; puedeAnotar: boolean; vos: boolean }) {
+function Comida({ patientId, dia, momento, opciones, elegida, ahora, yaPaso, ultima, puedeAnotar, vos, participante }: { patientId: string; dia: string; momento: Momento; opciones: OpcionMenu[]; elegida?: Eleccion; ahora: boolean; yaPaso: boolean; ultima: boolean; puedeAnotar: boolean; vos: boolean; participante: boolean }) {
   const m = MOMENTOS.find((x) => x.id === momento)!;
   const elegir = useElegirComida();
   const [otra, setOtra] = useState(false);
   const [texto, setTexto] = useState("");
-  const cabeza = useRef<HTMLButtonElement>(null);
+  const titulo = useRef<HTMLHeadingElement>(null);
   const comio = vos ? "Comí" : "Comió";
   const noComio = elegida?.opcion === NO_COMIO && !elegida.del_menu;
-  // Al marcar, la comida se cierra y el renglón muestra lo elegido.
+  const delMenu = elegida?.del_menu ? opciones.findIndex((o) => o.nombre === elegida.opcion) : -1;
   const poner = (opcion: string | null, delMenu = true) => {
     elegir.mutate({ patientId, fecha: dia, momento, opcion, delMenu });
     setOtra(false);
     setTexto("");
-    if (opcion !== null) {
-      onAbrir(false);
-      cabeza.current?.focus({ preventScroll: true });
-    }
+    titulo.current?.focus({ preventScroll: true });
   };
+  const destacada = ahora && !elegida;
+  // Ya marcada, queda solo lo que se comió.
+  const aLaVista = elegida ? opciones.map((o, i) => ({ o, i })).filter(({ i }) => i === delMenu) : opciones.map((o, i) => ({ o, i }));
   return (
-    <li className={`relative rounded-[26px] pr-4 pl-[62px] ${abierta ? "bg-white shadow-elevada ring-1 ring-borde" : ""}`}>
+    <li className={`relative rounded-[26px] pb-2 pl-[62px] pr-2 pt-1.5 ${destacada ? "bg-white shadow-elevada ring-1 ring-borde" : ""}`}>
       {/* La línea de tiempo y su marca, en forma de gota. */}
-      {!ultima && <span aria-hidden="true" className="absolute bottom-[-18px] left-[31px] top-[54px] w-[2px] bg-borde" />}
+      {!ultima && <span aria-hidden="true" className="absolute bottom-[-24px] left-[31px] top-[52px] w-[2px] bg-borde" />}
       <span
         aria-hidden="true"
-        className={`absolute left-[14px] top-[17px] inline-flex h-9 w-9 items-center justify-center rounded-[22%_50%_50%_50%] ${elegida ? "bg-verde-profundo text-white" : ahora ? "bg-mostaza-vital text-tinta" : "border-2 border-borde bg-fondo-papel"}`}
+        className={`absolute left-[14px] top-[10px] inline-flex h-9 w-9 items-center justify-center rounded-[22%_50%_50%_50%] ${elegida ? "bg-verde-profundo text-white" : ahora ? "bg-mostaza-vital text-tinta" : "border-2 border-borde bg-fondo-papel"}`}
       >
         {elegida ? <Visto /> : ahora ? <span className="h-2.5 w-2.5 rounded-full bg-verde-profundo" /> : null}
       </span>
-      <h3 className="m-0 font-normal">
-        <button ref={cabeza} type="button" aria-expanded={abierta} onClick={() => onAbrir(!abierta)} className="flex min-h-[70px] w-full items-center gap-3 rounded-xl border-0 bg-transparent py-3 pl-0 pr-0 text-left font-sans text-tinta cursor-pointer">
-          <span className="min-w-0 flex-1">
-            <span className="flex flex-wrap items-center gap-x-2 text-base font-semibold text-verde-profundo">
-              {m.label}
-              {ahora && !elegida && <span className="rounded-full bg-mostaza-vital px-2.5 text-[15px] font-bold leading-6 text-tinta">Ahora</span>}
-            </span>
-            {!abierta && (
-              <span className={`mt-0.5 block text-[18px] leading-snug ${elegida ? "font-semibold" : ""}`}>{elegida ? (noComio ? `No ${comio.toLowerCase()}` : elegida.opcion) : opciones.map((o) => o.nombre).join(" o ")}</span>
-            )}
-            {abierta && opciones.length > 1 && <span className="mt-0.5 block text-[17px] text-tinta-suave">{puedeAnotar ? `Tocá lo que ${comio.toLowerCase()}. Todas valen igual.` : "Podés elegir: todas valen igual."}</span>}
-          </span>
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className={`shrink-0 text-verde-profundo transition-transform ${abierta ? "rotate-180" : ""}`}>
-            <path d="M5 7.5 10 12.5l5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-      </h3>
-      {abierta && (
-        <div className="se-abre grid gap-3 pb-4">
-          <ul className="m-0 grid list-none divide-y divide-borde border-y border-borde p-0">
-            {opciones.map((o) => {
-              const si = !!elegida?.del_menu && elegida.opcion === o.nombre;
-              const cuerpo = (
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[18px] font-semibold leading-snug text-tinta">{o.nombre}</span>
-                  {o.porcion && <span className="mt-0.5 block text-[17px] leading-snug text-tinta-suave">{o.porcion}</span>}
-                </span>
-              );
-              return (
-                <li key={o.nombre} className="py-1">
-                  {puedeAnotar ? (
-                    <button type="button" aria-pressed={si} onClick={() => poner(si ? null : o.nombre)} className="flex min-h-[60px] w-full items-center gap-3.5 rounded-xl border-0 bg-transparent px-0 py-2 text-left font-sans cursor-pointer">
-                      <span aria-hidden="true" className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 ${si ? "border-verde-profundo bg-verde-profundo text-white" : "border-borde-control bg-white"}`}>
-                        {si && <Visto />}
-                      </span>
-                      <span className="sr-only">{comio}: </span>
-                      {cuerpo}
-                    </button>
-                  ) : (
-                    <div className="flex py-2">{cuerpo}</div>
-                  )}
-                  {o.preparacion && (
-                    <details className={puedeAnotar ? "pl-[46px]" : ""}>
-                      <summary className="flex min-h-11 cursor-pointer items-center text-base font-semibold text-verde-profundo">
-                        Cómo se prepara<span className="sr-only"> {o.nombre}</span>
-                      </summary>
-                      <p className="m-0 mb-2 text-[17px] leading-relaxed text-tinta">{o.preparacion}</p>
-                    </details>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          {puedeAnotar && elegida && !elegida.del_menu && (
-            <p className="m-0 flex flex-wrap items-center gap-x-3 text-[17px] text-tinta">
-              <span>
-                Anotado: <strong>{noComio ? `No ${comio.toLowerCase()}` : elegida.opcion}</strong>
+      <div className="flex min-h-11 items-center gap-2 pr-2">
+        <h3 ref={titulo} tabIndex={-1} className="m-0 font-sans text-base font-semibold text-verde-profundo focus:outline-none">{destacada ? m.corto : m.label}</h3>
+        {destacada && <span className="rounded-full bg-mostaza-vital px-2.5 text-[15px] font-bold leading-6 text-tinta">Ahora</span>}
+        {puedeAnotar && elegida && (
+          <button type="button" className={`${enlace} ml-auto`} onClick={() => poner(null)}>
+            Cambiar<span className="sr-only"> {m.label.toLowerCase()}</span>
+          </button>
+        )}
+        {puedeAnotar && yaPaso && !elegida && !otra && (
+          <button type="button" aria-label={`${m.label}: ${comio.toLowerCase()} otra cosa o no ${comio.toLowerCase()}`} className={`${enlace} ml-auto shrink-0`} onClick={() => setOtra(true)}>
+            Otra cosa
+          </button>
+        )}
+      </div>
+
+      {elegida && delMenu < 0 && <p className="m-0 pb-2 text-[19px] font-semibold leading-snug text-tinta">{noComio ? `No ${comio.toLowerCase()}` : elegida.opcion}</p>}
+      <ul className="m-0 grid list-none divide-y divide-borde p-0">
+        {aLaVista.map(({ o, i }) => (
+          <li key={`${i}-${o.nombre}`} className="flex items-center gap-1">
+            <Link to={rutaReceta(participante, dia, momento, i)} className="group flex min-h-[60px] min-w-0 flex-1 items-center gap-1.5 rounded-xl py-2 text-tinta no-underline">
+              <span className="min-w-0 flex-1">
+                <span className="block text-[19px] font-semibold leading-snug group-hover:underline">{o.nombre}</span>
+                {o.porcion && <span className="mt-0.5 block text-base leading-snug text-tinta-suave">{o.porcion}</span>}
               </span>
-              <button type="button" className={enlace} onClick={() => poner(null)}>
-                Quitar
+              <span className="shrink-0 text-verde-profundo"><Flecha /></span>
+              <span className="sr-only">, ver cómo se hace</span>
+            </Link>
+            {puedeAnotar && !elegida && (
+              <button type="button" aria-label={`${comio}: ${o.nombre}`} onClick={() => poner(o.nombre)} className="group/c inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 cursor-pointer">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-borde-control bg-white text-borde-control group-hover/c:border-verde-profundo group-hover/c:text-verde-profundo">
+                  <Visto tam={16} />
+                </span>
               </button>
-            </p>
-          )}
-          {puedeAnotar && !otra && (
-            <div className="flex flex-wrap gap-x-6">
-              <button type="button" className={enlace} onClick={() => setOtra(true)}>
-                {comio} otra cosa
-              </button>
-              {!noComio && (
-                <button type="button" className={enlace} onClick={() => poner(NO_COMIO, false)}>
-                  No {comio.toLowerCase()}
-                </button>
-              )}
-            </div>
-          )}
-          {puedeAnotar && otra && (
-            <form
-              className="flex flex-wrap items-end gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (texto.trim()) poner(texto.trim().slice(0, 200), false);
-              }}
-            >
-              <label className="grid min-w-[180px] flex-1 gap-1.5 text-base font-semibold text-tinta">
-                ¿Qué {vos ? "comiste" : "comió"}?
-                <input autoFocus value={texto} maxLength={200} onChange={(e) => setTexto(e.target.value)} placeholder="Ej.: sopa de pollo" enterKeyHint="done" className="min-h-12 w-full rounded-2xl border-[1.5px] border-borde-control bg-white px-4 font-sans text-[17px] font-normal text-tinta" />
-              </label>
-              <button type="submit" disabled={!texto.trim()} className="min-h-12 rounded-full border-0 bg-verde-profundo px-6 font-sans text-base font-semibold text-white cursor-pointer disabled:opacity-50">
-                Anotar
-              </button>
-            </form>
-          )}
-        </div>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {puedeAnotar && otra && (
+        <form
+          className="se-abre grid gap-2 pb-2 pr-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (texto.trim()) poner(texto.trim().slice(0, 200), false);
+          }}
+        >
+          <label className="grid gap-1.5 text-base font-semibold text-tinta">
+            ¿Qué {vos ? "comiste" : "comió"}?
+            <input autoFocus value={texto} maxLength={200} onChange={(e) => setTexto(e.target.value)} placeholder="Ej.: sopa de pollo" enterKeyHint="done" className="min-h-12 w-full rounded-2xl border-[1.5px] border-borde-control bg-white px-4 font-sans text-[17px] font-normal text-tinta" />
+          </label>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <button type="submit" disabled={!texto.trim()} className="min-h-12 rounded-full border-0 bg-verde-profundo px-6 font-sans text-base font-semibold text-white cursor-pointer disabled:opacity-50">
+              Anotar
+            </button>
+            <button type="button" className={enlace} onClick={() => poner(NO_COMIO, false)}>
+              No {comio.toLowerCase()}
+            </button>
+            <button type="button" className={enlace} onClick={() => setOtra(false)}>
+              Cancelar
+            </button>
+          </div>
+        </form>
       )}
       {elegir.isError && <p role="alert" className="m-0 pb-3 text-base text-alerta-texto">No se pudo guardar. Probá de nuevo.</p>}
     </li>
@@ -378,67 +326,42 @@ function SinMenu({ participante, hayMenu }: { participante: boolean; hayMenu: bo
   );
 }
 
-// Lo que dijo la nutricionista y lo que hay que cuidar en cada comida, listo
-// para pasarlo a quien cocina (otro familiar, una cuidadora).
-function Cuidados({ patientId, area, nombre, nota, notas }: { patientId: string; area: AreaNutricion | null; nombre: string | null; nota?: string | null; notas: string[] }) {
-  const { data: perfil } = usePerfilRecursos(patientId);
-  const [copiado, setCopiado] = useState(false);
-  const alergias = Object.entries(perfil?.nutricion?.alergias ?? {}).filter(([, v]) => v).map(([k]) => ALERGIAS[k] ?? k);
-  const textura = adaptarTextura(perfil?.nutricion);
-  const consulta = area?.proxima_consulta && area.proxima_consulta >= hoyLocal() ? area.proxima_consulta : null;
-  const paraCocinar = !!area?.indicaciones || alergias.length > 0 || textura.length > 0;
-  if (!paraCocinar && !nota && !notas.length && !consulta) return null;
-  const texto = [`Indicaciones de alimentación${nombre ? ` de ${nombre}` : ""}`, alergias.length ? `No darle (alergia): ${alergias.join(", ")}.` : "", ...textura, area?.indicaciones ?? ""].filter(Boolean).join("\n");
-  async function pasar() {
-    try {
-      if (navigator.share) await navigator.share({ text: texto });
-      else {
-        await navigator.clipboard.writeText(texto);
-        setCopiado(true);
-      }
-    } catch {
-      // Se cerró el menú de compartir.
-    }
-  }
+// Las indicaciones y las compras, en dos accesos chicos: el detalle está en
+// su página. La alergia se lee siempre acá.
+function Accesos({ patientId, participante }: { patientId: string; participante: boolean }) {
+  const c = useCuidados(patientId);
+  const { data: menus } = useMenusSemana(patientId);
+  const [lista] = useListaLocal(patientId);
+  const vale = menuPara((menus ?? []).filter((m) => m.estado === "aprobado"), hoyLocal());
+  const delMenu = vale ? normalizarMenu(vale.menu.contenido).compras.length : 0;
+  const faltan = listaCompras(lista.recetas).filter((x) => !lista.hechos.includes(x.item)).length;
+  const conCompras = !participante && (delMenu > 0 || lista.recetas.length > 0);
+  if (!c.hay && !conCompras) return null;
   return (
-    <section className="grid gap-4 border-t border-borde pt-6" aria-labelledby="cuidados">
-      <h2 id="cuidados" className={h2}>De tu nutricionista</h2>
-      {nota && (
-        <blockquote className="m-0 border-0 border-l-4 border-solid border-mostaza-vital pl-4 font-serif text-[21px] leading-snug text-tinta">«{nota}»</blockquote>
+    <nav aria-label="Indicaciones y compras" className={`grid gap-3 ${c.hay && conCompras ? "grid-cols-2" : ""}`}>
+      {c.hay && (
+        <Acceso to={rutaNutricion("indicaciones", participante)} titulo="Indicaciones" icono={<path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5ZM9 8.5h6M9 12h6M9 15.5h3.5" />}>
+          {c.alergias.length ? <strong className="text-alerta-texto">Alergia: {c.alergias.join(", ")}</strong> : "De tu nutricionista"}
+        </Acceso>
       )}
-      <ul className="m-0 grid list-none gap-3 p-0 text-[17px] leading-relaxed text-tinta">
-        {alergias.length > 0 && (
-          <Renglon alerta>
-            <strong className="text-alerta-texto">Alergia: {alergias.join(", ")}.</strong>
-          </Renglon>
-        )}
-        {textura.map((t) => <Renglon key={t}>{t}</Renglon>)}
-        {area?.indicaciones && (
-          <Renglon>
-            <span className="whitespace-pre-line">{area.indicaciones}</span>
-          </Renglon>
-        )}
-        {notas.map((n) => <Renglon key={n}>{n}</Renglon>)}
-        {consulta && (
-          <Renglon>
-            Próxima consulta: <strong>{largo(consulta)}</strong>.
-          </Renglon>
-        )}
-      </ul>
-      {paraCocinar && (
-        <Button dense variant="secondary" className="justify-self-start" onClick={() => void pasar()}>
-          {copiado ? "✓ Copiado" : "Pasárselo a quien cocina"}
-        </Button>
+      {conCompras && (
+        <Acceso to={rutaNutricion("compras", false)} titulo="Compras" icono={<path d="M4 9.5h16l-1.6 9a1.5 1.5 0 0 1-1.5 1.3H7.1a1.5 1.5 0 0 1-1.5-1.3L4 9.5ZM8.5 9.5 11 4M15.5 9.5 13 4M9.5 13v3.5M14.5 13v3.5" />}>
+          {!lista.recetas.length ? "Para la semana" : faltan === 0 ? "Todo listo" : faltan === 1 ? "Falta 1 cosa" : `Faltan ${faltan} cosas`}
+        </Acceso>
       )}
-      <span role="status" className="sr-only">{copiado ? "Indicaciones copiadas" : ""}</span>
-    </section>
+    </nav>
   );
 }
-function Renglon({ alerta = false, children }: { alerta?: boolean; children: ReactNode }) {
+function Acceso({ to, titulo, icono, children }: { to: string; titulo: string; icono: ReactNode; children: ReactNode }) {
   return (
-    <li className="flex gap-3">
-      <span aria-hidden="true" className={`mt-[9px] h-3 w-3 shrink-0 rounded-[22%_50%_50%_50%] ${alerta ? "bg-semaforo-rojo" : "bg-verde-serenidad"}`} />
-      <span className="min-w-0">{children}</span>
-    </li>
+    <Link to={to} className="flex min-h-[72px] items-center gap-3 rounded-[22px] bg-white px-4 py-3 text-tinta no-underline ring-1 ring-borde hover:ring-2 hover:ring-verde-serenidad">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="hidden shrink-0 text-verde-profundo min-[370px]:block">
+        {icono}
+      </svg>
+      <span className="min-w-0">
+        <span className="block text-[17px] font-semibold leading-snug">{titulo}</span>
+        <span className="block text-[15px] leading-snug text-tinta-suave">{children}</span>
+      </span>
+    </Link>
   );
 }

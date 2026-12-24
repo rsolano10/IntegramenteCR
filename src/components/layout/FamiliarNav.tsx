@@ -66,7 +66,7 @@ const itemsNutricion = (participante: boolean): NavItem[] => [
   {
     label: "Mi menú",
     to: rutaNutricion("menu", participante),
-    match: (p) => /\/nutricion(\/(menu|dia))?$/.test(p),
+    match: (p) => /\/nutricion(\/(menu|dia|receta|indicaciones|compras))?$/.test(p),
     icon: (active) => (
       <svg {...iconProps} stroke="currentColor" strokeWidth={active ? 2 : 1.6} strokeLinecap="round" strokeLinejoin="round">
         <path d="M4.5 3v4.2a2.5 2.5 0 0 0 5 0V3M7 3v16" />

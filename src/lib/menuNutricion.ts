@@ -85,6 +85,9 @@ export function menuPara<T extends { semana: string }>(menus: T[], iso: string):
 }
 export const diaDelMenu = (c: ContenidoMenu, iso: string) => c.dias[(aFecha(iso).getDay() + 6) % 7];
 
+// Con este nombre va lo del menú en la lista de compras.
+export const tituloCompras = (semana: string) => `Menú de la semana del ${aFecha(semana).toLocaleDateString("es-CR", { day: "numeric", month: "long" })}`;
+
 // Qué comida toca a esta hora.
 export function momentoDeLaHora(d: Date): Momento {
   const h = d.getHours() + d.getMinutes() / 60;
