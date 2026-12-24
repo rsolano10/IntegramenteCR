@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import type { MyPatient } from "../../lib/useMyPatient";
 import { useAvisosCuenta, type AvisoCuenta } from "../../lib/avisosCuenta";
 import { useFuentesAvisos } from "../../lib/useFuentesAvisos";
@@ -47,6 +47,24 @@ export function CampanaAvisos({ patient, nombreCuenta }: { patient: MyPatient | 
     setOpen(true);
     marcarVistos();
   };
+
+  // Un aviso del teléfono sobre la cuenta (la semana gratis) abre la app con
+  // la campana desplegada: ?avisos=1.
+  const [params, setParams] = useSearchParams();
+  const pedida = params.get("avisos") === "1" && activos.length > 0;
+  useEffect(() => {
+    if (!pedida) return;
+    setParams(
+      (p) => {
+        p.delete("avisos");
+        return p;
+      },
+      { replace: true },
+    );
+    setAncho(window.matchMedia("(min-width: 640px)").matches);
+    setOpen(true);
+    marcarVistos();
+  }, [pedida, setParams, marcarVistos]);
 
   const n = nuevos.length;
   const etiqueta = n === 0 ? "Avisos, ninguno nuevo" : n === 1 ? "Avisos, 1 nuevo" : `Avisos, ${n} nuevos`;

@@ -1,9 +1,10 @@
 // Recordatorios de WhatsApp, invocado por pg_cron cada 10 minutos vía
 // pg_net (no por un usuario), autenticado con un secreto compartido.
-// Por persona y por día (máximo 3 mensajes):
-//   - la noche anterior (7 p.m.): qué preparar para mañana;
-//   - 8:00 a.m. y 2:45 p.m.: la siguiente actividad pendiente de hoy;
-//   - el día en que empieza una semana: que ya está disponible.
+// Desde el 2026-12-24, un solo mensaje por día (wa_tope_diario y los
+// momentos se cambian en Administración → Gastos):
+//   - el día en que empieza una semana: que ya está disponible;
+//   - los otros días, 8:00 a.m.: la siguiente actividad pendiente de hoy.
+// Apagados: 2:45 p.m. (la siguiente) y 7 p.m. (qué preparar para mañana).
 // Respaldo de la app (rediseño 2026-12-02): no le escribe a quien tiene la
 // app con avisos activos (ver _shared/avisosApp.ts).
 //
@@ -50,6 +51,10 @@ const VENTANA_MOMENTO_MIN = 60;
 // Aviso de semana publicada (sale el día en que empieza la semana).
 const TEMPLATE_SEMANA = Deno.env.get("WHATSAPP_TEMPLATE_PROGRAMA_LISTO") ?? "im_semana_publicada";
 const DAILY_CAP = 3;
+const MAX_INTENTOS = 3;
+// Sin entrar ni registrar en una semana: se deja de escribir cada día y
+// queda solo el aviso de la semana nueva.
+const DIAS_SIN_ACTIVIDAD = 7;
 
 // Duplicado a propósito de src/lib/respondentVoice.ts / generate-summary —
 // este runtime Deno no puede importar del bundle de la app (mismo patrón
@@ -274,14 +279,17 @@ Deno.serve(async (req) => {
       .select("id", { count: "exact", head: true })
       .eq("profile_id", profileId)
       .eq("status", "sent")
-      .gte("created_at", crToday.toISOString());
+      .gte("created_at", new Date(crToday.getTime() + CR_OFFSET_HOURS * 3600 * 1000).toISOString());
     let remainingCap = tope - (sentToday ?? 0);
 
+    // Ya salió (o no se podía enviar), o falló tres veces: si falló menos,
+    // se vuelve a intentar en la próxima corrida.
     async function alreadyLogged(tipo: string, planTaskId: string | null, scheduledFor: Date): Promise<boolean> {
-      let query = admin.from("notifications_log").select("id").eq("patient_id", patientId).eq("tipo", tipo).limit(1);
+      let query = admin.from("notifications_log").select("status").eq("patient_id", patientId).eq("profile_id", profileId).eq("tipo", tipo).limit(10);
       query = planTaskId ? query.eq("plan_task_id", planTaskId) : query.eq("scheduled_for", scheduledFor.toISOString());
       const { data } = await query;
-      return !!data && data.length > 0;
+      const filas = data ?? [];
+      return filas.some((x) => x.status !== "failed") || filas.length >= MAX_INTENTOS;
     }
 
     async function logResult(
@@ -320,6 +328,9 @@ Deno.serve(async (req) => {
       const result = await sendWhatsappTemplate(phone, TEMPLATE_SEMANA, null, [nombreDest, persona, rangoDeSemana(pl.publish_at as string)], null);
       await logResult("programa_listo", null, inicio, result);
     }
+
+    const { data: ultima } = await admin.rpc("ultima_actividad_paciente", { p_patient_id: patientId });
+    if (ultima && nowUtc.getTime() - new Date(ultima as string).getTime() > DIAS_SIN_ACTIVIDAD * 86400 * 1000) continue;
 
     // --- PREP: agrupado, materiales de las actividades de mañana ---
     if (ctl.wa_noche && nowUtc >= prepScheduledUtc && remainingCap > 0 && !(await alreadyLogged("prep", null, crToday))) {

@@ -314,7 +314,7 @@ Luego **"Ver resumen de la semana"**: qué funcionó, qué costó y, cuando el e
   - **Mi perfil**: foto, nombre y número de WhatsApp (8 dígitos de Costa Rica). El **correo no se puede cambiar** desde la app («Es tu usuario para entrar. Para cambiarlo, escribinos»).
   - **Mi familiar** (o **Mi programa** si la cuenta es de la propia persona): datos de la persona y el programa elegido. **Mientras el equipo arma el plan se puede cambiar de programa**; después, hay que escribir por WhatsApp.
   - **Avisos**:
-    - "Recordatorios por WhatsApp" (preparación, inicio y cierre de las actividades del día; requiere el número cargado);
+    - "Recordatorios por WhatsApp" (un solo mensaje por día, a las 8:00 a.m., con la próxima actividad; requiere el número cargado);
     - "Avisar automáticamente ante una caída, un cambio repentino o un extravío" (al abrir una guía de emergencia, el equipo recibe el aviso sin tocar nada más).
   - **Seguridad**: cambiar la contraseña y **"Cerrar todas las sesiones"** (útil si se entró desde un teléfono que ya no se usa).
 - **Perfil de [nombre]**: las respuestas del cuestionario. Si algo cambió, se toca **"Editar"** junto a esa respuesta; no hace falta repetir todo.
@@ -329,7 +329,7 @@ Se abren desde el menú de la cuenta → **"Herramientas"**.
   - Si la persona tiene indicaciones delicadas (por ejemplo, del riñón, de líquidos o para tragar), la app no propone recetas: eso lo ve la nutricionista del programa.
   - Las recetas se pueden sumar a la **lista de compras**, que queda en ese teléfono. Si la nutricionista aprobó un **menú de la semana**, también aparece ahí.
 - **Comida y agua**: para anotar con un toque los vasos de agua y cuánto comió en cada comida (también la cena de anoche), y una vez al mes el peso y la medida de la pantorrilla. La nutricionista lo ve.
-  - En la app del teléfono llega un recordatorio a la 1:30 p.m.; al tocarlo se abre esa pantalla. En **Mi cuenta → Avisos** se puede apagar o pedir otro a las 8:00 p.m.
+  - El recordatorio del teléfono (1:30 p.m.) viene encendido solo si la persona tiene riesgo nutricional; si no, se enciende en **Mi cuenta → Avisos**, donde también se puede pedir otro a las 8:00 p.m.
 - El agente de Ayuda no da dietas ni recetas propias: invita a abrir «La cocina de Clara» y, ante una duda de salud, a consultar al equipo.
 
 ### 6.15 Avisos en el teléfono (calendario)
@@ -340,7 +340,10 @@ La forma más confiable de recibir un aviso a la hora de cada actividad:
 - En Google Calendar desde la computadora: **"Copiar enlace"** y pegarlo en "Otros calendarios → Desde URL".
 - Solo aparecen las actividades que tienen hora.
 
-**Recordatorios por WhatsApp**: la app está preparada para enviar hasta 3 mensajes al día (preparación, inicio y cierre de la actividad principal), entre las 7:00 y las 20:00. Este servicio puede no estar activo todavía para todas las cuentas: si a alguien no le llegan, recomendale el calendario y avisale al equipo.
+**Avisos de la app del teléfono** (quien la instaló): como mucho cuatro por día. Con hasta tres actividades, cada una a su hora; con más, uno para la mañana, uno para la tarde y uno para la noche. En la noche, qué dejar a mano para mañana. Si pasan varios días sin abrir la app, avisa menos. En **Mi cuenta → Avisos** se elige qué avisar, a qué hora es el cierre del día y las horas de silencio.
+- Si la persona participante toca **"Necesito ayuda"**, a la familia le llega un aviso al instante, a cualquier hora (o un correo, si no tiene la app con avisos). Puede tardar en verlo: ante una urgencia hay que llamar.
+
+**Recordatorios por WhatsApp**: un solo mensaje por día, a las 8:00 a.m., con la próxima actividad; y cuando empieza una semana, que ya está lista. Son para quien no usa la app del teléfono o eligió WhatsApp. Si a alguien no le llegan, que revise su número en Mi cuenta y que el permiso esté encendido.
 
 ### 6.16 Activar el programa (pagar)
 1. Tocá **"Activar mi programa"** en el aviso de arriba (aparece durante la semana gratis y al terminar).

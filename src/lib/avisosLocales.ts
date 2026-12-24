@@ -9,13 +9,21 @@ import { actualizarWidget, limpiarFueraDeLaApp, sincronizarCalendario } from "./
 
 // Avisos del teléfono (app instalable): al abrir la app, al volver a ella y
 // al registrar una actividad, el teléfono programa sus propios avisos con
-// lo que sabe de las semanas publicadas: el resumen de la mañana, cada
-// actividad a su hora (con [Empezar] y [En 30 min]) y el cierre del día.
+// lo que sabe de las semanas publicadas: las actividades (con
+// [Empezar] y [En 30 min]), el cierre del día y lo demás.
 // El cálculo, con tests, está en avisosPlan.ts. Push queda para lo que
 // cambia (push.ts) y WhatsApp se calla mientras la app avise.
 // La web no usa nada de esto.
 
-const CANAL = "recordatorios";
+// Una categoría por tipo (Android: se silencia cada una desde Ajustes). El
+// id «recordatorios» es el de siempre: conserva lo que cada quien eligió.
+export const CANALES = [
+  { id: "ayuda", name: "Pedidos de ayuda", description: "Cuando la persona que acompañás toca «Necesito ayuda».", importance: 5, visibility: 1 },
+  { id: "recordatorios", name: "Actividades", description: "Las actividades del día y el cierre.", importance: 4, visibility: 1 },
+  { id: "comida", name: "Comida y agua", description: "El recordatorio para anotar la comida y el agua.", importance: 3, visibility: 1 },
+  { id: "cuenta", name: "Semana y cuenta", description: "Semana nueva, cambios, mensajes del equipo y tu cuenta.", importance: 4, visibility: 1 },
+] as const;
+const canalDe = (tipo: string | undefined) => (plataforma !== "android" ? undefined : tipo === "comida" ? "comida" : "recordatorios");
 const POSPONER_MIN = 30;
 
 // Se devuelve el módulo, nunca el complemento: un complemento de Capacitor
@@ -44,7 +52,7 @@ async function iniciar() {
   iniciado = true;
   const { LocalNotifications: LN } = await modulo();
   if (plataforma === "android") {
-    await LN.createChannel({ id: CANAL, name: "Recordatorios de actividades", importance: 4, visibility: 1 }).catch(() => {});
+    for (const c of CANALES) await LN.createChannel({ ...c }).catch(() => {});
   }
   // Los botones. Los dos abren la app: así funcionan siempre, aunque el
   // teléfono la haya cerrado (un botón «de fondo» no siempre llega a correr).
@@ -99,7 +107,7 @@ async function posponer(titulo: string, cuerpo: string, extra: ExtraAviso | unde
         actionTypeId: "actividad",
         threadIdentifier: extra?.patientId ? `persona-${extra.patientId}` : undefined,
         group: extra?.patientId ? `persona-${extra.patientId}` : undefined,
-        channelId: plataforma === "android" ? CANAL : undefined,
+        channelId: canalDe(extra?.tipo),
         smallIcon: "ic_stat_aviso",
         iconColor: "#3f6a70",
       },
@@ -110,8 +118,27 @@ async function posponer(titulo: string, cuerpo: string, extra: ExtraAviso | unde
 }
 
 interface PreferenciasServidor extends Preferencias {
+  // Si la familia no tocó «Comida y agua», a quién se le recuerda (objetivo
+  // de nutrición). Sin el dato, se recuerda a todas las personas.
+  comida_personas?: Record<string, boolean>;
   avisos_participante: Record<string, boolean>;
   con_familia?: Record<string, boolean>;
+}
+
+// Lo que manda el servidor, con lo que falte por defecto.
+export function leerPreferencias(p: Partial<Preferencias>): Preferencias {
+  const d = PREFERENCIAS_POR_DEFECTO;
+  return {
+    resumen: p.resumen ?? d.resumen,
+    actividad: p.actividad ?? d.actividad,
+    cierre: p.cierre ?? d.cierre,
+    comida: p.comida ?? d.comida,
+    anticipacion: p.anticipacion === 15 ? 15 : 0,
+    canal: p.canal ?? d.canal,
+    silencio_desde: p.silencio_desde ?? d.silencio_desde,
+    silencio_hasta: p.silencio_hasta ?? d.silencio_hasta,
+    cierre_hora: p.cierre_hora ?? d.cierre_hora,
+  };
 }
 
 async function calcular(): Promise<{ avisos: Aviso[] | null; pendientesHoy: number; hechas: Set<string>; personas: PersonaConPlanes[]; ahora: Date }> {
@@ -122,13 +149,13 @@ async function calcular(): Promise<{ avisos: Aviso[] | null; pendientesHoy: numb
   ]);
   const s = (serv ?? {}) as Servicios;
   const pr = (pref ?? null) as PreferenciasServidor | null;
-  const prefs: Preferencias = pr ? { resumen: pr.resumen, actividad: pr.actividad, cierre: pr.cierre, comida: pr.comida ?? 1, anticipacion: pr.anticipacion === 15 ? 15 : 0, canal: pr.canal } : PREFERENCIAS_POR_DEFECTO;
+  const prefs: Preferencias = pr ? leerPreferencias(pr) : PREFERENCIAS_POR_DEFECTO;
   const ahora = new Date();
   const conPlanes: PersonaConPlanes[] = [];
   for (const p of (personas ?? []) as { id: string; nombre: string; relation: string }[]) {
     const { data: planes } = await supabase
       .from("plans")
-      .select("id, publish_at, plan_tasks(id, dia, hora, titulo, estado, duracion, media_resources(materiales))")
+      .select("id, publish_at, family_reviewed_at, plan_tasks(id, dia, hora, titulo, estado, duracion, media_resources(materiales))")
       .eq("patient_id", p.id)
       .eq("status", "published")
       .gte("publish_at", new Date(ahora.getTime() - 9 * 86400_000).toISOString())
@@ -142,7 +169,7 @@ async function calcular(): Promise<{ avisos: Aviso[] | null; pendientesHoy: numb
       const hoy = hoyLocal(ahora);
       if (n) comidaHoy = { anotadas: n.ingesta.filter((x) => x.fecha === hoy).map((x) => x.comida), medir: tocaMedir(n.medidas, hoy) };
     }
-    conPlanes.push({ ...p, comidaHoy, con_familia: pr?.con_familia?.[p.id] ?? false, avisos_participante: pr?.avisos_participante?.[p.id] ?? true, planes: (planes ?? []) as PersonaConPlanes["planes"] });
+    conPlanes.push({ ...p, comidaHoy, comida: pr?.comida_personas?.[p.id] ?? true, con_familia: pr?.con_familia?.[p.id] ?? false, avisos_participante: pr?.avisos_participante?.[p.id] ?? true, planes: (planes ?? []) as PersonaConPlanes["planes"] });
   }
   const hechas = new Set(
     conPlanes.flatMap((p) => p.planes.flatMap((pl) => (pl.plan_tasks ?? []).filter((t) => t.estado !== "pendiente" && t.estado !== "futuro").map((t) => t.id))),
@@ -160,6 +187,29 @@ async function ponerNumeroIcono(n: number) {
   } catch {
     // Sin número en el ícono (no es grave).
   }
+}
+
+const CLAVE_TELEFONO = "avisos-telefono";
+function idTelefono(): string {
+  try {
+    const x = localStorage.getItem(CLAVE_TELEFONO) ?? crypto.randomUUID();
+    localStorage.setItem(CLAVE_TELEFONO, x);
+    return x;
+  } catch {
+    return "sin-id";
+  }
+}
+function contarProgramados(avisos: Aviso[], personas: PersonaConPlanes[]) {
+  supabase
+    .rpc("registrar_avisos_programados", {
+      p_telefono: idTelefono(),
+      p_planes: personas.flatMap((p) => p.planes.map((x) => x.id).filter(Boolean)),
+      p_avisos: avisos.map((a) => ({ id: a.id, tipo: a.extra.tipo, at: a.at.toISOString(), tareas: a.extra.tareas ?? [] })),
+    })
+    .then(
+      () => {},
+      () => {},
+    );
 }
 
 // Borra los avisos programados y los vuelve a programar con lo último.
@@ -193,6 +243,10 @@ export async function reprogramarAvisos() {
         return !!tarea && hechas.has(tarea);
       });
       if (aCancelar.length) await LN.cancel({ notifications: aCancelar.map((n) => ({ id: n.id })) });
+      // Lo que este teléfono va a avisar y qué semanas conoce: para medir si
+      // los avisos sirven, y para que el servidor avise una semana nueva
+      // mientras nadie abre la app (push-notify-tick).
+      contarProgramados(conPermiso ? (avisos ?? []) : [], personas);
       if (!avisos?.length || !conPermiso) return;
       await LN.schedule({
         notifications: avisos.map((a) => ({
@@ -204,7 +258,7 @@ export async function reprogramarAvisos() {
           actionTypeId: a.actionTypeId,
           threadIdentifier: a.grupo,
           group: a.grupo,
-          channelId: plataforma === "android" ? CANAL : undefined,
+          channelId: canalDe(a.extra.tipo),
           smallIcon: "ic_stat_aviso",
           iconColor: "#3f6a70",
         })),

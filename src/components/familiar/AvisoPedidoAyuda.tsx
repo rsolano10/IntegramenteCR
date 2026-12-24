@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "../../lib/supabase";
+import { normalizeCrPhone } from "../../lib/phone";
+import { PhoneIcon } from "../ui/Icons";
 import { useMarcarPedidoVisto, usePedidosAyuda } from "../../lib/usePedidosAyuda";
 import { cuandoFue } from "../../lib/cuandoFue";
 
@@ -8,6 +12,16 @@ export function AvisoPedidoAyuda({ patientId, nombre }: { patientId: string | un
   const { data } = usePedidosAyuda(patientId, true);
   const marcar = useMarcarPedidoVisto();
   const [marcando, setMarcando] = useState<string | null>(null);
+  const hay = !!data?.length;
+  const { data: telefono } = useQuery({
+    queryKey: ["telefono-participante", patientId],
+    enabled: !!patientId && hay,
+    queryFn: async () => {
+      const { data: t, error } = await supabase.rpc("telefono_participante", { p_patient_id: patientId! });
+      if (error) throw error;
+      return t as string | null;
+    },
+  });
   if (!data || data.length === 0) return null;
   const ultimo = data[0];
 
@@ -21,6 +35,12 @@ export function AvisoPedidoAyuda({ patientId, nombre }: { patientId: string | un
         {data.length > 1 ? `Lo pidió ${data.length} veces. ` : ""}
         Acercate o llamale para ver qué necesita.
       </p>
+      <div className="mt-3 flex flex-wrap gap-2.5">
+      {telefono && (
+        <a href={`tel:${normalizeCrPhone(telefono) ?? telefono}`} className="inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-full bg-verde-profundo text-white font-semibold text-[16px] no-underline">
+          <PhoneIcon className="w-5 h-5" /> Llamar a {nombre.split(" ")[0]}
+        </a>
+      )}
       <button
         type="button"
         disabled={marcando !== null}
@@ -29,10 +49,11 @@ export function AvisoPedidoAyuda({ patientId, nombre }: { patientId: string | un
           await Promise.all(data.map((p) => marcar(p.id)));
           setMarcando(null);
         }}
-        className="mt-3 inline-flex items-center justify-center min-h-12 px-6 rounded-full bg-verde-profundo text-white font-semibold text-[16px] border-0 cursor-pointer disabled:opacity-60"
+        className={`inline-flex items-center justify-center min-h-12 px-6 rounded-full font-semibold text-[16px] cursor-pointer disabled:opacity-60 ${telefono ? "border-[1.5px] border-borde bg-white text-tinta" : "border-0 bg-verde-profundo text-white"}`}
       >
         {marcando ? "Guardando…" : "Ya lo vi"}
       </button>
+      </div>
     </section>
   );
 }

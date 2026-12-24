@@ -1,6 +1,7 @@
 import { esNativa, plataforma } from "./plataforma";
 import { irARuta } from "./nativo";
 import { supabase } from "./supabase";
+import { elegirPacienteActivo } from "./pacienteActivo";
 
 // Avisos push de la app instalable. Solo dentro de la app, en iPhone
 // (capacidad en App.entitlements, claves de Apple en Supabase) y en Android
@@ -34,9 +35,19 @@ export async function activarPush() {
       await supabase.rpc("registrar_push_token", { p_token: value, p_plataforma: plataforma });
     });
     await PushNotifications.addListener("pushNotificationActionPerformed", ({ notification }) => {
-      const datos = notification.data as { ruta?: string; tipo?: string } | undefined;
+      const datos = notification.data as { ruta?: string; tipo?: string; patientId?: string } | undefined;
       import("./avisosLocales").then(({ registrarEventoAviso }) => registrarEventoAviso("push", datos?.tipo, "abrir")).catch(() => {});
-      if (datos?.ruta) irARuta(datos.ruta);
+      // Con varias personas a cargo: primero la persona del aviso, después la pantalla.
+      supabase.auth
+        .getSession()
+        .then(({ data }) => {
+          const u = data.session?.user.id;
+          if (u && datos?.patientId) elegirPacienteActivo(u, datos.patientId);
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (datos?.ruta) irARuta(datos.ruta);
+        });
     });
     // Con la app abierta: un cambio de la semana (o una actividad que otra
     // persona registró) reprograma los avisos del teléfono al instante. Con
@@ -47,7 +58,8 @@ export async function activarPush() {
       if (datos?.reprogramar) window.dispatchEvent(new Event("avisos:reprogramar"));
     });
     if (plataforma === "android") {
-      await PushNotifications.createChannel({ id: "recordatorios", name: "Recordatorios de actividades", importance: 4, visibility: 1 }).catch(() => {});
+      const { CANALES } = await import("./avisosLocales");
+      for (const c of CANALES) await PushNotifications.createChannel({ ...c }).catch(() => {});
     }
   }
   await PushNotifications.register();

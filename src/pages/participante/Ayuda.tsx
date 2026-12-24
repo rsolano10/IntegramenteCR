@@ -64,8 +64,8 @@ export function Ayuda() {
   const [enviando, setEnviando] = useState(false);
   const [fallo, setFallo] = useState(false);
 
-  // El pedido se guarda de verdad: el familiar lo ve al abrir Hoy y la
-  // clínica, en la ficha. Solo si se guardó se dice que se dejó el aviso.
+  // El pedido se guarda y la base le avisa a la familia al instante
+  // (teléfono o correo); queda en su Hoy y en la ficha de la clínica. Solo si se guardó se dice que se dejó el aviso.
   async function pedirAyuda() {
     if (!hasFamiliar) {
       setConfirmed(true);
@@ -129,7 +129,7 @@ export function Ayuda() {
       <div className="flex flex-col gap-6 flex-1 justify-center text-center">
         <h1 className="m-0 text-[32px] leading-snug font-serif font-normal">Le dejamos el aviso a {nombreFamiliar ?? "tu familiar"}</h1>
         <p className="m-0 text-[21px] leading-relaxed text-tinta-suave">
-          Lo va a ver cuando abra la app. Si necesitás ayuda ya, llamá.
+          Le llega un aviso, pero puede tardar en verlo. Si necesitás ayuda ya, llamá.
         </p>
         {llamar}
         <BigActionButton variant="secondary" size="md" onClick={() => navigate("/app/participante/hoy")} aria-label="Atrás, a Hoy">

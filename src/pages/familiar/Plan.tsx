@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { claveSemanaAbierta, marcarHecho } from "../../lib/avisosCuenta";
 import { usePendingReviews, usePlanActual } from "../../lib/usePlan";
 import { weekDays } from "../../lib/planWeek";
@@ -75,6 +75,11 @@ function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: s
   useEffect(() => {
     if (planId) marcarHecho(claveSemanaAbierta(planId));
   }, [planId]);
+  // El aviso «Para mañana» del teléfono abre la semana en ese día (#dia-…).
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash.startsWith("#dia-")) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: "start" });
+  }, [hash]);
   const fechas = new Map((publishAt ? weekDays(new Date(publishAt)) : []).map((d) => [d.dia, d.date]));
   const todas = plan.flatMap((d) => d.tasks);
   const hechas = contarHechas(todas);

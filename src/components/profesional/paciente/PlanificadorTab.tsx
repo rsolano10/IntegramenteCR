@@ -258,6 +258,15 @@ export function PlanificadorTab({
   }
 
   async function quitar(taskId: string) {
+    // ¿La familia ya la veía? Semana en curso, sin hacer y de hoy en adelante.
+    const tarea = existentes.find((t) => t.id === taskId);
+    const fecha = days.find((d) => d.dia === tarea?.dia)?.date;
+    const quitadaVisible =
+      target.kind === "plan" &&
+      new Date(target.plan.publish_at).getTime() <= Date.now() &&
+      (tarea?.estado === "pendiente" || tarea?.estado === "futuro") &&
+      !!fecha &&
+      fecha.getTime() >= new Date().setHours(0, 0, 0, 0);
     setQuitando(taskId);
     const { error: rpcError } = await supabase.rpc("quitar_tarea_plan", { p_task_id: taskId });
     setQuitando(null);
@@ -268,7 +277,7 @@ export function PlanificadorTab({
     queryClient.invalidateQueries({ queryKey: ["planner-plan-tasks", planId] });
     queryClient.invalidateQueries({ queryKey: ["seguimiento-tasks", patientId] });
     // Los teléfonos de la familia dejan de avisar esa actividad.
-    avisarCambioSemana(patientId, { quitadas: [taskId] });
+    avisarCambioSemana(patientId, { quitadas: [taskId], visibles: quitadaVisible ? 1 : 0 });
   }
 
   const validDias = new Set(days.map((d) => d.dia));

@@ -40,14 +40,36 @@ interface Metricas {
   csat: { respuestas: number; promedio: number | null; satisfechos: number; descartadas: number };
   adopcion: { semana: string; con_semana: number; con_registro: number }[];
   por_actividad: PorActividad[];
-  avisos: Record<string, number>;
 }
 
 const pct = (n: number, d: number) => (d > 0 ? `${Math.round((100 * n) / d)}%` : "Sin datos");
 const fechaSemana = (iso: string) => new Date(iso).toLocaleDateString("es-CR", { day: "numeric", month: "short", timeZone: "UTC" });
 
-const TIPO_AVISO: Record<string, string> = { actividad: "A la hora", grupo: "Varias juntas", resumen: "Resumen 7:30", cierre: "Cierre 7 p.m.", comida: "Comida y agua", semana: "Semana nueva", cambio: "Cambio de la semana" };
-const ACCION_AVISO: Record<string, string> = { abrir: "abrieron", empezar: "tocaron «Empezar»", posponer: "pospusieron" };
+const TIPO_AVISO: Record<string, string> = {
+  actividad: "Una actividad, a su hora",
+  grupo: "Actividades juntas",
+  franja: "Mañana, tarde o noche",
+  resumen: "Resumen de la mañana",
+  cierre: "Cierre del día",
+  comida: "Comida y agua",
+  evaluar: "Fin de la semana",
+  volver: "Invitación a retomar",
+  recordatorio: "Actividades (desde el servidor)",
+  semana: "Semana nueva",
+  cambio: "Cambio de la semana",
+  mensaje: "Mensaje del equipo",
+  demo: "Fin de la semana gratis",
+  cuenta: "Cuenta aprobada",
+  ayuda: "«Necesito ayuda»",
+};
+interface AvisoMedido {
+  tipo: string;
+  avisos: number;
+  tocados: number;
+  pospuestos: number;
+  con_tareas: number;
+  hechas: number;
+}
 
 export function Uso() {
   const [dias, setDias] = useState<"30" | "90">("90");
@@ -176,22 +198,7 @@ export function Uso() {
           </Seccion>
 
           <Seccion titulo="Avisos del teléfono">
-            {Object.keys(m.avisos).length === 0 ? (
-              <p className="m-0 text-[14px] text-tinta-tenue">Todavía nadie tocó un aviso en este período.</p>
-            ) : (
-              <ul className="list-none m-0 p-0 grid gap-1.5 text-[14px]">
-                {Object.entries(m.avisos)
-                  .sort((a, b) => b[1] - a[1])
-                  .map(([k, n]) => {
-                    const [tipo, accion] = k.split(":");
-                    return (
-                      <li key={k} className="text-tinta">
-                        <strong>{n}</strong> {n === 1 ? "vez" : "veces"} {ACCION_AVISO[accion] ?? accion} · {TIPO_AVISO[tipo] ?? "Otro"}
-                      </li>
-                    );
-                  })}
-              </ul>
-            )}
+            <AvisosMedidos dias={Number(dias)} />
           </Seccion>
         </>
       )}
@@ -305,5 +312,49 @@ function ComidaYPeso({ dias }: { dias: string }) {
         />
       </div>
     </Seccion>
+  );
+}
+
+// Si los avisos sirven: cuántos sonaron, cuántos se tocaron y, de los que
+// nombran actividades, cuántos terminaron con una registrada.
+function AvisosMedidos({ dias }: { dias: number }) {
+  const { data, isPending, error } = useQuery({
+    queryKey: ["metricas-avisos", dias],
+    queryFn: async () => {
+      const { data: d, error: e } = await supabase.rpc("metricas_avisos", { p_dias: dias });
+      if (e) throw e;
+      return (d ?? []) as AvisoMedido[];
+    },
+  });
+  if (isPending) return <p className="m-0 text-[14px] text-tinta-tenue">Cargando…</p>;
+  if (error) return <p className="m-0 text-[14px] text-alerta-texto">No pudimos cargar los avisos. Probá de nuevo.</p>;
+  if (!data.length) return <p className="m-0 text-[14px] text-tinta-tenue">Todavía no hay avisos en este período.</p>;
+  return (
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Avisos del teléfono, por tipo">
+      <table className="w-full border-collapse text-[14px] text-tinta">
+        <thead>
+          <tr className="text-left text-tinta-suave">
+            {["Aviso", "Programados que ya sonaron", "Tocados", "Actividad hecha en 3 horas"].map((t) => (
+              <th key={t} scope="col" className="py-2 pr-4 font-semibold border-b border-borde">
+                {t}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {data.map((x) => (
+            <tr key={x.tipo}>
+              <th scope="row" className="py-2 pr-4 text-left font-normal border-b border-borde-suave">{TIPO_AVISO[x.tipo] ?? "Otro"}</th>
+              <td className="py-2 pr-4 border-b border-borde-suave">{x.avisos}</td>
+              <td className="py-2 pr-4 border-b border-borde-suave">
+                {x.tocados}
+                {x.pospuestos > 0 ? ` (y ${x.pospuestos} para más tarde)` : ""}
+              </td>
+              <td className="py-2 pr-4 border-b border-borde-suave">{x.con_tareas > 0 ? `${x.hechas} de ${x.con_tareas}` : "No aplica"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

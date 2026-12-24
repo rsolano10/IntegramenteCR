@@ -14,6 +14,8 @@ export interface Push {
   ruta?: string;
   // Qué aviso es (para medir los toques): semana, cambio.
   tipo?: string;
+  // De quién es: con varias personas a cargo, la app abre la que corresponde.
+  patientId?: string;
   // La app reprograma sus avisos al recibirlo (si está abierta).
   reprogramar?: boolean;
   // Silencioso: no se muestra; solo cancela los avisos del teléfono con
@@ -22,11 +24,15 @@ export interface Push {
   cancelar?: number[];
 }
 
+// La categoría de Android (las mismas que crea la app, avisosLocales.ts).
+const canalDe = (p: Push) => (p.tipo === "ayuda" ? "ayuda" : p.tipo === "recordatorio" ? "recordatorios" : "cuenta");
+
 // Los datos que viajan con el aviso (FCM exige textos).
 function datosDe(p: Push): Record<string, string> {
   const d: Record<string, string> = {};
   if (p.ruta) d.ruta = p.ruta;
   if (p.tipo) d.tipo = p.tipo;
+  if (p.patientId) d.patientId = p.patientId;
   if (p.reprogramar) d.reprogramar = "1";
   return d;
 }
@@ -77,7 +83,7 @@ async function enviarAndroid(token: string, p: Push): Promise<ResultadoPush> {
             token,
             notification: { title: p.titulo, body: p.cuerpo },
             data: datosDe(p),
-            android: { priority: "high", notification: { color: "#3f6a70", channel_id: "recordatorios" } },
+            android: { priority: "high", notification: { color: "#3f6a70", channel_id: canalDe(p) } },
           },
     }),
   });
@@ -123,7 +129,7 @@ async function enviarIos(token: string, p: Push): Promise<ResultadoPush> {
       body: JSON.stringify(
         p.silencioso
           ? { aps: { "content-available": 1 }, reprogramar: "1", cancelar: (p.cancelar ?? []).map(String) }
-          : { aps: { alert: { title: p.titulo, body: p.cuerpo }, sound: "default", "thread-id": p.tipo ?? "avisos" }, ...datosDe(p) },
+          : { aps: { alert: { title: p.titulo, body: p.cuerpo }, sound: "default", "thread-id": p.tipo ?? "avisos", ...(p.tipo === "ayuda" ? { "interruption-level": "time-sensitive" } : {}) }, ...datosDe(p) },
       ),
     });
     if (r.ok) return { ok: true };

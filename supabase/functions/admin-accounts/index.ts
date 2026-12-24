@@ -7,7 +7,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { revocarApple } from "../_shared/apple.ts";
 import { controlServicios } from "../_shared/control.ts";
-import { enviarPush } from "../_shared/push.ts";
+import { avisar } from "../_shared/avisar.ts";
+import { brandedEmail, escapeHtml, sendMail } from "../_shared/correo.ts";
 import { cuentasConAppActiva, cuentasConWhatsapp } from "../_shared/avisosApp.ts";
 import { registrarUso } from "../_shared/uso.ts";
 
@@ -15,53 +16,6 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SITE_URL = Deno.env.get("SITE_URL") ?? "http://localhost:5173";
-const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-
-// Custom-content mail (rejection notices, etc.) — Auth's SMTP config (also
-// Resend, see supabase/config.toml) only covers Supabase's own auth
-// templates, not arbitrary app text, so this calls Resend's HTTP API
-// directly. Returns an error string on failure instead of throwing, since a
-// failed notification email shouldn't undo the (already-committed) decision
-// it's reporting.
-// `siempre`: avisos que no se apagan desde Administración (riesgo al equipo).
-async function sendMail(to: string, subject: string, html: string, siempre = false): Promise<string | null> {
-  if (!siempre && !(await controlServicios()).correos_activo) return "los correos a las familias están apagados desde Administración";
-  if (!RESEND_API_KEY) return "El envío de correos no está configurado.";
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: "IntegraMente en Casa <no-responder@integramentecr.com>", to, subject, html }),
-  });
-  if (!res.ok) return `No pudimos enviar el correo (${res.status}).`;
-  return null;
-}
-
-function escapeHtml(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-// Same look as the auth emails in supabase/templates/ (Resend sends both),
-// so every message from IntegraMente reads as one voice.
-function brandedEmail(title: string, bodyHtml: string, cta?: { label: string; url: string }): string {
-  const button = cta
-    ? `<tr><td style="padding:24px 36px 8px 36px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-radius:999px;background:#1f3338;"><a href="${cta.url}" style="display:inline-block;padding:15px 30px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:999px;">${cta.label}</a></td></tr></table></td></tr>`
-    : "";
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f7f4e9;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f7f4e9;"><tr><td align="center" style="padding:32px 16px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
-<tr><td style="padding:0 8px 20px 8px;font-family:Georgia,'Times New Roman',serif;font-size:24px;color:#1f3338;">Integra<em style="color:#3f6a70;">Mente</em> <span style="font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#7a8b8e;">&nbsp;en Casa</span></td></tr>
-<tr><td style="background:#ffffff;border:1px solid #e4dfc7;border-radius:24px;overflow:hidden;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td style="height:8px;background:#6a969c;line-height:8px;font-size:0;">&nbsp;</td></tr>
-<tr><td style="padding:36px 36px 8px 36px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.2;color:#1f3338;">${title}</td></tr>
-<tr><td style="padding:12px 36px 0 36px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#4a5b5f;">${bodyHtml}</td></tr>
-${button}
-<tr><td style="height:28px;line-height:28px;font-size:0;">&nbsp;</td></tr>
-</table></td></tr>
-<tr><td style="padding:24px 16px 0 16px;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#7a8b8e;text-align:center;">¿Necesitás ayuda? En la app, buscá «Contactanos» en tu cuenta. También podés escribir a <a href="mailto:programas.integramente@gmail.com" style="color:#3f6a70;">programas.integramente@gmail.com</a>.<br>IntegraMente en Casa · Costa Rica</td></tr>
-</table></td></tr></table></body></html>`;
-}
 
 function quoteBlock(text: string): string {
   return `<div style="margin:18px 0 0 0;padding:16px 18px;background:#fbf7ea;border-left:4px solid #6a969c;border-radius:12px;white-space:pre-wrap;color:#1f3338;">${escapeHtml(text)}</div>`;
@@ -839,28 +793,26 @@ async function handleNotifyPlanAssigned(admin: ReturnType<typeof createClient>, 
     ]);
     const participantes = new Set((links ?? []).filter((l) => l.relation === "participante").map((l) => l.profile_id as string));
     const destino = profileIds.filter((id) => !conWa.has(id) && !(participantes.has(id) && pac?.avisos_participante === false));
-    const { data: tokens } = destino.length ? await admin.from("push_tokens").select("token, plataforma, profile_id").in("profile_id", destino) : { data: [] };
     const primer = patientNombre.split(" ")[0];
-    const enviados = new Set<string>();
-    for (const t of tokens ?? []) {
-      const propia = participantes.has(t.profile_id as string);
-      const r = await enviarPush(t.plataforma as string, t.token as string, {
-        titulo: propia
-          ? empiezaDespues ? "Ya armamos tu próxima semana" : "Tu semana ya está lista"
-          : empiezaDespues ? `Ya armamos la próxima semana de ${primer}` : `La semana de ${primer} ya está lista`,
-        cuerpo: empiezaDespues ? `Empieza el ${desdeCuando}. Tocá para verla.` : "Tocá para ver las actividades.",
-        ruta: propia ? "/app/participante/hoy" : "/app/hoy",
+    // Con la semana ya en curso, la misma clave que usa push-notify-tick
+    // (así no se repite hoy). De noche queda en cola hasta la mañana.
+    for (const id of destino) {
+      const propia = participantes.has(id);
+      const r = await avisar(admin, {
+        profileId: id,
+        patientId,
         tipo: "semana",
-        reprogramar: true,
+        clave: `${patientId}|${ultimoPlan?.id ?? "sin-plan"}${empiezaDespues ? "|previo" : ""}`,
+        push: {
+          titulo: propia
+            ? empiezaDespues ? "Ya armamos tu próxima semana" : "Tu semana ya está lista"
+            : empiezaDespues ? `Ya armamos la próxima semana de ${primer}` : `La semana de ${primer} ya está lista`,
+          cuerpo: empiezaDespues ? `Empieza el ${desdeCuando}.` : "Tocá para ver las actividades.",
+          ruta: propia ? "/app/participante/hoy" : "/app/plan",
+          reprogramar: true,
+        },
       });
-      if (r.ok) enviados.add(t.profile_id as string);
-      else if (r.tokenInvalido) await admin.from("push_tokens").delete().eq("token", t.token);
-    }
-    if (enviados.size) canales.add("la app del teléfono");
-    if (!empiezaDespues && ultimoPlan?.id) {
-      for (const id of enviados) {
-        await admin.from("push_log").upsert({ profile_id: id, patient_id: patientId, tipo: "semana", clave: `${patientId}|${ultimoPlan.id}`, estado: "enviado" }, { onConflict: "profile_id,tipo,clave", ignoreDuplicates: true });
-      }
+      if (r === "enviado" || r === "en_cola") canales.add("la app del teléfono");
     }
   }
 
@@ -905,18 +857,19 @@ async function handleNotifyCuentaAprobada(admin: ReturnType<typeof createClient>
       if (!(await sendMail(email, "Ya aprobamos tu cuenta · IntegraMente en Casa", html))) canales.add("correo");
     }
     if (appActiva.has(profileId)) {
-      const { data: tokens } = await admin.from("push_tokens").select("token, plataforma").eq("profile_id", profileId);
-      for (const t of tokens ?? []) {
-        const r = await enviarPush(t.plataforma as string, t.token as string, {
+      const r = await avisar(admin, {
+        profileId,
+        patientId,
+        tipo: "cuenta",
+        clave: `${patientId}|aprobada`,
+        push: {
           titulo: "Ya aprobamos tu cuenta",
           cuerpo: "Empieza tu semana gratis. Tocá para ver las actividades.",
           ruta: participantes.has(profileId) ? "/app/participante/hoy" : "/app/hoy",
-          tipo: "semana",
           reprogramar: true,
-        });
-        if (r.ok) canales.add("la app del teléfono");
-        else if (r.tokenInvalido) await admin.from("push_tokens").delete().eq("token", t.token);
-      }
+        },
+      });
+      if (r === "enviado" || r === "en_cola") canales.add("la app del teléfono");
       continue;
     }
     const phone = prof?.whatsapp_notifications_enabled && (await conWhatsapp(admin, profileId)) ? prof?.whatsapp_phone : null;

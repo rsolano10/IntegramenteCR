@@ -1,11 +1,11 @@
 // Un solo canal por persona y por momento: si la cuenta tiene un teléfono
 // con los avisos de la app activos (permiso dado y la app abierta en los
-// últimos días), los recordatorios salen del teléfono y WhatsApp se calla.
-// Si eligió WhatsApp en Mi cuenta → Avisos, o hace días que no abre la
-// app, WhatsApp vuelve solo.
+// últimas dos semanas), los recordatorios salen del teléfono y WhatsApp se
+// calla. Si eligió WhatsApp en Mi cuenta → Avisos, o hace más que no abre la
+// app (quizás la quitó), le escribe WhatsApp.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 
-export const DIAS_APP_ACTIVA = 3;
+export const DIAS_APP_ACTIVA = 14;
 
 export async function cuentasConAppActiva(admin: SupabaseClient, profileIds: string[], appEncendida: boolean): Promise<Set<string>> {
   if (!appEncendida || profileIds.length === 0) return new Set();

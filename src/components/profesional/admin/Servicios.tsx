@@ -150,15 +150,15 @@ export function Servicios({ detalle, tc, etiquetaMes, onAviso }: { detalle: Cost
         </Interruptor>
         <Interruptor
           titulo="Avisos en la app del teléfono"
-          detalle="Para quien instaló la app. Cada teléfono avisa a su hora; el servidor solo avisa lo que cambia (semana nueva y cambios de la clínica). Mientras la app avise, a esa familia no le llega WhatsApp. Sin costo por mensaje."
+          detalle="Para quien instaló la app. Cada teléfono avisa a su hora; como mucho cuatro por día, y menos si pasan días sin abrir la app. El servidor avisa lo que cambia. Mientras la app avise, a esa familia no le llega WhatsApp. «Necesito ayuda» sale siempre, aunque esto esté apagado. Sin costo por mensaje."
           activo={c.push_activo ?? true}
           onCambiar={onOff("push_activo", "Avisos en la app")}
         >
           <div className="mt-2 ml-0 sm:ml-1 grid sm:grid-cols-2 gap-x-8 border-t border-borde-suave pt-1">
-            {app("app_resumen", "Resumen de la mañana, 7:30 a.m.", "Resumen de la mañana")}
-            {app("app_actividad", "A la hora de cada actividad", "Aviso de cada actividad")}
-            {app("app_cierre", "Cierre del día, 7:00 p.m. (qué preparar)", "Cierre del día")}
-            {app("app_comida", "Comida y agua, 1:30 p.m. (y 8:00 p.m. si la familia lo pide)", "Comida y agua")}
+            {app("app_resumen", "Resumen de la mañana, 7:30 a.m. (si hay actividades sin hora)", "Resumen de la mañana")}
+            {app("app_actividad", "Actividades del día (más de tres, agrupadas)", "Aviso de cada actividad")}
+            {app("app_cierre", "Cierre del día (qué preparar y qué falta anotar)", "Cierre del día")}
+            {app("app_comida", "Comida y agua (si la familia lo pide o hay riesgo nutricional)", "Comida y agua")}
             {app("app_semana", "Semana nueva y cambios de la clínica", "Semana nueva y cambios")}
           </div>
         </Interruptor>

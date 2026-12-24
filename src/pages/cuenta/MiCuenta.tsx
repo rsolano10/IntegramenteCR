@@ -489,7 +489,7 @@ function Avisos({ userId, hasPhone, initialWhatsapp, initialRiesgoAuto }: { user
           detalle={
             hasPhone ? (
               <>
-                En la mañana y antes del café de la tarde, con la próxima actividad; y la noche anterior, lo que hay que preparar. Si tenés la app con los avisos activos, te avisa la app y WhatsApp queda de respaldo.
+                Un solo mensaje por día, a las 8:00 a.m., con la próxima actividad; y cuando empieza una semana, que ya está lista. Si tenés la app con los avisos activos, te avisa la app y no WhatsApp.
                 {/* El texto exacto del permiso: activar el interruptor es dar el consentimiento. */}
                 <span className="block mt-2 text-tinta-tenue">Al activarlos: {textoWa}</span>
               </>

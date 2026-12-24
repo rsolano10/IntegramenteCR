@@ -18,6 +18,8 @@ export function avisarRegistro(taskId: string) {
   supabase.functions.invoke("avisos-sync", { body: { accion: "registro", taskId, token: tokenDeEsteTelefono() } }).catch(() => {});
 }
 
-export function avisarCambioSemana(patientId: string, cambio: { quitadas?: string[]; agregadas?: number }) {
+// `visibles`: cuántas de las quitadas ya veía la familia (semana en curso y
+// sin hacer): esas también se cuentan en «Cambió la semana».
+export function avisarCambioSemana(patientId: string, cambio: { quitadas?: string[]; agregadas?: number; visibles?: number }) {
   supabase.functions.invoke("avisos-sync", { body: { accion: "cambio", patientId, ...cambio } }).catch(() => {});
 }

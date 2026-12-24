@@ -5,14 +5,16 @@
 //     un push silencioso que cancela el aviso de esa actividad (en iPhone,
 //     también con la app cerrada; ver AppDelegate.swift).
 //   - «cambio»: la clínica agregó o quitó actividades de una semana ya
-//     publicada. Lo quitado se cancela en silencio; lo agregado (si no se
-//     avisó ya con mensaje) llega como aviso visible «Cambió la semana».
+//     publicada. Lo quitado se cancela en silencio, y los cambios que la
+//     familia ya podía ver llegan juntos en un aviso «Cambió la semana»
+//     (lo entrega push-notify-tick, fuera de las horas de silencio).
 // Sin contenido clínico en el push: solo títulos de la app y los ids.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { controlServicios } from "../_shared/control.ts";
 import { enviarPush, type Push } from "../_shared/push.ts";
 import { idActividad, idPospuesto } from "../_shared/avisosIds.ts";
 import { cuentasConWhatsapp } from "../_shared/avisosApp.ts";
+import { avisar } from "../_shared/avisar.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -33,6 +35,16 @@ interface Entrada {
   patientId?: string;
   quitadas?: string[];
   agregadas?: number;
+  // De las quitadas, cuántas ya veía la familia.
+  visibles?: number;
+}
+
+const JUNTAR_MIN = 10;
+function textoCambio(agregadas: number, quitadas: number): string {
+  const mas = agregadas === 1 ? "se agregó una actividad" : `se agregaron ${agregadas} actividades`;
+  const menos = quitadas === 1 ? "se quitó una actividad" : `se quitaron ${quitadas} actividades`;
+  const t = [agregadas > 0 ? mas : "", quitadas > 0 ? menos : ""].filter(Boolean).join(" y ");
+  return `${t.charAt(0).toUpperCase()}${t.slice(1)}. Tocá para ver cómo quedó.`;
 }
 
 Deno.serve(async (req) => {
@@ -102,24 +114,53 @@ Deno.serve(async (req) => {
       enviados += await mandar(tokens, { titulo: "", cuerpo: "", silencioso: true, cancelar: quitadas.flatMap((id) => [idActividad(e.patientId!, id), idPospuesto(e.patientId!, id)]) });
     }
     const n = Math.max(0, Math.floor(e.agregadas ?? 0));
-    if (n > 0 && ctl.app_semana) {
+    const q = Math.max(0, Math.floor(e.visibles ?? 0));
+    // Con la app abierta, lo agregado entra en los avisos al instante.
+    if (n > 0) enviados += await mandar(tokens, { titulo: "", cuerpo: "", silencioso: true, cancelar: [] });
+    if ((n > 0 || q > 0) && ctl.app_semana) {
+      const cuentas = [...new Set(tokens.map((t) => t.profile_id))];
       const [conWa, { data: pac }] = await Promise.all([
-        cuentasConWhatsapp(admin, [...new Set(tokens.map((t) => t.profile_id))]),
+        cuentasConWhatsapp(admin, cuentas),
         admin.from("patients").select("nombre, avisos_participante").eq("id", e.patientId).maybeSingle(),
       ]);
       const primer = ((pac?.nombre as string) ?? "").split(" ")[0] || "la persona";
-      const que = n === 1 ? "Se agregó una actividad" : `Se agregaron ${n} actividades`;
-      for (const t of tokens) {
-        if (conWa.has(t.profile_id)) continue;
-        const propia = participantes.has(t.profile_id);
-        if (propia && pac?.avisos_participante === false) continue;
-        enviados += await mandar([t], {
+      const desde = new Date(Date.now() + JUNTAR_MIN * 60_000);
+      for (const id of cuentas) {
+        const propia = participantes.has(id);
+        if (conWa.has(id) || (propia && pac?.avisos_participante === false)) continue;
+        // El equipo suele hacer varios cambios seguidos: se suman en un solo
+        // aviso, 10 minutos después del último.
+        const { data: previa } = await admin
+          .from("push_log")
+          .select("id, payload, enviar_desde")
+          .eq("profile_id", id)
+          .eq("patient_id", e.patientId)
+          .eq("tipo", "cambio")
+          .eq("estado", "pendiente")
+          .limit(1)
+          .maybeSingle();
+        const antes = (previa?.payload ?? {}) as { agregadas?: number; quitadas?: number };
+        const agregadas = (antes.agregadas ?? 0) + n;
+        const quitadasN = (antes.quitadas ?? 0) + q;
+        const push = {
           titulo: propia ? "Cambió tu semana" : `Cambió la semana de ${primer}`,
-          cuerpo: `${que}. Tocá para ver la semana.`,
-          ruta: propia ? "/app/participante/hoy" : "/app/hoy",
-          tipo: "cambio",
+          cuerpo: textoCambio(agregadas, quitadasN),
+          ruta: propia ? "/app/participante/hoy" : "/app/plan",
           reprogramar: true,
-        });
+          agregadas,
+          quitadas: quitadasN,
+        };
+        if (previa) {
+          const cuando = new Date(Math.max(desde.getTime(), new Date(previa.enviar_desde as string).getTime()));
+          const { data: sumada } = await admin
+            .from("push_log")
+            .update({ payload: { ...push, tipo: "cambio", patientId: e.patientId }, enviar_desde: cuando.toISOString() })
+            .eq("id", previa.id)
+            .eq("estado", "pendiente")
+            .select("id");
+          if (sumada?.length) continue;
+        }
+        await avisar(admin, { profileId: id, patientId: e.patientId, tipo: "cambio", clave: `${e.patientId}|${crypto.randomUUID()}`, push, desde });
       }
     }
     return json({ ok: true, enviados });
