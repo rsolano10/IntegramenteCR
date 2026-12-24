@@ -7,23 +7,26 @@ import { usePerfilRecursos } from "../../../lib/usePerfilRecursos";
 import { COMIDAS, PORCIONES, SENAL_INGESTA_DIAS, diasIngestaBaja, interpretarMna, leerTextura, metaVasos, perdidaPeso, prellenarMna } from "../../../lib/nutricion";
 import {
   hoyLocal,
-  pedirNutricionIA,
   useBorrarMedida,
-  useDecidirMenu,
-  useMenusSemana,
   useNutricionPersona,
   useRecetasIA,
   useRegistrarMedida,
   useRevisarRecetaIA,
-  type MenuSemana,
   type PedidoRecetaIA,
 } from "../../../lib/useNutricion";
+import { useAreaNutricion } from "../../../lib/useNutricionArea";
+import { Activacion } from "../nutricion/Activacion";
+import { Informes } from "../nutricion/Informes";
+import { MenuSemanal } from "../nutricion/MenuSemanal";
+import { PlatosIA } from "../nutricion/PlatosIA";
+import { Resumenes } from "../nutricion/Resumenes";
 import type { Etapa } from "../../../lib/instrumentos";
 
 // Pestaña «Nutrición» de la ficha (evaluación de nutrición, 2026-12-23):
 // señales (pérdida de peso, comidas, MNA-SF), medidas del mes, comidas y
-// agua de la semana, lo que propuso la IA para revisar y el menú semanal
-// que aprueba la nutricionista. Solo para el equipo.
+// agua de la semana. Con el área de Nutrición activa (la activa la clínica
+// por persona, acá mismo): informes de composición corporal, resumen para la
+// familia, menú semanal y lo que propuso la IA. Solo para el equipo.
 
 type Answers = Record<string, unknown>;
 const fecha = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString("es-CR", { day: "numeric", month: "short", year: "numeric" }).replace(".", "");
@@ -42,19 +45,14 @@ function ultimosDias(n: number, hoy = new Date()): string[] {
     return hoyLocal(d);
   });
 }
-function lunesDe(d = new Date()): string {
-  const x = new Date(d);
-  const dia = (x.getDay() + 6) % 7;
-  x.setDate(x.getDate() - dia + 7); // la semana que viene
-  return hoyLocal(x);
-}
-
 export function NutricionTab({ patientId, patientNombre, answers, onAviso }: { patientId: string; patientNombre: string; answers: Answers | null; onAviso?: (m: string, error?: boolean) => void }) {
   const primer = patientNombre.split(" ")[0];
   const hoy = hoyLocal();
   const { data: datos, isLoading } = useNutricionPersona(patientId);
   const { data: valoraciones } = useValoracionesClinicas(patientId);
   const { data: perfil } = usePerfilRecursos(patientId);
+  const { data: area, isPending: buscando } = useAreaNutricion(patientId);
+  const activa = !!area?.activa;
   const [aplicar, setAplicar] = useState(false);
 
   const medidas = datos?.medidas ?? [];
@@ -67,10 +65,11 @@ export function NutricionTab({ patientId, patientNombre, answers, onAviso }: { p
   const t = mna && mnaAnt ? tendencia("mna_sf", Number(mnaAnt.puntaje), Number(mna.puntaje)) : null;
   const textura = leerTextura(perfil?.nutricion?.textura_prescrita);
 
-  if (isLoading) return <p className="m-0 text-[15px] text-tinta-tenue">Cargando…</p>;
+  if (isLoading || buscando) return <p className="m-0 text-[15px] text-tinta-tenue">Cargando…</p>;
 
   return (
     <div className="grid gap-5">
+      <Activacion patientId={patientId} primer={primer} area={area ?? null} onAviso={onAviso} />
       <section className={seccion}>
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
@@ -131,10 +130,21 @@ export function NutricionTab({ patientId, patientNombre, answers, onAviso }: { p
         </ul>
       </section>
 
+      {activa && (
+        <>
+          <Informes patientId={patientId} primer={primer} onAviso={onAviso} />
+          <Resumenes patientId={patientId} onAviso={onAviso} />
+          <MenuSemanal patientId={patientId} primer={primer} onAviso={onAviso} />
+        </>
+      )}
       <Medidas patientId={patientId} primer={primer} medidas={medidas} onAviso={onAviso} />
       <SemanaComidas ingesta={datos?.ingesta ?? []} agua={datos?.agua ?? []} meta={metaVasos(perfil?.nutricion, answers ?? undefined)} />
-      <RecetasIA patientId={patientId} onAviso={onAviso} />
-      <MenuSemanal patientId={patientId} primer={primer} onAviso={onAviso} />
+      {activa && (
+        <>
+          <PlatosIA patientId={patientId} />
+          <RecetasIA patientId={patientId} onAviso={onAviso} />
+        </>
+      )}
 
       {aplicar && (
         <AplicarModal
@@ -368,90 +378,5 @@ function PedidoIA({ p, onAviso }: { p: PedidoRecetaIA; onAviso?: (m: string, e?:
         </div>
       ) : null}
     </li>
-  );
-}
-
-function MenuSemanal({ patientId, primer, onAviso }: { patientId: string; primer: string; onAviso?: (m: string, e?: boolean) => void }) {
-  const { data: menus, refetch } = useMenusSemana(patientId);
-  const decidir = useDecidirMenu();
-  const [pidiendo, setPidiendo] = useState(false);
-  const borrador = (menus ?? []).find((m) => m.estado === "borrador");
-  const aprobado = (menus ?? []).find((m) => m.estado === "aprobado");
-
-  async function proponer() {
-    setPidiendo(true);
-    const r = await pedirNutricionIA({ accion: "menu", patientId, semana: lunesDe() });
-    setPidiendo(false);
-    if (r.estado === "ok") {
-      void refetch();
-      onAviso?.("Menú propuesto: revisalo y aprobalo antes de que lo vea la familia.");
-    } else onAviso?.(r.aviso ?? "No se pudo proponer el menú.", true);
-  }
-
-  return (
-    <section className={seccion}>
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <h3 className={titulo}>Menú de la semana</h3>
-        {!borrador && (
-          <Button dense variant="secondary" onClick={proponer} disabled={pidiendo}>
-            {pidiendo ? "Preparando…" : "Proponer con IA"}
-          </Button>
-        )}
-      </div>
-      <p className="m-0 text-[14px] text-tinta-suave">La IA arma un borrador con las indicaciones y los gustos de {primer}. La familia lo ve solo después de que lo apruebes; podés cambiar cualquier comida antes.</p>
-      {borrador && <EditorMenu m={borrador} onDecidir={(estado, contenido, nota) => decidir.mutate({ id: borrador.id, estado, contenido, nota }, { onSuccess: () => onAviso?.(estado === "aprobado" ? "Menú aprobado: ya lo ve la familia." : "Borrador descartado."), onError: (e) => onAviso?.((e as Error).message, true) })} ocupado={decidir.isPending} />}
-      {aprobado && !borrador && (
-        <p className="m-0 text-[14px] text-tinta">
-          Aprobado el menú de la semana del {fecha(aprobado.semana)}
-          {aprobado.aprobado_en ? ` (${fecha(aprobado.aprobado_en)})` : ""}.
-        </p>
-      )}
-    </section>
-  );
-}
-
-function EditorMenu({ m, onDecidir, ocupado }: { m: MenuSemana; onDecidir: (e: "aprobado" | "descartado", c: MenuSemana["contenido"], nota?: string) => void; ocupado: boolean }) {
-  const [c, setC] = useState(m.contenido);
-  const [nota, setNota] = useState(m.nota ?? "");
-  const set = (i: number, k: "desayuno" | "almuerzo" | "cena" | "merienda", v: string) => setC((x) => ({ ...x, dias: x.dias.map((d, j) => (j === i ? { ...d, [k]: v } : d)) }));
-  return (
-    <div className="grid gap-3">
-      <p className="m-0 text-[13.5px] font-semibold text-aviso-texto">Borrador de la semana del {fecha(m.semana)}: todavía no lo ve la familia.</p>
-      <div className="grid gap-2">
-        {c.dias.map((d, i) => (
-          <fieldset key={i} className="m-0 grid gap-2 rounded-2xl border border-borde px-3 py-2.5 sm:grid-cols-[90px_repeat(3,minmax(0,1fr))]">
-            <legend className="sr-only">{d.dia}</legend>
-            <span className="self-center text-[14px] font-bold text-tinta" aria-hidden>
-              {d.dia}
-            </span>
-            {(["desayuno", "almuerzo", "cena"] as const).map((k) => (
-              <label key={k} className="grid gap-0.5 text-[12px] font-semibold uppercase tracking-wide text-tinta-tenue">
-                {k}
-                <textarea value={d[k]} onChange={(e) => set(i, k, e.target.value)} rows={2} className="rounded-xl border-[1.5px] border-borde-campo bg-white px-2 py-1 font-sans text-[14px] normal-case tracking-normal text-tinta" />
-              </label>
-            ))}
-          </fieldset>
-        ))}
-      </div>
-      {!!c.notas?.length && (
-        <ul className="m-0 grid list-disc gap-0.5 pl-5 text-[13.5px] text-tinta-suave">
-          {c.notas.map((n, i) => (
-            <li key={i}>{n}</li>
-          ))}
-        </ul>
-      )}
-      <label className="grid gap-1 text-[14px] font-semibold text-tinta">
-        Nota para la familia (opcional)
-        <input value={nota} onChange={(e) => setNota(e.target.value)} className={campo} />
-      </label>
-      <div className="flex flex-wrap gap-2">
-        <Button dense onClick={() => onDecidir("aprobado", c, nota)} disabled={ocupado}>
-          Aprobar y mostrar a la familia
-        </Button>
-        <Button dense variant="secondary" onClick={() => onDecidir("descartado", c)} disabled={ocupado}>
-          Descartar
-        </Button>
-      </div>
-    </div>
   );
 }

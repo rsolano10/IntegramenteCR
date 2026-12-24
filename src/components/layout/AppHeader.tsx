@@ -15,6 +15,8 @@ import { LogoOAtras } from "./LogoOAtras";
 import { ROL_ETIQUETA } from "../../lib/areasSalud";
 import { elegirPacienteActivo, empezarNuevoFamiliar, useMisPacientes } from "../../lib/pacienteActivo";
 import { PestanasFamilia } from "./FamiliarNav";
+import { MarcaNutricion } from "./MarcaNutricion";
+import { areaDeRuta } from "../../lib/areas";
 
 const crumbs: [string, string][] = [
   ["/app/login", "Ingreso"],
@@ -24,6 +26,7 @@ const crumbs: [string, string][] = [
   ["/app/ayuda", "Ayuda"],
   ["/app/comida", "Comida y agua"],
   ["/app/herramientas", "Herramientas"],
+  ["/app/nutricion", "Nutrición"],
   ["/app/emergencia", "Emergencia"],
   ["/app/hoy/actividad", "Actividad"],
   ["/app/hoy", "Hoy"],
@@ -55,7 +58,7 @@ const crumbs: [string, string][] = [
 ];
 
 // Las pantallas de la app de la familia (con su propio encabezado).
-const RUTAS_FAMILIA = ["/app/cuenta", "/app/contacto", "/app/mis-datos", "/app/hoy", "/app/plan", "/app/historial", "/app/album", "/app/ayuda", "/app/comida", "/app/herramientas", "/app/emergencia", "/app/revision", "/app/resumen", "/app/resumen-medico"];
+const RUTAS_FAMILIA = ["/app/cuenta", "/app/contacto", "/app/mis-datos", "/app/hoy", "/app/plan", "/app/historial", "/app/album", "/app/ayuda", "/app/comida", "/app/herramientas", "/app/nutricion", "/app/emergencia", "/app/revision", "/app/resumen", "/app/resumen-medico"];
 
 function crumbFor(pathname: string): string {
   const hit = crumbs.find(([prefix]) => pathname.startsWith(prefix));
@@ -166,7 +169,7 @@ export function AppHeader() {
 
   const inscripcionHecha = !!myPatient && myPatient.programa_elegido && !myPatient.needsReregistration;
   const enAppFamilia =
-    role === "familiar" && (RUTAS_FAMILIA.some((r) => pathname === r || pathname.startsWith(`${r}/`)) || (inscripcionHecha && pathname.startsWith("/app/perfil/")));
+    (role === "familiar" || areaDeRuta(pathname) === "nutricion") && (RUTAS_FAMILIA.some((r) => pathname === r || pathname.startsWith(`${r}/`)) || (inscripcionHecha && pathname.startsWith("/app/perfil/")));
   // La campana de avisos de la cuenta (semana gratis, revisión…), a la
   // izquierda de la cuenta: solo para la familia y la persona del programa.
   const campana = <CampanaAvisos patient={myPatient} nombreCuenta={nombre} />;
@@ -246,13 +249,15 @@ export function AppHeader() {
 // pantallas): logo, pestañas en escritorio y la cuenta. En el celular, en
 // una pantalla secundaria, el «‹ Atrás» reemplaza al logo.
 function EncabezadoFamilia({ myPatient, menuCuenta, campana }: { myPatient: ReturnType<typeof useMyPatient>["data"]; menuCuenta: ReactNode; campana: ReactNode }) {
+  const { pathname } = useLocation();
+  const nutricion = areaDeRuta(pathname) === "nutricion";
   const pendiente = !!myPatient && (myPatient.estado_cuenta === "rechazada" || (myPatient.plan_status === "pendiente" && !myPatient.tiene_plan_visible));
   return (
-    <header className="sticky top-0 z-20 bg-fondo-papel/95 backdrop-blur-sm border-b border-borde">
+    <header className={`sticky top-0 z-20 border-b ${nutricion ? "bg-mostaza-vital border-[#e3b96c]" : "bg-fondo-papel/95 backdrop-blur-sm border-borde"}`}>
       {/* A todo el ancho: logo a la izquierda y avatar a la derecha, con
           aire; las pestañas centradas sobre la columna del contenido. */}
       <div className="relative h-14 sm:h-16 lg:h-[76px] px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4">
-        <LogoOAtras />
+        {nutricion ? <LogoOAtras logo={<MarcaNutricion />} /> : <LogoOAtras />}
         {!pendiente && (
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
             <PestanasFamilia />

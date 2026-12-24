@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useMyPatient } from "../../lib/useMyPatient";
+import { areaDeRuta, rutaNutricion } from "../../lib/areas";
 
 interface NavItem {
   label: string;
@@ -59,21 +60,50 @@ const items: NavItem[] = [
   },
 ];
 
-// Tres pestañas: Hoy, Mi semana y Ayuda.
+// El área de Nutrición: Mediciones, Mi menú (la principal) y Ayuda, con el
+// mismo ícono de Ayuda. También las usa la persona participante.
+const itemsNutricion = (participante: boolean): NavItem[] => [
+  {
+    label: "Mediciones",
+    to: rutaNutricion("mediciones", participante),
+    match: (p) => p.endsWith("/nutricion/mediciones"),
+    icon: (active) => (
+      <svg {...iconProps}>
+        <path d="M3.5 18.5h15" stroke="currentColor" strokeWidth={active ? 2 : 1.6} strokeLinecap="round" />
+        <path d="M4 14l4-4.5 3.5 3L18 5.5M14 5.5h4v4" stroke="currentColor" strokeWidth={active ? 2 : 1.6} strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    label: "Mi menú",
+    to: rutaNutricion("menu", participante),
+    match: (p) => p.endsWith("/nutricion/menu") || p.endsWith("/nutricion"),
+    icon: (active) => (
+      <svg {...iconProps}>
+        <circle cx="11" cy="11" r="4.5" stroke="currentColor" strokeWidth={active ? 2 : 1.6} fill="currentColor" fillOpacity={active ? 0.22 : 0} />
+        <path d="M3 4v4a1.5 1.5 0 0 0 1.5 1.5V18M19 4c-1.5 1-2 3-2 5.5h2V18" stroke="currentColor" strokeWidth={active ? 2 : 1.6} strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  { ...items[2], to: rutaNutricion("ayuda", participante), match: (p) => /\/nutricion\/(ayuda|cocina|plato|clara)$/.test(p) },
+];
+const itemsDe = (pathname: string, participante = false) => (areaDeRuta(pathname) === "nutricion" ? itemsNutricion(participante) : items);
+
+// Tres pestañas: Hoy, Mi semana y Ayuda (en Nutrición, las suyas).
 // · Celular: barra inferior fija, tres botones grandes (ícono y texto, 64 px),
 //   donde llega el pulgar y como en WhatsApp.
 // · Computadora (desde 1024 px; las tablets usan la barra inferior): las pestañas van en el encabezado, junto al logo
 //   (PestanasFamilia, en AppHeader); la activa es una pastilla rellena.
-export function FamiliarNav() {
+export function FamiliarNav({ participante = false }: { participante?: boolean }) {
   const { pathname } = useLocation();
   return (
     <nav
       data-menu-inferior
       aria-label="Secciones"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-20 bg-white border-t border-borde grid grid-cols-3"
+      className={`${participante ? "" : "lg:hidden"} fixed bottom-0 left-0 right-0 z-20 bg-white border-t border-borde grid grid-cols-3`}
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      {items.map((item) => {
+      {itemsDe(pathname, participante).map((item) => {
         const active = item.match(pathname);
         return (
           <Link
@@ -100,7 +130,7 @@ export function PestanasFamilia() {
   if (!persona || persona.needsReregistration) return null;
   return (
     <nav aria-label="Secciones" className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-white/70 border border-borde">
-      {items.map((item) => {
+      {itemsDe(pathname).map((item) => {
         const active = item.match(pathname);
         return (
           <Link

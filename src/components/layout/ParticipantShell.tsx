@@ -22,6 +22,9 @@ import { CalendarSyncCard } from "../ui/CalendarSyncCard";
 import { BigActionButton } from "../ui/BigActionButton";
 import { useAplicarReferido } from "../../lib/referidos";
 import { LogoOAtras } from "./LogoOAtras";
+import { FamiliarNav } from "./FamiliarNav";
+import { MarcaNutricion } from "./MarcaNutricion";
+import { areaDeRuta } from "../../lib/areas";
 import { RecargarAlDeslizar } from "../ui/RecargarAlDeslizar";
 
 const bigInputClass = "w-full rounded-2xl border-[1.5px] border-borde-campo bg-campo px-5 py-4 font-sans text-[20px] text-tinta";
@@ -285,15 +288,19 @@ export function ParticipantShell() {
   const { pathname } = useLocation();
   const conSaludo = pathname === "/app/participante/hoy" || pendiente;
   // «Necesito ayuda» siempre a mano en Hoy: fijo abajo, grande.
+  // Nutrición: encabezado amarillo con la cuenta (para cambiar de área) y sus
+  // tres botones abajo.
+  const nutricion = areaDeRuta(pathname) === "nutricion";
   const conBotonAyuda = pathname === "/app/participante/hoy" && !pendiente;
 
   return (
     <div className="im-in flex flex-col">
       {/* El mismo encabezado que la app de la familia (fijo arriba, color
           papel, «en casa» junto al logo): una sola app para todos. */}
-      <header className="sticky top-0 z-20 bg-fondo-papel/95 backdrop-blur-sm border-b border-borde px-5 sm:px-8">
-        <div className="max-w-xl mx-auto h-14 sm:h-16 flex items-center">
-          <LogoOAtras />
+      <header className={`sticky top-0 z-20 border-b px-5 sm:px-8 ${nutricion ? "bg-mostaza-vital border-[#e3b96c]" : "bg-fondo-papel/95 backdrop-blur-sm border-borde"}`}>
+        <div className="max-w-xl mx-auto h-14 sm:h-16 flex items-center justify-between gap-3">
+          {nutricion ? <LogoOAtras logo={<MarcaNutricion />} /> : <LogoOAtras />}
+          {nutricion && !conSaludo && <AvatarMenu />}
         </div>
       </header>
       {/* Compacto: el día y el saludo ayudan a orientarse, sin robarle
@@ -311,7 +318,7 @@ export function ParticipantShell() {
         </div>
       </div>
       )}
-      <main id="contenido" tabIndex={-1} className={`flex-1 px-5 py-6 sm:px-8 flex justify-center focus:outline-none ${conBotonAyuda ? "pb-32" : ""}`}>
+      <main id="contenido" tabIndex={-1} className={`flex-1 px-5 py-6 sm:px-8 flex justify-center focus:outline-none ${conBotonAyuda || nutricion ? "pb-32" : ""}`}>
         <div className="w-full max-w-xl flex flex-col gap-5.5">
           {rechazada && myPatient ? (
             <CuentaRechazada patient={myPatient} />
@@ -334,6 +341,8 @@ export function ParticipantShell() {
           )}
         </div>
       </main>
+
+      {nutricion && !pendiente && <FamiliarNav participante />}
 
       {conBotonAyuda && (
         <div className="fixed bottom-0 inset-x-0 z-20 px-5 pt-3 pb-4 sm:px-8 bg-[linear-gradient(to_top,var(--color-fondo-papel)_75%,transparent)]">

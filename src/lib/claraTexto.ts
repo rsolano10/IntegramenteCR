@@ -67,7 +67,7 @@ export const destinos: Record<Destino, { label: string; ruta?: string; ventana?:
   calendario: { label: "Abrir el calendario", ventana: "calendario" },
   cuenta: { label: "Abrir Mi cuenta", ventana: "mi-perfil" },
   perfil: { label: "Ver el perfil", ruta: "/app/perfil/resumen" },
-  cocina: { label: "Abrir La cocina de Clara", ruta: "/app/herramientas/cocina" },
+  cocina: { label: "Pedir ideas de cocina", ruta: "/app/nutricion/cocina" },
   comida: { label: "Anotar comida y agua", ruta: "/app/comida" },
   emergencia: { label: "Ver qué hacer en una urgencia", ruta: "/app/emergencia" },
 };

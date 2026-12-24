@@ -18,11 +18,3 @@ export function sumarIngredientes(elegidos: string[], texto: string): string[] {
   for (const n of nuevos) if (!r.some((x) => clave(x) === clave(n))) r.push(n);
   return r.slice(0, 30);
 }
-
-const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-// ¿Es hoy este día del menú? Solo si hoy cae en la semana del menú.
-export function esHoyDelMenu(semana: string, dia: string, hoy: Date): boolean {
-  const inicio = new Date(`${semana.slice(0, 10)}T00:00:00`);
-  const dias = (hoy.getTime() - inicio.getTime()) / 86_400_000;
-  return dias >= 0 && dias < 7 && clave(dia) === DIAS[hoy.getDay()];
-}

@@ -4,7 +4,7 @@
 import { AvisoSinConexion } from "./components/ui/AvisoSinConexion";
 import { AvisoBreve } from "./components/ui/AvisoBreve";
 import { reprogramarAvisos } from "./lib/avisosLocales";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, type ReactNode } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { AppHeader } from "./components/layout/AppHeader";
 import { FamiliarShell } from "./components/layout/FamiliarShell";
@@ -34,7 +34,13 @@ import { HistorialSemanas } from "./pages/familiar/HistorialSemanas";
 import { Album } from "./pages/familiar/Album";
 import { Comida } from "./pages/familiar/Comida";
 import { Herramientas } from "./pages/herramientas/Herramientas";
-import { Cocina } from "./pages/herramientas/Cocina";
+import { Cocina } from "./pages/nutricion/Cocina";
+import { MiMenu } from "./pages/nutricion/MiMenu";
+import { Mediciones } from "./pages/nutricion/Mediciones";
+import { AyudaNutricion, ClaraNutricion } from "./pages/nutricion/AyudaNutricion";
+import { MiPlato } from "./pages/nutricion/MiPlato";
+import { ComidaSegunArea, ConNutricion } from "./components/nutricion/ConNutricion";
+import { areaDeRuta } from "./lib/areas";
 import { Revision } from "./pages/familiar/Revision";
 import { Resumen } from "./pages/familiar/Resumen";
 import { ResumenMedico } from "./pages/familiar/ResumenMedico";
@@ -247,7 +253,7 @@ function RouteGuard({ children }: { children: ReactNode }) {
   // familiar route tree instead of the deliberately minimal participant one.
   if (role === "paciente" && myPatient?.vista_completa && pathname.startsWith("/app/participante")) {
     // El aviso de comida abre la misma pantalla en su versión completa.
-    const misma = pathname.match(/^\/app\/participante(\/(?:comida|herramientas).*)$/);
+    const misma = pathname.match(/^\/app\/participante(\/(?:comida|herramientas|nutricion).*)$/);
     return <Navigate to={misma ? `/app${misma[1]}` : "/app/hoy"} replace />;
   }
   if (pathname.startsWith("/app/participante") && role !== "paciente") {
@@ -274,6 +280,16 @@ function Principal() {
 }
 
 export default function AppLayout() {
+  // El color del área (src/index.css). En la raíz, para que también lo tomen
+  // las hojas y ventanas que se dibujan en el body.
+  const { pathname } = useLocation();
+  const area = areaDeRuta(pathname);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.area = area;
+    return () => {
+      delete document.documentElement.dataset.area;
+    };
+  }, [area]);
   return (
     // Una sola columna que nunca crece más que la pantalla (minmax(0, 1fr)):
     // con la columna implícita «auto», el menú de píldoras del celular (que
@@ -327,10 +343,19 @@ export default function AppLayout() {
           <Route path="plan/actividad/:taskId" element={<Actividad />} />
           <Route path="historial" element={<HistorialSemanas />} />
           <Route path="album" element={<Album />} />
-          <Route path="comida" element={<Comida />} />
-          {/* Herramientas: una tarjeta por ayuda (src/lib/herramientas.ts). */}
+          <Route path="comida" element={<ComidaSegunArea><Comida /></ComidaSegunArea>} />
+          {/* Herramientas: las áreas de la app (src/lib/areas.ts). */}
           <Route path="herramientas" element={<Herramientas />} />
-          <Route path="herramientas/cocina" element={<Cocina />} />
+          <Route path="herramientas/cocina" element={<Navigate to="/app/nutricion/cocina" replace />} />
+          <Route path="nutricion" element={<ConNutricion />}>
+            <Route index element={<Navigate to="menu" replace />} />
+            <Route path="menu" element={<MiMenu />} />
+            <Route path="mediciones" element={<Mediciones />} />
+            <Route path="ayuda" element={<AyudaNutricion />} />
+            <Route path="cocina" element={<Cocina />} />
+            <Route path="plato" element={<MiPlato />} />
+            <Route path="clara" element={<ClaraNutricion />} />
+          </Route>
           {/* Reorganización del menú familiar: Plan+Semana → Mi semana,
               Dudas+Mensajes → Ayuda, Actividades → dentro de Mi semana
               (filtradas por perfil). Las rutas viejas redirigen para no
@@ -349,9 +374,17 @@ export default function AppLayout() {
           <Route path="hoy" element={<ParticipanteHoy />} />
           <Route path="actividad/:taskId" element={<ParticipanteActividad />} />
           <Route path="ayuda" element={<Ayuda />} />
-          <Route path="comida" element={<Comida participante />} />
+          <Route path="comida" element={<ComidaSegunArea participante><Comida participante /></ComidaSegunArea>} />
           <Route path="herramientas" element={<Herramientas participante />} />
-          <Route path="herramientas/cocina" element={<Cocina participante />} />
+          <Route path="herramientas/cocina" element={<Navigate to="/app/participante/nutricion/cocina" replace />} />
+          <Route path="nutricion" element={<ConNutricion participante />}>
+            <Route index element={<Navigate to="menu" replace />} />
+            <Route path="menu" element={<MiMenu participante />} />
+            <Route path="mediciones" element={<Mediciones participante />} />
+            <Route path="ayuda" element={<AyudaNutricion participante />} />
+            <Route path="cocina" element={<Cocina participante />} />
+            <Route path="plato" element={<MiPlato participante />} />
+          </Route>
           <Route path="emergencia" element={<Emergencia participante />} />
           <Route path="revision" element={<Revision />} />
           <Route path="resumen" element={<Resumen />} />

@@ -181,10 +181,10 @@ export function FamiliarShell() {
 
   const nombreFamiliar = session.status === "authed" ? session.profile.nombre.split(" ")[0] : "";
   // Hoy y Mi semana se actualizan deslizando hacia abajo.
-  const conDeslizar = pathname === "/app/hoy" || pathname === "/app/plan";
+  const conDeslizar = ["/app/hoy", "/app/plan", "/app/nutricion/menu", "/app/nutricion/mediciones"].includes(pathname);
   // Ayuda es una pantalla de chat (como WhatsApp): encabezado y barra para
   // escribir fijos, solo la conversación se desplaza.
-  const modoChat = pathname === "/app/ayuda" && !pendiente && !isLoading;
+  const modoChat = (pathname === "/app/ayuda" || pathname === "/app/nutricion/clara") && !pendiente && !isLoading;
   const altoChat = useAlturaChat(modoChat);
 
   if (isLoading) return <div className="min-h-[40vh]" />;

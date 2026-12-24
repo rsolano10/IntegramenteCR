@@ -62,13 +62,14 @@ export function Vasos({ patientId, large = false }: { patientId: string; large?:
 
 export function CuantoComio({ patientId, comida, fecha, large = false, vos = false }: { patientId: string; comida: Comida; fecha?: string; large?: boolean; vos?: boolean }) {
   const dia = fecha ?? hoyLocal();
+  const ayer = hoyLocal(new Date(Date.now() - 86_400_000));
   const { data } = useNutricionPersona(patientId);
   const registrar = useRegistrarIngesta();
   const actual = data?.ingesta.find((i) => i.fecha === dia && i.comida === comida)?.porcion;
   const label = COMIDAS.find((c) => c.id === comida)!.label.toLowerCase();
   return (
     <fieldset className="m-0 grid gap-2 border-0 p-0">
-      <legend className={`mb-2 font-semibold text-tinta ${large ? "text-[18px]" : "text-[16px]"}`}>¿Cuánto {vos ? "comiste" : "comió"} en {comida === "cena" ? "la" : "el"} {label}{fecha && fecha !== hoyLocal() ? " de anoche" : ""}?</legend>
+      <legend className={`mb-2 font-semibold text-tinta ${large ? "text-[18px]" : "text-[16px]"}`}>¿Cuánto {vos ? "comiste" : "comió"} en {comida === "cena" ? "la" : "el"} {label}{fecha && fecha !== hoyLocal() && comida === "cena" && fecha === ayer ? " de anoche" : ""}?</legend>
       <div className="flex flex-wrap gap-1.5">
         {PORCIONES.map((p) => {
           const sel = actual === p.valor;
@@ -96,7 +97,7 @@ function PlatoIcono({ valor, claro }: { valor: number; claro: boolean }) {
   const a = (valor / 100) * 2 * Math.PI;
   const x = 9 + r * Math.sin(a);
   const y = 9 - r * Math.cos(a);
-  const color = claro ? "#fff" : "#3f6a70";
+  const color = claro ? "#fff" : "var(--color-verde-profundo)";
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" className="inline-block -mt-0.5 align-middle">
       <circle cx="9" cy="9" r={r} fill="none" stroke={color} strokeWidth="1.5" />

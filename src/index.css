@@ -69,6 +69,20 @@
   --shadow-marco: 0 30px 70px -50px rgba(31, 51, 56, 0.65);
 }
 
+/* El área de Nutrición (data-area lo pone AppLayout): la misma app en el
+   amarillo de la marca. Cambian solo los colores que eran verdes y los
+   fondos; los rojos y avisos de riesgo quedan igual. El blanco sobre mostaza
+   no se lee (1,5:1): los botones van en ocre oscuro (6,8:1). */
+:root[data-area="nutricion"] {
+  --color-verde-profundo: #7a5418;
+  --color-verde-serenidad: #b98a3a;
+  --color-verde-tenue: #fdf6e3;
+  --color-fila-fria: #fbf1da;
+  --color-seccion-fria: #f9e6bd;
+  --color-fondo-papel: #fdf9ee;
+  --color-borde: #ecdfbd;
+}
+
 /* Base-element defaults live in @layer base so Tailwind utility classes
    (e.g. text-white on a Link/<a>) can override them as expected. Unlayered
    CSS always wins over @layer styles in Tailwind v4 regardless of

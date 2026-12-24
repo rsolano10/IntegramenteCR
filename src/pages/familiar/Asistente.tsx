@@ -62,6 +62,16 @@ const preguntasIniciales = [
 // Cortos, para que entren en una línea en el celular.
 const ejemplos = ["¿qué hago si no quiere?", "¿cómo registro algo?", "¿y si le cuesta?", "¿cómo recibo avisos?", "¿cómo veo mi semana?"];
 
+// Clara en el área de Nutrición: otras preguntas y su propia conversación.
+export type TemaClara = "cuidado" | "nutricion";
+const preguntasNutricion: typeof preguntasIniciales = [
+  { t: "¿Qué le ofrezco si no tiene hambre?", corta: "Si no tiene hambre", icono: "sol", fondo: "#f4d096", tinta: "#1f3338" },
+  { t: "¿Cómo hago para que tome más agua?", corta: "Que tome más agua", icono: "ajuste", fondo: "#a9c49f", tinta: "#1f3338" },
+  { t: "¿Cómo cambio la textura de una comida?", corta: "Cambiar la textura", icono: "check", fondo: "#6a969c", tinta: "#ffffff" },
+  { t: "¿Qué merienda sencilla puedo preparar?", corta: "Meriendas sencillas", icono: "campana", fondo: "#e8b5a1", tinta: "#1f3338" },
+];
+const ejemplosNutricion = ["¿y si no tiene hambre?", "¿qué merienda preparo?", "¿cómo toma más agua?", "¿cómo la hago más suave?"];
+
 interface Burbuja {
   key: string;
   rol: "usuario" | "asistente";
@@ -81,9 +91,10 @@ const clave = () => `b-${Date.now()}-${++seq}`;
 const GUARDADO = "clara-conversacion";
 const SOS = { label: "Ver qué hacer ahora", to: "/app/emergencia" };
 
-function leerGuardado(): Burbuja[] {
+const guardadoDe = (tema: TemaClara) => (tema === "nutricion" ? `${GUARDADO}-nutricion` : GUARDADO);
+function leerGuardado(tema: TemaClara): Burbuja[] {
   try {
-    const b = JSON.parse(sessionStorage.getItem(GUARDADO) ?? "[]") as Burbuja[];
+    const b = JSON.parse(sessionStorage.getItem(guardadoDe(tema)) ?? "[]") as Burbuja[];
     return b.filter((x) => x.texto).map((x) => ({ ...x, escribiendo: false, animar: false }));
   } catch {
     return [];
@@ -102,7 +113,7 @@ interface Manejadores {
 
 // Clara solo con el permiso «ia_clara» (Mis datos y permisos); sin él se
 // explica qué es y se ofrece activarla, y los accesos directos siguen.
-export function Asistente({ extras }: { extras?: ReactNode }) {
+export function Asistente({ extras, tema = "cuidado" }: { extras?: ReactNode; tema?: TemaClara }) {
   const { permitido, cargando } = usePermiso("ia_clara");
   const { servicios, cargando: cargandoServicios } = useServiciosActivos();
   if (cargando || cargandoServicios) return null;
@@ -130,10 +141,10 @@ export function Asistente({ extras }: { extras?: ReactNode }) {
         {extras}
       </div>
     );
-  return <AsistenteConPermiso extras={extras} />;
+  return <AsistenteConPermiso extras={extras} tema={tema} />;
 }
 
-function AsistenteConPermiso({ extras }: { extras?: ReactNode }) {
+function AsistenteConPermiso({ extras, tema }: { extras?: ReactNode; tema: TemaClara }) {
   const manejadores = useRef<Manejadores | null>(null);
   return (
     <ConversationProvider
@@ -143,12 +154,12 @@ function AsistenteConPermiso({ extras }: { extras?: ReactNode }) {
       onAgentChatResponsePart={(p) => manejadores.current?.onParte(p)}
       onError={(m) => manejadores.current?.onError(m)}
     >
-      <Clara extras={extras} manejadores={manejadores} />
+      <Clara extras={extras} tema={tema} manejadores={manejadores} />
     </ConversationProvider>
   );
 }
 
-function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React.MutableRefObject<Manejadores | null> }) {
+function Clara({ extras, tema, manejadores }: { extras?: ReactNode; tema: TemaClara; manejadores: React.MutableRefObject<Manejadores | null> }) {
   const navigate = useNavigate();
   const session = useSession();
   const firstName = session.status === "authed" ? session.profile.nombre.split(" ")[0] : "";
@@ -159,8 +170,9 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
   const { isMuted, setMuted } = useConversationInput();
   const { canSendFeedback, sendFeedback } = useConversationFeedback();
 
-  const [burbujas, setBurbujas] = useState<Burbuja[]>(leerGuardado);
+  const [burbujas, setBurbujas] = useState<Burbuja[]>(() => leerGuardado(tema));
   const [input, setInput] = useState("");
+  const ejemplosTema = tema === "nutricion" ? ejemplosNutricion : ejemplos;
   const [modo, setModo] = useState<"texto" | "voz" | null>(null);
   const [error, setError] = useState("");
   const [calificada, setCalificada] = useState<Record<string, boolean>>({});
@@ -194,11 +206,11 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(GUARDADO, JSON.stringify(burbujas.slice(-40)));
+      sessionStorage.setItem(guardadoDe(tema), JSON.stringify(burbujas.slice(-40)));
     } catch {
       // sin sessionStorage la conversación vive solo en pantalla
     }
-  }, [burbujas]);
+  }, [burbujas, tema]);
 
   const vacio = burbujas.length === 0;
   // Solo la conversación se desplaza (como en WhatsApp). Mientras la
@@ -275,6 +287,10 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
 
   // Lo conversado antes (por texto o por voz) para que Clara no pierda el hilo.
   function contextoPrevio() {
+    if (tema === "nutricion")
+      sendContextualUpdate(
+        "La persona está en el área de Nutrición de la app. Ahí tiene Mi menú (las comidas por día que aprobó la nutricionista), Mediciones (peso, músculo y su historia) y Ayuda (ideas con lo que hay en casa y foto del plato). Ayudá con dudas de alimentación del día a día: apetito, agua, texturas, meriendas. No des calorías, dietas ni cambios al menú: eso lo decide la nutricionista. Si hay tos o atragantamiento al comer, o pérdida de peso, indicá consultar a su profesional; si no puede respirar, 9-1-1.",
+      );
     const previas = burbujasRef.current.filter((b) => b.texto && !b.escribiendo).slice(-10);
     if (!previas.length) return;
     sendContextualUpdate(
@@ -592,9 +608,9 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
   const angosto = typeof window !== "undefined" && window.matchMedia("(max-width: 480px)").matches;
   useEffect(() => {
     if (input || enVoz) return;
-    const id = window.setInterval(() => setEjemplo((n) => (n + 1) % ejemplos.length), 4000);
+    const id = window.setInterval(() => setEjemplo((n) => (n + 1) % ejemplosTema.length), 4000);
     return () => window.clearInterval(id);
-  }, [input, enVoz]);
+  }, [input, enVoz, ejemplosTema.length]);
 
   const irA = (d: Destino) => {
     if (d === "activar") {
@@ -626,7 +642,7 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
             <span className="rounded-full bg-white/90 border border-borde-suave px-3 py-1 text-base font-semibold text-tinta-suave shadow-sm">Hoy</span>
           </p>
           <div role="log" aria-live="polite" aria-relevant="additions" aria-busy={ocupado} aria-label="Mensajes">
-            <Bienvenida nombre={firstName} paciente={nombrePaciente} enVoz={enVoz} conPreguntas={vacio} onPregunta={submit} extras={vacio ? extras : null} letra={letra} />
+            <Bienvenida preguntas={tema === "nutricion" ? preguntasNutricion : preguntasIniciales} nombre={firstName} paciente={nombrePaciente} enVoz={enVoz} conPreguntas={vacio} onPregunta={submit} extras={vacio ? extras : null} letra={letra} />
             {!vacio && (
               <ol className="list-none m-0 mt-4 p-0 grid gap-1.5">
                 {burbujas.map((b, i) => {
@@ -749,7 +765,7 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
                     if (hayTexto && !ocupado) submit(input);
                   }
                 }}
-                placeholder={angosto ? ejemplos[ejemplo].replace(/^¿(.)/, (_, l: string) => `¿${l.toUpperCase()}`) : `Probá: ${ejemplos[ejemplo]}`}
+                placeholder={angosto ? ejemplosTema[ejemplo].replace(/^¿(.)/, (_, l: string) => `¿${l.toUpperCase()}`) : `Probá: ${ejemplosTema[ejemplo]}`}
                 enterKeyHint="send"
                 className={`flex-1 min-w-0 min-h-11 max-h-[132px] resize-none border-0 bg-transparent px-3 py-[10px] font-sans text-[16px] leading-[1.4] text-tinta placeholder:text-tinta-tenue focus:outline-none ${
                   hayTexto ? "" : "whitespace-nowrap overflow-hidden"
@@ -1070,6 +1086,7 @@ function Hora({ hora, clara, porVoz }: { hora?: number; clara: boolean; porVoz?:
 // El avatar de Clara: los tres pétalos del isotipo, apuntando al centro.
 
 function Bienvenida({
+  preguntas,
   nombre,
   paciente,
   enVoz,
@@ -1078,6 +1095,7 @@ function Bienvenida({
   extras,
   letra,
 }: {
+  preguntas: typeof preguntasIniciales;
   nombre: string;
   paciente?: string;
   enVoz: boolean;
@@ -1110,7 +1128,7 @@ function Bienvenida({
         <div className="clara-entra pl-10">
           {/* Celular: botones compactos (las tarjetas desplazaban el saludo). */}
           <ul className="list-none m-0 mt-3 p-0 flex flex-wrap gap-2 md:hidden">
-            {preguntasIniciales.map((q) => (
+            {preguntas.map((q) => (
               <li key={q.t}>
                 <button
                   type="button"
@@ -1126,7 +1144,7 @@ function Bienvenida({
             ))}
           </ul>
           <ul className="list-none m-0 mt-3 p-0 hidden md:grid grid-cols-2 gap-2">
-            {preguntasIniciales.map((q) => (
+            {preguntas.map((q) => (
               <li key={q.t}>
                 <button
                   type="button"

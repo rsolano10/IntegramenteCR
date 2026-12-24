@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { nombrePila } from "../../lib/sesiones";
 import { BotonVolver } from "../../components/ui/BotonVolver";
 import { Button } from "../../components/ui/Button";
 import { CuantoComio, Vasos, comidaDeLaHora } from "../../components/familiar/ComidaHoy";
-import { ClaraAvatar } from "../../components/clara/ClaraAvatar";
 import { PermisoCocina } from "../../components/herramientas/PermisoCocina";
 import { fotoChica } from "../../lib/fotoChica";
-import { rutaHerramienta } from "../../lib/herramientas";
 import { useParaMi } from "../../lib/useParaMi";
 import { COMIDAS, tocaMedir, type Comida as TipoComida } from "../../lib/nutricion";
 import { hoyLocal, pedirNutricionIA, useNutricionPersona, useRegistrarIngesta, useRegistrarMedida } from "../../lib/useNutricion";
@@ -16,8 +13,8 @@ import { hoyLocal, pedirNutricionIA, useNutricionPersona, useRegistrarIngesta, u
 // «Comida y agua» (evaluación de nutrición, 2026-12-23): la pantalla para
 // anotar. Se abre desde el recordatorio del teléfono o desde Herramientas.
 // El agua y las comidas de hoy, las medidas del mes y qué mirar como
-// cuidador. Las ideas de cocina, el menú y las compras están en La cocina
-// de Clara. La familia nunca ve puntajes.
+// cuidador. Con el área de Nutrición activa, esto mismo está en Mi menú y
+// Mediciones (ComidaSegunArea). La familia nunca ve puntajes.
 
 const seccion = "grid gap-3 rounded-3xl border border-borde bg-white p-5";
 const h2 = "m-0 font-serif font-normal text-[22px] leading-tight text-tinta";
@@ -52,14 +49,6 @@ export function Comida({ participante = false }: { participante?: boolean }) {
       </section>
 
       <ComidasDeHoy patientId={paciente.id} vos={vos} large={participante} />
-      <Link to={rutaHerramienta("cocina", participante)} className="flex items-center gap-4 rounded-3xl border border-[#ecd9ae] bg-aviso px-5 py-4 text-tinta no-underline hover:border-mostaza-vital">
-        <ClaraAvatar tam={40} />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[18px] font-semibold">¿Qué hacemos de comer?</span>
-          <span className="block text-base text-tinta-suave">Clara te da ideas con lo que hay en casa</span>
-        </span>
-        <span aria-hidden="true" className="text-[22px] text-verde-profundo">›</span>
-      </Link>
       <Medidas patientId={paciente.id} nombre={vos ? null : nombre} />
       {!participante && <GuiaCuidador nombre={nombre} />}
     </div>
@@ -101,7 +90,7 @@ function ComidasDeHoy({ patientId, vos, large }: { patientId: string; vos: boole
   );
 }
 
-function FotoPlato({ patientId, comida, onListo }: { patientId: string; comida: TipoComida; onListo: () => void }) {
+export function FotoPlato({ patientId, comida, fecha: dia, vos = false, onListo }: { patientId: string; comida: TipoComida; fecha?: string; vos?: boolean; onListo: () => void }) {
   const registrar = useRegistrarIngesta();
   const [estado, setEstado] = useState<{ cargando?: boolean; aviso?: string; porcion?: number } | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -116,7 +105,7 @@ function FotoPlato({ patientId, comida, onListo }: { patientId: string; comida: 
   return (
     <PermisoCocina>
       <div className="grid gap-2 rounded-2xl bg-campo px-4 py-3">
-        <p className="m-0 text-[15px] text-tinta-suave">Sacá la foto del plato cuando termine de comer. La foto no se guarda.</p>
+        <p className="m-0 text-[15px] text-tinta-suave">Sacá la foto del plato {vos ? "cuando termines" : "cuando termine"} de comer. La foto no se guarda.</p>
         <input ref={input} type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => void elegir(e.target.files?.[0])} aria-label={`Foto del plato del ${label}`} />
         <Button dense variant="secondary" onClick={() => input.current?.click()} disabled={estado?.cargando}>
           {estado?.cargando ? "Mirando la foto…" : "Sacar la foto"}
@@ -125,10 +114,10 @@ function FotoPlato({ patientId, comida, onListo }: { patientId: string; comida: 
         {estado?.porcion != null && (
           <div className="grid gap-2">
             <p className="m-0 text-base text-tinta">
-              Parece que comió <strong>{estado.porcion === 0 ? "casi nada" : estado.porcion === 100 ? "todo" : `${estado.porcion === 25 ? "un cuarto" : estado.porcion === 50 ? "la mitad" : "casi todo"}`}</strong>. ¿Es así?
+              Parece que {vos ? "comiste" : "comió"} <strong>{estado.porcion === 0 ? "casi nada" : estado.porcion === 100 ? "todo" : `${estado.porcion === 25 ? "un cuarto" : estado.porcion === 50 ? "la mitad" : "casi todo"}`}</strong>. ¿Es así?
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button dense onClick={() => registrar.mutate({ patientId, fecha: hoyLocal(), comida, porcion: estado.porcion!, origen: "foto" }, { onSuccess: onListo })}>
+              <Button dense onClick={() => registrar.mutate({ patientId, fecha: dia ?? hoyLocal(), comida, porcion: estado.porcion!, origen: "foto" }, { onSuccess: onListo })}>
                 Sí, anotarlo
               </Button>
               <Button dense variant="secondary" onClick={onListo}>
@@ -142,7 +131,7 @@ function FotoPlato({ patientId, comida, onListo }: { patientId: string; comida: 
   );
 }
 
-function Medidas({ patientId, nombre }: { patientId: string; nombre: string | null }) {
+export function Medidas({ patientId, nombre }: { patientId: string; nombre: string | null }) {
   const { data } = useNutricionPersona(patientId);
   const registrar = useRegistrarMedida();
   const [peso, setPeso] = useState("");
@@ -203,7 +192,7 @@ function Medidas({ patientId, nombre }: { patientId: string; nombre: string | nu
 }
 
 // Guía para quien cuida: señales de alarma (punto 21).
-function GuiaCuidador({ nombre }: { nombre: string | null }) {
+export function GuiaCuidador({ nombre }: { nombre: string | null }) {
   const quien = nombre ?? "la persona que acompañás";
   const bloques: { titulo: string; items: string[]; urgente?: string }[] = [
     {

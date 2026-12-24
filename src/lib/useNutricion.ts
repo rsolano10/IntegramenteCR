@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "./supabase";
 import { pedirReprogramarAvisos } from "./avisosLocales";
 import type { Comida, Ingesta, Medida } from "./nutricion";
+import type { Rangos, Valores } from "./composicion";
+import type { PartesPlato } from "./useNutricionArea";
 
 // Datos de nutrición de una persona (migración 20261225000000_nutricion.sql):
 // medidas del mes, cuánto comió, agua del día, recetas que propuso la IA y
@@ -124,6 +126,8 @@ export interface RecetaIA {
   pasos: string[];
   como_nos_fue: string;
   textura?: string | null;
+  // Está en el menú que aprobó la nutricionista.
+  del_menu?: boolean;
 }
 export interface PedidoRecetaIA {
   id: string;
@@ -174,7 +178,10 @@ export function useRevisarRecetaIA() {
 export type PedidoIA =
   | { accion: "refri"; patientId: string; ingredientes?: string[]; foto?: { mime: string; base64: string } }
   | { accion: "plato"; patientId: string; foto: { mime: string; base64: string } }
-  | { accion: "menu"; patientId: string; semana: string };
+  | { accion: "plato_antes"; patientId: string; foto: { mime: string; base64: string } }
+  | { accion: "menu"; patientId: string; semana: string }
+  | { accion: "medicion"; patientId: string; path: string }
+  | { accion: "resumen"; patientId: string };
 
 export interface RespuestaIA {
   estado: "ok" | "bloqueada" | "sin_permiso" | "apagada" | "error";
@@ -184,6 +191,8 @@ export interface RespuestaIA {
   porcion?: number;
   menu_id?: string;
   pedido_id?: string;
+  plato?: { alimentos: string[]; partes: PartesPlato; lo_bueno: string | null; sugerencia: string | null; alergias: string[]; aviso: string | null };
+  medicion?: { fecha: string | null; valores: Valores; rangos: Rangos };
 }
 
 export async function pedirNutricionIA(p: PedidoIA): Promise<RespuestaIA> {
@@ -193,18 +202,12 @@ export async function pedirNutricionIA(p: PedidoIA): Promise<RespuestaIA> {
 }
 
 // ─── Menú de la semana ───
-export interface DiaMenu {
-  dia: string;
-  desayuno: string;
-  almuerzo: string;
-  cena: string;
-  merienda?: string;
-}
 export interface MenuSemana {
   id: string;
   patient_id: string;
   semana: string;
-  contenido: { dias: DiaMenu[]; notas?: string[] };
+  // Leer siempre con normalizarMenu (menuNutricion.ts): hay menús viejos.
+  contenido: unknown;
   estado: "borrador" | "aprobado" | "descartado";
   nota: string | null;
   aprobado_en: string | null;
@@ -222,7 +225,7 @@ export function useMenusSemana(patientId: string | null | undefined) {
         .eq("patient_id", patientId!)
         .neq("estado", "descartado")
         .order("semana", { ascending: false })
-        .limit(6);
+        .limit(12);
       if (error) throw error;
       return (data ?? []) as MenuSemana[];
     },
@@ -232,7 +235,7 @@ export function useMenusSemana(patientId: string | null | undefined) {
 export function useDecidirMenu() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (x: { id: string; estado: "aprobado" | "descartado"; contenido?: MenuSemana["contenido"]; nota?: string }) => {
+    mutationFn: async (x: { id: string; estado: "aprobado" | "descartado"; contenido?: unknown; nota?: string }) => {
       const { error } = await supabase.rpc("decidir_menu", { p_id: x.id, p_estado: x.estado, p_contenido: x.contenido ?? null, p_nota: x.nota?.trim() || null });
       if (error) throw error;
     },

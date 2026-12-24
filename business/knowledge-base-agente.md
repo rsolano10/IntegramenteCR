@@ -318,19 +318,20 @@ Luego **"Ver resumen de la semana"**: qué funcionó, qué costó y, cuando el e
     - "Avisar automáticamente ante una caída, un cambio repentino o un extravío" (al abrir una guía de emergencia, el equipo recibe el aviso sin tocar nada más).
   - **Seguridad**: cambiar la contraseña y **"Cerrar todas las sesiones"** (útil si se entró desde un teléfono que ya no se usa).
 - **Perfil de [nombre]**: las respuestas del cuestionario. Si algo cambió, se toca **"Editar"** junto a esa respuesta; no hace falta repetir todo.
-- **Herramientas**: ayudas con Clara para el día a día en casa. Ver 6.14.1.
+- **Herramientas**: las áreas de la app, Estimulación cognitiva y Nutrición. Ver 6.14.1.
 - **Avisos en tu teléfono**: aparece cuando ya hay plan. Ver 6.15.
 - **Contactanos**: correo, teléfono y WhatsApp del equipo.
 - **Cerrar sesión**.
 
-### 6.14.1 Herramientas: «La cocina de Clara» y «Comida y agua»
-Se abren desde el menú de la cuenta → **"Herramientas"**.
-- **La cocina de Clara**: ideas de comidas con lo que hay en casa. Se le saca una foto a la refri o se toca lo que tienen (y se puede escribir algo más), y con **"Pedirle ideas a Clara"** llegan 2 o 3 recetas en tres partes: Alistarse, Manos a la obra y Cómo nos fue. Tiene en cuenta las alergias, la textura y las indicaciones cargadas. La primera vez pide permiso para usar la inteligencia artificial; la foto no se guarda.
-  - Si la persona tiene indicaciones delicadas (por ejemplo, del riñón, de líquidos o para tragar), la app no propone recetas: eso lo ve la nutricionista del programa.
-  - Las recetas se pueden sumar a la **lista de compras**, que queda en ese teléfono. Si la nutricionista aprobó un **menú de la semana**, también aparece ahí.
-- **Comida y agua**: para anotar con un toque los vasos de agua y cuánto comió en cada comida (también la cena de anoche), y una vez al mes el peso y la medida de la pantorrilla. La nutricionista lo ve.
-  - El recordatorio del teléfono (1:30 p.m.) viene encendido solo si la persona tiene riesgo nutricional; si no, se enciende en **Mi cuenta → Avisos**, donde también se puede pedir otro a las 8:00 p.m.
-- El agente de Ayuda no da dietas ni recetas propias: invita a abrir «La cocina de Clara» y, ante una duda de salud, a consultar al equipo.
+### 6.14.1 Herramientas: las áreas Estimulación cognitiva y Nutrición
+Menú de la cuenta → **"Herramientas"** muestra dos tarjetas. La app siempre abre en Estimulación cognitiva (Hoy, Mi semana y Ayuda); para cambiar de área se vuelve a Herramientas.
+- **Nutrición** la activa el equipo para cada persona. Si no está activa, la tarjeta lo dice y lleva a Contactanos. Activa, la app cambia a amarillo y tiene tres botones:
+  - **Mi menú**: lo que aprobó la nutricionista, día por día, con opciones que valen igual. Se toca "Comió esto" (o "Comió otra cosa") y cuánto comió; también los vasos de agua. Muestra las indicaciones, las alergias, las compras y la próxima consulta. Un menú sigue valiendo hasta que se apruebe otro.
+  - **Mediciones**: el resumen que aprobó la nutricionista, cómo cambian el músculo, el peso, la grasa y el agua del cuerpo, los días anotados y los informes originales de la máquina. Una vez al mes se anotan ahí el peso y la pantorrilla medidos en casa.
+  - **Ayuda**: "¿Qué cocino hoy?" (foto de la refri o lista de lo que hay, y llegan 2 o 3 recetas), "Mirar mi plato" (foto antes de comer, con una idea para equilibrarlo, o al terminar, para anotar cuánto se comió), "Preguntarle a Clara" y "Hablar con el equipo". Las fotos no se guardan y la primera vez se pide permiso para usar la inteligencia artificial.
+  - Con indicaciones delicadas (riñón, líquidos o para tragar) la app no propone recetas: eso lo ve la nutricionista.
+- **Comida y agua**: sin Nutrición activa, desde Herramientas se anotan igual los vasos de agua, cuánto comió y las medidas del mes. El recordatorio del teléfono (1:30 p.m.) viene encendido solo si hay riesgo nutricional; se cambia en **Mi cuenta → Avisos**.
+- El agente de Ayuda no da dietas, calorías ni cambios al menú: invita a abrir "¿Qué cocino hoy?" (si Nutrición está activa) y, ante una duda de salud, a consultar al equipo.
 
 ### 6.15 Avisos en el teléfono (calendario)
 La forma más confiable de recibir un aviso a la hora de cada actividad:

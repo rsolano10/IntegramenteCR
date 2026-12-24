@@ -26,7 +26,7 @@ import { RowMenu } from "../../components/ui/RowMenu";
 import { Caja, CajaAviso, CajaCuerpo, Pagina } from "../../components/profesional/Caja";
 
 // Pendientes de nutrición: se abren en la pestaña Nutrición de la persona.
-const NUTRICION_PC = new Set(["nutricion_peso", "nutricion_ingesta", "nutricion_medida", "mna_sf", "receta_ia", "menu_ia"]);
+const NUTRICION_PC = new Set(["nutricion_peso", "nutricion_ingesta", "nutricion_medida", "mna_sf", "receta_ia", "menu_ia", "composicion", "resumen_nutricion", "nutricion_musculo", "menu_falta"]);
 
 // Panel de la clínica: una sola cola de pendientes, agrupada por tipo y en
 // orden de urgencia, con la acción de cada familia a un toque. El
@@ -320,7 +320,7 @@ export function Panel() {
     porGrupo.get("cuidador")?.reverse();
 
     // Lo clínico: primero ejes a revisar y perfiles que cambiaron.
-    const PESO: Record<string, number> = { nutricion_peso: 0, cognitivo_a_revisar: 0, nutricion_ingesta: 1, perfil_cambio: 1, nivel: 2, receta_ia: 2, menu_ia: 2, valoracion_control: 3, mna_sf: 3, nutricion_medida: 4, etapa_sin_confirmar: 4, valoracion_inicial: 5, esfuerzo_alto: 1, silla30: 4 };
+    const PESO: Record<string, number> = { nutricion_peso: 0, cognitivo_a_revisar: 0, nutricion_ingesta: 1, perfil_cambio: 1, nivel: 2, receta_ia: 2, menu_ia: 2, nutricion_musculo: 1, composicion: 2, resumen_nutricion: 2, menu_falta: 3, valoracion_control: 3, mna_sf: 3, nutricion_medida: 4, etapa_sin_confirmar: 4, valoracion_inicial: 5, esfuerzo_alto: 1, silla30: 4 };
     const pesoDe = (pc: PendienteClinico) => Math.min(...pc.motivos.map((m) => PESO[m.tipo] ?? 9));
     for (const pc of [...(clinicosQ.data ?? [])].sort((a, b) => pesoDe(a) - pesoDe(b))) sumar("clinica", { kind: "clinica", id: `clinica-${pc.patient_id}`, pc });
 
@@ -491,7 +491,7 @@ export function Panel() {
                               avatarId={it.pc.patient_id}
                               nombre={it.pc.nombre}
                               detalle={it.pc.motivos.map((m) => m.texto).join(" ")}
-                              alerta={it.pc.motivos.some((m) => m.tipo === "cognitivo_a_revisar" || m.tipo === "nutricion_peso" || m.tipo === "nutricion_ingesta")}
+                              alerta={it.pc.motivos.some((m) => m.tipo === "cognitivo_a_revisar" || m.tipo === "nutricion_peso" || m.tipo === "nutricion_musculo" || m.tipo === "nutricion_ingesta")}
                               boton={it.pc.motivos.every((m) => m.tipo === "nivel") ? "Ajustar" : it.pc.motivos.every((m) => NUTRICION_PC.has(m.tipo)) ? "Abrir nutrición" : "Abrir valoración"}
                               primero={enTodo && gi === 0 && i === 0}
                               onAbrir={() =>

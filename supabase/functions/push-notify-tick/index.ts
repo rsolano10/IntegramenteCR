@@ -200,6 +200,36 @@ Deno.serve(async (req) => {
     }
   });
 
+  // Nutrición: la nutricionista aprobó un menú o un resumen, o confirmó una
+  // medición (en las últimas 2 horas). Uno por persona y por día.
+  await parte("nutricion", async () => {
+    const desde = new Date(ahora.getTime() - 2 * HORA).toISOString();
+    const [menus, resumenes, mediciones] = await Promise.all([
+      admin.from("menus_semana").select("patient_id").eq("estado", "aprobado").gte("aprobado_en", desde),
+      admin.from("resumenes_nutricion").select("patient_id").eq("estado", "aprobado").gte("aprobado_en", desde),
+      admin.from("composicion_corporal").select("patient_id").eq("estado", "confirmada").gte("confirmada_en", desde),
+    ]);
+    const conMenu = new Set((menus.data ?? []).map((x) => x.patient_id as string));
+    const personas = new Set([...conMenu, ...[...(resumenes.data ?? []), ...(mediciones.data ?? [])].map((x) => x.patient_id as string)]);
+    for (const patientId of personas) {
+      const { data: activa } = await admin.rpc("nutricion_activa", { p_patient: patientId });
+      if (!activa) continue;
+      const { nombre } = await persona(patientId);
+      const titulo = conMenu.has(patientId) ? "Hay un menú nuevo" : "Hay novedades en Mediciones";
+      for (const q of await responsables(patientId)) {
+        const cuerpo = q.propia ? "Lo preparó tu nutricionista. Tocá para verlo." : `Lo preparó la nutricionista de ${nombre}. Tocá para verlo.`;
+        contar(
+          "nutricion",
+          await avisarOCorreo(
+            { profileId: q.id, patientId, tipo: "mensaje", clave: `nutricion|${patientId}|${hoy}`, push: { titulo, cuerpo, ruta: `${q.propia ? "/app/participante" : "/app"}/nutricion/${conMenu.has(patientId) ? "menu" : "mediciones"}` } },
+            !conTelefono.has(q.id),
+            { asunto: titulo, titulo, html: `<p style="margin:0;">Está en la app, en Herramientas, dentro de Nutrición.</p>`, boton: "Abrir la app" },
+          ),
+        );
+      }
+    }
+  });
+
   if (!conTelefono.size) return Response.json(resumen);
 
   // Las semanas en curso de cada cuenta con teléfono.

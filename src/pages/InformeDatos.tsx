@@ -7,6 +7,8 @@ import { moodMeta } from "../lib/seguimiento";
 import { planTiers } from "../lib/mockData";
 import { puedeImprimir } from "../lib/plataforma";
 import { descargarJson, useInformeDatos, type InformeDatos } from "../lib/misDatos";
+import { conUnidad } from "../lib/composicion";
+import { useMiNutricionExportada, type NutricionExportada } from "../lib/useNutricionArea";
 import { useMisChequeos, type ChequeoGuardado } from "../lib/useChequeoCuidador";
 import { PREGUNTAS_CHEQUEO } from "../lib/chequeoCuidador";
 
@@ -34,7 +36,8 @@ export function InformeDatosPage() {
   const { data: base, isLoading, error } = useInformeDatos();
   // «¿Cómo estás vos?» (quien cuida): se suma al informe y a la copia técnica.
   const { data: chequeos } = useMisChequeos();
-  const data = base ? { ...base, chequeos_cuidador: chequeos ?? [] } : undefined;
+  const { data: nutricion } = useMiNutricionExportada();
+  const data = base ? { ...base, chequeos_cuidador: chequeos ?? [], nutricion: nutricion ?? [] } : undefined;
   return (
     <div className="im-in max-w-[860px] mx-auto px-4 py-8 pb-20 sm:px-8 grid grid-cols-[minmax(0,1fr)] gap-6">
       <div className="print:hidden grid gap-4">
@@ -99,7 +102,7 @@ function Filas({ filas }: { filas: [string, ReactNode][] }) {
 
 const Vacio = ({ children }: { children: ReactNode }) => <p className="m-0 text-base text-tinta-tenue">{children}</p>;
 
-function Informe({ d }: { d: InformeDatos & { chequeos_cuidador: ChequeoGuardado[] } }) {
+function Informe({ d }: { d: InformeDatos & { chequeos_cuidador: ChequeoGuardado[]; nutricion: NutricionExportada[] } }) {
   // Estado actual de cada permiso: el último registro de cada tipo.
   const permisos = new Map<string, { otorgado: boolean; created_at: string }>();
   for (const c of d.consentimientos) permisos.set(c.tipo, c);
@@ -199,6 +202,23 @@ function Informe({ d }: { d: InformeDatos & { chequeos_cuidador: ChequeoGuardado
             />
           </Seccion>
         )}
+
+        {d.nutricion
+          .filter((n) => n.indicaciones || [n.medidas, n.mediciones, n.resumenes, n.comidas, n.agua, n.elecciones, n.platos, n.notas_del_equipo].some((x) => x.length))
+          .map((n, i) => (
+            <Seccion key={i} ceja="Nutrición" titulo={`Lo que guardamos de la alimentación de ${n.nombre}`}>
+              <Filas
+                filas={[
+                  ...(n.indicaciones ? [["Indicaciones", n.indicaciones]] : []),
+                  ...n.medidas.map((m) => [`Medida, ${fecha(m.fecha)}`, [m.peso_kg != null && conUnidad("peso", m.peso_kg), m.pantorrilla_cm != null && `pantorrilla ${String(m.pantorrilla_cm).replace(".", ",")} cm`].filter(Boolean).join(" · ")]),
+                  ...n.mediciones.map((m) => [`Informe, ${fecha(m.fecha)}`, ["peso", "esqueletica_kg", "grasa_pct"].filter((k) => m.valores[k] != null).map((k) => `${k === "peso" ? "peso" : k === "grasa_pct" ? "grasa" : "músculo"} ${conUnidad(k, m.valores[k])}`).join(" · ") + `${m.nota ? `. «${m.nota}»` : ""}`]),
+                  ...n.resumenes.map((r) => [`Resumen, ${fecha(r.fecha)}`, [r.contenido.estado, r.contenido.cambios, r.contenido.siguiente].filter(Boolean).join(" ")]),
+                  ...n.notas_del_equipo.map((x) => [`Nota del equipo, ${fecha(x.fecha)}`, x.texto]),
+                  ["Registros diarios", `${n.comidas.length} de comidas, ${n.agua.length} de agua, ${n.elecciones.length} de platos elegidos y ${n.platos.length} fotos de platos analizadas (sin la foto). El detalle va en la copia técnica.`],
+                ] as [string, string][]}
+              />
+            </Seccion>
+          ))}
 
         <Seccion ceja="Tus derechos" titulo="Lo que pediste sobre tus datos">
           {d.solicitudes.length === 0 ? (

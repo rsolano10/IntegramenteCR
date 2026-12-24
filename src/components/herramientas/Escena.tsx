@@ -1,5 +1,4 @@
 import { useId } from "react";
-import type { IdHerramienta } from "../../lib/herramientas";
 
 // La gota del isotipo (un círculo con una esquina en punta).
 const GOTA = "M0 0H50A50 50 0 1 1 0 50Z";
@@ -55,9 +54,53 @@ function Cocina() {
   );
 }
 
-const ESCENAS: Record<IdHerramienta, () => React.ReactNode> = { cocina: Cocina };
+// Estimulación cognitiva: las fichas de un juego de memoria sobre la mesa,
+// con las gotas de la marca.
+function Cognitiva() {
+  const id = useId();
+  const ficha = (x: number, y: number, giro: number, fondo: string, dibujo: React.ReactNode) => (
+    <g transform={`translate(${x} ${y}) rotate(${giro})`}>
+      <rect x="-32" y="-41" width="64" height="82" rx="13" fill={fondo} stroke="#1f3338" strokeWidth="4.5" />
+      {dibujo}
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 360 230" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" className="block h-full w-full overflow-visible">
+      <defs>
+        <linearGradient id={`${id}f`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#dfeae8" />
+          <stop offset="1" stopColor="#9fbfc1" />
+        </linearGradient>
+        <filter id={`${id}g`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+          <feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.2  0 0 0 0 0.22  0 0 0 0.08 0" />
+        </filter>
+      </defs>
+      <rect x="-400" width="1160" height="230" fill={`url(#${id}f)`} />
+      <Gota x={92} y={8} lado={176} giro={45} color="#f7fbfa" opacidad={0.62} />
+      <rect x="-400" y="196" width="1160" height="34" fill="#c9ab7a" />
+      <rect x="-400" y="196" width="1160" height="5" fill="#1f3338" opacity="0.16" />
+      {ficha(98, 146, -9, "#ffffff", <Gota x={-19} y={-19} lado={38} giro={45} color="#e8b857" />)}
+      {ficha(180, 126, 3, "#3f6a70", (
+        <g>
+          <Gota x={-21} y={-22} lado={23} giro={180} color="#a9c8c9" />
+          <Gota x={3} y={-19} lado={17} giro={-90} color="#ebe6ce" />
+          <Gota x={-15} y={4} lado={17} giro={90} color="#e8b857" />
+        </g>
+      ))}
+      {ficha(262, 146, 10, "#ffffff", <Gota x={-19} y={-19} lado={38} giro={45} color="#e8b857" />)}
+      <g stroke="#1f3338" strokeWidth="4" strokeLinejoin="round">
+        <rect x="20" y="172" width="25" height="25" rx="5" fill="#a9c49f" />
+        <circle cx="327" cy="184" r="13" fill="#c0664f" />
+      </g>
+      <rect x="-400" width="1160" height="230" filter={`url(#${id}g)`} />
+    </svg>
+  );
+}
 
-export function EscenaHerramienta({ id }: { id: IdHerramienta }) {
+const ESCENAS = { cocina: Cocina, cognitiva: Cognitiva };
+
+export function EscenaHerramienta({ id }: { id: keyof typeof ESCENAS }) {
   const E = ESCENAS[id];
   return <E />;
 }

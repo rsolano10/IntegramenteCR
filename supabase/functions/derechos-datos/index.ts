@@ -90,7 +90,7 @@ async function tick() {
       );
     }
   }
-  return { ok: true, hechas, audios: await barrerAudios(admin), grabaciones: await barrerGrabaciones(admin) };
+  return { ok: true, hechas, audios: await barrerAudios(admin), grabaciones: await barrerGrabaciones(admin), mediciones: await barrerMediciones(admin) };
 }
 
 // Notas de voz del álbum que ya no tienen recuerdo (se borró la fila al
@@ -110,6 +110,15 @@ async function barrerGrabaciones(admin: ReturnType<typeof createClient>) {
   const nombres = ((data ?? []) as unknown[]).map((n) => (typeof n === "string" ? n : (n as Record<string, string>).grabaciones_movimiento_huerfanas)).filter(Boolean);
   if (error || nombres.length === 0) return 0;
   const { error: e } = await admin.storage.from("movimiento-grabaciones").remove(nombres);
+  return e ? 0 : nombres.length;
+}
+
+// Informes de composición corporal (Nutrición) cuya medición se borró.
+async function barrerMediciones(admin: ReturnType<typeof createClient>) {
+  const { data, error } = await admin.rpc("mediciones_huerfanas");
+  const nombres = ((data ?? []) as unknown[]).map((n) => (typeof n === "string" ? n : (n as Record<string, string>).mediciones_huerfanas)).filter(Boolean);
+  if (error || nombres.length === 0) return 0;
+  const { error: e } = await admin.storage.from("mediciones").remove(nombres);
   return e ? 0 : nombres.length;
 }
 
