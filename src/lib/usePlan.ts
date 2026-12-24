@@ -1,4 +1,5 @@
 import type { Ayuda } from "./desempeno";
+import type { Esfuerzo } from "./esfuerzo";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { estadoDeCarga } from "./estadoCarga";
 import { supabase } from "./supabase";
@@ -370,7 +371,7 @@ export function useMarkRegistro(patientId: string | undefined) {
   const session = useSession();
   const userId = session.status === "authed" ? session.session.user.id : null;
 
-  return async function markRegistro(taskId: string, v: "done" | "partial" | "no", comentario?: string, dificultad?: "facil" | "justo" | "dificil" | null, ayuda?: Ayuda) {
+  return async function markRegistro(taskId: string, v: "done" | "partial" | "no", comentario?: string, dificultad?: "facil" | "justo" | "dificil" | null, ayuda?: Ayuda, esfuerzo?: Esfuerzo) {
     const update: Record<string, unknown> = { estado: estadoByReg[v] };
     if (comentario && comentario.trim()) update.comentario = comentario.trim();
     // «¿Cómo le resultó?» al cerrar un juego (lo que perciben, no un puntaje).
@@ -378,6 +379,9 @@ export function useMarkRegistro(patientId: string | undefined) {
     // Vida diaria: cuánta ayuda hizo falta. «No se hizo» borra la de antes.
     if (ayuda) update.ayuda_recibida = ayuda;
     else if (v === "no") update.ayuda_recibida = null;
+    // Ejercicio: si podía conversar mientras se movía (esfuerzo.ts).
+    if (esfuerzo) update.esfuerzo_percibido = esfuerzo;
+    else if (v === "no") update.esfuerzo_percibido = null;
     const { error } = await supabase.from("plan_tasks").update(update).eq("id", taskId);
     if (error) throw error;
     if (patientId && userId) {

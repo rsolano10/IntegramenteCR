@@ -71,6 +71,8 @@ export const PREGUNTAS_EJE: Record<Eje, string[]> = {
     "antecedentes_medicos",
     "eventos_salud_ultimo_anio",
     "vista_oido",
+    "consumo_alcohol",
+    "conduce_vehiculo",
     // Cambios en la conducta
     "cambios_conductuales",
     "impacto_cambios_conductuales",
@@ -92,6 +94,9 @@ export const PREGUNTAS_EJE: Record<Eje, string[]> = {
     "cantidad_medicamentos",
     "medicamentos_riesgo_caida",
     "vista_oido",
+    "consumo_alcohol",
+    "control_orina",
+    "posibles_signos_baja_hidratacion",
     // Movimiento y seguridad
     "movilidad_dentro_casa",
     "movilidad_fuera_casa",
@@ -133,6 +138,8 @@ export const PREGUNTAS_EJE: Record<Eje, string[]> = {
     "actividades_con_cambio",
     "tipos_cambio_desempeno",
     "seguridad_casa",
+    "conduce_vehiculo",
+    "control_orina",
     // Cuidado personal
     "avdb_bano_aseo",
     "avdb_vestido",
@@ -154,6 +161,7 @@ export const PREGUNTAS_EJE: Record<Eje, string[]> = {
     "valoracion_perdida_peso",
     "patron_hidratacion",
     "posibles_signos_baja_hidratacion",
+    "consumo_alcohol",
     "indicaciones_alimentarias",
     "otra_indicacion_alimentaria",
     "dificultades_alimentacion",

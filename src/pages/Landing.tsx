@@ -308,7 +308,7 @@ function FaqAcordeon() {
               </summary>
               <div className="px-5 sm:px-6 pb-5 -mt-1">
                 <p className="m-0 text-[16.5px] leading-relaxed text-tinta whitespace-pre-line">{q.r}</p>
-                {q.video && (
+                {q.video && videos.asiDeFacil.youtubeId && (
                   <button
                     type="button"
                     onClick={() => reproducirVideo(q.video!)}
@@ -365,7 +365,7 @@ function PruebaSocial() {
   const datos = pruebaSocial.filter((d) => d.valor);
   if (datos.length === 0) return null;
   return (
-    <dl className="m-0 mb-14 px-5 grid gap-3 sm:grid-cols-3 max-w-[960px] mx-auto">
+    <dl className="m-0 mb-9 sm:mb-14 px-5 grid gap-3 sm:grid-cols-3 max-w-[960px] mx-auto">
       {datos.map((d) => (
         <div key={d.etiqueta} className="rounded-3xl px-5 py-4 text-center bg-white border border-borde">
           <dt className="font-serif text-[30px] leading-none text-verde-profundo">{d.valor}</dt>
@@ -574,7 +574,7 @@ export function Landing() {
       {/* Dos caminos que llevan al registro con la modalidad ya elegida
           (/ingresar?para=…): compactos, y cada tarjeta entera es el enlace. */}
       <section className="bg-seccion-arena">
-        <div className="max-w-[1080px] mx-auto px-5 py-12 sm:px-8 lg:px-12 lg:py-16">
+        <div className="max-w-[1080px] mx-auto px-5 py-9 sm:py-12 sm:px-8 lg:px-12 lg:py-16">
           <Reveal className="text-center">
             <Eyebrow>Para quién es</Eyebrow>
             <SectionTitle className="max-w-[18em] mx-auto mb-8 lg:mb-10">Para vos y para quienes acompañás.</SectionTitle>
@@ -613,16 +613,24 @@ export function Landing() {
       <div className="bg-white">
       {/* Celular: título, video y pasos, en ese orden. Computadora: video a
           la izquierda y el título con los pasos a la derecha. */}
-      <section id="como-funciona" className="max-w-[1280px] mx-auto px-5 py-16 sm:px-8 lg:px-12 lg:py-24 scroll-mt-20 grid gap-8 lg:gap-x-16 lg:gap-y-0 lg:grid-cols-[1.1fr_0.9fr] lg:grid-rows-[auto_auto]">
+      <section id="como-funciona" className="max-w-[1280px] mx-auto px-5 py-11 sm:py-16 sm:px-8 lg:px-12 lg:py-24 scroll-mt-20 grid gap-8 lg:gap-x-16 lg:gap-y-0 lg:grid-cols-[1.1fr_0.9fr] lg:grid-rows-[auto_auto]">
         <Reveal className="lg:col-start-2 lg:row-start-1 lg:self-end">
           <Eyebrow>Así de fácil se usa</Eyebrow>
           <SectionTitle className="mb-3">Tres pasos cada semana.</SectionTitle>
           <p className="m-0 lg:mb-8 text-[17px] leading-relaxed text-tinta-suave">Actividades explicadas paso a paso para integrarlas a la vida cotidiana.</p>
         </Reveal>
-        <Reveal className="lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:self-center">
-          <VideoYouTube id="video-asi-de-facil" youtubeId={videos.asiDeFacil.youtubeId} titulo={videos.asiDeFacil.titulo}>
-            <PosterAsiDeFacil />
-          </VideoYouTube>
+        <Reveal className={`${videos.asiDeFacil.youtubeId ? "" : "hidden lg:block "}lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:self-center`}>
+          {/* Mientras el video no esté grabado: solo la imagen, sin botón de
+              reproducir, y en el celular directo a los tres pasos. */}
+          {videos.asiDeFacil.youtubeId ? (
+            <VideoYouTube id="video-asi-de-facil" youtubeId={videos.asiDeFacil.youtubeId} titulo={videos.asiDeFacil.titulo}>
+              <PosterAsiDeFacil />
+            </VideoYouTube>
+          ) : (
+            <div aria-hidden="true" className="relative aspect-video rounded-[28px] overflow-hidden bg-tinta shadow-elevada">
+              <PosterAsiDeFacil />
+            </div>
+          )}
         </Reveal>
         <Reveal delay={120} className="lg:col-start-2 lg:row-start-2 lg:self-start">
           <ol className="list-none m-0 p-0 grid gap-5">
@@ -653,11 +661,11 @@ export function Landing() {
 
       {/* ─── Las áreas del programa ─── */}
       <section id="areas" className="bg-seccion-fria scroll-mt-20">
-        <div className="max-w-[1280px] mx-auto py-16 lg:py-24">
+        <div className="max-w-[1280px] mx-auto py-11 sm:py-16 lg:py-24">
           <Reveal className="px-5 sm:px-8 lg:px-12">
             <Eyebrow>Las áreas del programa</Eyebrow>
             <SectionTitle className="max-w-[18em] mb-3">Cuidamos la mente, el movimiento, la autonomía y la alimentación.</SectionTitle>
-            <p className="m-0 mb-10 lg:mb-12 text-[17px] leading-relaxed text-tinta-suave max-w-[40em]">
+            <p className="m-0 mb-6 sm:mb-10 lg:mb-12 text-[17px] leading-relaxed text-tinta-suave max-w-[40em]">
               Cada área la diseña un especialista de nuestro <a href="#equipo" className="font-semibold text-verde-profundo">equipo</a>.
             </p>
           </Reveal>
@@ -732,11 +740,11 @@ export function Landing() {
 
       {/* ─── Equipo ─── */}
       <section id="equipo" className="bg-seccion-arena scroll-mt-20">
-        <div className="max-w-[1280px] mx-auto px-5 py-16 sm:px-8 lg:px-12 lg:py-22">
+        <div className="max-w-[1280px] mx-auto px-5 py-11 sm:py-16 sm:px-8 lg:px-12 lg:py-22">
           <Reveal className="text-center">
             <Eyebrow>Conocé al equipo</Eyebrow>
             <SectionTitle className="max-w-[17em] mx-auto mb-3">Profesionales detrás de cada plan.</SectionTitle>
-            <p className="m-0 mb-10 lg:mb-12 mx-auto text-[17px] leading-relaxed text-tinta-suave max-w-[38em]">
+            <p className="m-0 mb-6 sm:mb-10 lg:mb-12 mx-auto text-[17px] leading-relaxed text-tinta-suave max-w-[38em]">
               Un equipo especializado en neuropsicología, terapia física y gerontogimnasia, nutrición y terapia ocupacional que trabaja para adaptar las actividades a las necesidades de cada persona.
             </p>
           </Reveal>
@@ -771,7 +779,7 @@ export function Landing() {
 
       {/* ─── Testimonios (solo si hay reales) ─── */}
       {testimonios.length > 0 && (
-        <section className="max-w-[1280px] mx-auto px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+        <section className="max-w-[1280px] mx-auto px-5 py-11 sm:py-16 sm:px-8 lg:px-12 lg:py-24">
           <Reveal>
             <Eyebrow>Familias que nos acompañan</Eyebrow>
             <SectionTitle className="mb-10">Lo que nos cuentan.</SectionTitle>
@@ -792,10 +800,10 @@ export function Landing() {
       )}
 
       {/* ─── Programas ─── */}
-      <section id="programas" className="max-w-[1280px] mx-auto px-5 py-16 sm:px-8 lg:px-12 lg:py-24 scroll-mt-20">
+      <section id="programas" className="max-w-[1280px] mx-auto px-5 py-11 sm:py-16 sm:px-8 lg:px-12 lg:py-24 scroll-mt-20">
         <Reveal className="text-center">
           <Eyebrow>Programas</Eyebrow>
-          <SectionTitle className="max-w-[15em] mx-auto mb-10 lg:mb-12">Dos formas de cuidar tu salud cerebral.</SectionTitle>
+          <SectionTitle className="max-w-[15em] mx-auto mb-6 sm:mb-10 lg:mb-12">Dos formas de cuidar tu salud cerebral.</SectionTitle>
         </Reveal>
         {/* Mismo orden en las dos: nombre, descripción, precio, beneficios, condiciones y botón.
             Mismo alto, con los botones alineados abajo. */}
@@ -869,7 +877,7 @@ export function Landing() {
       </section>
 
       {/* ─── Preguntas frecuentes ─── */}
-      <section id="preguntas" className="bg-seccion-fria py-16 lg:py-24 scroll-mt-20 overflow-hidden">
+      <section id="preguntas" className="bg-seccion-fria py-11 sm:py-16 lg:py-24 scroll-mt-20 overflow-hidden">
         <div className="max-w-[880px] mx-auto px-5 sm:px-8 grid gap-3 mb-8 lg:mb-10">
           <Reveal>
             <Eyebrow>Preguntas frecuentes</Eyebrow>
@@ -889,12 +897,12 @@ export function Landing() {
       {/* ─── CTA final ─── */}
       <section data-sin-flotantes="" className="bg-verde-profundo text-white relative overflow-hidden">
         <div aria-hidden="true" className="absolute -right-20 -top-24 w-80 h-80 rounded-full bg-verde-serenidad/40" />
-        <div className="relative max-w-[1280px] mx-auto px-5 py-14 sm:px-8 lg:px-12 lg:py-22 grid gap-6 lg:gap-14 items-center text-center lg:text-left lg:grid-cols-[1fr_auto]">
+        <div className="relative max-w-[1280px] mx-auto px-5 py-11 sm:py-14 sm:px-8 lg:px-12 lg:py-22 grid gap-6 lg:gap-14 items-center text-center lg:text-left lg:grid-cols-[1fr_auto]">
           <div>
             <h2 className="font-serif font-normal text-[30px] sm:text-[36px] lg:text-[46px] leading-[1.12] m-0 mb-3 text-white">Cuidar la mente es cuidar la vida.</h2>
             <p className="m-0 mb-2 font-serif italic text-[20px] lg:text-[24px] text-mostaza-vital">Preservá lo que te hace ser vos.</p>
             <p className="m-0 text-[17px] lg:text-lg leading-relaxed text-[#dce9e9] max-w-[34em] mx-auto lg:mx-0">
-              Empezá con un cuestionario de unos 10 minutos.
+              Empezá con un cuestionario de 15 a 20 minutos.
             </p>
           </div>
           <Link
@@ -914,7 +922,7 @@ export function Landing() {
             <p className="m-0 mb-1.5 text-xs sm:text-[13px] tracking-[0.16em] uppercase font-semibold text-tinta-suave">Para médicos y geriatras</p>
             <h2 className="m-0 font-serif font-normal text-[25px] sm:text-[30px] leading-[1.15] text-tinta">Un aliado entre consultas para tus pacientes.</h2>
             <p className="m-0 mt-2 text-[15.5px] leading-relaxed text-tinta-suave max-w-[46em]">
-              Evaluación funcional estandarizada, plan según etapa y aviso si detectamos señales que requieren consulta.{" "}
+              Cuestionario funcional estructurado, plan según etapa y aviso si detectamos señales que requieren consulta.{" "}
               <Link to={guiaProfesionales} className="font-semibold text-verde-profundo">
                 Ver metodología
               </Link>

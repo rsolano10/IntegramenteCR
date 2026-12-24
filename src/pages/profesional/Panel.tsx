@@ -320,7 +320,7 @@ export function Panel() {
     porGrupo.get("cuidador")?.reverse();
 
     // Lo clínico: primero ejes a revisar y perfiles que cambiaron.
-    const PESO: Record<string, number> = { nutricion_peso: 0, cognitivo_a_revisar: 0, nutricion_ingesta: 1, perfil_cambio: 1, nivel: 2, receta_ia: 2, menu_ia: 2, valoracion_control: 3, mna_sf: 3, nutricion_medida: 4, etapa_sin_confirmar: 4, valoracion_inicial: 5 };
+    const PESO: Record<string, number> = { nutricion_peso: 0, cognitivo_a_revisar: 0, nutricion_ingesta: 1, perfil_cambio: 1, nivel: 2, receta_ia: 2, menu_ia: 2, valoracion_control: 3, mna_sf: 3, nutricion_medida: 4, etapa_sin_confirmar: 4, valoracion_inicial: 5, esfuerzo_alto: 1, silla30: 4 };
     const pesoDe = (pc: PendienteClinico) => Math.min(...pc.motivos.map((m) => PESO[m.tipo] ?? 9));
     for (const pc of [...(clinicosQ.data ?? [])].sort((a, b) => pesoDe(a) - pesoDe(b))) sumar("clinica", { kind: "clinica", id: `clinica-${pc.patient_id}`, pc });
 

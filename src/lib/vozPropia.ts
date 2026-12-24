@@ -114,6 +114,22 @@ export const vozPropia: Record<string, VozPropia> = {
   medicamentos_riesgo_caida: {
     title: "¿Tomás alguno de estos medicamentos?",
   },
+  control_orina: {
+    title: "¿Se te escapa la orina o a veces no llegás a tiempo al baño?",
+    options: { usa_proteccion: "Uso pañal o protección" },
+  },
+  consumo_alcohol: {
+    title: "¿Tomás bebidas alcohólicas?",
+    options: { no: "No tomo" },
+  },
+  conduce_vehiculo: {
+    title: "¿Manejás carro o moto?",
+    options: {
+      no_conduce: "No manejo",
+      dejo: "Dejé de manejar",
+      si_con_cambios: "Sí, pero he notado cambios (me pierdo, golpes o sustos)",
+    },
+  },
   vista_oido: {
     title: "¿Hay algo de tu vista o de tu oído que debamos tener en cuenta?",
     options: {

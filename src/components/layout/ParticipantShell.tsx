@@ -17,7 +17,7 @@ import { Modal } from "../ui/Modal";
 import { WelcomeMessageModal } from "../ui/WelcomeMessageModal";
 import { ProductTour } from "../ui/ProductTour";
 import { participanteTourSteps } from "../../lib/tourSteps";
-import { useProductTour } from "../../lib/useProductTour";
+import { repetirRecorrido, useProductTour } from "../../lib/useProductTour";
 import { CalendarSyncCard } from "../ui/CalendarSyncCard";
 import { BigActionButton } from "../ui/BigActionButton";
 import { useAplicarReferido } from "../../lib/referidos";
@@ -186,6 +186,17 @@ function AvatarMenu() {
             <BigActionButton variant="secondary" size="md" onClick={() => setScreen("password")}>
               {conContrasena ? "Cambiar contraseña" : "Crear contraseña"}
             </BigActionButton>
+            <BigActionButton
+              variant="secondary"
+              size="md"
+              onClick={() => {
+                repetirRecorrido();
+                closeAll();
+                navigate("/app/participante/hoy", { state: { recorrido: true } });
+              }}
+            >
+              Ver cómo se usa
+            </BigActionButton>
             <BigActionButton variant="principal" size="md" onClick={doLogout}>
               Cerrar sesión
             </BigActionButton>
@@ -316,6 +327,7 @@ export function ParticipantShell() {
         <div className="fixed bottom-0 inset-x-0 z-20 px-5 pt-3 pb-4 sm:px-8 bg-[linear-gradient(to_top,var(--color-fondo-papel)_75%,transparent)]">
           <Link
             to="/app/participante/ayuda"
+            data-tour="pedir-ayuda"
             className="max-w-xl mx-auto flex items-center justify-center gap-3 min-h-16 rounded-2xl border-[1.5px] border-[#ecd9ae] bg-aviso text-aviso-texto font-sans font-bold text-[20px] no-underline shadow-elevada"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -327,7 +339,7 @@ export function ParticipantShell() {
       )}
 
       {(() => {
-        if (tour.pending) return <ProductTour steps={participanteTourSteps} onFinish={tour.dismiss} />;
+        if (tour.pending) return <ProductTour steps={participanteTourSteps} onFinish={tour.dismiss} inicio="/app/participante/hoy" />;
         if (!pendiente && myPatient?.welcome_message_pending) return <WelcomeMessageModal patientId={myPatient.id} />;
         return null;
       })()}

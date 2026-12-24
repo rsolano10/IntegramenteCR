@@ -27,7 +27,7 @@ const hablarConElEquipo = waLink(WHATSAPP_EQUIPO, "Hola, soy médico/a y quisier
 const metodologia: { icono: string; t: string; d: string }[] = [
   {
     icono: "check",
-    t: "Evaluación inicial estandarizada",
+    t: "Cuestionario funcional estructurado",
     d: "Perfil funcional con puntuación determinista: cognición y comunicación, actividades instrumentales y básicas, ánimo y sueño, movilidad y caídas, alimentación.",
   },
   {
@@ -409,8 +409,9 @@ export function ReferirPaciente() {
     <div className="font-sans text-tinta bg-fondo-papel min-h-full">
       <Encabezado
         accion={
-          <Link to="/medicos" className="inline-flex items-center min-h-11 px-4 rounded-full text-[15px] font-semibold text-verde-profundo no-underline hover:bg-white whitespace-nowrap">
-            Información para médicos
+          <Link to="/medicos" className="inline-flex items-center min-h-11 px-2 sm:px-4 rounded-full text-[15px] font-semibold text-verde-profundo no-underline hover:bg-white whitespace-nowrap">
+            <span className="sm:hidden">Para médicos</span>
+            <span className="hidden sm:inline">Información para médicos</span>
           </Link>
         }
       />

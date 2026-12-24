@@ -23,6 +23,8 @@ export interface TaskRow {
   dificultad_percibida?: "facil" | "justo" | "dificil" | null;
   // Vida diaria: cuánta ayuda hizo falta (desempeno.ts).
   ayuda_recibida?: string | null;
+  // Ejercicio: si podía conversar mientras se movía (esfuerzo.ts).
+  esfuerzo_percibido?: string | null;
   sort_order: number;
   modulo: string | null;
 }

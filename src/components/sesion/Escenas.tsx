@@ -1,4 +1,5 @@
 import { NIVELES_AYUDA, type Ayuda } from "../../lib/desempeno";
+import { NIVELES_ESFUERZO, type Esfuerzo } from "../../lib/esfuerzo";
 import { Suspense, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ExtrasInteractiva } from "../../lib/actividades/contrato";
 import { cuandoParar } from "../../lib/bloquesGerontogimnasia";
@@ -1385,7 +1386,7 @@ function Pregunta<T extends string>({
       <legend className={`w-full p-0 mb-1 font-semibold text-tinta [text-wrap:balance] ${t.cuerpo}`}>{titulo}</legend>
       {ayuda && <p className={`m-0 -mt-1 mb-1 text-tinta-tenue [text-wrap:pretty] ${t.chico}`}>{ayuda}</p>}
       {/* Las opciones toman el ancho de su texto, sin cortarlo («Más o menos»). */}
-      <div className={enDos ? "grid grid-cols-2 gap-2" : "flex gap-2"} role="radiogroup" aria-label={titulo}>
+      <div className={enDos ? "grid grid-cols-2 gap-2" : "flex flex-wrap gap-2"} role="radiogroup" aria-label={titulo}>
         {opciones.map((o) => (
           <button
             key={o.id}
@@ -1425,6 +1426,8 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
   // Vida diaria: cuánta ayuda hizo falta (opcional), para ver el cambio.
   const deVidaDiaria = registro && datos.modulo === "vida_diaria";
   const [ayuda, setAyuda] = useState<Ayuda | null>(null);
+  // Ejercicio: si podía conversar mientras se movía (opcional).
+  const [esfuerzo, setEsfuerzo] = useState<Esfuerzo | null>(null);
   const [motivos, setMotivos] = useState<string[]>([]);
   // Al elegir «En parte» o «Hoy no», los motivos quedan a la vista.
   const motivosRef = useRef<HTMLDivElement>(null);
@@ -1443,7 +1446,7 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
     setError(false);
     const comentario = [...motivos, texto.trim()].filter(Boolean).join(". ");
     try {
-      await terminar(registro && r ? { v: r, comentario: r === "done" ? undefined : comentario || undefined, ...(ayuda && r !== "no" ? { ayuda } : {}) } : undefined);
+      await terminar(registro && r ? { v: r, comentario: r === "done" ? undefined : comentario || undefined, ...(ayuda && r !== "no" ? { ayuda } : {}), ...(esfuerzo && r !== "no" ? { esfuerzo } : {}) } : undefined);
     } catch {
       setGuardando(false);
       setError(true);
@@ -1488,6 +1491,19 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
             {sentir === "cansado" && <p className={`ses-sube m-0 -mt-2 rounded-2xl bg-fila-fria px-4 py-3 leading-relaxed text-tinta ${t.chico}`}>Bien hecho. Por hoy alcanza; descansen un rato.</p>}
             {sentir === "molestia" && (
               <p className={`ses-sube m-0 -mt-2 rounded-2xl bg-alerta px-4 py-3 leading-relaxed text-alerta-texto ${t.chico}`}>Que descanse. Si la molestia sigue, contale a su equipo.</p>
+            )}
+            {registro && (
+              <Pregunta
+                titulo={participante ? "¿Podías conversar mientras te movías? (opcional)" : "¿Podía conversar mientras se movía? (opcional)"}
+                opciones={NIVELES_ESFUERZO.map((n) => ({ id: n.valor, texto: n.texto }))}
+                valor={esfuerzo}
+                onElegir={(x) => setEsfuerzo(esfuerzo === x ? null : x)}
+              />
+            )}
+            {esfuerzo === "no_podia" && (
+              <p className={`ses-sube m-0 -mt-2 rounded-2xl bg-fila-fria px-4 py-3 leading-relaxed text-tinta ${t.chico}`}>
+                {participante ? "Fue mucho esfuerzo. La próxima vez, andá más despacio y con más pausas." : "Fue mucho esfuerzo. La próxima vez, vayan más despacio y con más pausas."}
+              </p>
             )}
           </>
         )}

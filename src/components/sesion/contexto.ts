@@ -5,6 +5,7 @@ import type { Guion, Respuestas } from "../../lib/sesiones";
 import type { EntradaMapa } from "../../lib/sesiones/partes";
 import type { NutricionFlags } from "../../lib/reglasRecursos";
 import type { Ayuda } from "../../lib/desempeno";
+import type { Esfuerzo } from "../../lib/esfuerzo";
 
 // Lo que la sesión necesita del recurso o de la tarea del plan.
 export interface DatosSesion {
@@ -45,6 +46,8 @@ export interface RegistroSesion {
   comentario?: string;
   // Vida diaria: cuánta ayuda hizo falta.
   ayuda?: Ayuda;
+  // Ejercicio: si podía conversar mientras se movía.
+  esfuerzo?: Esfuerzo;
 }
 
 export interface CtxSesion {

@@ -10,8 +10,7 @@ import type { NombreIcono } from "../iconos";
 // de la persona en singular.ts (por eso `juntos` tiene siempre la misma
 // forma: «Vos … Que haga todo lo demás.»).
 //
-// En revisión: las aprueba Terapia Ocupacional en la Biblioteca. Hasta
-// entonces no se sugieren a las familias (actividades_sugeridas).
+// Aprobadas por la clínica el 2026-12-24.
 
 interface Tarea {
   codigo: string;
@@ -32,7 +31,7 @@ interface Tarea {
 function tarea(x: Tarea): Guion {
   return {
     codigo: x.codigo,
-    revisado: false,
+    revisado: true,
     frase: x.frase,
     icono: x.icono,
     etiquetas: [x.duracion, "Vida diaria", "Paso a paso"],

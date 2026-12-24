@@ -245,7 +245,7 @@ export function FamiliarShell() {
         // Tour first, welcome-message second — never stack two full-screen
         // modals when a brand-new account's plan gets assigned before their
         // very first dashboard visit.
-        if (tour.pending) return <ProductTour steps={familiarTourSteps(paraMi)} onFinish={tour.dismiss} />;
+        if (tour.pending) return <ProductTour steps={familiarTourSteps(paraMi)} onFinish={tour.dismiss} inicio="/app/hoy" />;
         if (!pendiente && myPatient?.welcome_message_pending) return <WelcomeMessageModal patientId={myPatient.id} />;
         // One full-screen thing at a time: tour → welcome message → new week.
         const userId = session.status === "authed" ? session.session.user.id : null;

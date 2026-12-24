@@ -1,64 +1,51 @@
 import type { TourStep } from "../components/ui/ProductTour";
 
+// Recorridos interactivos: la persona toca los botones de verdad y ve cada
+// pantalla. Nada queda registrado. Los destinos son `data-tour` en la app.
+//
 // Con `paraMi` (la propia persona usa la cuenta de familia, ver paraMi.ts)
 // el recorrido le habla a ella y nunca de «tu familiar».
 export const familiarTourSteps = (paraMi = false): TourStep[] => [
   {
-    title: "Te damos la bienvenida a IntegraMente en Casa",
+    title: "Conozcamos la app",
+    body: "Es un minuto. Vas a tocar los botones de verdad, con calma: es solo para conocerla y nada queda registrado.",
+  },
+  {
+    title: "Las actividades de hoy",
+    destino: "actividades",
+    tocar: true,
+    opcional: true,
+    body: "Acá están las de cada día. Tocá la primera para verla.",
+  },
+  {
+    title: "Así se ve una actividad",
+    destino: "empezar",
+    opcional: true,
     body: paraMi
-      ? "Este es tu espacio para hacer tus actividades día a día. Te mostramos rápido dónde está cada cosa: son solo tres lugares."
-      : "Este es tu espacio para acompañar en casa, día a día. Te mostramos rápido dónde está cada cosa: son solo tres lugares.",
+      ? "Te cuenta de qué se trata y qué necesitás. Con este botón se hace paso a paso y, al terminar, te pregunta cómo te fue."
+      : "Te cuenta de qué se trata y qué necesitan. Con este botón se hace paso a paso y, al terminar, les pregunta cómo les fue.",
   },
-  {
-    title: "Hoy",
-    destino: "/app/hoy",
-    body: paraMi
-      ? "Las actividades del día. Tocá una para ver de qué se trata y empezarla. Al terminar, la app te pregunta cómo te fue."
-      : "Las actividades del día. Tocá una para ver de qué se trata y empezarla. Al terminar, la app les pregunta cómo les fue.",
-  },
-  {
-    title: "Mi semana",
-    destino: "/app/plan",
-    body: "El plan completo de la semana, la evaluación cuando termina (tres preguntas rápidas) y más actividades elegidas según el perfil para los días con ganas de más.",
-  },
-  {
-    title: "Ayuda",
-    destino: "/app/ayuda",
-    body: "Clara, la asistente de IntegraMente: le podés escribir o hablar para resolver dudas de la app. Si algo necesita a un profesional, nuestro equipo te atiende por WhatsApp.",
-  },
+  { title: "Mi semana", destino: "/app/plan", tocar: true, body: "Ahora tocá «Mi semana»." },
+  { title: "La semana completa", mirar: true, body: "Acá ves todos los días del plan. Cuando la semana termina, contás en tres preguntas cómo estuvo y el equipo prepara la siguiente." },
+  { title: "Ayuda", destino: "/app/ayuda", tocar: true, body: "Tocá «Ayuda» para conocer a Clara." },
+  { title: "Preguntale a Clara", mirar: true, body: "Es la asistente de la app: le escribís o le hablás para resolver dudas. Si hace falta un profesional, el equipo te atiende por WhatsApp." },
   {
     title: "Tu cuenta",
     destino: "cuenta",
-    body: paraMi
-      ? "Arriba a la derecha, en el círculo con tu foto o tus iniciales, están tu cuenta, tu perfil y los avisos en tu teléfono."
-      : "Arriba a la derecha, en el círculo con tu foto o tus iniciales, están tu cuenta, el perfil de la persona que acompañás y los avisos en tu teléfono.",
+    ir: "/app/hoy",
+    body: paraMi ? "En este círculo están tu cuenta, tu perfil y los avisos en tu teléfono." : "En este círculo están tu cuenta, el perfil de la persona que acompañás y los avisos en tu teléfono.",
   },
-  {
-    title: "Avisos",
-    destino: "avisos",
-    body: "En la campana, al lado, te avisamos lo de tu cuenta: la semana gratis o cuando el equipo la está revisando. El numerito te dice si hay algo nuevo.",
-  },
+  { title: "Avisos", destino: "avisos", opcional: true, body: "En la campana te avisamos lo de tu cuenta. El número te dice si hay algo nuevo." },
+  { title: "¡Ya la conocés!", body: "Podés repetir este recorrido cuando quieras: está en tu cuenta, en «Contactanos»." },
 ];
 
 export const participanteTourSteps: TourStep[] = [
-  {
-    title: "Te damos la bienvenida a IntegraMente en Casa",
-    body: "Este es tu espacio. Acá vas a ver las actividades que preparamos para vos, un día a la vez.",
-  },
-  {
-    title: "Hoy",
-    destino: "actividades",
-    body: "Tocá una actividad para ver de qué se trata y empezarla. Al terminar, la app te pregunta cómo te fue: así tu equipo lo sabe.",
-  },
-  {
-    title: "Tu foto y tu cuenta",
-    destino: "cuenta",
-    body: "Arriba a la derecha está tu círculo de perfil. Tocalo si querés cambiar tu foto o cerrar sesión.",
-  },
-  {
-    title: "Ya podés empezar",
-    body: "Eso es todo. Cuando quieras, tocá la primera actividad de hoy.",
-  },
+  { title: "Conozcamos la app", body: "Es un minuto. Vas a tocar los botones de verdad, con calma: es solo para conocerla y nada queda registrado." },
+  { title: "Tus actividades de hoy", destino: "actividades", tocar: true, opcional: true, body: "Tocá la primera para verla." },
+  { title: "Así se ve una actividad", destino: "empezar", opcional: true, body: "Con este botón empezás. Vas paso a paso y, al terminar, te pregunta cómo te fue." },
+  { title: "Si necesitás ayuda", destino: "pedir-ayuda", ir: "/app/participante/hoy", body: "Este botón está siempre acá. Le avisa a quien te acompaña y te muestra a quién llamar." },
+  { title: "Tu cuenta", destino: "cuenta", body: "En este círculo podés cambiar tu foto, cerrar sesión o repetir este recorrido." },
+  { title: "¡Ya la conocés!", body: "Cuando quieras, tocá la primera actividad de hoy." },
 ];
 
 export const profesionalTourSteps: TourStep[] = [

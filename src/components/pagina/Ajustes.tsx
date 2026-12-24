@@ -141,7 +141,7 @@ export function Bloque({ children, className = "" }: { children: ReactNode; clas
 
 // Una fila: título, detalle y, a la derecha, un valor o una acción. Con `to`
 // es un enlace a otra pantalla (con su flecha).
-export function Fila({ titulo, detalle, icono, lado, to, href }: { titulo: ReactNode; detalle?: ReactNode; icono?: ReactNode; lado?: ReactNode; to?: string; href?: string }) {
+export function Fila({ titulo, detalle, icono, lado, to, href, onClick }: { titulo: ReactNode; detalle?: ReactNode; icono?: ReactNode; lado?: ReactNode; to?: string; href?: string; onClick?: () => void }) {
   const tono = useContext(TonoSeccion);
   const contenido = (
     <>
@@ -163,7 +163,7 @@ export function Fila({ titulo, detalle, icono, lado, to, href }: { titulo: React
     </>
   );
   const clase = "flex items-center gap-4 min-h-[68px] px-5 sm:px-6 py-4";
-  if (to) return <Link to={to} className={`${clase} no-underline hover:bg-campo`}>{contenido}</Link>;
+  if (to) return <Link to={to} onClick={onClick} className={`${clase} no-underline hover:bg-campo`}>{contenido}</Link>;
   if (href)
     return (
       <a href={href} className={`${clase} no-underline hover:bg-campo`}>

@@ -5,6 +5,7 @@ import { etiquetasMetas } from "../../../lib/metas";
 import { cambiosDesempeno, textoCambios } from "../../../lib/desempeno";
 import { notasMusculoesqueleticas } from "../../../lib/musculoesqueletico";
 import { notasCasa } from "../../../lib/casaSegura";
+import { notasSaludDiaria } from "../../../lib/saludDiaria";
 import { computeProfiles } from "../../../lib/clinicalEngine";
 import { usePerfilRecursos } from "../../../lib/usePerfilRecursos";
 import { useChequeosClinica } from "../../../lib/useChequeoCuidador";
@@ -103,6 +104,7 @@ export function CuidadosPersonaCard({ patientId, nombre, answers }: { patientId:
           {[
             { titulo: "Huesos y articulaciones", notas: huesos },
             { titulo: "La casa", notas: casa },
+            { titulo: "Para tener en cuenta", notas: notasSaludDiaria(answers) },
           ].map(
             (b) =>
               b.notas.length > 0 && (

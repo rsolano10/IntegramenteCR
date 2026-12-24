@@ -12,6 +12,12 @@ import { useSession } from "./useSession";
 // on any other device.
 const dismissedThisSession = new Set<string>();
 
+// «Ver el recorrido» desde el menú: se vuelve a mostrar al llegar a Hoy.
+let repetir = false;
+export function repetirRecorrido() {
+  repetir = true;
+}
+
 function storageKey(userId: string) {
   return `im-tour-seen:${userId}`;
 }
@@ -25,17 +31,18 @@ function seenLocally(userId: string): boolean {
   }
 }
 
-// One tour per account, ever — the first time it reaches a dashboard where
+// Once per account (or again on request, see repetirRecorrido) — the first time it reaches a dashboard where
 // the tour actually describes what's on screen (`ready`).
 export function useProductTour(ready = true) {
   const session = useSession();
   const [, rerender] = useState(0);
   const userId = session.status === "authed" ? session.session.user.id : null;
 
-  const pending = ready && session.status === "authed" && !session.profile.onboarding_tour_seen && !!userId && !seenLocally(userId);
+  const pending = ready && session.status === "authed" && !!userId && (repetir || (!session.profile.onboarding_tour_seen && !seenLocally(userId)));
 
   async function dismiss() {
     if (!userId) return;
+    repetir = false;
     dismissedThisSession.add(userId);
     try {
       localStorage.setItem(storageKey(userId), "1");

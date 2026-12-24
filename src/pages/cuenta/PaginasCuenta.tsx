@@ -8,6 +8,7 @@ import { FiguraAcompanan, FiguraBrote, FiguraCalendario, FiguraConversacion, Fig
 import { useSession } from "../../lib/useSession";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { useAppStore } from "../../lib/store";
+import { repetirRecorrido } from "../../lib/useProductTour";
 import { waEquipo } from "../../lib/whatsapp";
 import { marcarCalendarioSuscrito } from "../../lib/calendarPrompt";
 
@@ -118,6 +119,13 @@ export function ContactoPagina() {
             href={`tel:${TELEFONO.replace(/\s/g, "")}`}
           />
           <Fila titulo="Preguntale a Clara" detalle="¿Una duda rápida sobre la app? Responde al instante, en Ayuda." icono={<IconoClara />} to="/app/ayuda" />
+          <Fila
+            titulo="Ver cómo se usa la app"
+            detalle="El recorrido del primer día, otra vez. Es un minuto."
+            icono={<IconoRecorrido />}
+            to="/app/hoy"
+            onClick={repetirRecorrido}
+          />
         </Grupo>
       </Seccion>
 
@@ -184,6 +192,16 @@ function IconoClara() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4 5h16v11H9l-5 4z" />
+    </svg>
+  );
+}
+
+function IconoRecorrido() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="6" cy="18.5" r="2.5" />
+      <circle cx="18" cy="5.5" r="2.5" />
+      <path d="M15.5 5.5H9a3.25 3.25 0 0 0 0 6.5h6a3.25 3.25 0 0 1 0 6.5H8.5" />
     </svg>
   );
 }

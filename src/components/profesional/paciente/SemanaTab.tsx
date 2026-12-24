@@ -1,4 +1,5 @@
 import { textoAyuda } from "../../../lib/desempeno";
+import { textoEsfuerzo } from "../../../lib/esfuerzo";
 import { dificultadLabel } from "../../../lib/actividades/nivelSugerido";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -122,6 +123,14 @@ function TarjetaTarea({ t }: { t: TaskRow }) {
           {textoAyuda(t.ayuda_recibida) && (
             <span className="text-[14px] font-semibold rounded-full px-2 py-0.5 bg-white border border-borde text-tinta-suave" title="Cuánta ayuda necesitó, según la familia">
               {capital(textoAyuda(t.ayuda_recibida)!)}
+            </span>
+          )}
+          {textoEsfuerzo(t.esfuerzo_percibido) && (
+            <span
+              className={`text-[14px] font-semibold rounded-full px-2 py-0.5 ${t.esfuerzo_percibido === "no_podia" ? "bg-aviso text-aviso-texto" : "bg-white border border-borde text-tinta-suave"}`}
+              title="Esfuerzo durante el ejercicio, según quien registra"
+            >
+              {capital(textoEsfuerzo(t.esfuerzo_percibido)!)}
             </span>
           )}
           <span className={`text-[14px] font-semibold rounded-full px-2 py-0.5 ${estadoMeta[t.estado].chip}`}>{estadoMeta[t.estado].label}</span>

@@ -9,6 +9,7 @@ import { OPCIONES_VISTA_OIDO } from "./sentidos";
 import { METAS } from "./metas";
 import { ACTIVIDADES_CON_CAMBIO, TIPOS_CAMBIO } from "./desempeno";
 import { OPCIONES_CASA, medidasCasa } from "./casaSegura";
+import { OPCIONES_ALCOHOL, OPCIONES_CONDUCE, OPCIONES_ORINA } from "./saludDiaria";
 import { OPCIONES_MUSCULOESQUELETICAS, conMusculoesqueletico } from "./musculoesqueletico";
 
 export type Answers = Record<string, string | string[]>;
@@ -53,8 +54,9 @@ export interface Question {
 }
 
 export function resolveText(value: string | ((a: Answers) => string) | undefined, a: Answers): string | undefined {
-  if (value === undefined) return undefined;
-  return typeof value === "function" ? value(a) : value;
+  if (typeof value !== "function") return value;
+  // «¿don Luis toma…?» → «¿Don Luis toma…?»: el tratamiento abre la frase.
+  return value(a).replace(/^(¿?)(\p{Ll})/u, (_, signo: string, letra: string) => signo + letra.toUpperCase());
 }
 
 // §8.4: escala común fija para todas las preguntas AVDI (visualmente
@@ -578,6 +580,22 @@ export const questions: Question[] = [
     applicable: (a) => ["solo_organiza", "recordatorios", "prepara_supervisa", "administra"].includes(a.manejo_medicamentos as string),
     exclusive: ["ninguno", "no_se"],
     options: [...MEDICAMENTOS_RIESGO, { value: "ninguno", label: "Ninguno de estos" }, { value: "no_se", label: "No lo sé" }],
+  },
+  {
+    id: "control_orina",
+    module: "Salud general",
+    type: "single",
+    title: (a) => `¿A ${nombreConTratamiento(a)} se le escapa la orina o a veces no llega a tiempo al baño?`,
+    subtitle: "Es muy común y suele tener solución. Nos ayuda a planear pausas.",
+    options: OPCIONES_ORINA,
+  },
+  {
+    id: "consumo_alcohol",
+    module: "Salud general",
+    type: "single",
+    title: (a) => `¿${nombreConTratamiento(a)} toma bebidas alcohólicas?`,
+    subtitle: "Lo preguntamos a todas las personas: puede influir en los medicamentos, el equilibrio y la memoria.",
+    options: OPCIONES_ALCOHOL,
   },
   {
     id: "cambio_agudo_reportado",
@@ -1437,6 +1455,13 @@ export const questions: Question[] = [
     ],
   },
   {
+    id: "conduce_vehiculo",
+    module: "Movimiento y seguridad",
+    type: "single",
+    title: (a) => `¿${nombreConTratamiento(a)} maneja carro o moto?`,
+    options: OPCIONES_CONDUCE,
+  },
+  {
     id: "levantarse_silla",
     module: "Movimiento y seguridad",
     type: "single",
@@ -1808,8 +1833,8 @@ export const questions: Question[] = [
     id: "posibles_signos_baja_hidratacion",
     module: "Alimentación e hidratación",
     type: "multi",
+    // A todos: hay quien toma líquidos «con regularidad» y aun así no le alcanzan.
     title: "¿Han notado alguna de estas situaciones?",
-    applicable: (a) => a.patron_hidratacion === "toma_poco" || a.patron_hidratacion === "rechaza_frecuente",
     exclusive: ["ninguna", "no_se"],
     options: [
       { value: "boca_seca", label: "Boca muy seca" },

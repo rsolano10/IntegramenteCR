@@ -12,10 +12,12 @@
 // Los ítems van con la redacción validada en español (en «usted»: es el texto
 // que el profesional lee tal cual; cambiarlo invalida el instrumento). No se
 // incluyen AD8 ni QoL-AD: piden permiso de sus autores.
+//   Silla 30 s  30-Second Chair Stand (CDC STEADI), cada 3 meses. Dominio público.
+//
 // Puro; lo prueba instrumentos.test.ts. El servidor valida el rango del
 // puntaje (guardar_valoracion_clinica).
 
-export type InstrumentoId = "iqcode16" | "lawton" | "gds15" | "cdr" | "gds_fast" | "mna_sf";
+export type InstrumentoId = "iqcode16" | "lawton" | "gds15" | "cdr" | "gds_fast" | "mna_sf" | "silla30";
 export type Etapa = "preventivo" | "dcl" | "leve" | "moderada" | "avanzada";
 
 export interface Opcion {
@@ -27,6 +29,8 @@ export interface Item {
   id: string;
   texto: string;
   opciones: Opcion[];
+  // Respuesta numérica (entera) en lugar de opciones.
+  numero?: { min: number; max: number };
 }
 export interface Instrumento {
   id: InstrumentoId;
@@ -323,7 +327,47 @@ const MNA_SF: Instrumento = {
   },
 };
 
-export const INSTRUMENTOS: Record<InstrumentoId, Instrumento> = { iqcode16: IQCODE, lawton: LAWTON, gds15: GDS15, cdr: CDR, gds_fast: GDS_FAST, mna_sf: MNA_SF };
+// ─── Prueba de la silla de 30 segundos ───
+// 30-Second Chair Stand, STEADI de los CDC (2017), dominio público. Fuerza y
+// resistencia de las piernas. Los cortes son los de esa hoja: por debajo
+// hay riesgo de caída. Solo la aplica un profesional, al lado de la persona.
+const SILLA_EDADES: { value: string; label: string; hombre: number; mujer: number }[] = [
+  { value: "60", label: "60 a 64", hombre: 14, mujer: 12 },
+  { value: "65", label: "65 a 69", hombre: 12, mujer: 11 },
+  { value: "70", label: "70 a 74", hombre: 12, mujer: 10 },
+  { value: "75", label: "75 a 79", hombre: 11, mujer: 10 },
+  { value: "80", label: "80 a 84", hombre: 10, mujer: 9 },
+  { value: "85", label: "85 a 89", hombre: 8, mujer: 8 },
+  { value: "90", label: "90 a 94", hombre: 7, mujer: 4 },
+];
+const SILLA30: Instrumento = {
+  id: "silla30",
+  nombre: "Prueba de la silla de 30 segundos (CDC STEADI)",
+  corto: "Silla 30 s",
+  que: "Fuerza de piernas y riesgo de caída",
+  quien:
+    "La aplica un profesional, de pie al lado de la persona. Silla firme sin brazos, de unos 43 cm de alto, apoyada en la pared. Manos cruzadas en los hombros, pies en el piso. Contá cuántas veces se pone de pie por completo en 30 segundos; si al terminar va por más de la mitad, cuenta. Si usa los brazos, se detiene y vale 0. No la apliques si hay dolor en el pecho, mareo o una lesión reciente.",
+  items: [
+    { id: "edad", texto: "Edad", opciones: [...SILLA_EDADES.map(({ value, label }) => ({ value, label, puntos: 0 })), { value: "otra", label: "Otra edad", puntos: 0 }] },
+    { id: "sexo", texto: "Tabla de referencia", opciones: [{ value: "mujer", label: "Mujer", puntos: 0 }, { value: "hombre", label: "Hombre", puntos: 0 }] },
+    { id: "veces", texto: "Veces que se puso de pie (0 si usó los brazos)", opciones: [], numero: { min: 0, max: 60 } },
+  ],
+  puntuar: (r) => {
+    if (!r.edad || !r.sexo || !/^\d{1,2}$/.test(r.veces ?? "")) return null;
+    const p = Number(r.veces);
+    if (p > 60) return null;
+    const corte = SILLA_EDADES.find((e) => e.value === r.edad)?.[r.sexo === "hombre" ? "hombre" : "mujer"];
+    if (corte === undefined) return { puntaje: p, resultado: "La tabla de los CDC va de 60 a 94 años: compará con sus propias pruebas anteriores.", alerta: p === 0 };
+    return p < corte
+      ? { puntaje: p, resultado: `Por debajo del promedio para su edad (menos de ${corte}): hay riesgo de caída.`, alerta: true }
+      : { puntaje: p, resultado: `En el promedio o por encima para su edad (${corte} o más).`, alerta: false };
+  },
+};
+
+export const INSTRUMENTOS: Record<InstrumentoId, Instrumento> = { iqcode16: IQCODE, lawton: LAWTON, gds15: GDS15, cdr: CDR, gds_fast: GDS_FAST, mna_sf: MNA_SF, silla30: SILLA30 };
+// Físico: cada 3 meses, a todos (pendientes_fisicos).
+export const DE_FISICO: InstrumentoId[] = ["silla30"];
+export const MESES_FISICO = 3;
 // Nutrición: cada 3 meses si hay riesgo (pendientes_nutricion).
 export const DE_NUTRICION: InstrumentoId[] = ["mna_sf"];
 // La valoración de base y de control (cada 6 meses).
@@ -334,12 +378,12 @@ export const MESES_CONTROL = 6;
 // Cómo cambió respecto a la anterior del mismo instrumento. En IQCODE y GDS
 // más es peor; en Lawton, menos es peor.
 export function tendencia(id: InstrumentoId, antes: number, ahora: number): "mejor" | "igual" | "peor" {
-  const umbral = id === "iqcode16" ? 0.15 : id === "gds15" ? 2 : 1;
+  const umbral = id === "iqcode16" ? 0.15 : id === "gds15" || id === "silla30" ? 2 : 1;
   const d = ahora - antes;
   if (Math.abs(d) < umbral) return "igual";
-  const peor = id === "lawton" || id === "mna_sf" ? d < 0 : d > 0;
+  const peor = id === "lawton" || id === "mna_sf" || id === "silla30" ? d < 0 : d > 0;
   return peor ? "peor" : "mejor";
 }
 
 export const formatoPuntaje = (id: InstrumentoId, p: number) =>
-  id === "iqcode16" ? p.toFixed(2).replace(".", ",") : id === "lawton" ? `${p}/8` : id === "gds15" ? `${p}/15` : id === "mna_sf" ? `${p}/14` : String(p).replace(".", ",");
+  id === "iqcode16" ? p.toFixed(2).replace(".", ",") : id === "lawton" ? `${p}/8` : id === "gds15" ? `${p}/15` : id === "mna_sf" ? `${p}/14` : id === "silla30" ? `${p} ${p === 1 ? "vez" : "veces"}` : String(p).replace(".", ",");

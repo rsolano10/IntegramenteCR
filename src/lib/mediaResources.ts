@@ -95,6 +95,21 @@ export interface MediaResource {
 
 export { moduloLabel, moduloTheme } from "./modulos";
 
+// Fuente científica de una actividad. «directa»: estudia lo que afirma la
+// ficha, y al revisarla la familia ve el enlace; «general»: respalda el
+// enfoque y queda para el equipo.
+export interface FuenteCientifica {
+  cita: string;
+  url: string;
+  alcance: "directa" | "general";
+  nota: string;
+  revisada_en?: string;
+}
+export async function revisarFuente(resourceId: string, url: string, ok: boolean) {
+  const { error } = await supabase.rpc("revisar_fuente", { p_resource: resourceId, p_url: url, p_ok: ok });
+  if (error) throw error;
+}
+
 // Notas internas del equipo (tabla media_resources_interno, solo clínica).
 export interface ResourceInterno {
   resource_id: string;
@@ -103,6 +118,7 @@ export interface ResourceInterno {
   areas_trabajo: string[] | null;
   fuente: string | null;
   fuente_url: string | null;
+  fuentes?: FuenteCientifica[] | null;
   progresion: string | null;
   reglas: string | null;
   etiquetas: string[] | null;

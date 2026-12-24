@@ -291,6 +291,7 @@ export function PanelActividad({
       >
         <button
           type="button"
+          data-tour="empezar"
           onClick={accion.onClick}
           className={`flex items-center justify-center gap-2.5 rounded-full border-0 bg-verde-profundo text-white font-semibold cursor-pointer hover:bg-tinta transition-colors ${large ? "min-h-16 text-[21px]" : "min-h-14 text-[17px]"}`}
           style={{ width: "100%" }}

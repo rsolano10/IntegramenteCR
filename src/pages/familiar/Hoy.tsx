@@ -60,7 +60,9 @@ export function Hoy() {
       ) : (
         <>
           <ResumenDelDia tasks={tasks} quien={quien} />
-          <LineaDelDia tasks={tasks} rutaActividad={rutaActividad} />
+          <div data-tour="actividades">
+            <LineaDelDia tasks={tasks} rutaActividad={rutaActividad} />
+          </div>
           <AvisoReferidor />
           {!weekComplete && <CierreDelDia pendientes={tasks.filter((t) => !estaRegistrada(t)).length} siguiente={siguienteDia(days ?? [])} extras={extras} />}
         </>

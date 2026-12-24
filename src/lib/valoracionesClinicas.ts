@@ -78,7 +78,9 @@ export function useBorrarValoracionClinica() {
 export type TipoPendienteClinico =
   | "cognitivo_a_revisar" | "valoracion_inicial" | "valoracion_control" | "etapa_sin_confirmar" | "perfil_cambio" | "nivel"
   // Nutrición (pendientes_nutricion, migración 20261225000000_nutricion.sql).
-  | "nutricion_peso" | "nutricion_ingesta" | "nutricion_medida" | "mna_sf" | "receta_ia" | "menu_ia";
+  | "nutricion_peso" | "nutricion_ingesta" | "nutricion_medida" | "mna_sf" | "receta_ia" | "menu_ia"
+  // Lo físico (pendientes_fisicos, migración 20261227000000).
+  | "silla30" | "esfuerzo_alto";
 export interface PendienteClinico {
   patient_id: string;
   nombre: string;
@@ -91,10 +93,11 @@ export function usePendientesClinicos(enabled = true) {
     queryKey: ["pendientes-clinicos"],
     enabled,
     queryFn: async () => {
-      // Los de nutrición vienen de su propia función y se suman por persona.
-      const [cl, nu] = await Promise.all([supabase.rpc("pendientes_clinicos"), supabase.rpc("pendientes_nutricion")]);
+      // Los de nutrición y los físicos vienen de su propia función y se suman por persona.
+      const [cl, nu, fi] = await Promise.all([supabase.rpc("pendientes_clinicos"), supabase.rpc("pendientes_nutricion"), supabase.rpc("pendientes_fisicos")]);
       if (cl.error) throw cl.error;
-      return unirPendientes((cl.data ?? []) as PendienteClinico[], nu.error ? [] : ((nu.data ?? []) as PendienteClinico[]));
+      const otros = [nu, fi].flatMap((x) => (x.error ? [] : ((x.data ?? []) as PendienteClinico[])));
+      return unirPendientes((cl.data ?? []) as PendienteClinico[], otros);
     },
   });
 }

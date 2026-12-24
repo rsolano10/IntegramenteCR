@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
-import { BASICOS, DE_ETAPA, INSTRUMENTOS, MESES_CONTROL, formatoPuntaje, tendencia, type Etapa, type InstrumentoId } from "../../lib/instrumentos";
+import { BASICOS, DE_ETAPA, DE_FISICO, INSTRUMENTOS, MESES_CONTROL, MESES_FISICO, formatoPuntaje, tendencia, type Etapa, type InstrumentoId } from "../../lib/instrumentos";
 import { useBorrarValoracionClinica, useGuardarValoracionClinica, useHistorialPerfil, useValoracionesClinicas, type ValoracionClinica } from "../../lib/valoracionesClinicas";
 import { textoValor } from "../../lib/revisiones";
 
 // Valoraciones clínicas de una persona: la línea base y los controles cada 6
-// meses (IQCODE, Lawton, GDS-15), la etapa confirmada por un profesional (CDR
+// meses (IQCODE, Lawton, GDS-15), la prueba de la silla cada 3, la etapa confirmada por un profesional (CDR
 // o GDS/FAST) y los cambios de perfil que salieron del cuestionario. Solo
 // para el equipo: la familia nunca ve puntajes.
 const ETAPAS: Etapa[] = ["preventivo", "dcl", "leve", "moderada", "avanzada"];
@@ -57,6 +57,9 @@ export function ValoracionesClinicas({ patientId, patientNombre, puedeBorrar = t
         <ul className="m-0 grid list-none gap-2.5 p-0">
           {BASICOS.map((id) => (
             <FilaInstrumento key={id} id={id} hechas={de(id)} onAplicar={() => setAplicar(id)} />
+          ))}
+          {DE_FISICO.map((id) => (
+            <FilaInstrumento key={id} id={id} hechas={de(id)} onAplicar={() => setAplicar(id)} cadaMeses={MESES_FISICO} />
           ))}
           <li className="grid gap-2 rounded-2xl border border-borde px-4 py-3 sm:grid-cols-[150px_minmax(0,1fr)_auto] sm:items-center">
             <span className="grid">
@@ -140,10 +143,13 @@ export function ValoracionesClinicas({ patientId, patientNombre, puedeBorrar = t
   );
 }
 
-function FilaInstrumento({ id, hechas, onAplicar }: { id: InstrumentoId; hechas: ValoracionClinica[]; onAplicar: () => void }) {
+function FilaInstrumento({ id, hechas, onAplicar, cadaMeses }: { id: InstrumentoId; hechas: ValoracionClinica[]; onAplicar: () => void; cadaMeses?: number }) {
   const ins = INSTRUMENTOS[id];
   const [u, ant] = hechas;
   const t = u && ant ? tendencia(id, Number(ant.puntaje), Number(u.puntaje)) : null;
+  // Con su propio ritmo (la prueba de la silla, cada 3 meses).
+  const toca = u && cadaMeses ? new Date(`${u.aplicada_en}T12:00:00`) : null;
+  toca?.setMonth(toca.getMonth() + cadaMeses!);
   return (
     <li className="grid gap-2 rounded-2xl border border-borde px-4 py-3 sm:grid-cols-[150px_minmax(0,1fr)_auto] sm:items-center">
       <span className="grid">
@@ -160,7 +166,12 @@ function FilaInstrumento({ id, hechas, onAplicar }: { id: InstrumentoId; hechas:
             {u.resultado && <span className="text-[13px] text-tinta-suave">{u.resultado}</span>}
           </>
         ) : (
-          <span className="text-tinta-suave">Sin aplicar</span>
+          <span className="text-tinta-suave">Sin aplicar{cadaMeses ? ` · se repite cada ${cadaMeses} meses` : ""}</span>
+        )}
+        {toca && (
+          <span className={`text-[13px] ${toca.getTime() < Date.now() ? "font-semibold text-aviso-texto" : "text-tinta-tenue"}`}>
+            {toca.getTime() < Date.now() ? "Ya toca repetirla." : `Se repite en ${toca.toLocaleDateString("es-CR", { month: "long", year: "numeric" })}.`}
+          </span>
         )}
       </span>
       <button type="button" onClick={onAplicar} className={`${btn} border-[1.5px] border-verde-profundo bg-white text-verde-profundo hover:bg-verde-tenue justify-self-start`}>
@@ -203,7 +214,20 @@ export function AplicarModal({ id, patientId, primer, onClose, onListo, inicial,
               {ins.items.length > 1 ? `${i + 1}. ` : ""}
               {it.texto}
             </p>
-            <div role="radiogroup" aria-labelledby={`it-${it.id}`} className="flex flex-wrap gap-1.5">
+            {it.numero && (
+              <input
+                type="number"
+                inputMode="numeric"
+                min={it.numero.min}
+                max={it.numero.max}
+                step={1}
+                aria-labelledby={`it-${it.id}`}
+                value={r[it.id] ?? ""}
+                onChange={(e) => setR((x) => ({ ...x, [it.id]: e.target.value }))}
+                className="min-h-11 w-28 rounded-xl border-[1.5px] border-borde-campo bg-white px-3 font-sans text-[16px] text-tinta"
+              />
+            )}
+            <div role={it.numero ? undefined : "radiogroup"} aria-labelledby={it.numero ? undefined : `it-${it.id}`} className={it.numero ? "hidden" : "flex flex-wrap gap-1.5"}>
               {it.opciones.map((o) => (
                 <label key={o.value} className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border-[1.5px] px-3 py-1.5 text-[13.5px] ${r[it.id] === o.value ? "border-verde-profundo bg-verde-tenue text-tinta" : "border-borde bg-white text-tinta-suave"}`}>
                   <input type="radio" name={`${id}-${it.id}`} value={o.value} checked={r[it.id] === o.value} onChange={() => setR((x) => ({ ...x, [it.id]: o.value }))} className="h-4 w-4 accent-[#3f6a70]" />

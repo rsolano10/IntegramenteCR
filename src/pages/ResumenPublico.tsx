@@ -37,7 +37,7 @@ export function ResumenPublico() {
           <section className="rounded-[24px] bg-white border border-borde px-6 py-10 text-center">
             <Logo />
             <h1 className="m-0 mt-5 font-serif font-normal text-[26px] text-tinta">Este enlace ya no está disponible</h1>
-            <p className="m-0 mt-2 text-[15.5px] text-tinta-suave">Venció o la familia lo anuló. Si necesita el resumen, pídale a la familia un enlace nuevo desde la app.</p>
+            <p className="m-0 mt-2 text-[15.5px] text-tinta-suave">Venció o la familia lo anuló. Si necesitás el resumen, pedile a la familia un enlace nuevo desde la app.</p>
           </section>
         )}
       </div>
