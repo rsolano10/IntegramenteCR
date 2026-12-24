@@ -169,7 +169,7 @@ export function contextoParaClara(c: ContextoActividad): string {
   if (c.ayuda?.length) l.push(`Ayuda validada de la actividad: ${c.ayuda.map(limpio).join(" ")}`);
   if (c.ayudaEtapa?.length) l.push(`Cómo adaptarla para esta persona: ${c.ayudaEtapa.map(limpio).join(" ")}`);
   l.push(
-    "Cómo responder: sobre esta actividad y este paso, en 2 a 4 frases concretas. Usá la ayuda validada y la base de conocimiento de actividades; no inventes ejercicios ni cambies la indicación del equipo (si piden más repeticiones, otro nivel o algo distinto, sugerí consultarlo con el equipo por WhatsApp). No nombres etapas, diagnósticos ni puntajes. Si hay dolor, mareo, falta de aire, caída o malestar: que paren; si es urgente, 9-1-1.",
+    "Cómo responder: sobre esta actividad y este paso, en 2 a 4 frases concretas. Usá la ayuda validada y la base de conocimiento de actividades; no inventes ejercicios ni cambies la indicación del equipo (si piden más repeticiones, otro nivel o algo distinto, sugerí contarlo al terminar la actividad o al evaluar la semana, que el equipo lee para ajustar el plan). No nombres etapas, diagnósticos ni puntajes. Si hay dolor, mareo, falta de aire, caída o malestar: que paren; si es urgente, 9-1-1.",
   );
   return l.join("\n");
 }
@@ -237,7 +237,7 @@ export function contextoParaProgramas(programas: ProgramaParaClara[], actual: st
   );
   if (actual) l.push(`Su programa actual: ${actual}.`);
   l.push(
-    "Tu tarea: resolver sus dudas sobre los programas y ayudarle a ver cuál le conviene, en 2 a 4 frases. Usá solo esta información: no inventes precios, servicios, plazos ni descuentos. Para cambiar de programa, contratar sesiones o pedir un presupuesto, sugerí escribir al equipo por WhatsApp. No nombres etapas, diagnósticos ni puntajes.",
+    "Tu tarea: resolver sus dudas sobre los programas y ayudarle a ver cuál le conviene, en 2 a 4 frases. Usá solo esta información: no inventes precios, servicios, plazos ni descuentos. Para cambiar de programa, contratar sesiones o pedir un presupuesto, sugerí escribir al equipo por WhatsApp; para lo demás, respondé vos y no lo menciones. No nombres etapas, diagnósticos ni puntajes.",
   );
   for (const p of programas) {
     l.push(`Programa «${p.nombre}»: ${limpio(p.lema)} Precio: ${p.precio}${p.periodo ? ` ${p.periodo}` : ""}.`);

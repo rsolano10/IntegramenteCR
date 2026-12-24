@@ -16,7 +16,7 @@ const RESPUESTA: Record<Carga, { titulo: string; texto: string }> = {
   baja: { titulo: "¡Qué bueno!", texto: "Gracias por contarnos. Seguí cuidándote también a vos: te volvemos a preguntar el mes que viene." },
   media: {
     titulo: "Gracias por contarnos",
-    texto: "Cuidar cansa. Buscá un rato para vos esta semana, aunque sea corto, y pedí ayuda a alguien de la familia para una tarea. Si querés hablarlo, escribinos.",
+    texto: "Cuidar cansa. Buscá un rato para vos esta semana, aunque sea corto, y pedí ayuda a alguien de la familia para una tarea.",
   },
   alta: {
     titulo: "Gracias por contarnos",
@@ -61,7 +61,8 @@ export function ComoEstas() {
         <Seccion titulo={res.titulo} tono="mostaza">
           <div role="status" className="grid gap-4 rounded-[22px] border border-borde bg-white px-5 py-5">
             <p className="m-0 text-[17px] leading-relaxed text-tinta">{res.texto}</p>
-            {resultado !== "baja" && <BotonWhatsApp href={waEquipo("Hola, quiero hablar sobre cómo me siento cuidando.", persona?.nombre)} />}
+            {/* Solo con mucha carga: es cuando vale la pena que hable con alguien. */}
+            {resultado === "alta" && <BotonWhatsApp href={waEquipo("Hola, quiero hablar sobre cómo me siento cuidando.", persona?.nombre)} />}
             <Link to="/app/hoy" className="text-base font-semibold text-verde-profundo">
               Volver a Hoy
             </Link>
@@ -70,8 +71,10 @@ export function ComoEstas() {
       ) : isLoading ? (
         <p className="m-0 text-base text-tinta-suave">Cargando…</p>
       ) : yaEsteMes ? (
-        <Seccion titulo="Ya nos contaste este mes" tono="mostaza" descripcion="Te volvemos a preguntar el mes que viene. Si algo cambió, escribinos cuando quieras.">
-          <BotonWhatsApp href={waEquipo("Hola, quiero contarles cómo estoy.", persona?.nombre)} />
+        <Seccion titulo="Ya nos contaste este mes" tono="mostaza" descripcion="Te volvemos a preguntar el mes que viene.">
+          <Link to="/app/contacto" className="inline-flex items-center min-h-11 text-base font-semibold text-verde-profundo">
+            Si algo cambió, hablá con el equipo
+          </Link>
         </Seccion>
       ) : (
         <form

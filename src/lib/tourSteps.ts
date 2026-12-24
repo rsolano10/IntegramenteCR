@@ -28,7 +28,7 @@ export const familiarTourSteps = (paraMi = false): TourStep[] => [
   { title: "Mi semana", destino: "/app/plan", tocar: true, body: "Ahora tocá «Mi semana»." },
   { title: "La semana completa", mirar: true, body: "Acá ves todos los días del plan. Cuando la semana termina, contás en tres preguntas cómo estuvo y el equipo prepara la siguiente." },
   { title: "Ayuda", destino: "/app/ayuda", tocar: true, body: "Tocá «Ayuda» para conocer a Clara." },
-  { title: "Preguntale a Clara", mirar: true, body: "Es la asistente de la app: le escribís o le hablás para resolver dudas. Si hace falta un profesional, el equipo te atiende por WhatsApp." },
+  { title: "Preguntale a Clara", mirar: true, body: "Es la asistente de la app: le escribís o le hablás para resolver dudas. Si hace falta una persona, te pasa con el equipo." },
   {
     title: "Tu cuenta",
     destino: "cuenta",

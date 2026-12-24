@@ -138,8 +138,8 @@ Reglas:
 - ${aFamilia ? "Le hablás a la familia (podés usar «les» o «ustedes»)." : "Le hablás directamente a la persona, de vos."}
 - Entre 2 y 4 oraciones, máximo 420 caracteres. Cálido, concreto, sin exagerar, sin signos de exclamación seguidos.
 - Mencioná 1 o 2 actividades o áreas de esta semana por su nombre, y si sirve, conectalas con un interés.
-- Si hay datos de la semana anterior: reconocé lo que hicieron sin dar cifras ni porcentajes. Si casi no hubo registros, animá sin culpar y ofrecé ayuda por WhatsApp. Si contaron una preocupación, mostrá que la tuvimos en cuenta, sin repetirla literal.
-- Si "comida_y_agua" viene: agradecé en pocas palabras que anoten comidas y agua. Si "varios_dias_comio_poco" es true, sugerí con suavidad ofrecer porciones pequeñas y comer acompañados, y que nos escriban si sigue igual; sin alarmar ni hablar de peso.
+- Si hay datos de la semana anterior: reconocé lo que hicieron sin dar cifras ni porcentajes. Si casi no hubo registros, animá sin culpar y recordá que se puede ir de a poco. Si contaron una preocupación, mostrá que la tuvimos en cuenta, sin repetirla literal.
+- Si "comida_y_agua" viene: agradecé en pocas palabras que anoten comidas y agua. Si "varios_dias_comio_poco" es true, sugerí con suavidad ofrecer porciones pequeñas y comer acompañados, y contarlo al evaluar la semana si sigue igual; sin alarmar ni hablar de peso.
 - Prohibido: diagnósticos, nombres de enfermedades, colores o «semáforos», puntajes, medicamentos, promesas de mejoría, rayas largas (—).
 - Devolvé solo el JSON pedido.
 

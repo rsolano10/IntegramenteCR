@@ -112,13 +112,13 @@ function Chat({ contexto, inicial, quien, large = false, mostrar, adjuntos, plac
     return key;
   }
 
-  function sinRespuesta(pregunta: string) {
+  function sinRespuesta() {
     const datos: Partial<Burbuja> = {
       texto: participante
         ? "No pude responder ahora. Probá de nuevo en un momento, o tocá «Necesito ayuda»."
-        : "No pude responder ahora. Probá de nuevo en un momento, o escribile al equipo.",
+        : "No pude responder ahora. Probá de nuevo en un momento.",
       escribiendo: false,
-      ...(participante ? { enlace: { label: "Necesito ayuda", to: "/app/participante/ayuda" } } : { whatsapp: mensajeEquipo(pregunta) }),
+      ...(participante ? { enlace: { label: "Necesito ayuda", to: "/app/participante/ayuda" } } : {}),
     };
     const key = respuestaKey.current;
     if (key) actualizar(key, datos);
@@ -138,12 +138,12 @@ function Chat({ contexto, inicial, quien, large = false, mostrar, adjuntos, plac
     contextoEnviado.current = contextoRef.current;
   }
 
-  function esperarRespuesta(pregunta: string, ms = 20_000) {
+  function esperarRespuesta(ms = 20_000) {
     limpiarEspera();
     espera.current = window.setTimeout(() => {
       const b = burbujasRef.current.find((x) => x.key === respuestaKey.current);
       if (b?.texto) return;
-      sinRespuesta(pregunta);
+      sinRespuesta();
       endSession();
     }, ms);
   }
@@ -154,7 +154,7 @@ function Chat({ contexto, inicial, quien, large = false, mostrar, adjuntos, plac
     pendiente.current = null;
     mandarContexto();
     sendUserMessage(texto);
-    esperarRespuesta(texto);
+    esperarRespuesta();
   }
 
   // Memoria de Clara por usuario (clara-session; el user_id sale del token
@@ -237,7 +237,7 @@ function Chat({ contexto, inicial, quien, large = false, mostrar, adjuntos, plac
     if (status === "connected") {
       mandarContexto();
       sendUserMessage(pregunta);
-      esperarRespuesta(pregunta);
+      esperarRespuesta();
       return;
     }
     pendiente.current = pregunta;
@@ -260,13 +260,13 @@ function Chat({ contexto, inicial, quien, large = false, mostrar, adjuntos, plac
       )
       .catch(() => {
         pendiente.current = null;
-        sinRespuesta(pregunta);
+        sinRespuesta();
       });
     // Si no conecta en 12 s, se dice y se corta.
     espera.current = window.setTimeout(() => {
       if (pendiente.current !== pregunta) return;
       pendiente.current = null;
-      sinRespuesta(pregunta);
+      sinRespuesta();
       endSession();
     }, 12_000);
   }

@@ -4,7 +4,7 @@ import { Logo } from "../components/ui/Logo";
 import { WhatsAppIcon } from "../components/ui/WhatsAppIcon";
 import { Reveal } from "../components/ui/Reveal";
 import { SitioFooter } from "../components/layout/SitioFooter";
-import { AyudaWhatsApp, Eyebrow, Icono, SectionTitle } from "../components/landing/Piezas";
+import { Eyebrow, Icono, SectionTitle } from "../components/landing/Piezas";
 import { CarruselMovil } from "../components/landing/CarruselMovil";
 import { useScrolled } from "../lib/useScrollFx";
 import { areas, contacto, videosSitio } from "../lib/landingContenido";
@@ -79,8 +79,6 @@ const pasosReferir: { icono: string; t: string; d: string }[] = [
 
 const botonPrimario =
   "inline-flex items-center justify-center gap-2.5 min-h-[56px] px-8 rounded-full font-sans font-semibold text-[17px] no-underline bg-verde-profundo text-white hover:bg-tinta transition-colors";
-const botonSecundario =
-  "inline-flex items-center justify-center gap-2.5 min-h-[56px] px-7 rounded-full font-sans font-semibold text-[17px] no-underline bg-white border-[1.5px] border-verde-serenidad text-verde-profundo hover:bg-verde-tenue transition-colors";
 
 function Encabezado({ accion }: { accion: ReactNode }) {
   const scrolled = useScrolled(24);
@@ -231,9 +229,6 @@ export function Medicos() {
             <div className="flex flex-wrap gap-3">
               <a href="#formulario" className={botonPrimario}>
                 Referir un paciente
-              </a>
-              <a href={hablarConElEquipo} target="_blank" rel="noopener noreferrer" className={botonSecundario}>
-                <WhatsAppIcon size={20} /> Hablar con el equipo
               </a>
             </div>
           </div>
@@ -397,7 +392,6 @@ export function Medicos() {
       </main>
 
       <SitioFooter />
-      <AyudaWhatsApp href={hablarConElEquipo} />
     </div>
   );
 }
@@ -426,7 +420,6 @@ export function ReferirPaciente() {
         </div>
       </main>
       <SitioFooter />
-      <AyudaWhatsApp href={hablarConElEquipo} />
     </div>
   );
 }

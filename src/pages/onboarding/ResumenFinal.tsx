@@ -7,10 +7,8 @@ import { nombreConTratamiento, participanteEsRespondente } from "../../lib/respo
 import { computeActiveAlerts } from "../../lib/alertsEngine";
 import { questions, type Option } from "../../lib/onboardingSchema";
 import { equipo } from "../../lib/landingContenido";
-import { waEquipo } from "../../lib/whatsapp";
 import { roleHome, useSession } from "../../lib/useSession";
 import { Button } from "../../components/ui/Button";
-import { WhatsAppIcon } from "../../components/ui/WhatsAppIcon";
 import { IconoCategoria } from "../../components/onboarding/IconoCategoria";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { supabase } from "../../lib/supabase";
@@ -129,9 +127,6 @@ export function ResumenFinal() {
     : `Gracias por compartirnos esta información sobre ${nombre}. Prepararemos su Plan de Salud Cerebral a partir de sus capacidades actuales, sus necesidades de apoyo y las experiencias que han sido significativas en su vida.`;
   const intereses = interesesElegidos(answers);
   const sugiereConsulta = computeActiveAlerts(answers).some((a) => ALERTAS_CONSULTA.has(a.codigo));
-  const wa = waEquipo(
-    esPropia ? "Terminé el cuestionario y quisiera conversar sobre mi plan." : `Terminé el cuestionario de ${nombre} y quisiera conversar sobre su plan.`,
-  );
   const fotos = equipo.filter((m) => m.foto).slice(0, 5);
 
   async function activar() {
@@ -141,7 +136,7 @@ export function ResumenFinal() {
     const { error: e } = await supabase.rpc("solicitar_semana_gratis", { p_patient: myPatient?.id ?? null });
     setActivando(false);
     if (e) {
-      setError("No pudimos enviar el pedido. Probá de nuevo o escribinos por WhatsApp.");
+      setError("No pudimos enviar el pedido. Probá de nuevo en un momento. Si sigue igual, buscanos en Contactanos, en tu cuenta.");
       return;
     }
     queryClient.invalidateQueries({ queryKey: ["my-patient", session.session.user.id] });
@@ -219,13 +214,10 @@ export function ResumenFinal() {
       {sugiereConsulta && (
         <section className="mt-8 rounded-3xl bg-fila-calida border border-mostaza-vital p-5 sm:p-6">
           <h2 className="m-0 mb-1.5 text-[16.5px] font-bold">Un consejo antes de empezar</h2>
-          <p className="m-0 mb-4 text-base leading-relaxed text-tinta">
+          <p className="m-0 text-base leading-relaxed text-tinta">
             Algunas respuestas nos indican que conviene conversar con {esPropia ? "tu" : "su"} médico. No es un diagnóstico: es para que el plan
-            empiece de la forma más segura. Si querés, te orientamos.
+            empiece de la forma más segura. Nuestro equipo también lo tiene en cuenta al revisar tu cuenta.
           </p>
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 min-h-11 text-verde-profundo font-semibold text-base underline underline-offset-4 decoration-verde-serenidad/60">
-            <WhatsAppIcon size={18} /> Escribirle al equipo
-          </a>
         </section>
       )}
 
@@ -257,17 +249,6 @@ export function ResumenFinal() {
           <Button onClick={activar} disabled={activando} fullWidth>
             {activando ? "Enviando…" : "Pedir mi semana gratis"}
           </Button>
-          {/* Una sola invitación a escribir: si ya está la de la consulta, no se repite. */}
-          {!sugiereConsulta && (
-            <a
-              href={wa}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 min-h-11 text-verde-profundo font-semibold text-base underline underline-offset-4 decoration-verde-serenidad/60"
-            >
-              <WhatsAppIcon size={18} /> ¿Dudas? Hablá con el equipo por WhatsApp
-            </a>
-          )}
         </div>
         {error && <p className="m-0 mt-4 text-base text-alerta-texto">{error}</p>}
       </section>

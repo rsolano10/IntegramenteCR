@@ -331,7 +331,7 @@ export function LoginSignupCard({
             )}
           </div>
 
-          {/* Escritorio: cambiar de modo con texto y la tarjeta de pacientes. */}
+          {/* Escritorio: cambiar de modo con texto. */}
           <p className="hidden lg:block m-0 mt-6 text-center text-[14.5px] text-tinta-suave">
             {isRegister ? "¿Ya tenés cuenta? " : "¿Primera vez? "}
             <button
@@ -343,27 +343,10 @@ export function LoginSignupCard({
             </button>
           </p>
 
-          <a
-            href={whatsappHome.accesoPaciente}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden lg:flex mt-6 items-center gap-3 rounded-2xl bg-white border border-borde px-4 py-3.5 no-underline hover:border-verde-serenidad transition-colors"
-          >
-            <span aria-hidden="true" className="w-10 h-10 shrink-0 rounded-full bg-[#e7f7ec] text-[#1fa855] inline-flex items-center justify-center">
-              <WhatsAppIcon size={20} />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[14px] font-semibold text-tinta">¿Ya sos paciente de IntegraMente?</span>
-              <span className="block text-[13px] text-tinta-tenue">Escribinos y te ayudamos a entrar a tu cuenta.</span>
-            </span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="ml-auto shrink-0 text-tinta-tenue">
-              <path d="M9 6l6 6-6 6" />
-            </svg>
-          </a>
 
-          {/* Celular y app: una sola línea, para que todo entre sin scroll. */}
-          <p className="lg:hidden m-0 mt-5 text-center text-[13.5px] text-tinta-tenue">
-            ¿Ya sos paciente?{" "}
+          {/* Una sola línea: solo para quien ya se atiende y no logra entrar. */}
+          <p className="m-0 mt-5 text-center text-[13.5px] text-tinta-tenue">
+            ¿Ya sos paciente y no podés entrar?{" "}
             <a href={whatsappHome.accesoPaciente} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-verde-profundo no-underline">
               <WhatsAppIcon size={14} className="text-[#1fa855]" />
               Escribinos

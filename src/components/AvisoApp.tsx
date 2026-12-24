@@ -82,7 +82,7 @@ export function AvisoApp() {
         {sinApp ? (
           <p className="m-0 rounded-2xl bg-aviso px-4 py-3 text-base leading-relaxed text-aviso-texto" role="status">
             Parece que la app todavía no está en este teléfono.
-            {URL_APP_STORE ? " Podés instalarla desde la App Store." : " Pedile el enlace para instalarla al equipo por WhatsApp."}
+            {URL_APP_STORE ? " Podés instalarla desde la App Store." : " Mientras tanto, podés seguir en la web: funciona igual."}
           </p>
         ) : (
           tienda && <p className="m-0 text-base leading-relaxed text-tinta-tenue">Si todavía no la tenés, te llevamos a {tienda} para instalarla.</p>

@@ -326,7 +326,7 @@ function ClaraProgramas({ nombre, actual }: { nombre: string; actual: string | n
           </button>
         </form>
       )}
-      <p className="m-0 text-base leading-snug text-tinta-suave">Clara es una IA y puede equivocarse. Para cambiar de programa, el equipo te atiende por WhatsApp.</p>
+      <p className="m-0 text-base leading-snug text-tinta-suave">Clara es una IA y puede equivocarse.</p>
     </section>
   );
 }

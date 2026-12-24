@@ -2,7 +2,7 @@ import { ContenidoPrograma } from "../../components/ui/ContenidoPrograma";
 import { resumenPrograma } from "../../lib/estadoPrograma";
 import { CalendarSyncActions } from "../../components/ui/CalendarSyncCard";
 import { AcompanantesContenido } from "../../components/familiar/SumarAcompanante";
-import { BotonWhatsApp } from "../../components/ui/BotonWhatsApp";
+import { WhatsAppIcon } from "../../components/ui/WhatsAppIcon";
 import { Bloque, Fila, Grupo, PaginaAjustes, Seccion } from "../../components/pagina/Ajustes";
 import { FiguraAcompanan, FiguraBrote, FiguraCalendario, FiguraConversacion, FiguraLista } from "../../components/pagina/Figuras";
 import { useSession } from "../../lib/useSession";
@@ -85,15 +85,34 @@ export function ContactoPagina() {
       titulo="Contactanos"
       bajada="Estamos para acompañarte: dudas del cuidado, tu cuenta, el programa o la app."
       figura={<FiguraConversacion />}
-      accion={
-        <div className="grid gap-2">
-          <BotonWhatsApp href={waEquipo()} fullWidth variant="outline" className="min-h-13 text-[17px]" />
-          <p className="m-0 text-center text-base text-white/85">WhatsApp del equipo: {WHATSAPP}</p>
-        </div>
-      }
     >
-      <Seccion tono="serenidad" titulo="También podés">
+      <Seccion tono="serenidad" titulo="Respuesta al instante">
         <Grupo>
+          <Fila titulo="Preguntale a Clara" detalle="Dudas de la app, las actividades y el día a día. A cualquier hora." icono={<IconoClara />} to="/app/ayuda" />
+          <Fila
+            titulo="Ver cómo se usa la app"
+            detalle="El recorrido del primer día, otra vez. Es un minuto."
+            icono={<IconoRecorrido />}
+            to="/app/hoy"
+            onClick={repetirRecorrido}
+          />
+        </Grupo>
+      </Seccion>
+
+      <Seccion tono="serenidad" titulo="Hablar con el equipo" descripcion="Para tu cuenta, los pagos o algo del cuidado que no puede esperar a la evaluación de la semana.">
+        <Grupo>
+          <Fila
+            titulo="WhatsApp"
+            detalle={
+              <>
+                <span className="text-tinta">{WHATSAPP}</span>
+                <br />
+                Lunes a sábado, de 8:00 a.m. a 5:00 p.m.
+              </>
+            }
+            icono={<WhatsAppIcon size={20} />}
+            href={waEquipo()}
+          />
           <Fila
             titulo="Correo"
             detalle={
@@ -118,14 +137,6 @@ export function ContactoPagina() {
             icono={<IconoTelefono />}
             href={`tel:${TELEFONO.replace(/\s/g, "")}`}
           />
-          <Fila titulo="Preguntale a Clara" detalle="¿Una duda rápida sobre la app? Responde al instante, en Ayuda." icono={<IconoClara />} to="/app/ayuda" />
-          <Fila
-            titulo="Ver cómo se usa la app"
-            detalle="El recorrido del primer día, otra vez. Es un minuto."
-            icono={<IconoRecorrido />}
-            to="/app/hoy"
-            onClick={repetirRecorrido}
-          />
         </Grupo>
       </Seccion>
 
@@ -145,7 +156,6 @@ export function ContactoPagina() {
               <p className="m-0 text-[17px] font-semibold text-tinta">Después, avisanos</p>
               <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">Cuando pase la urgencia, contanos por WhatsApp qué ocurrió. Así el equipo ajusta el plan de la semana.</p>
             </div>
-            <BotonWhatsApp variant="outline" href={waEquipo("Quiero contarles algo que pasó.")} />
           </Bloque>
         </Grupo>
       </Seccion>

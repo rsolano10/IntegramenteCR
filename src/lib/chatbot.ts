@@ -1,15 +1,14 @@
 import { assistantAnswers } from "./mockData";
-import { waEquipo } from "./whatsapp";
 
 // The assistant never improvises clinical content (Handoff §7 · CLAUDE.md rules).
 // It is a fixed lookup/decision tree presented as chat: risk keywords escalate to
 // the matching alert screen, known topics return the pre-approved canned answer,
-// anything else offers to write to the health team on WhatsApp (the only
-// channel with the clinic; the app has no family ↔ clinic chat).
+// anything else asks to retry later and names Contactanos (the clinic is
+// reached by WhatsApp from there; the app has no family ↔ clinic chat).
 
 export interface ChatReply {
   text: string;
-  // `to`: ruta interna de la app, o un link https (WhatsApp) que se abre afuera.
+  // `to`: ruta interna de la app.
   escalate?: { label: string; to: string };
 }
 
@@ -89,7 +88,6 @@ export function classifyMessage(raw: string): ChatReply {
   }
 
   return {
-    text: "No tengo una respuesta protocolizada para eso. Escribile a nuestro equipo de salud por WhatsApp y te responde directamente.",
-    escalate: { label: "Escribir por WhatsApp", to: waEquipo(`Tengo una consulta: ${raw.trim()}`) },
+    text: "Ahora no puedo responderte eso. Probá de nuevo en un rato. Si no puede esperar, en Contactanos está cómo hablar con el equipo.",
   };
 }

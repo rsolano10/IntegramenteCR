@@ -29,7 +29,7 @@ import {
   whatsappHome,
 } from "../lib/landingContenido";
 import { Logo } from "../components/ui/Logo";
-import { AyudaWhatsApp, Eyebrow, Icono, SectionTitle } from "../components/landing/Piezas";
+import { Eyebrow, Icono, SectionTitle } from "../components/landing/Piezas";
 import { CarruselMovil } from "../components/landing/CarruselMovil";
 import { SitioFooter } from "../components/layout/SitioFooter";
 
@@ -868,12 +868,6 @@ export function Landing() {
             </article>
           </CarruselMovil>
         </Reveal>
-        <p className="m-0 mt-8 text-center text-[15.5px] leading-relaxed text-tinta-suave">
-          ¿Ya sos paciente de IntegraMente? Consultá con nuestro equipo cómo acceder a tu cuenta.{" "}
-          <a href={whatsappHome.accesoPaciente} target="_blank" rel="noreferrer" className="text-verde-profundo font-semibold inline-block py-2">
-            Consultar mi acceso
-          </a>
-        </p>
       </section>
 
       {/* ─── Preguntas frecuentes ─── */}
@@ -895,7 +889,7 @@ export function Landing() {
       </section>
 
       {/* ─── CTA final ─── */}
-      <section data-sin-flotantes="" className="bg-verde-profundo text-white relative overflow-hidden">
+      <section className="bg-verde-profundo text-white relative overflow-hidden">
         <div aria-hidden="true" className="absolute -right-20 -top-24 w-80 h-80 rounded-full bg-verde-serenidad/40" />
         <div className="relative max-w-[1280px] mx-auto px-5 py-11 sm:py-14 sm:px-8 lg:px-12 lg:py-22 grid gap-6 lg:gap-14 items-center text-center lg:text-left lg:grid-cols-[1fr_auto]">
           <div>
@@ -935,7 +929,6 @@ export function Landing() {
             >
               Referir un paciente
             </Link>
-            <BotonWhatsApp href={whatsappHome.profesional}>Hablar con el equipo</BotonWhatsApp>
           </div>
         </div>
       </section>
@@ -962,7 +955,6 @@ export function Landing() {
           />
         </Suspense>
       )}
-      <AyudaWhatsApp href={whatsappHome.general} />
     </div>
   );
 }

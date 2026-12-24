@@ -106,21 +106,27 @@ export function Asistente({ extras }: { extras?: ReactNode }) {
   const { permitido, cargando } = usePermiso("ia_clara");
   const { servicios, cargando: cargandoServicios } = useServiciosActivos();
   if (cargando || cargandoServicios) return null;
-  // Clara apagada desde Administración: solo el contacto con el equipo.
+  // Clara apagada desde Administración: solo el contacto con el equipo. Si
+  // falta el permiso, primero activar Clara; el equipo, desde Contactanos.
   if (!permitido || !servicios.clara)
     return (
       <div className="max-w-[720px] w-full mx-auto px-5 py-8 sm:px-8 grid gap-5">
-        {/* Lo humano y lo urgente primero; Clara, después. */}
+        {servicios.clara && <ActivarClara />}
         <section className="rounded-3xl border border-borde bg-white p-5 sm:p-6 grid gap-3">
           <p className="m-0 text-[16px] font-semibold text-tinta">Para hablar con el equipo</p>
           <p className="m-0 text-base leading-relaxed text-tinta-suave">
-            Escribinos por WhatsApp. Ante una urgencia, llamá al <strong className="text-tinta">9‑1‑1</strong>.
+            Ante una urgencia, llamá al <strong className="text-tinta">9‑1‑1</strong>.
           </p>
-          <BotonWhatsApp href={waEquipo()} className="justify-self-start">
-            Escribir al equipo
-          </BotonWhatsApp>
+          {servicios.clara ? (
+            <Link to="/app/contacto" className="justify-self-start inline-flex items-center min-h-11 text-base font-semibold text-verde-profundo">
+              Ir a Contactanos
+            </Link>
+          ) : (
+            <BotonWhatsApp href={waEquipo()} className="justify-self-start">
+              Escribir al equipo
+            </BotonWhatsApp>
+          )}
         </section>
-        {servicios.clara && <ActivarClara />}
         {extras}
       </div>
     );
@@ -253,12 +259,10 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
   // Si Clara no responde: respuestas fijas de siempre.
   function respuestaFija(pregunta: string, key: string | null) {
     const fijo = classifyMessage(pregunta);
-    const esWhatsApp = fijo.escalate && /^https?:/.test(fijo.escalate.to);
     const datos = {
       texto: fijo.text,
       escribiendo: false,
-      accion: esWhatsApp ? undefined : fijo.escalate,
-      whatsapp: esWhatsApp ? mensajeEquipo(pregunta) : null,
+      accion: fijo.escalate,
     };
     if (key) actualizar(key, datos);
     else agregar({ key: clave(), rol: "asistente", animar: true, ...datos });
@@ -378,7 +382,7 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
     },
     onError(m) {
       console.warn("Clara:", m);
-      setError("No pudimos conectar con Clara. Probá de nuevo en un momento o escribinos por WhatsApp.");
+      setError("No pudimos conectar con Clara. Probá de nuevo en un momento.");
     },
   };
 
@@ -647,7 +651,6 @@ function Clara({ extras, manejadores }: { extras?: ReactNode; manejadores: React
                           b={b}
                           conAvatar={primeraDelGrupo}
                           paciente={paciente}
-                          mensajeWhatsApp={mensajeEquipo([...burbujas.slice(0, i)].reverse().find((x) => x.rol === "usuario")?.texto ?? "")}
                           onAccion={(to) => navigate(to)}
                           onDestino={irA}
                           letra={letra}
@@ -1025,39 +1028,24 @@ function TextoClara({ texto }: { texto: string }) {
 }
 
 // Botones para ir a la pantalla que Clara acaba de nombrar.
-function AccesosDirectos({ destinos, onDestino, mensajeWhatsApp }: { destinos: Destino[]; onDestino: (d: Destino) => void; mensajeWhatsApp: string }) {
+function AccesosDirectos({ destinos, onDestino }: { destinos: Destino[]; onDestino: (d: Destino) => void }) {
   if (!destinos.length) return null;
   const foco = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo";
   return (
     <div className="mt-2 flex flex-wrap gap-2">
-      {destinos.map((d) =>
-        d === "whatsapp" ? (
-          // WhatsApp con la consulta ya escrita (se puede editar antes de enviar).
-          <a
-            key={d}
-            href={waLink(WHATSAPP_EQUIPO, mensajeWhatsApp)}
-            target="_blank"
-            rel="noreferrer"
-            className={`inline-flex items-center gap-2 min-h-11 px-4 rounded-full bg-[#1a7f43] text-white text-base font-semibold no-underline hover:brightness-95 ${foco}`}
-          >
-            <WhatsAppIcon size={17} />
-            {destinosApp[d].label}
-            <span className="sr-only"> (se abre en otra pestaña)</span>
-          </a>
-        ) : (
-          <button
-            key={d}
-            type="button"
-            onClick={() => onDestino(d)}
-            className={`inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full border-[1.5px] cursor-pointer text-base font-semibold ${
-              d === "activar" ? "border-verde-profundo bg-verde-profundo text-white hover:bg-tinta" : "border-verde-serenidad/60 bg-white text-verde-profundo hover:bg-verde-tenue"
-            } ${foco}`}
-          >
-            {destinosApp[d].label}
-            <span aria-hidden="true">→</span>
-          </button>
-        ),
-      )}
+      {destinos.map((d) => (
+        <button
+          key={d}
+          type="button"
+          onClick={() => onDestino(d)}
+          className={`inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full border-[1.5px] cursor-pointer text-base font-semibold ${
+            d === "activar" ? "border-verde-profundo bg-verde-profundo text-white hover:bg-tinta" : "border-verde-serenidad/60 bg-white text-verde-profundo hover:bg-verde-tenue"
+          } ${foco}`}
+        >
+          {destinosApp[d].label}
+          <span aria-hidden="true">→</span>
+        </button>
+      ))}
     </div>
   );
 }
@@ -1167,7 +1155,6 @@ function RespuestaClara({
   onAccion,
   onDestino,
   letra,
-  mensajeWhatsApp,
   calificar,
   calificacion,
 }: {
@@ -1177,7 +1164,6 @@ function RespuestaClara({
   onAccion: (to: string) => void;
   onDestino: (d: Destino) => void;
   letra: string;
-  mensajeWhatsApp: string;
   calificar: ((v: boolean) => void) | null;
   calificacion?: boolean;
 }) {
@@ -1224,10 +1210,9 @@ function RespuestaClara({
         </div>
         {!b.escribiendo && b.texto && !b.accion && (
           <AccesosDirectos
-            // Si ya hay un mensaje redactado para el equipo, no se repite el botón de WhatsApp.
-            destinos={[...new Set([...(b.destinos ?? []), ...destinosEnTexto(b.texto)])].filter((d) => !(d === "whatsapp" && b.whatsapp)).slice(0, 3)}
+            // Si ya hay un mensaje redactado para el equipo, no se suma Contactanos.
+            destinos={[...new Set([...(b.destinos ?? []), ...destinosEnTexto(b.texto)])].filter((d) => !(d === "contacto" && b.whatsapp)).slice(0, 3)}
             onDestino={onDestino}
-            mensajeWhatsApp={mensajeWhatsApp}
           />
         )}
         {b.whatsapp && !b.escribiendo && <BorradorWhatsApp inicial={b.whatsapp} paciente={paciente} />}

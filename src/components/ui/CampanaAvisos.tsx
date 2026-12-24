@@ -258,7 +258,6 @@ function TarjetaAviso({ aviso, nuevo, patient, nombreCuenta, onQuitar, onIr }: {
             <button type="button" onClick={comprar} disabled={abriendo} className={claseBoton}>
               {aviso.tipo === "demo_fin" ? "Activar mi programa" : "Activar"}
             </button>
-            {aviso.tipo === "demo_fin" && <BotonWhatsApp variant="outline" href={waEquipo("Terminó mi semana gratis y tengo una consulta.", patient.nombre)} />}
           </div>
         )}
         {aviso.tipo === "evaluar" && aviso.planId && (

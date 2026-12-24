@@ -59,7 +59,7 @@ function brandedEmail(title: string, bodyHtml: string, cta?: { label: string; ur
 ${button}
 <tr><td style="height:28px;line-height:28px;font-size:0;">&nbsp;</td></tr>
 </table></td></tr>
-<tr><td style="padding:24px 16px 0 16px;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#7a8b8e;text-align:center;">¿Dudas? Escribinos por WhatsApp al +506 8346 4703 o a <a href="mailto:programas.integramente@gmail.com" style="color:#3f6a70;">programas.integramente@gmail.com</a>.<br>IntegraMente en Casa · Costa Rica</td></tr>
+<tr><td style="padding:24px 16px 0 16px;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#7a8b8e;text-align:center;">¿Necesitás ayuda? En la app, buscá «Contactanos» en tu cuenta. También podés escribir a <a href="mailto:programas.integramente@gmail.com" style="color:#3f6a70;">programas.integramente@gmail.com</a>.<br>IntegraMente en Casa · Costa Rica</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -797,8 +797,7 @@ async function handleNotifyPlanAssigned(admin: ReturnType<typeof createClient>, 
              ? `Nuestro equipo clínico revisó el perfil de <strong style="color:#1f3338;">${escapeHtml(patientNombre)}</strong> y armó su programa personalizado. ${empiezaDespues ? `A partir del ${desdeCuando}` : "Desde hoy"} vas a ver las actividades de cada día en la app.`
              : `Ya preparamos las actividades de la próxima semana para <strong style="color:#1f3338;">${escapeHtml(patientNombre)}</strong>.${empiezaDespues ? ` Las vas a ver en la app a partir del ${desdeCuando}.` : " Ya las podés ver en la app."}`
          }</p>
-         ${mensaje ? `<p style="margin:18px 0 0 0;">Un mensaje de nuestro equipo:</p>${quoteBlock(mensaje)}` : ""}
-         <p style="margin:18px 0 0 0;">¿Tenés alguna duda? Escribinos por WhatsApp al +506 8346 4703.</p>`,
+         ${mensaje ? `<p style="margin:18px 0 0 0;">Un mensaje de nuestro equipo:</p>${quoteBlock(mensaje)}` : ""}`,
         { label: primeraVez ? "Ver el programa" : "Ver la semana", url: `${SITE_URL}/app/login` },
       );
       const mailError = await sendMail(
@@ -900,8 +899,7 @@ async function handleNotifyCuentaAprobada(admin: ReturnType<typeof createClient>
       const html = brandedEmail(
         "Ya aprobamos tu cuenta",
         `<p style="margin:0 0 14px 0;">Hola${nombre ? `, ${escapeHtml(nombre)}` : ""}.</p>
-         <p style="margin:0;">Ya aprobamos tu cuenta de IntegraMente en Casa. Desde hoy empieza tu semana gratis y las actividades ya están disponibles en la app.</p>
-         <p style="margin:18px 0 0 0;">¿Tenés alguna duda? Escribinos por WhatsApp al +506 8346 4703.</p>`,
+         <p style="margin:0;">Ya aprobamos tu cuenta de IntegraMente en Casa. Desde hoy empieza tu semana gratis y las actividades ya están disponibles en la app.</p>`,
         { label: "Abrir la app", url: `${SITE_URL}/app/login` },
       );
       if (!(await sendMail(email, "Ya aprobamos tu cuenta · IntegraMente en Casa", html))) canales.add("correo");

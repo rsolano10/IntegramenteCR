@@ -54,12 +54,12 @@ export function trozosDeLinea(linea: string): Trozo[] {
 }
 
 // Acciones que se ofrecen debajo de una respuesta cuando Clara nombra una
-// pantalla o recomienda algo («Ir a Mi semana», «Escribir por WhatsApp»,
+// pantalla o recomienda algo («Ir a Mi semana», «Ver Contactanos»,
 // «Activar mi programa»…). Así el chat es interactivo: la persona no tiene
 // que ir a buscar lo que Clara le indicó.
-export type Destino = "whatsapp" | "activar" | "hoy" | "semana" | "evaluar" | "calendario" | "cuenta" | "perfil" | "emergencia";
+export type Destino = "contacto" | "activar" | "hoy" | "semana" | "evaluar" | "calendario" | "cuenta" | "perfil" | "emergencia";
 export const destinos: Record<Destino, { label: string; ruta?: string; ventana?: "calendario" | "mi-perfil" }> = {
-  whatsapp: { label: "Escribir por WhatsApp" },
+  contacto: { label: "Ver Contactanos", ruta: "/app/contacto" },
   activar: { label: "Activar mi programa" },
   hoy: { label: "Ir a Hoy", ruta: "/app/hoy" },
   semana: { label: "Ir a Mi semana", ruta: "/app/plan" },
@@ -72,8 +72,10 @@ export const destinos: Record<Destino, { label: string; ruta?: string; ventana?:
 
 // En orden de prioridad: si hay más de 3, se ofrecen las primeras.
 const reglas: { destino: Destino; patron: RegExp }[] = [
-  // WhatsApp con el equipo (no los «recordatorios por WhatsApp» de Mi cuenta).
-  { destino: "whatsapp", patron: /(?<!recordatorios por )whatsapp|8346[\s-]?4703|escrib(í|i|ir)le al equipo|contact(á|a|ar)(te)? (con|al) (el |nuestro )?equipo|habl(á|a|ar) con (el |nuestro )?equipo/i },
+  // Que Clara nombre al equipo no abre WhatsApp: lleva a Contactanos. El
+  // botón de WhatsApp sale solo cuando ella deriva (derivar_whatsapp).
+  // No cuenta «recordatorios por WhatsApp», que están en Mi cuenta.
+  { destino: "contacto", patron: /(?<!recordatorios por )whatsapp|8346[\s-]?4703|escrib(í|i|ir)le al equipo|contact(á|a|ar)(te)? (con|al) (el |nuestro )?equipo|habl(á|a|ar) con (el |nuestro )?equipo|\bcontactanos\b/i },
   { destino: "activar", patron: /activar (mi|tu|el) programa|activ(á|a) tu programa/i },
   { destino: "evaluar", patron: /evaluar la semana/i },
   { destino: "semana", patron: /mi semana|actividades sugeridas/i },
@@ -87,6 +89,6 @@ const reglas: { destino: Destino; patron: RegExp }[] = [
 export function destinosEnTexto(texto: string, max = 3): Destino[] {
   let encontrados = reglas.filter((r) => r.patron.test(texto)).map((r) => r.destino);
   // «Activar mi programa» ya abre WhatsApp con el mensaje listo: no se repite.
-  if (encontrados.includes("activar")) encontrados = encontrados.filter((d) => d !== "whatsapp");
+  if (encontrados.includes("activar")) encontrados = encontrados.filter((d) => d !== "contacto");
   return [...new Set(encontrados)].slice(0, max);
 }

@@ -16,8 +16,6 @@ import { NuevaSemanaModal } from "../ui/NuevaSemanaModal";
 import { semanaNuevaPendiente } from "../../lib/calendarPrompt";
 import { esNativa } from "../../lib/plataforma";
 import { useEstadoAvisos } from "../../lib/useEstadoAvisos";
-import { waEquipo } from "../../lib/whatsapp";
-import { BotonWhatsApp } from "../ui/BotonWhatsApp";
 import { CuentaRechazada } from "./EstadoCuentaAviso";
 import { useAplicarReferido } from "../../lib/referidos";
 import { terminarNuevoFamiliar } from "../../lib/pacienteActivo";
@@ -59,9 +57,11 @@ function PendienteRevision({ nombre, desdeAyuda, programaElegido, paraMi }: { no
         <div className="bg-white border border-borde rounded-2xl p-5 mb-8 flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex-1">
             <p className="m-0 mb-1 text-[16px] font-semibold text-tinta">¿Tenés una duda mientras tanto?</p>
-            <p className="m-0 text-base leading-relaxed text-tinta-suave">Nuestro equipo de salud te atiende por WhatsApp.</p>
+            <p className="m-0 text-base leading-relaxed text-tinta-suave">En Contactanos ves cómo hablar con el equipo.</p>
           </div>
-          <BotonWhatsApp href={waEquipo(undefined, nombre)} className="shrink-0" />
+          <Button variant="secondary" dense to="/app/contacto" className="shrink-0">
+            Ir a Contactanos
+          </Button>
         </div>
       )}
       <div className="text-center mb-8">

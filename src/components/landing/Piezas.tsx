@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import { WhatsAppIcon } from "../ui/WhatsAppIcon";
-import { flotanteBase, flotanteBottom, useOcultoEnElPie } from "../../lib/flotantes";
 
 // Piezas visuales compartidas por el home y las páginas para médicos.
 export function Eyebrow({ children }: { children: ReactNode }) {
@@ -115,32 +113,6 @@ export function Icono({ name, className = "w-7 h-7" }: { name: string; className
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       {paths[name]}
     </svg>
-  );
-}
-
-
-
-// Ayuda por WhatsApp: discreta, en la esquina derecha.
-export function AyudaWhatsApp({ href }: { href: string }) {
-  const oculto = useOcultoEnElPie();
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label="¿Necesitás ayuda? Escribinos por WhatsApp"
-      tabIndex={oculto ? -1 : undefined}
-      className={`${flotanteBase} right-3 sm:right-6 inline-flex items-center gap-2 min-h-11 p-1.5 sm:pr-3.5 rounded-full text-tinta text-[14px] font-semibold no-underline hover:border-verde-serenidad ${
-        oculto ? "opacity-0 translate-y-3 pointer-events-none" : ""
-      }`}
-      style={flotanteBottom}
-    >
-      <span className="w-8 h-8 rounded-full bg-[#1a7f43] text-white flex items-center justify-center">
-        <WhatsAppIcon size={18} />
-      </span>
-      {/* En celular, solo el ícono: el texto tapaba contenido y botones. */}
-      <span className="hidden sm:inline">¿Necesitás ayuda?</span>
-    </a>
   );
 }
 

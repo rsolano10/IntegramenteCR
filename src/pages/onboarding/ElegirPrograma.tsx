@@ -202,7 +202,7 @@ export function ElegirPrograma() {
       </details>
 
       <p className="m-0 mt-6 text-center text-base leading-relaxed text-tinta-tenue max-w-[560px] mx-auto">
-        <strong className="text-tinta-suave">Hoy no se cobra nada.</strong> Para cambiar de programa después, escribinos por WhatsApp.
+        <strong className="text-tinta-suave">Hoy no se cobra nada.</strong> Después lo podés cambiar desde tu cuenta.
       </p>
 
       <div className="fixed inset-x-0 bottom-0 z-10 bg-white/95 backdrop-blur border-t border-borde" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
