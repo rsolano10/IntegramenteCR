@@ -39,8 +39,44 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/app/:ruta*",
+      "destination": "/cascaron.html"
+    },
+    {
+      "source": "/resumen/:token",
+      "destination": "/cascaron.html"
+    },
+    {
+      "source": "/ingresar",
+      "destination": "/cascaron.html"
+    },
+    {
+      "source": "/olvide-password",
+      "destination": "/cascaron.html"
+    },
+    {
+      "source": "/restablecer-contrasena",
+      "destination": "/cascaron.html"
+    },
+    {
+      "source": "/completar-cuenta",
+      "destination": "/cascaron.html"
+    },
+    {
+      "source": "/confirmar-correo",
+      "destination": "/cascaron.html"
+    },
+    {
+      "source": "/confirmar-correo/app",
+      "destination": "/cascaron.html"
+    },
+    {
+      "source": "/planes/:ruta*",
+      "destination": "/cascaron.html"
+    },
+    {
+      "source": "/guia-profesionales",
+      "destination": "/cascaron.html"
     }
   ]
 }

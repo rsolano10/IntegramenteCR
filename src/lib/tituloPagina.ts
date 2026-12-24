@@ -17,7 +17,7 @@ const RUTAS: [RegExp, string][] = [
   [/^\/legal\/emergencias/, "Emergencias"],
   [/^\/legal\//, "Información legal"],
   [/^\/medicos\/referir/, "Referir a una persona"],
-  [/^\/medicos/, "Para médicos"],
+  [/^\/medicos/, "Para médicos y geriatras"],
   [/^\/resumen\//, "Resumen para el médico"],
   [/^\/app\/login/, "Ingresar"],
   [/^\/app\/cambiar-password/, "Cambiar la contraseña"],

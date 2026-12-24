@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import "./index.css";
-import { App } from "./App.tsx";
+import { App, precargarPublica } from "./App.tsx";
 import { guardarReferidoDeUrl } from "./lib/referidos";
 import { esNativa, plataforma } from "./lib/plataforma";
 
@@ -77,6 +77,9 @@ async function bootstrap() {
     await supabase.auth.signOut();
     window.history.replaceState(null, "", window.location.pathname + window.location.search);
   }
+
+  // Si no carga (sin señal), la página pide el archivo de nuevo al dibujarse.
+  await precargarPublica(window.location.pathname)?.catch(() => {});
 
   createRoot(document.getElementById("root")!).render(
     <StrictMode>

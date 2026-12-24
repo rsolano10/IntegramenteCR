@@ -295,7 +295,13 @@ export const areas: {
 // `video`: la respuesta lleva un botón que reproduce ese video del home.
 // Las cinco primeras responden la duda principal (si es fácil de usar);
 // las demás son el texto literal de IntegraMente.
+// «¿Qué es…?» también es la descripción del programa para los buscadores
+// (src/sitio/datosEstructurados.ts).
 export const preguntas: { p: string; r: string; video?: "video-asi-de-facil" }[] = [
+  {
+    p: "¿Qué es IntegraMente en Casa?",
+    r: "Es un programa de estimulación cognitiva en el hogar para personas mayores, con o sin deterioro cognitivo, Alzheimer u otra demencia, y para quienes las acompañan. Cada semana propone actividades para la mente, el movimiento, la autonomía y la alimentación, seleccionadas por un equipo profesional en Costa Rica. No sustituye la consulta médica ni la valoración neuropsicológica.",
+  },
   {
     p: "¿Es difícil de usar para mí o mi familiar?",
     r: "No. Cada día ves qué actividad toca y la seguís paso a paso, con una consigna por pantalla.",

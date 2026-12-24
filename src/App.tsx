@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect } from "react";
+import { lazy, Suspense, useLayoutEffect, type ComponentType } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { tituloDeRuta } from "./lib/tituloPagina";
 import { ResumenPublico } from "./pages/ResumenPublico";
@@ -9,15 +9,31 @@ import { AvisoApp } from "./components/AvisoApp";
 
 // El home se carga de inmediato; el resto (la app, el registro, las páginas
 // legales) en archivos separados que se piden recién cuando se visitan.
+// Las páginas públicas llegan ya escritas en el HTML (scripts/sitio/):
+// main.tsx las carga antes de dibujar, para no taparlas un instante con la
+// pantalla de espera.
+const publicas: { ruta: RegExp; cargar: () => Promise<unknown> }[] = [];
+function publica(importar: () => Promise<ComponentType>, ruta: RegExp): ComponentType {
+  let lista: ComponentType | null = null;
+  const cargar = () => importar().then((C) => (lista = C));
+  const Diferida = lazy(() => cargar().then((C) => ({ default: C })));
+  publicas.push({ ruta, cargar });
+  return function Publica() {
+    const Pagina = lista ?? Diferida;
+    return <Pagina />;
+  };
+}
+export const precargarPublica = (pathname: string) => publicas.find((p) => p.ruta.test(pathname))?.cargar();
+
 const AppLayout = lazy(() => import("./AppLayout"));
 const Ingresar = lazy(() => import("./pages/Ingresar").then((m) => ({ default: m.Ingresar })));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword").then((m) => ({ default: m.ForgotPassword })));
 const ResetPassword = lazy(() => import("./pages/ResetPassword").then((m) => ({ default: m.ResetPassword })));
 const CompletarCuenta = lazy(() => import("./pages/CompletarCuenta").then((m) => ({ default: m.CompletarCuenta })));
 const ConfirmarCorreo = lazy(() => import("./pages/ConfirmarCorreo").then((m) => ({ default: m.ConfirmarCorreo })));
-const Medicos = lazy(() => import("./pages/Medicos").then((m) => ({ default: m.Medicos })));
-const ReferirPaciente = lazy(() => import("./pages/Medicos").then((m) => ({ default: m.ReferirPaciente })));
-const LegalPage = lazy(() => import("./pages/LegalPage").then((m) => ({ default: m.LegalPage })));
+const Medicos = publica(() => import("./pages/Medicos").then((m) => m.Medicos), /^\/medicos\/?$/);
+const ReferirPaciente = publica(() => import("./pages/Medicos").then((m) => m.ReferirPaciente), /^\/medicos\/referir/);
+const LegalPage = publica(() => import("./pages/LegalPage").then((m) => m.LegalPage), /^\/legal\//);
 
 // React Router doesn't reset scroll position on navigation by itself, and
 // the browser's own back/forward scroll restoration (default "auto") tries

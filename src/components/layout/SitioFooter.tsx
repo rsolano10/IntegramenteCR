@@ -14,7 +14,7 @@ export function SitioFooter() {
             <span className="font-sans text-[14px] tracking-[0.16em] uppercase text-[#a9b9bb]">en Casa</span>
           </div>
           <p className="m-0 text-base leading-relaxed max-w-[26em]">
-            Salud cerebral en casa, con el equipo de IntegraMente.
+            Programa de estimulación cognitiva en casa para personas mayores y sus familias, con el equipo de IntegraMente, en Costa Rica.
           </p>
           <a
             href={contacto.instagram}

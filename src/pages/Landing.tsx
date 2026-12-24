@@ -293,12 +293,12 @@ const PREGUNTAS_VISIBLES = 4;
 
 function FaqAcordeon() {
   const [todas, setTodas] = useState(false);
-  const lista = todas ? preguntas : preguntas.slice(0, PREGUNTAS_VISIBLES);
   return (
     <div className="max-w-[880px] mx-auto px-5 sm:px-8">
       <ul className="list-none m-0 p-0 grid gap-3">
-        {lista.map((q, i) => (
-          <li key={q.p}>
+        {preguntas.map((q, i) => (
+          // Las que faltan quedan en la página (ocultas) para los buscadores.
+          <li key={q.p} hidden={!todas && i >= PREGUNTAS_VISIBLES}>
             <details open={i === 0} className="group rounded-3xl bg-white border border-borde open:shadow-[0_18px_40px_-30px_rgba(31,51,56,.5)]">
               <summary className="flex items-center justify-between gap-4 min-h-14 px-5 sm:px-6 py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-serif text-[20px] sm:text-[22px] leading-snug text-tinta rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo">
                 {q.p}
