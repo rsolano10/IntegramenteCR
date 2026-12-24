@@ -10,8 +10,7 @@ export const contacto = {
   // Número de WhatsApp en formato internacional sin "+" (para wa.me).
   whatsapp: WHATSAPP_EQUIPO,
   instagram: "https://instagram.com/integramentecr",
-  // Pendiente de confirmar con IntegraMente: no había URL de Facebook en el repo.
-  facebook: "https://www.facebook.com/integramentecr",
+  facebook: "https://www.facebook.com/profile.php?id=61585952384426",
   correo: "programas.integramente@gmail.com",
 };
 
