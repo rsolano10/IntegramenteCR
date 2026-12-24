@@ -36,6 +36,7 @@ import { Comida } from "./pages/familiar/Comida";
 import { Herramientas } from "./pages/herramientas/Herramientas";
 import { Cocina } from "./pages/nutricion/Cocina";
 import { MiMenu } from "./pages/nutricion/MiMenu";
+import { EvaluarDia } from "./pages/nutricion/EvaluarDia";
 import { Mediciones } from "./pages/nutricion/Mediciones";
 import { AyudaNutricion, ClaraNutricion } from "./pages/nutricion/AyudaNutricion";
 import { MiPlato } from "./pages/nutricion/MiPlato";
@@ -350,6 +351,7 @@ export default function AppLayout() {
           <Route path="nutricion" element={<ConNutricion />}>
             <Route index element={<Navigate to="menu" replace />} />
             <Route path="menu" element={<MiMenu />} />
+            <Route path="dia" element={<EvaluarDia />} />
             <Route path="mediciones" element={<Mediciones />} />
             <Route path="ayuda" element={<AyudaNutricion />} />
             <Route path="cocina" element={<Cocina />} />
@@ -380,6 +382,7 @@ export default function AppLayout() {
           <Route path="nutricion" element={<ConNutricion participante />}>
             <Route index element={<Navigate to="menu" replace />} />
             <Route path="menu" element={<MiMenu participante />} />
+            <Route path="dia" element={<EvaluarDia participante />} />
             <Route path="mediciones" element={<Mediciones participante />} />
             <Route path="ayuda" element={<AyudaNutricion participante />} />
             <Route path="cocina" element={<Cocina participante />} />

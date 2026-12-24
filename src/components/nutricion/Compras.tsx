@@ -37,13 +37,12 @@ export function Compras({ lista, onCambiar }: { lista: ListaLocal; onCambiar: (l
   const marcar = (item: string) => onCambiar({ ...lista, hechos: lista.hechos.includes(item) ? lista.hechos.filter((x) => x !== item) : [...lista.hechos, item] });
   const faltan = items.filter((it) => !lista.hechos.includes(it.item)).length;
   return (
-    <section aria-labelledby="compras" className="grid gap-4">
+    <section aria-labelledby="compras" className="grid gap-3">
       <div>
         <h2 id="compras" className={h2}>Lista de compras</h2>
         <p className="m-0 mt-0.5 text-base text-tinta-suave">{faltan === 0 ? "Todo listo." : faltan === 1 ? "Falta 1 cosa." : `Faltan ${faltan} cosas.`} Queda guardada en este teléfono.</p>
       </div>
-      <div className="rounded-[28px] border border-borde bg-white px-5 py-3">
-        <ul className="m-0 grid list-none p-0">
+        <ul className="m-0 grid list-none border-y border-borde p-0">
           {items.map((it) => {
             const hecho = lista.hechos.includes(it.item);
             return (
@@ -59,7 +58,6 @@ export function Compras({ lista, onCambiar }: { lista: ListaLocal; onCambiar: (l
             );
           })}
         </ul>
-      </div>
       <button type="button" onClick={() => onCambiar(VACIA)} className={`${enlace} justify-self-start`}>
         Vaciar la lista
       </button>

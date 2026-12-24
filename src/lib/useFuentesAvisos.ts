@@ -9,6 +9,10 @@ import type { MyPatient } from "./useMyPatient";
 import { useSession } from "./useSession";
 import { useParaMi } from "./useParaMi";
 import { useMisChequeos } from "./useChequeoCuidador";
+import { useAreaNutricion } from "./useNutricionArea";
+import { useDiaMenu } from "./useDiaMenu";
+import { sumarDias } from "./menuNutricion";
+import { hoyLocal } from "./nutricion";
 import { mesDe, tocaChequeo } from "./chequeoCuidador";
 
 // Lo que alimenta la campana además del estado de la cuenta: semanas por
@@ -56,7 +60,14 @@ export function useFuentesAvisos(patient: MyPatient | null | undefined): Fuentes
     },
   });
 
+  // El menú de hoy o de ayer completo, sin evaluar.
+  const { data: area } = useAreaNutricion(pid);
+  const diaMenu = useDiaMenu(pid, !!area?.activa);
+  const hoy = hoyLocal();
+  const diasDeComida = diaMenu ? [hoy, sumarDias(hoy, -1)].filter((d) => diaMenu(d).estado === "completo").map((fecha) => ({ fecha, hoy: fecha === hoy })) : [];
+
   return {
+    diasDeComida,
     cuestionarioRevisadoEn: revisadoEn ?? null,
     porEvaluar: porEvaluar ?? [],
     mensajes: mensajes ?? [],

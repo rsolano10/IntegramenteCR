@@ -29,8 +29,12 @@ function Urgencia() {
   );
 }
 
+const HOY = "/app/participante/hoy";
+
 export function Ayuda() {
   const navigate = useNavigate();
+  // Desde Nutrición se vuelve a su Ayuda.
+  const volver = (useLocation().state as { volver?: string } | null)?.volver ?? HOY;
   const location = useLocation();
   // Coming from "No pude" on an activity pre-fills the reason instead of
   // making the person retype what already happened — editable in WhatsApp.
@@ -109,7 +113,7 @@ export function Ayuda() {
           <BigActionButton variant="principal" size="md" onClick={pedirAyuda} disabled={enviando}>
             {enviando ? "Avisando…" : "Sí, continuar"}
           </BigActionButton>
-          <BigActionButton variant="secondary" size="md" onClick={() => navigate("/app/participante/hoy")}>
+          <BigActionButton variant="secondary" size="md" onClick={() => navigate(volver)}>
             Cancelar
           </BigActionButton>
         </div>
@@ -132,7 +136,7 @@ export function Ayuda() {
           Le llega un aviso, pero puede tardar en verlo. Si necesitás ayuda ya, llamá.
         </p>
         {llamar}
-        <BigActionButton variant="secondary" size="md" onClick={() => navigate("/app/participante/hoy")} aria-label="Atrás, a Hoy">
+        <BigActionButton variant="secondary" size="md" onClick={() => navigate(volver)} aria-label={volver === HOY ? "Atrás, a Hoy" : "Atrás"}>
           <span className="inline-flex items-center gap-1.5"><Atras /></span>
         </BigActionButton>
       </div>
@@ -155,7 +159,7 @@ export function Ayuda() {
       >
         <WhatsAppIcon size={28} /> Abrir WhatsApp
       </a>
-      <BigActionButton variant="secondary" size="md" onClick={() => navigate("/app/participante/hoy")} aria-label="Atrás, a Hoy">
+      <BigActionButton variant="secondary" size="md" onClick={() => navigate(volver)} aria-label={volver === HOY ? "Atrás, a Hoy" : "Atrás"}>
         <span className="inline-flex items-center gap-1.5"><Atras /></span>
       </BigActionButton>
       <Urgencia />

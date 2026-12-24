@@ -753,3 +753,26 @@ video::cue {
     animation: cocina-vapor 5s ease-in-out infinite;
   }
 }
+
+/* Nutrición: el borde del plato gira mientras Clara lo mira, y una comida se
+   abre con suavidad. Sin movimiento si el sistema lo pide. */
+@media (prefers-reduced-motion: no-preference) {
+  .plato-mirando {
+    transform-origin: 160px 120px;
+    animation: plato-mirando 1.6s linear infinite;
+  }
+  .se-abre {
+    animation: se-abre 220ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+@keyframes plato-mirando {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes se-abre {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

@@ -10,12 +10,11 @@ import { useMyPatient } from "../../lib/useMyPatient";
 import { useParaMi } from "../../lib/useParaMi";
 import { useEsAdmin } from "../../lib/useEsAdmin";
 import { AccountMenu } from "../ui/AccountMenu";
-import { Logo } from "../ui/Logo";
+import { Logo, LogoEnCasa } from "../ui/Logo";
 import { LogoOAtras } from "./LogoOAtras";
 import { ROL_ETIQUETA } from "../../lib/areasSalud";
 import { elegirPacienteActivo, empezarNuevoFamiliar, useMisPacientes } from "../../lib/pacienteActivo";
 import { PestanasFamilia } from "./FamiliarNav";
-import { MarcaNutricion } from "./MarcaNutricion";
 import { areaDeRuta } from "../../lib/areas";
 
 const crumbs: [string, string][] = [
@@ -253,11 +252,12 @@ function EncabezadoFamilia({ myPatient, menuCuenta, campana }: { myPatient: Retu
   const nutricion = areaDeRuta(pathname) === "nutricion";
   const pendiente = !!myPatient && (myPatient.estado_cuenta === "rechazada" || (myPatient.plan_status === "pendiente" && !myPatient.tiene_plan_visible));
   return (
-    <header className={`sticky top-0 z-20 border-b ${nutricion ? "bg-mostaza-vital border-[#e3b96c]" : "bg-fondo-papel/95 backdrop-blur-sm border-borde"}`}>
+    <header className={`sticky top-0 z-20 ${nutricion ? "bg-fondo-papel border-b-[3px] border-mostaza-vital" : "border-b bg-fondo-papel/95 backdrop-blur-sm border-borde"}`}>
       {/* A todo el ancho: logo a la izquierda y avatar a la derecha, con
           aire; las pestañas centradas sobre la columna del contenido. */}
       <div className="relative h-14 sm:h-16 lg:h-[76px] px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4">
-        {nutricion ? <LogoOAtras logo={<MarcaNutricion />} /> : <LogoOAtras />}
+        {/* En Nutrición el logo queda siempre; el «Atrás» va en la pantalla. */}
+        {nutricion ? <LogoEnCasa /> : <LogoOAtras />}
         {!pendiente && (
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
             <PestanasFamilia />

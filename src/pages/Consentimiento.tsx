@@ -29,7 +29,7 @@ export function Consentimiento() {
   const [marcas, setMarcas] = useState<Partial<Record<TipoConsentimiento, boolean>>>({});
   const [iniciado, setIniciado] = useState(false);
 
-  const defs = rol ? consentimientosDeRol(rol) : [];
+  const defs = rol ? consentimientosDeRol(rol).filter((d) => !d.enContexto) : [];
   const obligatorios = defs.filter((d) => d.obligatorio);
   const opcionales = defs.filter((d) => !d.obligatorio);
 

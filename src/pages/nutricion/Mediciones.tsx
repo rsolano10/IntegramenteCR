@@ -1,23 +1,32 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { GuiaVacia, VerInforme } from "../../components/nutricion/VerInforme";
 import { LineaMetrica, type Punto } from "../../components/nutricion/LineaMetrica";
-import { cambio, conUnidad, fraseCambio, metrica, type MetaPeso } from "../../lib/composicion";
-import { aFecha, aIso, sumarDias } from "../../lib/menuNutricion";
+import { PlatoPorcion } from "../../components/nutricion/Plato";
+import { cambio, conUnidad, fraseCambio, metrica, type Cambio, type MetaPeso } from "../../lib/composicion";
+import { aFecha, sumarDias } from "../../lib/menuNutricion";
+import { metaVasos } from "../../lib/nutricion";
 import { nombrePila } from "../../lib/sesiones";
+import { fraseSemana, porcionEnPalabras, semanaTablero, type SemanaTablero } from "../../lib/tableroNutricion";
+import { useDiaMenu } from "../../lib/useDiaMenu";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { hoyLocal, useNutricionPersona } from "../../lib/useNutricion";
 import { useAreaNutricion, useComposicion, useElecciones, useResumenesNutricion, type Composicion, type ResumenNutricion } from "../../lib/useNutricionArea";
 import { useParaMi } from "../../lib/useParaMi";
+import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
 import { Medidas } from "../familiar/Comida";
 
-// «Mediciones»: para motivar sin mentir. El resumen que aprobó la
-// nutricionista, qué cambió en el cuerpo (dicho en simple y sin exagerar:
-// menos del margen de la máquina es «se mantiene»), la constancia y los
-// informes originales. La persona participante ve la versión corta.
+// «Mediciones»: el tablero de la persona, para motivar sin mentir. Arriba, la
+// semana en una frase; después cuánto comió, el agua y el menú; el cuerpo en
+// un solo panel (una métrica a la vez); la constancia, lo que dice la
+// nutricionista y los informes originales. Menos del margen de la máquina es
+// «se mantiene». La persona participante ve la versión corta.
 
-const seccion = "grid gap-3 rounded-3xl border border-borde bg-white p-5";
 const h2 = "m-0 font-serif font-normal text-[25px] leading-tight text-tinta";
+const ficha = "min-w-0 rounded-[26px] bg-white p-4.5 ring-1 ring-borde sm:p-5";
+const rotulo = "m-0 font-sans text-base font-semibold text-verde-profundo";
 const fecha = (iso: string) => (iso.length > 10 ? new Date(iso) : aFecha(iso)).toLocaleDateString("es-CR", { day: "numeric", month: "long", year: "numeric" });
+const letra = (iso: string) => "DLKMJVS"[aFecha(iso).getDay()];
+const diaLargo = (iso: string) => aFecha(iso).toLocaleDateString("es-CR", { weekday: "long", day: "numeric" });
 
 const EXPLICA: Record<string, string> = {
   esqueletica_kg: "El músculo da fuerza para caminar, levantarse y no caerse. Es lo que más queremos cuidar.",
@@ -25,6 +34,7 @@ const EXPLICA: Record<string, string> = {
   grasa_pct: "La parte del cuerpo que es grasa. Una cantidad es necesaria.",
   agua_kg: "Cambia de un día a otro, según lo que se tomó y se comió.",
 };
+const NOMBRE: Record<string, string> = { esqueletica_kg: "Músculo", peso: "Peso", grasa_pct: "Grasa", agua_kg: "Agua" };
 
 export function Mediciones({ participante = false }: { participante?: boolean }) {
   const { data: paciente } = useMyPatient();
@@ -36,81 +46,72 @@ export function Mediciones({ participante = false }: { participante?: boolean })
   const { data: persona } = useNutricionPersona(pid);
   const { data: resumenes } = useResumenesNutricion(pid);
   const { data: area } = useAreaNutricion(pid);
-  const [desde, setDesde] = useState<"anterior" | "inicio">("anterior");
+  const diaMenu = useDiaMenu(pid);
   const comps = useMemo(() => (todas ?? []).filter((c) => c.estado === "confirmada"), [todas]);
+  const hoy = hoyLocal();
+  const semana = useMemo(() => (persona ? semanaTablero(hoy, persona, diaMenu) : null), [persona, diaMenu, hoy]);
 
   useEffect(() => {
     if (!isPending && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, [isPending]);
   if (!paciente) return null;
 
-  const [ultima] = comps;
-  const base = comps.length > 1 ? (desde === "anterior" ? comps[1] : comps[comps.length - 1]) : null;
-  const claves = participante ? ["esqueletica_kg", "peso"] : ["esqueletica_kg", "peso", "grasa_pct", "agua_kg"];
   const pesos: Punto[] = (persona?.medidas ?? []).filter((m) => m.peso_kg != null).map((m) => ({ fecha: m.fecha, valor: Number(m.peso_kg) })).reverse();
   const aprobados = (resumenes ?? []).filter((r) => r.estado === "aprobado");
+  const consulta = area?.proxima_consulta && area.proxima_consulta >= hoy ? area.proxima_consulta : null;
 
   return (
-    <div className="grid gap-6">
-      <div>
-        <h1 className="m-0 font-serif text-[32px] font-normal leading-tight text-tinta sm:text-[38px]">Mediciones</h1>
-        <p className="m-0 mt-1 text-[17px] leading-relaxed text-tinta-suave">{vos || !nombre ? "Tu camino" : `El camino de ${nombre}`}, paso a paso.</p>
+    <div className="grid gap-9">
+      <div className="grid gap-3">
+        {semana && <Portada s={semana} vos={vos} nombre={nombre} />}
+        {semana && (
+          <div className="grid grid-cols-2 gap-3">
+            <CuantoComio s={semana} vos={vos} />
+            <Agua s={semana} patientId={paciente.id} />
+            <ConElMenu s={semana} />
+            <Constancia patientId={paciente.id} ancha={!consulta} />
+            {consulta && <Consulta iso={consulta} hoy={hoy} />}
+          </div>
+        )}
       </div>
 
       {isError && <p role="alert" className="m-0 text-[17px] text-alerta-texto">No pudimos traer las mediciones. Revisá tu conexión.</p>}
-      {aprobados.length > 0 && <Resumen r={aprobados[0]} anteriores={participante ? [] : aprobados.slice(1)} />}
-
-      {ultima ? (
-        <section aria-labelledby="cuerpo" className="grid gap-4">
-          <div>
-            <h2 id="cuerpo" className={h2}>Cómo va el cuerpo</h2>
-            <p className="m-0 mt-0.5 text-base text-tinta-suave">
-              Última medición: {fecha(ultima.fecha)}
-              {base ? `, comparada con la del ${fecha(base.fecha)}` : ". Es la primera: el punto de partida"}.
-            </p>
-          </div>
-          {ultima.nota_familia && <p className="m-0 rounded-2xl bg-fila-fria px-4 py-3 text-[17px] leading-relaxed text-tinta">Tu nutricionista dice: «{ultima.nota_familia}»</p>}
-          {comps.length > 2 && (
-            <div role="group" aria-label="Comparar" className="flex flex-wrap gap-2">
-              {([["anterior", "Desde la anterior"], ["inicio", "Desde el inicio"]] as const).map(([k, l]) => (
-                <button key={k} type="button" aria-pressed={desde === k} onClick={() => setDesde(k)} className={`min-h-12 rounded-full border-[1.5px] px-5 font-sans text-base font-semibold cursor-pointer ${desde === k ? "border-verde-profundo bg-verde-profundo text-white" : "border-borde bg-white text-tinta"}`}>
-                  {l}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className={`grid gap-4 ${participante ? "" : "lg:grid-cols-2"}`}>
-            {claves.map((c) => (
-              <TarjetaMetrica key={c} clave={c} comps={comps} base={base} meta={area?.meta_peso ?? null} />
-            ))}
-          </div>
-          {base && <p className="m-0 text-base leading-relaxed text-tinta-suave">Un cambio chico entre dos mediciones es normal: depende del agua, la comida y la hora. Lo que cuenta es el camino de varios meses.</p>}
-        </section>
+      {comps.length > 0 ? (
+        <Cuerpo comps={comps} claves={participante ? ["esqueletica_kg", "peso"] : ["esqueletica_kg", "peso", "grasa_pct", "agua_kg"]} meta={area?.meta_peso ?? null} />
       ) : pesos.length > 1 ? (
-        <section className={seccion} aria-labelledby="peso-casa">
+        <section className="grid gap-3" aria-labelledby="peso-casa">
           <h2 id="peso-casa" className={h2}>El peso en casa</h2>
-          <p className="m-0 text-[17px] text-tinta">{fraseCambio(cambio("peso", pesos[pesos.length - 2].valor, pesos[pesos.length - 1].valor, area?.meta_peso ?? null))}</p>
-          <LineaMetrica clave="peso" label="Peso" puntos={pesos} />
+          <div className={`${ficha} grid gap-3`}>
+            <p className="m-0 text-[17px] text-tinta">{fraseCambio(cambio("peso", pesos[pesos.length - 2].valor, pesos[pesos.length - 1].valor, area?.meta_peso ?? null))}</p>
+            <LineaMetrica clave="peso" label="Peso" puntos={pesos} />
+          </div>
         </section>
       ) : (
         !isPending && !isError && <GuiaVacia />
       )}
 
-      <Constancia patientId={paciente.id} vos={vos} />
+      {aprobados.length > 0 && <Resumen r={aprobados[0]} anteriores={participante ? [] : aprobados.slice(1)} />}
 
       {!!area?.metas?.length && (
-        <section className={seccion} aria-labelledby="metas">
+        <section className="grid gap-3" aria-labelledby="metas">
           <h2 id="metas" className={h2}>Lo que estamos buscando</h2>
-          <ul className="m-0 list-disc grid gap-1.5 pl-5 text-[17px] leading-relaxed text-tinta">{area.metas.map((m) => <li key={m}>{m}</li>)}</ul>
+          <ul className="m-0 grid list-none gap-2.5 p-0 text-[18px] leading-relaxed text-tinta">
+            {area.metas.map((m) => (
+              <li key={m} className="flex gap-3">
+                <span aria-hidden="true" className="mt-2 h-3.5 w-3.5 shrink-0 rounded-[22%_50%_50%_50%] bg-[#e8b857]" />
+                {m}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
       {!participante && comps.length > 0 && (
-        <section className={seccion} aria-labelledby="informes">
-          <h2 id="informes" className={h2}>Informes de la clínica</h2>
-          <ul className="m-0 grid list-none p-0">
+        <section aria-labelledby="informes">
+          <h2 id="informes" className={`${h2} mb-2`}>Informes de la clínica</h2>
+          <ul className="m-0 grid list-none divide-y divide-borde border-y border-borde p-0">
             {comps.map((c) => (
-              <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-borde py-3 last:border-b-0">
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <span className="text-[17px] font-semibold text-tinta">{fecha(c.fecha)}</span>
                 {c.archivo_path ? <VerInforme path={c.archivo_path} mime={c.archivo_mime} fecha={fecha(c.fecha)} /> : <span className="text-base text-tinta-suave">Sin archivo</span>}
               </li>
@@ -124,18 +125,249 @@ export function Mediciones({ participante = false }: { participante?: boolean })
   );
 }
 
+// ─── La semana ───
+function Portada({ s, vos, nombre }: { s: SemanaTablero; vos: boolean; nombre: string | null }) {
+  const frase = fraseSemana(s, vos);
+  return (
+    <header className="relative overflow-hidden rounded-[30px] bg-[linear-gradient(135deg,#f9e6bd,#f4d096)] px-6 pb-7 pt-6 sm:px-8 sm:pb-9 sm:pt-8">
+      {/* Las gotas de la marca, de fondo. */}
+      <svg viewBox="0 0 200 200" aria-hidden="true" className="pointer-events-none absolute -bottom-16 -right-12 h-[230px] w-[230px]">
+        <g fill="#fff">
+          <path d="M0 0H50A50 50 0 1 1 0 50Z" transform="translate(110 110) rotate(180)" opacity="0.38" />
+          <path d="M0 0H50A50 50 0 1 1 0 50Z" transform="translate(120 104) rotate(-90) scale(0.7)" opacity="0.28" />
+          <path d="M0 0H50A50 50 0 1 1 0 50Z" transform="translate(104 120) rotate(90) scale(0.7)" opacity="0.28" />
+        </g>
+      </svg>
+      <h1 className="relative m-0 font-sans text-[17px] font-bold leading-snug text-tinta">{vos || !nombre ? "Así vas" : `Así va ${nombre}`}</h1>
+      <p className="relative m-0 mt-2 max-w-[520px] font-serif text-[28px] leading-[1.18] text-tinta sm:text-[34px]">{frase ?? "Todavía no hay datos de esta semana."}</p>
+      <p className="relative m-0 mt-3 max-w-[460px] text-base leading-relaxed text-tinta">
+        {!frase ? "Al completar el menú de un día y evaluarlo, empieza a llenarse." : s.porcion != null && s.porcion < 50 ? `En los últimos 7 días. ${vos ? "Estás" : "Está"} comiendo poco: vale la pena contárselo a la nutricionista.` : `En los últimos 7 días, según lo que ${vos ? "anotaste" : "anotaron"}.`}
+      </p>
+    </header>
+  );
+}
+
+function CuantoComio({ s, vos }: { s: SemanaTablero; vos: boolean }) {
+  return (
+    <section aria-labelledby="t-comio" className={`${ficha} col-span-2 grid gap-3.5`}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="t-comio" className={rotulo}>{vos ? "Cuánto comiste" : "Cuánto comió"}</h2>
+        <p className="m-0 font-serif text-[23px] leading-none text-tinta">{s.porcion == null ? "Sin datos" : <span className="inline-block first-letter:uppercase">{porcionEnPalabras(s.porcion)}</span>}</p>
+      </div>
+      <ul className="m-0 grid list-none grid-cols-7 p-0">
+        {s.dias.map((d) => (
+          <li key={d.fecha} className="grid justify-items-center gap-1.5">
+            <PlatoPorcion valor={d.porcion} tam={38} />
+            <span aria-hidden="true" className="text-[15px] font-semibold text-tinta-suave">{letra(d.fecha)}</span>
+            <span className="sr-only">{diaLargo(d.fecha)}: {d.porcion == null ? "sin anotar" : porcionEnPalabras(d.porcion)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Agua({ s, patientId }: { s: SemanaTablero; patientId: string }) {
+  const { data: perfil } = usePerfilRecursos(patientId);
+  const meta = metaVasos(perfil?.nutricion);
+  const tope = Math.max(meta ?? 0, 4, ...s.dias.map((d) => d.vasos ?? 0));
+  return (
+    <section aria-labelledby="t-agua" className={`${ficha} grid content-between gap-4`}>
+      <div>
+        <h2 id="t-agua" className={rotulo}>Agua</h2>
+        <p className="m-0 mt-1 font-serif text-[30px] leading-none text-tinta">
+          {s.vasos == null ? "Sin datos" : Math.round(s.vasos)}
+          {s.vasos != null && <span className="font-sans text-base text-tinta-suave"> {Math.round(s.vasos) === 1 ? "vaso" : "vasos"} por día</span>}
+        </p>
+      </div>
+      <ul className="m-0 grid list-none grid-cols-7 items-end gap-1 p-0">
+        {s.dias.map((d) => (
+          <li key={d.fecha} className="grid justify-items-center gap-1" title={d.vasos == null ? "Sin anotar" : `${d.vasos} vasos`}>
+            <span aria-hidden="true" className="flex h-16 w-full max-w-4 items-end">
+              {d.vasos == null ? <span className="h-[3px] w-full rounded-full bg-borde" /> : <span className="w-full rounded-t-[4px] bg-[#6a969c]" style={{ height: `${(d.vasos / tope) * 100}%` }} />}
+            </span>
+            <span aria-hidden="true" className="text-[14px] font-semibold text-tinta-suave">{letra(d.fecha)}</span>
+            <span className="sr-only">{diaLargo(d.fecha)}: {d.vasos == null ? "sin anotar" : `${d.vasos} vasos`}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ConElMenu({ s }: { s: SemanaTablero }) {
+  const parte = s.asignadas ? s.marcadas / s.asignadas : 0;
+  const L = 2 * Math.PI * 40;
+  return (
+    <section aria-labelledby="t-menu" className={`${ficha} grid content-between justify-items-center gap-3`}>
+      <h2 id="t-menu" className={`${rotulo} justify-self-start`}>Comidas marcadas</h2>
+      {s.asignadas ? (
+        <>
+          <svg viewBox="0 0 100 100" className="block w-full max-w-[112px]" aria-hidden="true">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#f6e8c8" strokeWidth="11" />
+            {parte > 0 && <circle cx="50" cy="50" r="40" fill="none" stroke="#b98a3a" strokeWidth="11" strokeLinecap="round" strokeDasharray={`${parte * L} ${L}`} transform="rotate(-90 50 50)" />}
+            <text x="50" y="59" textAnchor="middle" fontSize="27" className="font-serif" fill="var(--color-tinta)">{s.marcadas}</text>
+          </svg>
+          <p className="m-0 text-center text-base leading-snug text-tinta-suave">
+            <span className="sr-only">{s.marcadas} </span>de {s.asignadas} del menú
+          </p>
+        </>
+      ) : (
+        <p className="m-0 self-center text-center text-base leading-snug text-tinta-suave">Sin menú esta semana</p>
+      )}
+    </section>
+  );
+}
+
+// Los días con algo anotado del último mes. Cuenta lo que pasó, sin rachas
+// que se rompen ni reproches.
+function Constancia({ patientId, ancha }: { patientId: string; ancha: boolean }) {
+  const { data: persona } = useNutricionPersona(patientId);
+  const { data: elecciones } = useElecciones(patientId);
+  if (!persona || !elecciones) return null;
+  const con = new Set([...persona.ingesta.map((i) => i.fecha), ...persona.agua.filter((a) => a.vasos > 0).map((a) => a.fecha), ...elecciones.map((e) => e.fecha)]);
+  const hoy = hoyLocal();
+  const dias = Array.from({ length: 30 }, (_, i) => sumarDias(hoy, i - 29));
+  const n = dias.filter((d) => con.has(d)).length;
+  return (
+    <section aria-labelledby="constancia" className={`${ficha} ${ancha ? "col-span-2" : ""} grid content-between gap-4`}>
+      <div>
+        <h2 id="constancia" className={rotulo}>Constancia</h2>
+        <p className="m-0 mt-1 font-serif text-[30px] leading-none text-tinta">
+          {n}
+          <span className="font-sans text-base text-tinta-suave"> de 30 días</span>
+        </p>
+      </div>
+      <div aria-hidden="true" className={`grid gap-1 ${ancha ? "max-w-[420px] grid-cols-10" : "grid-cols-6 sm:grid-cols-10"}`}>
+        {dias.map((d) => (
+          <span key={d} className={`aspect-square rounded-[22%_50%_50%_50%] ${con.has(d) ? "bg-[#e8b857]" : "bg-[#f6eed9]"}`} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Consulta({ iso, hoy }: { iso: string; hoy: string }) {
+  const n = Math.round((aFecha(iso).getTime() - aFecha(hoy).getTime()) / 86_400_000);
+  return (
+    <section aria-labelledby="t-consulta" className={`${ficha} grid content-between gap-4`}>
+      <h2 id="t-consulta" className={rotulo}>Próxima consulta</h2>
+      <div>
+        <p className="m-0 font-serif text-[54px] leading-[0.9] text-tinta">{aFecha(iso).getDate()}</p>
+        <p className="m-0 mt-1 font-serif text-[21px] leading-tight text-tinta">{aFecha(iso).toLocaleDateString("es-CR", { month: "long" })}</p>
+      </div>
+      <p className="m-0 text-base leading-snug text-tinta-suave">{n === 0 ? "Es hoy" : n === 1 ? "Es mañana" : `En ${n} días`}</p>
+    </section>
+  );
+}
+
+// ─── El cuerpo: una métrica a la vez ───
+const ICONO = { subio: "↑", bajo: "↓", igual: "=" };
+function Cuerpo({ comps, claves, meta }: { comps: Composicion[]; claves: string[]; meta: MetaPeso | null }) {
+  const [desde, setDesde] = useState<"anterior" | "inicio">("anterior");
+  const [ultima] = comps;
+  const hay = claves.filter((c) => ultima.valores[c] != null);
+  const [elegida, setElegida] = useState(hay[0]);
+  const clave = hay.includes(elegida) ? elegida : hay[0];
+  const base = comps.length > 1 ? (desde === "anterior" ? comps[1] : comps[comps.length - 1]) : null;
+  if (!clave) return null;
+  const de = (k: string): Cambio | null => (base?.valores[k] != null ? cambio(k, base.valores[k], ultima.valores[k], meta) : null);
+  const c = de(clave);
+  const label = clave === "agua_kg" ? "Agua del cuerpo" : (NOMBRE[clave] ?? metrica(clave)!.label);
+  const puntos: Punto[] = comps.filter((x) => x.valores[clave] != null).map((x) => ({ fecha: x.fecha, valor: x.valores[clave] })).reverse();
+  return (
+    <section aria-labelledby="cuerpo" className="grid gap-4">
+      <div>
+        <h2 id="cuerpo" className={h2}>Cómo va el cuerpo</h2>
+        <p className="m-0 mt-0.5 text-base leading-relaxed text-tinta-suave">
+          Medición del {fecha(ultima.fecha)}
+          {base ? `, comparada con la del ${fecha(base.fecha)}` : ". Es la primera: el punto de partida"}.
+        </p>
+      </div>
+      <div className="overflow-hidden rounded-[30px] bg-white ring-1 ring-borde">
+        <div role="group" aria-label="Qué mirar" className={`grid border-b border-borde ${hay.length > 2 ? "grid-cols-4" : "grid-cols-2"}`}>
+          {hay.map((k) => {
+            const si = k === clave;
+            const x = de(k);
+            return (
+              <button key={k} type="button" aria-pressed={si} onClick={() => setElegida(k)} className={`relative grid min-h-[68px] content-center justify-items-center gap-0.5 border-0 px-1 font-sans cursor-pointer ${si ? "bg-seccion-fria font-bold text-tinta" : "bg-transparent font-semibold text-tinta-suave hover:bg-fila-fria"}`}>
+                <span className="text-base leading-tight">{NOMBRE[k]}</span>
+                {x && <span aria-hidden="true" className="text-base leading-none">{ICONO[x.direccion]}</span>}
+              </button>
+            );
+          })}
+        </div>
+        <div className="grid gap-3 p-5 sm:p-7">
+          <p className="m-0 font-serif text-[46px] leading-none text-tinta" aria-live="polite">
+            <span className="sr-only">{label}: </span>
+            {conUnidad(clave, ultima.valores[clave])}
+          </p>
+          {c && (
+            <p className="m-0 flex items-start gap-2.5 text-[18px] font-semibold leading-snug text-tinta">
+              <span aria-hidden="true" className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${c.lectura === "atencion" ? "bg-aviso text-aviso-texto" : c.lectura === "bien" ? "bg-[#e6efe0] text-[#33502a]" : "bg-campo"}`}>{ICONO[c.direccion]}</span>
+              <span>{fraseCambio(c)}</span>
+            </p>
+          )}
+          <p className="m-0 text-[17px] leading-relaxed text-tinta-suave">{EXPLICA[clave]}</p>
+          {puntos.length > 1 && (
+            <>
+              <LineaMetrica key={clave} clave={clave} label={label} puntos={puntos} />
+              <details>
+                <summary className="flex min-h-11 cursor-pointer items-center text-base font-semibold text-verde-profundo">
+                  Ver los números<span className="sr-only"> de {label.toLowerCase()}</span>
+                </summary>
+                <table className="w-full border-collapse text-[17px] text-tinta">
+                  <caption className="sr-only">{label} en cada medición</caption>
+                  <thead className="sr-only">
+                    <tr>
+                      <th scope="col">Fecha</th>
+                      <th scope="col">Valor</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...puntos].reverse().map((p, i) => (
+                      <tr key={i} className="border-t border-borde">
+                        <th scope="row" className="py-2 text-left font-normal">{fecha(p.fecha)}</th>
+                        <td className="py-2 text-right font-semibold">{conUnidad(clave, p.valor)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
+            </>
+          )}
+          {comps.length > 2 && (
+            <div role="group" aria-label="Comparar" className="grid grid-cols-2 gap-1 rounded-full bg-campo p-1 ring-1 ring-borde">
+              {([["anterior", "Con la anterior"], ["inicio", "Con la primera"]] as const).map(([k, l]) => (
+                <button key={k} type="button" aria-pressed={desde === k} onClick={() => setDesde(k)} className={`min-h-11 rounded-full border-0 px-2 font-sans text-base font-semibold cursor-pointer ${desde === k ? "bg-verde-profundo text-white" : "bg-transparent text-tinta"}`}>
+                  {l}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      {ultima.nota_familia && <Cita>{ultima.nota_familia}</Cita>}
+      {base && <p className="m-0 text-base leading-relaxed text-tinta-suave">Un cambio chico entre dos mediciones es normal. Lo que cuenta es el camino de varios meses.</p>}
+    </section>
+  );
+}
+function Cita({ children }: { children: ReactNode }) {
+  return <blockquote className="m-0 border-0 border-l-4 border-solid border-mostaza-vital pl-4 font-serif text-[21px] leading-snug text-tinta">«{children}»</blockquote>;
+}
+
 function Resumen({ r, anteriores }: { r: ResumenNutricion; anteriores: ResumenNutricion[] }) {
   return (
-    <section aria-labelledby="resumen" className="grid gap-4 rounded-[28px] border border-[#e3b96c] bg-white p-5 shadow-elevada sm:p-7">
+    <section aria-labelledby="resumen" className="grid gap-4">
       <div>
-        <h2 id="resumen" className={h2}>Cómo va todo</h2>
+        <h2 id="resumen" className={h2}>Lo que dice la nutricionista</h2>
         <p className="m-0 mt-0.5 text-base text-tinta-suave">
-          {r.con_ia ? "Preparado con IA, revisado y aprobado por la nutricionista" : "Escrito por la nutricionista"}, {fecha(r.aprobado_en ?? r.created_at)}.
+          {r.con_ia ? "Preparado con IA y aprobado por tu nutricionista" : "Escrito por tu nutricionista"}, {fecha(r.aprobado_en ?? r.created_at)}.
         </p>
       </div>
       <TextoResumen r={r} />
       {anteriores.length > 0 && (
-        <details className="border-t border-borde pt-2">
+        <details>
           <summary className="flex min-h-11 cursor-pointer items-center text-[17px] font-semibold text-verde-profundo">Resúmenes anteriores</summary>
           <div className="mt-2 grid gap-5">
             {anteriores.map((a) => (
@@ -161,85 +393,5 @@ function TextoResumen({ r }: { r: ResumenNutricion }) {
         </div>
       ))}
     </dl>
-  );
-}
-
-const ICONO = { subio: "↑", bajo: "↓", igual: "=" };
-function TarjetaMetrica({ clave, comps, base, meta }: { clave: string; comps: Composicion[]; base: Composicion | null; meta: MetaPeso | null }) {
-  const m = metrica(clave)!;
-  const label = clave === "esqueletica_kg" ? "Músculo" : clave === "grasa_pct" ? "Grasa" : clave === "agua_kg" ? "Agua del cuerpo" : m.label;
-  const puntos: Punto[] = comps.filter((c) => c.valores[clave] != null).map((c) => ({ fecha: c.fecha, valor: c.valores[clave] })).reverse();
-  const ahora = comps[0].valores[clave];
-  if (ahora == null) return null;
-  const antes = base?.valores[clave];
-  const c = antes != null ? cambio(clave, antes, ahora, meta) : null;
-  return (
-    <article className="grid content-start gap-2 rounded-3xl border border-borde bg-white p-5">
-      <h3 className="m-0 text-[17px] font-semibold text-tinta-suave">{label}</h3>
-      <p className="m-0 font-serif text-[34px] leading-none text-tinta">{conUnidad(clave, ahora)}</p>
-      {c && (
-        <p className={`m-0 flex items-start gap-2.5 rounded-2xl px-3.5 py-2.5 text-[17px] font-semibold leading-snug ${c.lectura === "atencion" ? "bg-aviso text-aviso-texto" : c.lectura === "bien" ? "bg-[#e6efe0] text-[#33502a]" : "bg-campo text-tinta"}`}>
-          <span aria-hidden="true">{ICONO[c.direccion]}</span>
-          <span>{fraseCambio(c)}</span>
-        </p>
-      )}
-      <p className="m-0 text-base leading-relaxed text-tinta-suave">{EXPLICA[clave]}</p>
-      {puntos.length > 1 && (
-        <>
-          <LineaMetrica clave={clave} label={label} puntos={puntos} />
-          <details>
-            <summary className="flex min-h-11 cursor-pointer items-center text-base font-semibold text-verde-profundo">
-              Ver los números<span className="sr-only"> de {label.toLowerCase()}</span>
-            </summary>
-            <table className="w-full border-collapse text-[17px] text-tinta">
-              <caption className="sr-only">{label} en cada medición</caption>
-              <thead className="sr-only">
-                <tr>
-                  <th scope="col">Fecha</th>
-                  <th scope="col">Valor</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...puntos].reverse().map((p, i) => (
-                  <tr key={i} className="border-t border-borde">
-                    <th scope="row" className="py-2 text-left font-normal">{fecha(p.fecha)}</th>
-                    <td className="py-2 text-right font-semibold">{conUnidad(clave, p.valor)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </details>
-        </>
-      )}
-    </article>
-  );
-}
-
-// Los días con algo anotado del último mes. Cuenta lo que pasó, sin rachas
-// que se rompen ni reproches.
-function Constancia({ patientId, vos }: { patientId: string; vos: boolean }) {
-  const { data: persona } = useNutricionPersona(patientId);
-  const { data: elecciones } = useElecciones(patientId);
-  if (!persona || !elecciones) return null;
-  const con = new Set([...persona.ingesta.map((i) => i.fecha), ...persona.agua.filter((a) => a.vasos > 0).map((a) => a.fecha), ...elecciones.map((e) => e.fecha)]);
-  const hoy = hoyLocal();
-  const dias = Array.from({ length: 30 }, (_, i) => sumarDias(hoy, i - 29));
-  const n = dias.filter((d) => con.has(d)).length;
-  return (
-    <section className={seccion} aria-labelledby="constancia">
-      <h2 id="constancia" className={h2}>Constancia</h2>
-      <p className="m-0 text-[17px] leading-relaxed text-tinta">
-        {n === 0 ? "Todavía no hay días anotados este mes. Con un toque en Mi menú ya empieza a contar." : (
-          <>
-            {vos ? "Anotaste" : "Anotaron"} comida o agua <strong>{n} de los últimos 30 días</strong>.{n >= 20 ? " Eso ayuda muchísimo a acompañarles bien." : " Cada día anotado ayuda a acompañarles mejor."}
-          </>
-        )}
-      </p>
-      <div aria-hidden="true" className="grid max-w-[420px] grid-cols-10 gap-1.5">
-        {dias.map((d) => (
-          <span key={d} title={aIso(aFecha(d))} className={`aspect-square rounded-[22%_50%_50%_50%] ${con.has(d) ? "bg-mostaza-vital" : "border-[1.5px] border-borde bg-campo"}`} />
-        ))}
-      </div>
-    </section>
   );
 }

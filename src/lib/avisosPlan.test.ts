@@ -268,3 +268,23 @@ test("comida: solo a quien le hace falta", () => {
   assert.equal(delLunes(construirAvisos(S, CON_COMIDA, [{ ...familia([]), comida: false }], ahora)).length, 0);
   assert.equal(PREFERENCIAS_POR_DEFECTO.comida, 0);
 });
+
+// Solo los de comida: el plan de ejemplo trae también los suyos.
+const deComida = (...a: Parameters<typeof construirAvisos>) => construirAvisos(...a)!.filter((x) => x.extra.tipo === "comida");
+test("con menú de Nutrición: evaluar el día solo cuando lo completan, y nunca el recordatorio a hora fija", () => {
+  const p = (menuHoy: PersonaConPlanes["menuHoy"]) => ({ ...familia([]), menuHoy });
+  for (const e of ["sin_menu", "faltan", "evaluado"] as const) assert.equal(deComida(S, CON_COMIDA, [p(e)], ahora).length, 0, e);
+  const [a, ...resto] = deComida(S, CON_COMIDA, [p("completo")], ahora);
+  assert.equal(resto.length, 0);
+  assert.equal(a.title, "Evaluar el día de comida de Esteban");
+  assert.equal(a.extra.ruta, "/app/nutricion/dia?fecha=2026-12-05");
+  assert.equal(a.at.getHours(), 20);
+  assert.equal(deComida(S, PREF, [p("completo")], ahora).length, 0);
+});
+
+test("evaluar el día: si lo completan tarde suena al rato, y de noche no", () => {
+  const p = { ...familia([]), menuHoy: "completo" as const };
+  const [a] = deComida(S, CON_COMIDA, [p], new Date(2026, 11, 5, 20, 10));
+  assert.equal(a.at.getMinutes(), 25);
+  assert.equal(deComida(S, CON_COMIDA, [p], new Date(2026, 11, 5, 20, 50)).length, 0);
+});

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "./supabase";
+import { pedirReprogramarAvisos } from "./avisosLocales";
 import type { MetaPeso, Rangos, Valores } from "./composicion";
 import type { ContenidoMenu, Momento } from "./menuNutricion";
 
@@ -236,7 +237,11 @@ export function useElegirComida() {
       return { prev, key };
     },
     onError: (_e, _x, c) => c && qc.setQueryData(c.key, c.prev),
-    onSettled: () => qc.invalidateQueries({ queryKey: ["menu-elecciones"] }),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ["menu-elecciones"] });
+      // Al completar el día, el teléfono avisa que ya se puede evaluar.
+      pedirReprogramarAvisos();
+    },
   });
 }
 

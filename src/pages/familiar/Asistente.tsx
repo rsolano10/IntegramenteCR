@@ -18,6 +18,7 @@ import {
 import { classifyMessage, detectarRiesgo } from "../../lib/chatbot";
 import { useSession } from "../../lib/useSession";
 import { useMyPatient } from "../../lib/useMyPatient";
+import { pedirNutricionIA } from "../../lib/useNutricion";
 import { WHATSAPP_EQUIPO, waEquipo, waLink } from "../../lib/whatsapp";
 import { detenerVoz, lecturaDisponible, leerEnVoz } from "../../lib/voz";
 import { WhatsAppIcon } from "../../components/ui/WhatsAppIcon";
@@ -287,10 +288,15 @@ function Clara({ extras, tema, manejadores }: { extras?: ReactNode; tema: TemaCl
 
   // Lo conversado antes (por texto o por voz) para que Clara no pierda el hilo.
   function contextoPrevio() {
-    if (tema === "nutricion")
+    if (tema === "nutricion") {
       sendContextualUpdate(
         "La persona está en el área de Nutrición de la app. Ahí tiene Mi menú (las comidas por día que aprobó la nutricionista), Mediciones (peso, músculo y su historia) y Ayuda (ideas con lo que hay en casa y foto del plato). Ayudá con dudas de alimentación del día a día: apetito, agua, texturas, meriendas. No des calorías, dietas ni cambios al menú: eso lo decide la nutricionista. Si hay tos o atragantamiento al comer, o pérdida de peso, indicá consultar a su profesional; si no puede respirar, 9-1-1.",
       );
+      sendContextualUpdate(
+        perfilComida.current ??
+          "No pudimos leer el perfil de alimentación de la persona. Antes de recomendar cualquier comida o ingrediente, preguntá si tiene alergias, una dieta o una textura indicada, y no des recetas: invitá a abrir «¿Qué cocino hoy?».",
+      );
+    }
     const previas = burbujasRef.current.filter((b) => b.texto && !b.escribiendo).slice(-10);
     if (!previas.length) return;
     sendContextualUpdate(
@@ -320,8 +326,16 @@ function Clara({ extras, tema, manejadores }: { extras?: ReactNode; tema: TemaCl
     memoria();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // En Nutrición, el perfil de alimentación completo (alergias, dieta, lo que
+  // indicó la nutricionista y gustos), con el permiso «ia_clara_nutricion».
+  const perfilComida = useRef<string | null>(null);
+  async function traerPerfil() {
+    if (tema !== "nutricion" || !myPatient) return;
+    const r = await Promise.race([pedirNutricionIA({ accion: "perfil", patientId: myPatient.id }), new Promise<null>((ok) => setTimeout(() => ok(null), 6000))]);
+    perfilComida.current = r?.perfil ?? null;
+  }
   async function opcionesSesion() {
-    const m = await memoria();
+    const [m] = await Promise.all([memoria(), traerPerfil()]);
     return {
       ...(m?.user_id ? { userId: m.user_id } : {}),
       dynamicVariables: {

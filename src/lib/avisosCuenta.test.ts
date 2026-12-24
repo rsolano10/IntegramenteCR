@@ -105,3 +105,10 @@ test("la revisión de los 6 meses: solo con la cuenta activa, fija, y se va al r
   assert.deepEqual(avisosDe(con({ estado_cuenta: "inactiva", nombre: "Rosa" }), { cuestionarioRevisadoEn: enDias(-190) }, ahora).map((x) => x.tipo), ["pausa"]);
   assert.deepEqual(avisosDe(activa, { cuestionarioRevisadoEn: null }, ahora), []);
 });
+
+test("el día de comida completo se pide evaluar en la campana, sin poder quitarlo", () => {
+  const [a] = avisosDe(con({ nombre: "Esteban Solano", estado_cuenta: "activa" }), { diasDeComida: [{ fecha: "2026-12-14", hoy: true }] }, ahora);
+  assert.equal(a.titulo, "Evaluar el día de comida de Esteban");
+  assert.equal(a.fecha, "2026-12-14");
+  assert.equal(a.claveQuitar, undefined);
+});

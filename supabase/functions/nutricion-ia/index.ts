@@ -1,7 +1,7 @@
 // nutricion-ia (evaluación de nutrición, 2026-12-23). Tres pedidos:
 //
-//   refri  La familia: con una lista o una foto de lo que hay en casa, 2 o 3
-//          recetas en las tres partes (Alistarse / Manos a la obra / Cómo
+//   refri  La familia: con una foto de lo que hay en casa o contándole a
+//          Clara qué se les antoja («texto»), 2 o 3 recetas en las tres partes (Alistarse / Manos a la obra / Cómo
 //          nos fue). Con permiso «ia_cocina». Se guardan en recetas_ia (la
 //          foto no) para que la nutricionista las revise.
 //   plato  La familia: una foto del plato al terminar → cuánto comió
@@ -17,6 +17,12 @@
 //          PDF del bucket «mediciones») y devuelve los valores. No guarda
 //          nada: la nutricionista los revisa y confirma.
 //   resumen   La clínica: resumen del estado y los cambios, en borrador.
+//   perfil    La familia: el perfil de alimentación para el chat de Clara
+//             (ElevenLabs), con el permiso «ia_clara_nutricion».
+//
+// Todo pedido que recomienda comida lleva el perfil completo: alergias,
+// dieta, indicaciones y correcciones de la nutricionista, gustos y menú
+// (_shared/perfilAlimentacion.ts).
 //
 // refri, plato_antes, menu, medicion y resumen necesitan Nutrición activa.
 //
@@ -31,6 +37,7 @@ import { controlServicios } from "../_shared/control.ts";
 import { registrarUso, tokensGemini } from "../_shared/uso.ts";
 import { CLAVES_IA } from "../_shared/composicion.ts";
 import { fetchGemini, esSaturacion } from "../_shared/gemini.ts";
+import { alergiasDe, gustos, noPermitido, textoPedido, textoPerfil, type Flags, type Perfil } from "../_shared/perfilAlimentacion.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -47,53 +54,15 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 
 type Foto = { mime: string; base64: string };
 type Pedido =
-  | { accion: "refri"; patientId: string; ingredientes?: string[]; foto?: Foto }
+  | { accion: "refri"; patientId: string; ingredientes?: string[]; texto?: string; foto?: Foto }
+  | { accion: "perfil"; patientId: string }
   | { accion: "plato"; patientId: string; foto: Foto }
   | { accion: "plato_antes"; patientId: string; foto: Foto }
   | { accion: "menu"; patientId: string; semana: string }
   | { accion: "medicion"; patientId: string; path: string }
   | { accion: "resumen"; patientId: string };
-const ACCIONES = ["refri", "plato", "plato_antes", "menu", "medicion", "resumen"];
+const ACCIONES = ["refri", "plato", "plato_antes", "menu", "medicion", "resumen", "perfil"];
 const MOMENTOS = ["desayuno", "merienda_manana", "almuerzo", "merienda_tarde", "cena"] as const;
-
-interface Flags {
-  alergias?: Record<string, boolean>;
-  disfagia?: boolean;
-  textura_prescrita?: string | null;
-  restriccion_liquidos?: boolean;
-  potasio?: boolean;
-  sodio?: boolean;
-  renal?: boolean;
-  diabetes?: boolean;
-  anticoagulantes?: boolean;
-  celiaquia?: boolean;
-  desnutricion?: boolean;
-  gota?: boolean;
-}
-
-const ALERGENOS: Record<string, { nombre: string; palabras: RegExp }> = {
-  pescado: { nombre: "pescado y mariscos", palabras: /pescad|atún|atun|sardin|tilapia|salm[oó]n|corvina|camar[oó]n|marisco|bacalao/i },
-  frutos_secos: { nombre: "frutos secos y maní", palabras: /man[ií]\b|nuez|nueces|almendra|marañ[oó]n|pistach|avellana|mantequilla de man/i },
-  huevo: { nombre: "huevo", palabras: /huevo|mayonesa/i },
-  leche: { nombre: "leche y derivados", palabras: /leche|queso|yogur|natilla|mantequilla(?! de man)|crema dulce|suero/i },
-};
-
-const IDDSI: Record<string, string> = {
-  "7EC": "fácil de masticar (blando, nada duro, fibroso ni crujiente)",
-  "6": "suave y en trozos de 1,5 cm que se aplastan con el tenedor",
-  "5": "picado fino (4 mm) y húmedo, sin líquido suelto",
-  "4": "puré liso, sin grumos",
-  "3": "licuado espeso",
-  L1: "líquidos ligeramente espesos",
-  L2: "líquidos levemente espesos",
-  L3: "líquidos moderadamente espesos",
-  L4: "líquidos muy espesos",
-};
-function textoTextura(t: string | null | undefined): string | null {
-  if (!t) return null;
-  const partes = t.split("|").map((x) => IDDSI[x] ?? (x === "7" || x === "L0" ? null : x)).filter(Boolean);
-  return partes.length ? partes.join("; ") : null;
-}
 
 // Por qué la IA no debe proponer comidas a esta persona (o null).
 function bloqueo(f: Flags): string | null {
@@ -102,30 +71,6 @@ function bloqueo(f: Flags): string | null {
   if (f.desnutricion) return "Por su riesgo de desnutrición, la nutricionista arma su alimentación. Escribile por WhatsApp.";
   if (f.disfagia && !f.textura_prescrita) return "Como le cuesta tragar y todavía no hay una textura indicada, primero tiene que valorarlo un profesional. Escribile al equipo por WhatsApp.";
   return null;
-}
-
-function indicaciones(f: Flags, a: Record<string, unknown>): string[] {
-  const out: string[] = [];
-  const al = Object.entries(f.alergias ?? {}).filter(([, v]) => v).map(([k]) => ALERGENOS[k]?.nombre ?? k);
-  if (al.length) out.push(`ALERGIA (nunca incluir): ${al.join(", ")}.`);
-  if (f.diabetes) out.push("Diabetes: sin azúcar agregada, porciones moderadas de harinas, preferir integrales y fibra.");
-  if (f.sodio) out.push("Baja en sal: sin cubitos ni consomé, sin embutidos ni enlatados salados; sabor con olores frescos.");
-  if (f.celiaquia) out.push("Sin gluten: nada de trigo, cebada, centeno ni avena común.");
-  if (f.anticoagulantes) out.push("Toma anticoagulantes: mantener estable la cantidad de hojas verdes; no agregar grandes cantidades de golpe.");
-  if (f.gota) out.push("Gota: evitar vísceras, mariscos y exceso de carnes rojas.");
-  const tex = textoTextura(f.textura_prescrita);
-  if (tex) out.push(`Textura indicada por su profesional: ${tex}. Todas las recetas deben adaptarse a esa textura y explicarlo en "textura".`);
-  else if (Array.isArray(a.dificultades_alimentacion) && a.dificultades_alimentacion.includes("masticar")) out.push("Le cuesta masticar: preferir preparaciones blandas.");
-  const ind = Array.isArray(a.indicaciones_alimentarias) ? (a.indicaciones_alimentarias as string[]) : [];
-  if (ind.includes("colesterol")) out.push("Colesterol o triglicéridos: poca grasa saturada, sin frituras.");
-  if (a.otra_indicacion_alimentaria) out.push(`Otra indicación de la familia: ${String(a.otra_indicacion_alimentaria).slice(0, 200)}.`);
-  return out;
-}
-
-function gustos(a: Record<string, unknown>): string {
-  const p = Array.isArray(a.preferencias_alimentarias) ? (a.preferencias_alimentarias as string[]).filter((x) => x !== "otra") : [];
-  const otra = a.preferencias_alimentarias_otra ? `, ${String(a.preferencias_alimentarias_otra).slice(0, 120)}` : "";
-  return p.length || otra ? `Le gusta: ${p.join(", ").replaceAll("_", " ")}${otra}.` : "";
 }
 
 const ESQ_RECETAS = {
@@ -235,8 +180,8 @@ const limpiar = (xs: unknown, max: number, largo = 200) => (Array.isArray(xs) ? 
 
 async function datosPersona(admin: SupabaseClient, patientId: string) {
   const [{ data: p }, { data: oa }] = await Promise.all([
-    admin.from("patients").select("nutricion").eq("id", patientId).maybeSingle(),
-    admin.from("onboarding_answers").select("answers").eq("patient_id", patientId).maybeSingle(),
+    admin.from("patients").select("nutricion").eq("id", patientId).maybeSingle().throwOnError(),
+    admin.from("onboarding_answers").select("answers").eq("patient_id", patientId).maybeSingle().throwOnError(),
   ]);
   return { flags: ((p?.nutricion ?? {}) as Flags) || {}, answers: ((oa?.answers ?? {}) as Record<string, unknown>) || {} };
 }
@@ -258,6 +203,30 @@ async function comidasDelMenu(admin: SupabaseClient, patientId: string): Promise
     }
   }
   return [...new Set(out)].slice(0, 14);
+}
+
+// El perfil completo (ver perfilAlimentacion.ts).
+async function armarPerfil(admin: SupabaseClient, patientId: string, flags: Flags, answers: Record<string, unknown>): Promise<Perfil> {
+  const desde = new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10);
+  const [area, elegidas, corregidas, menu] = await Promise.all([
+    admin.from("nutricion_area").select("indicaciones, metas, meta_peso").eq("patient_id", patientId).maybeSingle(),
+    admin.from("menu_elecciones").select("opcion, del_menu").eq("patient_id", patientId).gte("fecha", desde).limit(400),
+    admin.from("recetas_ia").select("comentario").eq("patient_id", patientId).eq("revision", "corregir").not("comentario", "is", null).order("created_at", { ascending: false }).limit(5),
+    comidasDelMenu(admin, patientId),
+  ]);
+  // Sin las indicaciones de la nutricionista no se recomienda nada.
+  if (area.error) throw area.error;
+  if (corregidas.error) throw corregidas.error;
+  return {
+    flags,
+    answers,
+    indicacionesNutricionista: area.data?.indicaciones as string | null,
+    metas: (area.data?.metas as string[] | null) ?? [],
+    metaPeso: area.data?.meta_peso as string | null,
+    correcciones: (corregidas.data ?? []).map((x) => String(x.comentario)),
+    elecciones: (elegidas.data ?? []) as { opcion: string; del_menu: boolean }[],
+    menu,
+  };
 }
 
 function aBase64(b: Uint8Array): string {
@@ -355,13 +324,21 @@ Deno.serve(async (req) => {
   if (!vinculado) return json({ estado: "error", aviso: "No tenés acceso a esta persona." }, 403);
   if (!GEMINI_API_KEY) return json({ estado: "error", aviso: "La IA no está configurada." });
   const control = await controlServicios();
-  const { flags, answers } = await datosPersona(admin, p.patientId);
+  let flags: Flags;
+  let answers: Record<string, unknown>;
+  try {
+    ({ flags, answers } = await datosPersona(admin, p.patientId));
+  } catch (e) {
+    // Sin saber sus alergias no se recomienda nada.
+    console.error("nutricion-ia datos", String(e).slice(0, 300));
+    return json({ estado: "error", aviso: "No pudimos revisar sus indicaciones. Probá de nuevo en un rato." });
+  }
   if (p.accion !== "plato") {
     const { data: activa } = await admin.rpc("nutricion_activa", { p_patient: p.patientId });
     if (!activa) return json({ estado: "error", aviso: "Nutrición no está activa para esta persona." });
   }
-  const alergias = Object.entries(flags.alergias ?? {}).filter(([, v]) => v).map(([k]) => ALERGENOS[k]).filter(Boolean);
-  const conAlergeno = (t: string) => alergias.some((a) => a.palabras.test(t));
+  const alergias = alergiasDe(flags);
+  const prohibido = (t: string) => noPermitido(flags, t);
 
   try {
     // ─── La clínica: menú, medición y resumen ───
@@ -382,8 +359,7 @@ Armá un menú de 7 días (lunes a domingo) para una persona mayor que vive en C
 En desayuno, almuerzo y cena proponé 2 opciones equivalentes entre sí (parecidas en proteína y en harinas), para que la familia elija; en las meriendas, 1 o 2.
 Cada opción: "nombre" en una línea corta y "porcion" en medidas de la casa («1 taza», «2 cucharadas», «1 trozo del tamaño de la palma»), nunca en gramos.
 Variado, con frutas, vegetales, leguminosas y proteína en las tres comidas principales; preparaciones conocidas y sencillas.
-${indicaciones(flags, answers).join("\n")}
-${gustos(answers)}
+${textoPerfil({ ...(await armarPerfil(admin, p.patientId, flags, answers)), menu: [] })}
 En "notas", 2 o 3 recomendaciones breves para la familia (horarios, compañía en la mesa, agua). En "compras", lo que hay que comprar para la semana, sin repetir.`;
       const r = (await gemini([{ text: prompt }], ESQ_MENU, "nutricion_menu", p.patientId, { maxOutputTokens: 20000 })) as { dias: Record<string, unknown>[]; notas: string[]; compras: string[] };
       let quitadas = 0;
@@ -396,7 +372,7 @@ En "notas", 2 o 3 recomendaciones breves para la familia (horarios, compañía e
               .map((o) => ({ nombre: String(o?.nombre ?? "").trim().slice(0, 200), porcion: String(o?.porcion ?? "").trim().slice(0, 120) }))
               .filter((o) => {
                 if (!o.nombre) return false;
-                if (!conAlergeno(o.nombre)) return true;
+                if (!prohibido(o.nombre)) return true;
                 quitadas++;
                 return false;
               })
@@ -407,11 +383,19 @@ En "notas", 2 o 3 recomendaciones breves para la familia (horarios, compañía e
       if (dias.length < 7) throw new Error("Menú incompleto.");
       const { data: fila, error } = await admin
         .from("menus_semana")
-        .insert({ patient_id: p.patientId, semana: p.semana, contenido: { dias, notas: limpiar(r.notas, 4), compras: limpiar(r.compras, 50, 80).filter((x) => !conAlergeno(x)) }, creado_por: user.id })
+        .insert({ patient_id: p.patientId, semana: p.semana, contenido: { dias, notas: limpiar(r.notas, 4), compras: limpiar(r.compras, 50, 80).filter((x) => !prohibido(x)) }, creado_por: user.id })
         .select("id")
         .single();
       if (error) throw error;
-      return json({ estado: "ok", menu_id: fila.id, ...(quitadas ? { aviso: `Quitamos ${quitadas} ${quitadas === 1 ? "opción" : "opciones"} por sus alergias: revisá si quedó alguna comida vacía.` } : {}) });
+      return json({ estado: "ok", menu_id: fila.id, ...(quitadas ? { aviso: `Quitamos ${quitadas} ${quitadas === 1 ? "opción" : "opciones"} por sus alergias o su dieta: revisá si quedó alguna comida vacía.` } : {}) });
+    }
+
+    // ─── Familia: el perfil para el chat de Clara ───
+    if (p.accion === "perfil") {
+      const { data: si } = await admin.rpc("consentimiento_vigente", { p_profile: user.id, p_tipo: "ia_clara_nutricion" });
+      if (!si) return json({ estado: "sin_permiso" });
+      const motivo = bloqueo(flags);
+      return json({ estado: "ok", perfil: `${textoPerfil(await armarPerfil(admin, p.patientId, flags, answers))}${motivo ? "\nPor sus indicaciones, no propongas comidas ni recetas nuevas: eso lo hace solo su nutricionista. Podés recordar lo que dice su menú." : ""}` });
     }
 
     // ─── Familia: ideas de cocina y foto del plato ───
@@ -431,15 +415,15 @@ En "notas", 2 o 3 recomendaciones breves para la familia (horarios, compañía e
     if (p.accion === "plato_antes") {
       if (!fotoValida(p.foto)) return json({ error: "Falta la foto." }, 400);
       const motivo = bloqueo(flags);
-      const ind = indicaciones(flags, answers);
+      const perfil = textoPerfil(await armarPerfil(admin, p.patientId, flags, answers));
       const prompt = `${REGLAS_TEXTO}
 Esta es la foto de un plato servido, antes de comer, para una persona mayor. Si no se ve comida, es_plato = false.
 - "alimentos": lo que reconozcas con seguridad, con nombres de Costa Rica. No adivines lo que no se ve (sal, aceite, rellenos).
 - "verduras", "proteina" y "harinas": qué porcentaje del plato ocupa cada grupo (0 a 100, suman 100 o menos). Frijoles y lentejas cuentan como proteína; arroz, tortilla, papa, yuca y plátano, como harinas; las frutas, con las verduras.
 - "lo_bueno": una frase corta con algo cierto y bueno de este plato.
-- "sugerencia": UNA sola mejora, fácil y con algo común en la casa («Sumale un huevo»). Si está bien así, decilo. Nunca sugieras servir menos ni quitar comida.
+- "sugerencia": UNA sola mejora, fácil, con algo común en la casa, que respete su perfil y, si se puede, que le guste. Si está bien así, decilo. Nunca sugieras servir menos ni quitar comida.
 - "kcal" y "proteina_g": tu estimación aproximada (la ve solo la nutricionista; no la menciones en los textos).
-${ind.length ? `Indicaciones que la sugerencia tiene que respetar siempre:\n${ind.join("\n")}` : ""}`;
+${perfil}`;
       const r = (await gemini([{ text: prompt }, foto(p.foto)], ESQ_PLATO_ANTES, "nutricion_plato_antes", p.patientId)) as Record<string, unknown>;
       if (!r.es_plato) return json({ estado: "error", aviso: "No reconocí comida en la foto. Probá con más luz y el plato completo." });
       const alimentos = limpiar(r.alimentos, 15, 60);
@@ -447,7 +431,7 @@ ${ind.length ? `Indicaciones que la sugerencia tiene que respetar siempre:\n${in
       const partes = { verduras: pct(r.verduras), proteina: pct(r.proteina), harinas: pct(r.harinas) };
       // Con una indicación que la IA no cubre, dice qué ve y nada más.
       const cruda = String(r.sugerencia ?? "").slice(0, 240);
-      const sugerencia = motivo || conAlergeno(cruda) ? null : cruda;
+      const sugerencia = motivo || prohibido(cruda) ? null : cruda;
       const ojo = alergias.filter((a) => alimentos.some((x) => a.palabras.test(x))).map((a) => a.nombre);
       const { error } = await admin.from("platos_ia").insert({
         patient_id: p.patientId,
@@ -463,30 +447,34 @@ ${ind.length ? `Indicaciones que la sugerencia tiene que respetar siempre:\n${in
 
     // refri
     const ingredientes = limpiar(p.ingredientes, 30, 60);
-    if (!ingredientes.length && !fotoValida(p.foto)) return json({ error: "Faltan los ingredientes." }, 400);
+    const pedido = typeof p.texto === "string" ? p.texto.trim().slice(0, 400) : "";
+    if (!ingredientes.length && !pedido && !fotoValida(p.foto)) return json({ error: "Falta contar qué quieren." }, 400);
     const motivo = bloqueo(flags);
     if (motivo) {
-      await admin.from("recetas_ia").insert({ patient_id: p.patientId, pedido_por: user.id, ingredientes, estado: "bloqueada", motivo });
+      await admin.from("recetas_ia").insert({ patient_id: p.patientId, pedido_por: user.id, ingredientes, pedido: pedido || null, estado: "bloqueada", motivo });
       return json({ estado: "bloqueada", aviso: motivo });
     }
-    const ind = indicaciones(flags, answers);
-    const delMenu = await comidasDelMenu(admin, p.patientId);
+    const perfil = await armarPerfil(admin, p.patientId, flags, answers);
+    const delMenu = perfil.menu ?? [];
     const prompt = `${REGLAS_TEXTO}
-${delMenu.length ? `El menú que aprobó su nutricionista para estos días incluye: ${delMenu.join("; ")}. Si alguna de esas comidas se puede hacer con lo que hay, proponela primero, con el mismo nombre y "del_menu" = true.\n` : ""}${p.foto ? "En la foto se ve lo que hay en la refri o la despensa: listá en ingredientes_vistos lo que reconozcas con seguridad." : ""}${ingredientes.length ? `\nLo que tienen en casa: ${ingredientes.join(", ")}.` : ""}
-Proponé 2 o 3 comidas para una persona mayor usando sobre todo eso (podés sumar básicos de cualquier casa: sal, aceite, olores, arroz). Cada una con:
-- "porque": una línea de por qué le hace bien o le puede gustar.
+${textoPerfil(perfil)}
+${delMenu.length ? `Si alguna de las comidas de su menú va con lo que piden o con lo que hay, proponela primero, con el mismo nombre y "del_menu" = true.` : ""}
+${p.foto ? "En la foto se ve lo que hay en la refri o la despensa: listá en ingredientes_vistos lo que reconozcas con seguridad." : "En ingredientes_vistos poné solo los alimentos que la familia nombró como disponibles en la casa (vacío si no nombró)."}
+${ingredientes.length ? `Lo que tienen en casa: ${ingredientes.join(", ")}.` : ""}
+${textoPedido(pedido)}
+Proponé 2 o 3 comidas para esta persona mayor, sobre todo con lo que tienen (podés sumar básicos de cualquier casa: aceite, olores, arroz). Si no dijeron qué tienen, usá ingredientes comunes y baratos. Cada una con:
+- "porque": una línea de por qué le va a gustar, unida a lo que pidieron o a sus gustos.
 - "ingredientes": lo que se usa, sin cantidades exactas.
 - "alistarse": 2 a 4 cosas para tener listas antes de empezar.
 - "pasos": 3 a 6 pasos cortos, en los que la persona mayor pueda ayudar si quiere (lavar, mezclar, servir).
 - "como_nos_fue": una pregunta amable para conversar después de comer.
 - "textura": cómo adaptarla a su textura, solo si tiene una indicada (si no, null).
-${ind.length ? `Indicaciones que hay que respetar siempre:\n${ind.join("\n")}` : ""}
-${gustos(answers)}`;
+Antes de responder, revisá cada comida contra el perfil: si un ingrediente no va, cambialo.`;
     const partes: unknown[] = [{ text: prompt }];
     if (p.foto && fotoValida(p.foto)) partes.push(foto(p.foto));
     const r = (await gemini(partes, ESQ_RECETAS, "nutricion_refri", p.patientId)) as { ingredientes_vistos: string[]; recetas: Record<string, unknown>[] };
 
-    // Segunda barrera: se descarta toda receta que nombre un alérgeno cargado.
+    // Segunda barrera: se descarta toda receta con algo que no va con su alergia o su dieta.
     const recetas = (r.recetas ?? [])
       .slice(0, 3)
       .map((x) => ({
@@ -499,13 +487,13 @@ ${gustos(answers)}`;
         del_menu: delMenu.length > 0 && x.del_menu === true,
         textura: flags.textura_prescrita && x.textura ? String(x.textura).slice(0, 240) : null,
       }))
-      .filter((x) => x.titulo && x.pasos.length && !conAlergeno([x.titulo, ...x.ingredientes, ...x.pasos].join(" ")));
+      .filter((x) => x.titulo && x.pasos.length && !prohibido([x.titulo, ...x.ingredientes, ...x.pasos].join(" ")));
     const todos = [...new Set([...ingredientes, ...limpiar(r.ingredientes_vistos, 30, 60)])];
     if (!recetas.length) {
-      await admin.from("recetas_ia").insert({ patient_id: p.patientId, pedido_por: user.id, ingredientes: todos, estado: "error", motivo: "Sin recetas válidas." });
-      return json({ estado: "error", aviso: "No encontramos ideas que cuiden sus indicaciones con eso. Probá sumando otros alimentos." });
+      await admin.from("recetas_ia").insert({ patient_id: p.patientId, pedido_por: user.id, ingredientes: todos, pedido: pedido || null, estado: "error", motivo: "Sin recetas válidas." });
+      return json({ estado: "error", aviso: "No encontré una idea que cuide sus indicaciones con eso. Contame otra cosa que se les antoje o qué más tienen." });
     }
-    const { data: fila, error } = await admin.from("recetas_ia").insert({ patient_id: p.patientId, pedido_por: user.id, ingredientes: todos, recetas }).select("id").single();
+    const { data: fila, error } = await admin.from("recetas_ia").insert({ patient_id: p.patientId, pedido_por: user.id, ingredientes: todos, pedido: pedido || null, recetas }).select("id").single();
     if (error) throw error;
     return json({ estado: "ok", recetas, ingredientes: todos, pedido_id: fila.id });
   } catch (e) {

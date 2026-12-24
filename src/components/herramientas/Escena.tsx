@@ -98,7 +98,45 @@ function Cognitiva() {
   );
 }
 
-const ESCENAS = { cocina: Cocina, cognitiva: Cognitiva };
+// Mirar mi plato: el plato servido sobre la mesa, desde arriba.
+function PlatoEnMesa() {
+  const id = useId();
+  return (
+    <svg viewBox="0 0 360 230" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" className="block h-full w-full overflow-visible">
+      <defs>
+        <linearGradient id={`${id}f`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#e3ecdc" />
+          <stop offset="1" stopColor="#b7cba9" />
+        </linearGradient>
+        <filter id={`${id}g`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+          <feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.2  0 0 0 0 0.22  0 0 0 0.08 0" />
+        </filter>
+      </defs>
+      <rect x="-400" y="-60" width="1160" height="350" fill={`url(#${id}f)`} />
+      <g stroke="#1f3338" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <path d="M46 58v30a11 11 0 0 0 22 0V58M57 58v118" />
+        <path d="M306 176V58c-13 9-19 29-19 53v12h19" fill="#f7fbfa" />
+        <circle cx="180" cy="116" r="93" fill="#fffdf6" />
+      </g>
+      <circle cx="180" cy="116" r="70" fill="#f6ecd2" />
+      <g stroke="#1f3338" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+        {/* Ensalada, arroz y una pieza de pollo */}
+        <path d="M172 54c-34 4-56 32-55 62 1 28 22 52 55 57 6-14-6-22 1-36 7-15-7-23 0-39 5-14-8-26-1-44Z" fill="#a9c49f" />
+        <path d="M134 92c10 2 17 9 20 19M130 126c11-3 20 0 27 8" fill="none" stroke="#5c7d45" />
+        <circle cx="150" cy="76" r="9" fill="#c0664f" />
+        <circle cx="146" cy="152" r="9" fill="#c0664f" />
+        <path d="M188 58c32 3 52 24 54 50-20 9-40 2-54-1-3-16-1-33 0-49Z" fill="#fff" />
+        <path d="M200 74h1M214 86h1M205 96h1M226 98h1M196 88h1" stroke="#c9ab7a" />
+        <path d="M190 126c16-8 40-9 47 3 8 15-10 38-30 41-14 2-22-6-21-18 1-10-3-22 4-26Z" fill="#e8b857" />
+        <path d="M204 142c6-5 14-6 20-3" fill="none" stroke="#7a5418" />
+      </g>
+      <rect x="-400" y="-60" width="1160" height="350" filter={`url(#${id}g)`} />
+    </svg>
+  );
+}
+
+const ESCENAS = { cocina: Cocina, cognitiva: Cognitiva, plato: PlatoEnMesa };
 
 export function EscenaHerramienta({ id }: { id: keyof typeof ESCENAS }) {
   const E = ESCENAS[id];

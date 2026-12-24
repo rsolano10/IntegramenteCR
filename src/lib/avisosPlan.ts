@@ -1,4 +1,6 @@
 import { weekDays } from "./planWeek";
+import { rutaNutricion } from "./areas";
+import type { EstadoDia } from "./menuNutricion";
 
 // El cálculo de los avisos del teléfono (sin nada del teléfono ni de la
 // base): de las semanas publicadas de cada persona, qué avisar y cuándo. Lo
@@ -39,6 +41,7 @@ const SEMANAS_DE_VUELTA = 4;
 const JUNTAS_MIN = 30;
 const RESUMEN_MIN = 7 * 60 + 30;
 const FIN_SEMANA_MIN = 17 * 60;
+const EVALUAR_DIA_MIN = 20 * 60;
 const COMIDA = [
   { comida: "almuerzo", min: 13 * 60 + 30 },
   { comida: "cena", min: 20 * 60 },
@@ -103,6 +106,9 @@ export interface PersonaConPlanes {
   // false: a esta persona no se le recuerda la comida (sin objetivo de
   // nutrición y sin que la familia lo haya pedido).
   comida?: boolean;
+  // Con Nutrición activa: cómo va el menú de hoy. No se le recuerda la comida
+  // a una hora fija: se pide evaluar el día, y solo cuando lo completan.
+  menuHoy?: EstadoDia;
   planes: { id?: string; publish_at: string; family_reviewed_at?: string | null; plan_tasks: Tarea[] | null }[];
 }
 
@@ -362,7 +368,7 @@ export function construirAvisos(s: Servicios, prefs: Preferencias, todas: Person
     // teléfono; si acompaña a varias personas, las nombra juntas.
     if (adm.comida && prefs.comida > 0) {
       for (const c of COMIDA.slice(0, prefs.comida)) {
-        const quienes = personas.filter((p) => p.comida !== false && p.planes.length > 0 && !(esPropia(p) && p.con_familia) && !(i === 0 && p.comidaHoy?.anotadas.includes(c.comida)));
+        const quienes = personas.filter((p) => p.comida !== false && !p.menuHoy && p.planes.length > 0 && !(esPropia(p) && p.con_familia) && !(i === 0 && p.comidaHoy?.anotadas.includes(c.comida)));
         if (!quienes.length) continue;
         const min = libreDesde(c.min);
         if (enSilencio(min)) continue;
@@ -378,6 +384,27 @@ export function construirAvisos(s: Servicios, prefs: Preferencias, todas: Person
           at: aLas(fecha, min),
           grupo: grupoDe(p),
           extra: { ruta: esPropia(p) ? "/app/participante/comida" : "/app/comida", patientId: p.id, tipo: "comida" },
+        });
+      }
+    }
+
+    // Con menú de Nutrición: evaluar el día, solo si hoy ya lo completaron.
+    if (adm.comida && prefs.comida > 0 && i === 0) {
+      for (const p of personas.filter((x) => x.menuHoy === "completo" && x.comida !== false && !(esPropia(x) && x.con_familia))) {
+        const enUnRato = ahora.getHours() * 60 + ahora.getMinutes() + 15;
+        const min = libreDesde(Math.max(EVALUAR_DIA_MIN, enUnRato));
+        if (enSilencio(min)) continue;
+        if (lugares <= 0) {
+          if (cierre && !cierre.body.includes("comida")) cierre.body += ` Y ya pueden evaluar el día de comida${esPropia(p) ? "" : ` de ${primerNombre(p)}`}.`;
+          continue;
+        }
+        poner({
+          id: idDe(`${dia}|comida|dia|${p.id}`),
+          title: esPropia(p) ? "Evaluá tu día de comida" : `Evaluar el día de comida de ${primerNombre(p)}`,
+          body: `¡Menú completo! Contanos cuánto ${esPropia(p) ? "comiste" : "comió"} y los vasos de agua: es un minuto.`,
+          at: aLas(fecha, min),
+          grupo: grupoDe(p),
+          extra: { ruta: `${rutaNutricion("dia", esPropia(p))}?fecha=${dia}`, patientId: p.id, tipo: "comida" },
         });
       }
     }

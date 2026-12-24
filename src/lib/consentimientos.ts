@@ -24,7 +24,8 @@ export type TipoConsentimiento =
   | "voz"
   | "whatsapp"
   | "compartir_referidor"
-  | "ia_cocina";
+  | "ia_cocina"
+  | "ia_clara_nutricion";
 
 export type RolCuenta = "familiar" | "paciente" | "profesional" | "equipo" | "referidor";
 
@@ -39,6 +40,8 @@ export interface DefConsentimiento {
   resumen: string;
   // Solo para quien llegó referido por un profesional.
   soloConReferidor?: boolean;
+  // Se pide en la pantalla que lo usa, no al crear la cuenta.
+  enContexto?: boolean;
 }
 
 const deQuien = (rol: RolCuenta) => (rol === "paciente" ? "mis datos" : "mis datos y los de la persona participante");
@@ -112,9 +115,19 @@ export const CONSENTIMIENTOS: DefConsentimiento[] = [
     titulo: "Ideas de cocina con inteligencia artificial",
     obligatorio: false,
     roles: ["familiar", "paciente"],
-    resumen: "Con una foto o una lista de lo que hay en casa, la inteligencia artificial propone recetas, reconoce lo que hay en el plato y estima cuánto se comió. La nutricionista revisa lo que propone.",
+    resumen: "Con una foto de lo que hay en casa o contándole qué se les antoja, la inteligencia artificial propone recetas, reconoce lo que hay en el plato y estima cuánto se comió. La nutricionista revisa lo que propone.",
     texto: () =>
-      "Quiero usar ideas de cocina con inteligencia artificial (Google Gemini, Estados Unidos). Se envían la foto o la lista de alimentos que yo elija y las indicaciones de alimentación de la persona (por ejemplo, textura, alergias o dieta), nunca su nombre ni números de identificación. Las fotos no se guardan. Las recetas propuestas, los alimentos reconocidos en el plato y un estimado de su aporte quedan para que la nutricionista del programa los revise. Es una ayuda, no reemplaza las indicaciones de su profesional.",
+      "Quiero usar ideas de cocina con inteligencia artificial (Google Gemini, Estados Unidos). Se envían la foto o lo que yo escriba y las indicaciones de alimentación de la persona (por ejemplo, textura, alergias o dieta), nunca su nombre ni números de identificación. Las fotos no se guardan. Las recetas propuestas, los alimentos reconocidos en el plato y un estimado de su aporte quedan para que la nutricionista del programa los revise. Es una ayuda, no reemplaza las indicaciones de su profesional.",
+  },
+  {
+    tipo: "ia_clara_nutricion",
+    titulo: "Clara con el perfil de alimentación",
+    obligatorio: false,
+    enContexto: true,
+    roles: ["familiar", "paciente"],
+    resumen: "Para que lo que recomienda Clara en Nutrición respete sus alergias, su dieta y lo que indicó la nutricionista, y tenga en cuenta sus gustos.",
+    texto: () =>
+      "Autorizo que, en el chat de Nutrición, Clara (asistente de inteligencia artificial, ElevenLabs, Estados Unidos) reciba el perfil de alimentación de la persona participante: alergias, dieta y textura, indicaciones y metas de la nutricionista, gustos y el menú de estos días. Se usa solo para responder en esa conversación. No se envían las mediciones ni números de identificación. Es una ayuda, no reemplaza las indicaciones de su profesional.",
   },
   {
     tipo: "voz",

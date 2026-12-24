@@ -107,7 +107,7 @@ export function PreferenciasAvisos() {
                 />
               )}
             </FilaInterruptor>
-            <FilaInterruptor titulo="Comida y agua" detalle="Un recordatorio para anotar cuánto comió y los vasos de agua. Si ya está anotado, no suena." checked={prefs.comida > 0} onChange={(v) => guardar({ ...prefs, comida: v ? 1 : 0 })}>
+            <FilaInterruptor titulo="Comida y agua" detalle="Un recordatorio para anotar cuánto comió y los vasos de agua. Si ya está anotado, no suena. Con menú de Nutrición, llega solo al completar las comidas del día." checked={prefs.comida > 0} onChange={(v) => guardar({ ...prefs, comida: v ? 1 : 0 })}>
               {prefs.comida > 0 && (
                 <PillToggle
                   value={String(prefs.comida) as "1" | "2"}

@@ -90,3 +90,34 @@ export function momentoDeLaHora(d: Date): Momento {
   const h = d.getHours() + d.getMinutes() / 60;
   return MOMENTOS.find((m) => h < m.hasta)?.id ?? "cena";
 }
+
+// ─── El día completo ───
+// Un día se completa cuando cada comida asignada tiene algo marcado (del
+// menú, otra cosa o «No comió»). Recién ahí se pide evaluarlo: cuánto comió
+// y el agua. Un día sin menú nunca se pide.
+export const NO_COMIO = "No comió";
+export type EstadoDia = "sin_menu" | "faltan" | "completo" | "evaluado";
+export interface DiaMenu {
+  estado: EstadoDia;
+  comidas: DiaMenuV2["comidas"];
+  asignadas: Momento[];
+  marcadas: Momento[];
+  // Desayuno, almuerzo y cena del menú que se comieron: por ellas se pregunta.
+  aEvaluar: ("desayuno" | "almuerzo" | "cena")[];
+}
+interface Anotado {
+  elecciones: { fecha: string; momento: Momento; opcion: string }[];
+  ingesta: { fecha: string; comida: string }[];
+  agua: { fecha: string; vasos: number }[];
+}
+export function estadoDelDia(menusAprobados: { semana: string; contenido: unknown }[], a: Anotado, iso: string): DiaMenu {
+  const vale = menuPara(menusAprobados, iso);
+  const comidas = vale ? diaDelMenu(normalizarMenu(vale.menu.contenido), iso).comidas : {};
+  const asignadas = MOMENTOS.filter((m) => comidas[m.id]?.length).map((m) => m.id);
+  const delDia = a.elecciones.filter((e) => e.fecha === iso);
+  const marcadas = asignadas.filter((m) => delDia.some((e) => e.momento === m));
+  const aEvaluar = (["desayuno", "almuerzo", "cena"] as const).filter((m) => asignadas.includes(m) && !delDia.some((e) => e.momento === m && e.opcion === NO_COMIO));
+  const evaluado = aEvaluar.length ? aEvaluar.every((c) => a.ingesta.some((i) => i.fecha === iso && i.comida === c)) : a.agua.some((x) => x.fecha === iso && x.vasos > 0);
+  const estado: EstadoDia = !asignadas.length ? "sin_menu" : marcadas.length < asignadas.length ? "faltan" : evaluado ? "evaluado" : "completo";
+  return { estado, comidas, asignadas, marcadas, aEvaluar };
+}

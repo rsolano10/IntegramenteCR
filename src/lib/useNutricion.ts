@@ -133,6 +133,8 @@ export interface PedidoRecetaIA {
   id: string;
   patient_id: string;
   ingredientes: string[];
+  // Lo que la familia le contó a Clara (un antojo, lo que tienen).
+  pedido: string | null;
   recetas: RecetaIA[];
   estado: "mostrada" | "bloqueada" | "error";
   motivo: string | null;
@@ -149,7 +151,7 @@ export function useRecetasIA(patientId: string | null | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("recetas_ia")
-        .select("id, patient_id, ingredientes, recetas, estado, motivo, revision, comentario, revisada_en, created_at")
+        .select("id, patient_id, ingredientes, pedido, recetas, estado, motivo, revision, comentario, revisada_en, created_at")
         .eq("patient_id", patientId!)
         .order("created_at", { ascending: false })
         .limit(20);
@@ -176,7 +178,8 @@ export function useRevisarRecetaIA() {
 // La función nutricion-ia: ideas con lo que hay en la refri, cuánto comió
 // según la foto del plato, y el menú de la semana (para la clínica).
 export type PedidoIA =
-  | { accion: "refri"; patientId: string; ingredientes?: string[]; foto?: { mime: string; base64: string } }
+  | { accion: "refri"; patientId: string; texto?: string; foto?: { mime: string; base64: string } }
+  | { accion: "perfil"; patientId: string }
   | { accion: "plato"; patientId: string; foto: { mime: string; base64: string } }
   | { accion: "plato_antes"; patientId: string; foto: { mime: string; base64: string } }
   | { accion: "menu"; patientId: string; semana: string }
@@ -189,6 +192,7 @@ export interface RespuestaIA {
   recetas?: RecetaIA[];
   ingredientes?: string[];
   porcion?: number;
+  perfil?: string;
   menu_id?: string;
   pedido_id?: string;
   plato?: { alimentos: string[]; partes: PartesPlato; lo_bueno: string | null; sugerencia: string | null; alergias: string[]; aviso: string | null };

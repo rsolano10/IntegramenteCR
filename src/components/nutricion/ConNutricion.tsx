@@ -24,7 +24,8 @@ export function ConNutricion({ participante = false }: { participante?: boolean 
 }
 
 // «Comida y agua» (el recordatorio del teléfono llega acá): con Nutrición
-// activa, lo mismo se anota desde Mi menú y las medidas desde Mediciones.
+// activa se abre Mi menú, que al completar el día invita a evaluarlo, y las
+// medidas van en Mediciones.
 export function ComidaSegunArea({ participante = false, children }: { participante?: boolean; children: ReactNode }) {
   const { hash } = useLocation();
   const { data: paciente } = useMyPatient();

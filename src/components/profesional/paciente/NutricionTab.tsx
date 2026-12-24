@@ -338,7 +338,7 @@ function PedidoIA({ p, onAviso }: { p: PedidoRecetaIA; onAviso?: (m: string, e?:
   return (
     <li className="grid gap-2 rounded-2xl border border-borde px-4 py-3">
       <p className="m-0 text-[13px] text-tinta-tenue">
-        {fecha(p.created_at)} · con {p.ingredientes.slice(0, 8).join(", ") || "lo que había"}
+        {fecha(p.created_at)}{p.pedido ? ` · pidieron: «${p.pedido}»` : ""}{p.ingredientes.length ? ` · con ${p.ingredientes.slice(0, 8).join(", ")}` : ""}
         {p.estado === "bloqueada" ? " · no se generó (indicación que la IA no cubre)" : ""}
       </p>
       {p.recetas.map((r, i) => (

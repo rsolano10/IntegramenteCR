@@ -45,6 +45,7 @@ const RUTAS: [RegExp, string][] = [
   [/^\/app\/historial/, "Historial"],
   [/^\/app\/(asistente|ayuda)/, "Ayuda"],
   [/^\/app\/(participante\/)?comida/, "Comida y agua"],
+  [/^\/app\/(participante\/)?nutricion\/dia/, "Evaluar el día · Nutrición"],
   [/^\/app\/(participante\/)?nutricion\/mediciones/, "Mediciones · Nutrición"],
   [/^\/app\/(participante\/)?nutricion\/ayuda/, "Ayuda · Nutrición"],
   [/^\/app\/(participante\/)?nutricion\/cocina/, "Qué cocino · Nutrición"],

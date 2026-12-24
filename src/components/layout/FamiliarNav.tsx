@@ -60,9 +60,20 @@ const items: NavItem[] = [
   },
 ];
 
-// El área de Nutrición: Mediciones, Mi menú (la principal) y Ayuda, con el
+// El área de Nutrición: Mi menú (la principal), Mediciones y Ayuda, con el
 // mismo ícono de Ayuda. También las usa la persona participante.
 const itemsNutricion = (participante: boolean): NavItem[] => [
+  {
+    label: "Mi menú",
+    to: rutaNutricion("menu", participante),
+    match: (p) => /\/nutricion(\/(menu|dia))?$/.test(p),
+    icon: (active) => (
+      <svg {...iconProps} stroke="currentColor" strokeWidth={active ? 2 : 1.6} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4.5 3v4.2a2.5 2.5 0 0 0 5 0V3M7 3v16" />
+        <path d="M16.5 19V3c-2.3 1.3-3.5 4-3.5 7.5V13h3.5" fill="currentColor" fillOpacity={active ? 0.22 : 0} />
+      </svg>
+    ),
+  },
   {
     label: "Mediciones",
     to: rutaNutricion("mediciones", participante),
@@ -71,17 +82,6 @@ const itemsNutricion = (participante: boolean): NavItem[] => [
       <svg {...iconProps}>
         <path d="M3.5 18.5h15" stroke="currentColor" strokeWidth={active ? 2 : 1.6} strokeLinecap="round" />
         <path d="M4 14l4-4.5 3.5 3L18 5.5M14 5.5h4v4" stroke="currentColor" strokeWidth={active ? 2 : 1.6} strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    label: "Mi menú",
-    to: rutaNutricion("menu", participante),
-    match: (p) => p.endsWith("/nutricion/menu") || p.endsWith("/nutricion"),
-    icon: (active) => (
-      <svg {...iconProps}>
-        <circle cx="11" cy="11" r="4.5" stroke="currentColor" strokeWidth={active ? 2 : 1.6} fill="currentColor" fillOpacity={active ? 0.22 : 0} />
-        <path d="M3 4v4a1.5 1.5 0 0 0 1.5 1.5V18M19 4c-1.5 1-2 3-2 5.5h2V18" stroke="currentColor" strokeWidth={active ? 2 : 1.6} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
   },

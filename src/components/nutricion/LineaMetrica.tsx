@@ -43,7 +43,7 @@ export function LineaMetrica({ clave, label, puntos, rango }: { clave: string; l
       <svg
         ref={svg}
         viewBox={`0 0 ${W} ${H}`}
-        className="block w-full max-w-[460px] touch-pan-y"
+        className="mx-auto block w-full max-w-[560px] touch-pan-y"
         role="img"
         aria-label={`${label}: de ${conUnidad(clave, vals[0])} el ${f(puntos[0].fecha)} a ${conUnidad(clave, vals[n])} el ${f(puntos[n].fecha)}, en ${puntos.length} mediciones`}
         onPointerMove={(e) => mover(e.clientX)}

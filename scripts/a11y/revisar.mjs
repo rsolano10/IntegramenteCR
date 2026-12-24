@@ -58,11 +58,11 @@ for (const t of tamanos) {
 const cuentas = [
   {
     correo: process.env.A11Y_FAMILIA ?? "familia@integramentecr.com",
-    rutas: ["/app/hoy", "/app/plan", "/app/historial", "/app/ayuda", "/app/emergencia", "/app/hoy/extras", "/app/mis-datos", "/app/perfil/resumen", "/app/revision", "/app/comida", "/app/herramientas", "/app/nutricion/menu", "/app/nutricion/mediciones", "/app/nutricion/ayuda", "/app/nutricion/cocina", "/app/nutricion/plato"],
+    rutas: ["/app/hoy", "/app/plan", "/app/historial", "/app/ayuda", "/app/emergencia", "/app/hoy/extras", "/app/mis-datos", "/app/perfil/resumen", "/app/revision", "/app/comida", "/app/herramientas", "/app/nutricion/menu", "/app/nutricion/dia", "/app/nutricion/mediciones", "/app/nutricion/ayuda", "/app/nutricion/cocina", "/app/nutricion/plato"],
   },
   {
     correo: process.env.A11Y_PARTICIPANTE ?? "participante@integramentecr.com",
-    rutas: ["/app/participante/hoy", "/app/participante/ayuda", "/app/participante/emergencia", "/app/participante/comida", "/app/participante/herramientas", "/app/participante/nutricion/menu", "/app/participante/nutricion/mediciones", "/app/participante/nutricion/ayuda", "/app/participante/nutricion/cocina", "/app/participante/nutricion/plato"],
+    rutas: ["/app/participante/hoy", "/app/participante/ayuda", "/app/participante/emergencia", "/app/participante/comida", "/app/participante/herramientas", "/app/participante/nutricion/menu", "/app/participante/nutricion/dia", "/app/participante/nutricion/mediciones", "/app/participante/nutricion/ayuda", "/app/participante/nutricion/cocina", "/app/participante/nutricion/plato"],
   },
 ];
 if (process.env.A11Y_PASS) {

@@ -19,6 +19,9 @@ import { rangoSemana, semanaTerminada } from "./planWeek";
 //   Estamos revisando…         en revisión con bienvenida      sí (✕)      una vez
 //   ¿Cómo estás vos?           quien cuida, sin chequeo este   sí (✕)      una vez por mes
 //                              mes; se va al responderlo
+//   Evaluar el día de comida   Nutrición activa y menú del día    no          una vez por día
+//                              completo (hoy o ayer), sin
+//                              anotar cuánto comió
 //   Revisión de los 6 meses    cuestionario sin revisar hace   no          una vez por vencimiento
 //                              6 meses; se va al editarlo o
 //                              confirmar que sigue igual
@@ -28,7 +31,7 @@ import { rangoSemana, semanaTerminada } from "./planWeek";
 // no vistos: cada aviso tiene un `id` y una `version`; al abrir la campana
 // se marcan vistos (id + version) y una versión nueva vuelve a contar.
 
-export type TipoAviso = "demo_fin" | "demo_ultimo" | "demo" | "evaluar" | "pausa" | "mensaje" | "semana_nueva" | "telefono" | "revision" | "cuidador" | "cuestionario";
+export type TipoAviso = "demo_fin" | "demo_ultimo" | "demo" | "evaluar" | "pausa" | "mensaje" | "semana_nueva" | "telefono" | "revision" | "cuidador" | "cuestionario" | "dia_comida";
 
 export interface AvisoCuenta {
   id: string;
@@ -42,6 +45,8 @@ export interface AvisoCuenta {
   claveQuitar?: string;
   /** Para «evaluar», «mensaje» y «semana_nueva»: la semana. */
   planId?: string;
+  /** Para «dia_comida»: el día (AAAA-MM-DD). */
+  fecha?: string;
   /** Para «telefono»: si el teléfono los bloqueó (hay que ir a Ajustes). */
   bloqueados?: boolean;
 }
@@ -58,6 +63,8 @@ export interface FuentesAvisos {
   chequeoMes?: string | null;
   /** Cuándo se revisó por última vez el cuestionario (onboarding_answers.revisado_en). */
   cuestionarioRevisadoEn?: string | null;
+  /** Días con el menú completo y sin evaluar (hoy y ayer), con Nutrición activa. */
+  diasDeComida?: { fecha: string; hoy: boolean }[];
 }
 
 /** Cada cuánto pedimos repasar el cuestionario. */
@@ -90,7 +97,7 @@ function diasRestantes(fin: string | null, ahora: number): number {
 // Los avisos que corresponden ahora, ya ordenados por prioridad.
 export function avisosDe(patient: MyPatient | null | undefined, fuentes: FuentesAvisos = {}, ahora = Date.now()): AvisoCuenta[] {
   if (!patient) return [];
-  const { porEvaluar = [], mensajes = [], semanaActual = null, telefono = null, chequeoMes = null, cuestionarioRevisadoEn = null } = fuentes;
+  const { porEvaluar = [], mensajes = [], semanaActual = null, telefono = null, chequeoMes = null, cuestionarioRevisadoEn = null, diasDeComida = [] } = fuentes;
   const pid = patient.id;
   const lista: AvisoCuenta[] = [];
 
@@ -129,6 +136,18 @@ export function avisosDe(patient: MyPatient | null | undefined, fuentes: Fuentes
       detalle: "Contanos cómo estuvo: son tres preguntas, y el equipo prepara la próxima con eso.",
       nota: "Se va sola al evaluarla.",
       planId: s.id,
+    });
+  }
+
+  for (const d of diasDeComida) {
+    lista.push({
+      id: `dia-comida:${pid}:${d.fecha}`,
+      version: "1",
+      tipo: "dia_comida",
+      titulo: `Evaluar el día de comida de ${patient.nombre.split(" ")[0]}`,
+      detalle: `Completaron el menú de ${d.hoy ? "hoy" : "ayer"}. Falta contar cuánto comió y los vasos de agua.`,
+      nota: "Se va solo al evaluarlo.",
+      fecha: d.fecha,
     });
   }
 
@@ -218,7 +237,7 @@ export function avisosDe(patient: MyPatient | null | undefined, fuentes: Fuentes
   }
 
   // Lo que vence primero, después lo que pide una acción, al final lo informativo.
-  const PRIORIDAD: Record<TipoAviso, number> = { demo_fin: 0, demo_ultimo: 1, evaluar: 2, pausa: 3, mensaje: 4, semana_nueva: 5, demo: 6, cuidador: 7, cuestionario: 8, telefono: 9, revision: 10 };
+  const PRIORIDAD: Record<TipoAviso, number> = { demo_fin: 0, demo_ultimo: 1, evaluar: 2, dia_comida: 3, pausa: 4, mensaje: 5, semana_nueva: 6, demo: 7, cuidador: 8, cuestionario: 9, telefono: 10, revision: 11 };
   return lista.sort((a, b) => PRIORIDAD[a.tipo] - PRIORIDAD[b.tipo]);
 }
 

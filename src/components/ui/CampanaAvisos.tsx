@@ -6,6 +6,7 @@ import { useAvisosCuenta, type AvisoCuenta } from "../../lib/avisosCuenta";
 import { useFuentesAvisos } from "../../lib/useFuentesAvisos";
 import { useEstadoAvisos } from "../../lib/useEstadoAvisos";
 import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
+import { rutaNutricion } from "../../lib/areas";
 import { iniciarCompra } from "../../lib/pagos";
 import { waEquipo } from "../../lib/whatsapp";
 import { BotonWhatsApp } from "./BotonWhatsApp";
@@ -186,6 +187,10 @@ const ICONO: Record<AvisoCuenta["tipo"], { fondo: string; trazo: React.ReactNode
       </>
     ),
   },
+  dia_comida: {
+    fondo: "bg-mostaza-vital text-tinta",
+    trazo: <path d="M8 3.5v5.2a2.6 2.6 0 0 1-5.2 0V3.5M5.4 3.5v17M18.5 20.5v-17c-2.6 1.5-4 4.6-4 8.5v2h4" />,
+  },
   mensaje: {
     fondo: "bg-seccion-fria text-verde-profundo",
     trazo: (
@@ -282,6 +287,13 @@ function TarjetaAviso({ aviso, nuevo, patient, nombreCuenta, onQuitar, onIr }: {
           <div className="mt-2">
             <Link to={`/app/revision?plan=${aviso.planId}`} onClick={onIr} className={`${claseBoton} no-underline`}>
               Evaluar la semana
+            </Link>
+          </div>
+        )}
+        {aviso.tipo === "dia_comida" && aviso.fecha && (
+          <div className="mt-2">
+            <Link to={`${rutaNutricion("dia", false)}?fecha=${aviso.fecha}`} onClick={onIr} className={`${claseBoton} no-underline`}>
+              Evaluar el día
             </Link>
           </div>
         )}
