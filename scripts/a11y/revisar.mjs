@@ -58,11 +58,11 @@ for (const t of tamanos) {
 const cuentas = [
   {
     correo: process.env.A11Y_FAMILIA ?? "familia@integramentecr.com",
-    rutas: ["/app/hoy", "/app/plan", "/app/historial", "/app/ayuda", "/app/emergencia", "/app/hoy/extras", "/app/mis-datos", "/app/perfil/resumen", "/app/revision"],
+    rutas: ["/app/hoy", "/app/plan", "/app/historial", "/app/ayuda", "/app/emergencia", "/app/hoy/extras", "/app/mis-datos", "/app/perfil/resumen", "/app/revision", "/app/comida", "/app/herramientas", "/app/herramientas/cocina"],
   },
   {
     correo: process.env.A11Y_PARTICIPANTE ?? "participante@integramentecr.com",
-    rutas: ["/app/participante/hoy", "/app/participante/ayuda", "/app/participante/emergencia"],
+    rutas: ["/app/participante/hoy", "/app/participante/ayuda", "/app/participante/emergencia", "/app/participante/comida", "/app/participante/herramientas", "/app/participante/herramientas/cocina"],
   },
 ];
 if (process.env.A11Y_PASS) {

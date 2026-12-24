@@ -12,6 +12,9 @@ import { weekDays } from "./planWeek";
 //     minutos de otra van en un solo aviso.
 //   - 7:00 p.m., cierre: si quedó algo sin registrar, una línea amable; y
 //     qué dejar a mano para mañana.
+//   - 1:30 p.m., comida y agua: un recordatorio para anotar cuánto comió y
+//     los vasos de agua; al tocarlo se abre esa pantalla. Si la familia lo
+//     pide, también a las 8:00 p.m. (la cena). Si ya está anotado, no suena.
 // El participante (la persona que hace las actividades) recibe menos y más
 // simple: solo el aviso a la hora de cada actividad y qué preparar, nunca
 // «quedó sin registrar». La familia puede apagar los avisos de su teléfono.
@@ -26,20 +29,26 @@ const SILENCIO_HASTA = 7 * 60;
 const JUNTAS_MIN = 30;
 const RESUMEN = { h: 7, min: 30 };
 const CIERRE = { h: 19, min: 0 };
+const COMIDA = [
+  { comida: "almuerzo", min: 13 * 60 + 30 },
+  { comida: "cena", min: 20 * 60 },
+] as const;
 
 export interface Servicios {
   avisos_app?: "local" | "apagado";
-  app?: { resumen?: boolean; actividad?: boolean; cierre?: boolean; semana?: boolean };
+  app?: { resumen?: boolean; actividad?: boolean; cierre?: boolean; semana?: boolean; comida?: boolean };
 }
 
 export interface Preferencias {
   resumen: boolean;
   actividad: boolean;
   cierre: boolean;
+  // Recordatorios de comida y agua por día (0: apagado).
+  comida: 0 | 1 | 2;
   anticipacion: 0 | 15;
   canal: "app" | "whatsapp";
 }
-export const PREFERENCIAS_POR_DEFECTO: Preferencias = { resumen: true, actividad: true, cierre: true, anticipacion: 0, canal: "app" };
+export const PREFERENCIAS_POR_DEFECTO: Preferencias = { resumen: true, actividad: true, cierre: true, comida: 1, anticipacion: 0, canal: "app" };
 
 export interface Tarea {
   id: string;
@@ -51,7 +60,7 @@ export interface Tarea {
   media_resources: { materiales: string | null } | { materiales: string | null }[] | null;
 }
 
-export type TipoAviso = "actividad" | "grupo" | "resumen" | "cierre";
+export type TipoAviso = "actividad" | "grupo" | "resumen" | "cierre" | "comida";
 
 export interface Aviso {
   id: number;
@@ -72,6 +81,11 @@ export interface PersonaConPlanes {
   // Solo para la cuenta del participante: si la familia dejó encendidos los
   // avisos de su teléfono (por defecto, sí).
   avisos_participante?: boolean;
+  // Solo para la cuenta del participante: si una familia la acompaña. Entonces
+  // la comida la anota la familia, y su teléfono no lo recuerda.
+  con_familia?: boolean;
+  // Lo que ya está anotado hoy, y si toca el peso del mes.
+  comidaHoy?: { anotadas: string[]; medir: boolean };
   planes: { publish_at: string; plan_tasks: Tarea[] | null }[];
 }
 
@@ -143,10 +157,11 @@ function agrupar(tareas: Tarea[]): Tarea[][] {
 export function construirAvisos(s: Servicios, prefs: Preferencias, personas: PersonaConPlanes[], ahora: Date): Aviso[] | null {
   if (s.avisos_app !== "local") return null;
   if (prefs.canal === "whatsapp") return null;
-  const adm = { resumen: true, actividad: true, cierre: true, ...(s.app ?? {}) };
+  const adm = { resumen: true, actividad: true, cierre: true, comida: true, ...(s.app ?? {}) };
   const hasta = new Date(ahora.getTime() + HORIZONTE_DIAS * 86400_000);
   const vale = (at: Date) => at > ahora && at <= hasta;
   const avisos: Aviso[] = [];
+  const deComida: Aviso[] = [];
 
   for (const p of personas) {
     const propia = p.relation === "participante";
@@ -236,6 +251,28 @@ export function construirAvisos(s: Servicios, prefs: Preferencias, personas: Per
         }
       }
 
+      // Comida y agua: solo con el programa en marcha.
+      if (adm.comida && prefs.comida > 0 && p.planes.length > 0 && !(propia && p.con_familia)) {
+        for (const c of COMIDA.slice(0, prefs.comida)) {
+          if (i === 0 && p.comidaHoy?.anotadas.includes(c.comida)) continue;
+          // Nunca encima del aviso de una actividad.
+          let min: number = c.min;
+          while (grupos.some((g) => Math.abs(minutosDe(g[0].hora!) - min) < 15)) min += 15;
+          if (enSilencio(min)) continue;
+          const at = aLas(fecha, min);
+          if (!vale(at)) continue;
+          const pregunta = c.comida === "almuerzo" ? "¿Cómo estuvo el almuerzo?" : "¿Cómo estuvo la cena?";
+          deComida.push({
+            id: idDe(`${p.id}|${claveDia(fecha)}|comida|${c.comida}`),
+            title: propia ? "Tu comida y tu agua" : `Comida y agua de ${primer}`,
+            body: `${pregunta} Anotalo con un toque, junto con los vasos de agua.${i === 0 && p.comidaHoy?.medir ? " Toca también el peso de este mes." : ""}`,
+            at,
+            grupo,
+            extra: { ruta: propia ? "/app/participante/comida" : "/app/comida", patientId: p.id, tipo: "comida" },
+          });
+        }
+      }
+
       // 7:00 p.m.: cierre del día. Lo que quedó sin registrar (solo la
       // familia, nunca el participante) y qué dejar a mano para mañana.
       if (adm.cierre && prefs.cierre) {
@@ -271,7 +308,10 @@ export function construirAvisos(s: Servicios, prefs: Preferencias, personas: Per
     }
   }
   // Si sobran, se quedan los más cercanos (al abrir la app se reprograma).
-  return avisos.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, MAXIMO);
+  // Los de comida solo ocupan el lugar que dejan las actividades.
+  const porHora = (a: Aviso, b: Aviso) => a.at.getTime() - b.at.getTime();
+  const base = avisos.sort(porHora).slice(0, MAXIMO);
+  return [...base, ...deComida.sort(porHora).slice(0, MAXIMO - base.length)].sort(porHora);
 }
 
 // Cuántas actividades de hoy quedan sin registrar, sumando todas las

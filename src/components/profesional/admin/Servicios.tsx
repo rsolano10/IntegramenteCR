@@ -23,6 +23,7 @@ interface Control {
   app_resumen: boolean;
   app_actividad: boolean;
   app_cierre: boolean;
+  app_comida: boolean;
   app_semana: boolean;
 }
 type Campo = keyof Control;
@@ -157,6 +158,7 @@ export function Servicios({ detalle, tc, etiquetaMes, onAviso }: { detalle: Cost
             {app("app_resumen", "Resumen de la mañana, 7:30 a.m.", "Resumen de la mañana")}
             {app("app_actividad", "A la hora de cada actividad", "Aviso de cada actividad")}
             {app("app_cierre", "Cierre del día, 7:00 p.m. (qué preparar)", "Cierre del día")}
+            {app("app_comida", "Comida y agua, 1:30 p.m. (y 8:00 p.m. si la familia lo pide)", "Comida y agua")}
             {app("app_semana", "Semana nueva y cambios de la clínica", "Semana nueva y cambios")}
           </div>
         </Interruptor>

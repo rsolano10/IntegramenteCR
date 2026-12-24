@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "./supabase";
+import { pedirReprogramarAvisos } from "./avisosLocales";
 import type { Comida, Ingesta, Medida } from "./nutricion";
 
 // Datos de nutrición de una persona (migración 20261225000000_nutricion.sql):
@@ -12,7 +13,7 @@ export interface NutricionPersona {
   agua: { fecha: string; vasos: number }[];
 }
 
-export const hoyLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export { hoyLocal } from "./nutricion";
 
 export function useNutricionPersona(patientId: string | null | undefined) {
   return useQuery({
@@ -83,7 +84,11 @@ export function useRegistrarIngesta() {
       return { prev, key };
     },
     onError: (_e, _x, ctx) => ctx?.prev && qc.setQueryData(ctx.key, ctx.prev),
-    onSettled: () => invalidar(qc),
+    onSettled: () => {
+      invalidar(qc);
+      // Ya anotado: el teléfono no lo recuerda.
+      pedirReprogramarAvisos();
+    },
   });
 }
 

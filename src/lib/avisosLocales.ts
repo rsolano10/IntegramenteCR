@@ -3,6 +3,8 @@ import { irARuta } from "./nativo";
 import { supabase } from "./supabase";
 import { HORIZONTE_DIAS, PREFERENCIAS_POR_DEFECTO, construirAvisos, pendientesDeHoy, type Aviso, type PersonaConPlanes, type Preferencias, type Servicios } from "./avisosPlan";
 import { elegirPacienteActivo } from "./pacienteActivo";
+import { hoyLocal, tocaMedir } from "./nutricion";
+import type { NutricionPersona } from "./useNutricion";
 import { actualizarWidget, limpiarFueraDeLaApp, sincronizarCalendario } from "./integracionesNativas";
 
 // Avisos del teléfono (app instalable): al abrir la app, al volver a ella y
@@ -109,6 +111,7 @@ async function posponer(titulo: string, cuerpo: string, extra: ExtraAviso | unde
 
 interface PreferenciasServidor extends Preferencias {
   avisos_participante: Record<string, boolean>;
+  con_familia?: Record<string, boolean>;
 }
 
 async function calcular(): Promise<{ avisos: Aviso[] | null; pendientesHoy: number; hechas: Set<string>; personas: PersonaConPlanes[]; ahora: Date }> {
@@ -119,7 +122,7 @@ async function calcular(): Promise<{ avisos: Aviso[] | null; pendientesHoy: numb
   ]);
   const s = (serv ?? {}) as Servicios;
   const pr = (pref ?? null) as PreferenciasServidor | null;
-  const prefs: Preferencias = pr ? { resumen: pr.resumen, actividad: pr.actividad, cierre: pr.cierre, anticipacion: pr.anticipacion === 15 ? 15 : 0, canal: pr.canal } : PREFERENCIAS_POR_DEFECTO;
+  const prefs: Preferencias = pr ? { resumen: pr.resumen, actividad: pr.actividad, cierre: pr.cierre, comida: pr.comida ?? 1, anticipacion: pr.anticipacion === 15 ? 15 : 0, canal: pr.canal } : PREFERENCIAS_POR_DEFECTO;
   const ahora = new Date();
   const conPlanes: PersonaConPlanes[] = [];
   for (const p of (personas ?? []) as { id: string; nombre: string; relation: string }[]) {
@@ -131,7 +134,15 @@ async function calcular(): Promise<{ avisos: Aviso[] | null; pendientesHoy: numb
       .gte("publish_at", new Date(ahora.getTime() - 9 * 86400_000).toISOString())
       .lte("publish_at", new Date(ahora.getTime() + (HORIZONTE_DIAS + 1) * 86400_000).toISOString())
       .order("publish_at", { ascending: true });
-    conPlanes.push({ ...p, avisos_participante: pr?.avisos_participante?.[p.id] ?? true, planes: (planes ?? []) as PersonaConPlanes["planes"] });
+    // Para no recordar lo que ya está anotado (si falla, se recuerda igual).
+    let comidaHoy: PersonaConPlanes["comidaHoy"];
+    if (prefs.comida > 0 && planes?.length) {
+      const { data: nut } = await supabase.rpc("nutricion_persona", { p_patient: p.id });
+      const n = nut as NutricionPersona | null;
+      const hoy = hoyLocal(ahora);
+      if (n) comidaHoy = { anotadas: n.ingesta.filter((x) => x.fecha === hoy).map((x) => x.comida), medir: tocaMedir(n.medidas, hoy) };
+    }
+    conPlanes.push({ ...p, comidaHoy, con_familia: pr?.con_familia?.[p.id] ?? false, avisos_participante: pr?.avisos_participante?.[p.id] ?? true, planes: (planes ?? []) as PersonaConPlanes["planes"] });
   }
   const hechas = new Set(
     conPlanes.flatMap((p) => p.planes.flatMap((pl) => (pl.plan_tasks ?? []).filter((t) => t.estado !== "pendiente" && t.estado !== "futuro").map((t) => t.id))),

@@ -3,7 +3,7 @@ import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 import { createPortal } from "react-dom";
 import { menuItemClass } from "./RowMenu";
 
-export type IconoMenu = "cuenta" | "persona" | "datos" | "contacto" | "salir" | "medico" | "acompanan";
+export type IconoMenu = "cuenta" | "persona" | "datos" | "contacto" | "salir" | "medico" | "acompanan" | "herramientas";
 
 // Íconos de línea, del mismo trazo que la barra inferior.
 const ICONOS: Record<IconoMenu, ReactNode> = {
@@ -21,6 +21,13 @@ const ICONOS: Record<IconoMenu, ReactNode> = {
     </>
   ),
   contacto: <path d="M5 6h14v10H9l-4 3V6Z" />,
+  // Una olla: lo práctico de la casa.
+  herramientas: (
+    <>
+      <path d="M5 11h14v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5Z" />
+      <path d="M3 11h18M10 7.5c-1-1.3 1-2 0-3.5M14 7.5c-1-1.3 1-2 0-3.5" />
+    </>
+  ),
   salir: (
     <>
       <path d="M14 5h4v14h-4" />

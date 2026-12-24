@@ -318,9 +318,19 @@ Luego **"Ver resumen de la semana"**: qué funcionó, qué costó y, cuando el e
     - "Avisar automáticamente ante una caída, un cambio repentino o un extravío" (al abrir una guía de emergencia, el equipo recibe el aviso sin tocar nada más).
   - **Seguridad**: cambiar la contraseña y **"Cerrar todas las sesiones"** (útil si se entró desde un teléfono que ya no se usa).
 - **Perfil de [nombre]**: las respuestas del cuestionario. Si algo cambió, se toca **"Editar"** junto a esa respuesta; no hace falta repetir todo.
+- **Herramientas**: ayudas con Clara para el día a día en casa. Ver 6.14.1.
 - **Avisos en tu teléfono**: aparece cuando ya hay plan. Ver 6.15.
 - **Contactanos**: correo, teléfono y WhatsApp del equipo.
 - **Cerrar sesión**.
+
+### 6.14.1 Herramientas: «La cocina de Clara» y «Comida y agua»
+Se abren desde el menú de la cuenta → **"Herramientas"**.
+- **La cocina de Clara**: ideas de comidas con lo que hay en casa. Se le saca una foto a la refri o se toca lo que tienen (y se puede escribir algo más), y con **"Pedirle ideas a Clara"** llegan 2 o 3 recetas en tres partes: Alistarse, Manos a la obra y Cómo nos fue. Tiene en cuenta las alergias, la textura y las indicaciones cargadas. La primera vez pide permiso para usar la inteligencia artificial; la foto no se guarda.
+  - Si la persona tiene indicaciones delicadas (por ejemplo, del riñón, de líquidos o para tragar), la app no propone recetas: eso lo ve la nutricionista del programa.
+  - Las recetas se pueden sumar a la **lista de compras**, que queda en ese teléfono. Si la nutricionista aprobó un **menú de la semana**, también aparece ahí.
+- **Comida y agua**: para anotar con un toque los vasos de agua y cuánto comió en cada comida (también la cena de anoche), y una vez al mes el peso y la medida de la pantorrilla. La nutricionista lo ve.
+  - En la app del teléfono llega un recordatorio a la 1:30 p.m.; al tocarlo se abre esa pantalla. En **Mi cuenta → Avisos** se puede apagar o pedir otro a las 8:00 p.m.
+- El agente de Ayuda no da dietas ni recetas propias: invita a abrir «La cocina de Clara» y, ante una duda de salud, a consultar al equipo.
 
 ### 6.15 Avisos en el teléfono (calendario)
 La forma más confiable de recibir un aviso a la hora de cada actividad:

@@ -33,6 +33,8 @@ import { Plan } from "./pages/familiar/Plan";
 import { HistorialSemanas } from "./pages/familiar/HistorialSemanas";
 import { Album } from "./pages/familiar/Album";
 import { Comida } from "./pages/familiar/Comida";
+import { Herramientas } from "./pages/herramientas/Herramientas";
+import { Cocina } from "./pages/herramientas/Cocina";
 import { Revision } from "./pages/familiar/Revision";
 import { Resumen } from "./pages/familiar/Resumen";
 import { ResumenMedico } from "./pages/familiar/ResumenMedico";
@@ -244,7 +246,9 @@ function RouteGuard({ children }: { children: ReactNode }) {
   // familiar gets (clinic's call, at accept time) — send them into the
   // familiar route tree instead of the deliberately minimal participant one.
   if (role === "paciente" && myPatient?.vista_completa && pathname.startsWith("/app/participante")) {
-    return <Navigate to="/app/hoy" replace />;
+    // El aviso de comida abre la misma pantalla en su versión completa.
+    const misma = pathname.match(/^\/app\/participante(\/(?:comida|herramientas).*)$/);
+    return <Navigate to={misma ? `/app${misma[1]}` : "/app/hoy"} replace />;
   }
   if (pathname.startsWith("/app/participante") && role !== "paciente") {
     return <Navigate to="/app/login" replace />;
@@ -324,6 +328,9 @@ export default function AppLayout() {
           <Route path="historial" element={<HistorialSemanas />} />
           <Route path="album" element={<Album />} />
           <Route path="comida" element={<Comida />} />
+          {/* Herramientas: una tarjeta por ayuda (src/lib/herramientas.ts). */}
+          <Route path="herramientas" element={<Herramientas />} />
+          <Route path="herramientas/cocina" element={<Cocina />} />
           {/* Reorganización del menú familiar: Plan+Semana → Mi semana,
               Dudas+Mensajes → Ayuda, Actividades → dentro de Mi semana
               (filtradas por perfil). Las rutas viejas redirigen para no
@@ -343,6 +350,8 @@ export default function AppLayout() {
           <Route path="actividad/:taskId" element={<ParticipanteActividad />} />
           <Route path="ayuda" element={<Ayuda />} />
           <Route path="comida" element={<Comida participante />} />
+          <Route path="herramientas" element={<Herramientas participante />} />
+          <Route path="herramientas/cocina" element={<Cocina participante />} />
           <Route path="emergencia" element={<Emergencia participante />} />
           <Route path="revision" element={<Revision />} />
           <Route path="resumen" element={<Resumen />} />

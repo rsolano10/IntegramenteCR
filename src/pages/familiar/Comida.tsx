@@ -1,64 +1,34 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { nombrePila } from "../../lib/sesiones";
 import { BotonVolver } from "../../components/ui/BotonVolver";
 import { Button } from "../../components/ui/Button";
 import { CuantoComio, Vasos, comidaDeLaHora } from "../../components/familiar/ComidaHoy";
-import { CONSENTIMIENTOS, usePermiso, useRegistrarConsentimientos, type RolCuenta } from "../../lib/consentimientos";
-import { useSession } from "../../lib/useSession";
-import { COMIDAS, listaCompras, tocaMedir, type Comida as TipoComida } from "../../lib/nutricion";
-import { hoyLocal, pedirNutricionIA, useMenusSemana, useNutricionPersona, useRecetasIA, useRegistrarIngesta, useRegistrarMedida, type RecetaIA } from "../../lib/useNutricion";
-import { useQueryClient } from "@tanstack/react-query";
+import { ClaraAvatar } from "../../components/clara/ClaraAvatar";
+import { PermisoCocina } from "../../components/herramientas/PermisoCocina";
+import { fotoChica } from "../../lib/fotoChica";
+import { rutaHerramienta } from "../../lib/herramientas";
+import { useParaMi } from "../../lib/useParaMi";
+import { COMIDAS, tocaMedir, type Comida as TipoComida } from "../../lib/nutricion";
+import { hoyLocal, pedirNutricionIA, useNutricionPersona, useRegistrarIngesta, useRegistrarMedida } from "../../lib/useNutricion";
 
-// «Comida y agua» (evaluación de nutrición, 2026-12-23): agua y comidas de
-// hoy, las medidas del mes, ideas con lo que hay en la refri (IA, con
-// permiso), el menú que aprobó la nutricionista, la lista de compras y qué
-// mirar como cuidador. La familia nunca ve puntajes.
+// «Comida y agua» (evaluación de nutrición, 2026-12-23): la pantalla para
+// anotar. Se abre desde el recordatorio del teléfono o desde Herramientas.
+// El agua y las comidas de hoy, las medidas del mes y qué mirar como
+// cuidador. Las ideas de cocina, el menú y las compras están en La cocina
+// de Clara. La familia nunca ve puntajes.
 
 const seccion = "grid gap-3 rounded-3xl border border-borde bg-white p-5";
 const h2 = "m-0 font-serif font-normal text-[22px] leading-tight text-tinta";
 const campo = "min-h-12 rounded-xl border-[1.5px] border-borde-campo bg-white px-3 font-sans text-[17px] text-tinta";
 const fecha = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString("es-CR", { day: "numeric", month: "long" });
 
-// Una foto achicada (lado mayor 1024 px, JPEG) para mandarla a la IA.
-async function fotoChica(file: File): Promise<{ mime: string; base64: string }> {
-  const img = await createImageBitmap(file);
-  const k = Math.min(1, 1024 / Math.max(img.width, img.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(img.width * k);
-  c.height = Math.round(img.height * k);
-  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-  const url = c.toDataURL("image/jpeg", 0.8);
-  return { mime: "image/jpeg", base64: url.slice(url.indexOf(",") + 1) };
-}
-
-// La lista de compras vive en este teléfono (no es un dato de salud).
-const CLAVE_LISTA = (pid: string) => `lista-compras:${pid}`;
-interface ListaLocal {
-  recetas: { titulo: string; ingredientes: string[] }[];
-  hechos: string[];
-}
-function useListaLocal(pid: string | undefined) {
-  const [l, setL] = useState<ListaLocal>({ recetas: [], hechos: [] });
-  useEffect(() => {
-    if (!pid) return;
-    try {
-      setL(JSON.parse(localStorage.getItem(CLAVE_LISTA(pid)) ?? "") as ListaLocal);
-    } catch {
-      setL({ recetas: [], hechos: [] });
-    }
-  }, [pid]);
-  const guardar = (n: ListaLocal) => {
-    setL(n);
-    if (pid) localStorage.setItem(CLAVE_LISTA(pid), JSON.stringify(n));
-  };
-  return [l, guardar] as const;
-}
-
 export function Comida({ participante = false }: { participante?: boolean }) {
   const { data: paciente, isPending } = useMyPatient();
   const nombre = nombrePila(paciente?.nombre);
-  const [lista, setLista] = useListaLocal(paciente?.id);
+  const paraMi = useParaMi();
+  const vos = participante || paraMi;
 
   useEffect(() => {
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
@@ -67,34 +37,44 @@ export function Comida({ participante = false }: { participante?: boolean }) {
   if (isPending) return <p className="m-0 text-base text-tinta-tenue">Cargando…</p>;
   if (!paciente) return null;
 
-  const sumarALista = (r: { titulo: string; ingredientes: string[] }) =>
-    setLista({ ...lista, recetas: [...lista.recetas.filter((x) => x.titulo !== r.titulo), r] });
-
   return (
     <div className="grid gap-5">
       <div>
         <BotonVolver respaldo={participante ? "/app/participante/hoy" : "/app/hoy"} className="mb-1" />
-        <h1 className="m-0 font-serif font-normal text-[26px] leading-tight text-tinta">Comida y agua{nombre ? ` de ${nombre}` : ""}</h1>
-        <p className="m-0 mt-1 text-base text-tinta-suave">Lo que anoten acá lo ve la nutricionista del programa para acompañarles mejor.</p>
+        <h1 className="m-0 font-serif font-normal text-[30px] leading-tight text-tinta">Comida y agua{nombre && !vos ? ` de ${nombre}` : ""}</h1>
+        <p className="m-0 mt-1 text-[17px] leading-relaxed text-tinta-suave">Un toque y listo. La nutricionista del programa lo ve para acompañarles mejor.</p>
       </div>
 
       <section className={seccion} aria-labelledby="agua">
         <h2 id="agua" className={h2}>Agua de hoy</h2>
-        <p className="m-0 text-base text-tinta-suave">Un toque por cada vaso (agua, refresco natural, sopa o café cuentan). Ofrecé poquito y seguido, sin esperar a que pida.</p>
-        <Vasos patientId={paciente.id} />
+        <p className="m-0 text-base text-tinta-suave">Un toque por cada vaso (agua, refresco natural, sopa o café cuentan). {vos ? "Poquito y seguido, sin esperar a tener sed." : "Ofrecé poquito y seguido, sin esperar a que pida."}</p>
+        <Vasos patientId={paciente.id} large={participante} />
       </section>
 
-      <ComidasDeHoy patientId={paciente.id} />
-      <Medidas patientId={paciente.id} nombre={nombre} />
-      <Refri patientId={paciente.id} nombre={nombre} onSumarALista={sumarALista} />
-      <Menu patientId={paciente.id} onSumarALista={sumarALista} />
-      <ListaCompras lista={lista} onCambiar={setLista} />
-      <GuiaCuidador nombre={nombre} />
+      <ComidasDeHoy patientId={paciente.id} vos={vos} large={participante} />
+      <Link to={rutaHerramienta("cocina", participante)} className="flex items-center gap-4 rounded-3xl border border-[#ecd9ae] bg-aviso px-5 py-4 text-tinta no-underline hover:border-mostaza-vital">
+        <ClaraAvatar tam={40} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[18px] font-semibold">¿Qué hacemos de comer?</span>
+          <span className="block text-base text-tinta-suave">Clara te da ideas con lo que hay en casa</span>
+        </span>
+        <span aria-hidden="true" className="text-[22px] text-verde-profundo">›</span>
+      </Link>
+      <Medidas patientId={paciente.id} nombre={vos ? null : nombre} />
+      {!participante && <GuiaCuidador nombre={nombre} />}
     </div>
   );
 }
 
-function ComidasDeHoy({ patientId }: { patientId: string }) {
+function ComidasDeHoy({ patientId, vos, large }: { patientId: string; vos: boolean; large: boolean }) {
+  const { data } = useNutricionPersona(patientId);
+  // La cena casi siempre pasa después del recordatorio: hasta el mediodía
+  // se puede anotar la de anoche, si quedó pendiente.
+  const ayer = hoyLocal(new Date(Date.now() - 86_400_000));
+  const [faltabaCena, setFaltabaCena] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (data && faltabaCena === null) setFaltabaCena(!data.ingesta.some((i) => i.fecha === ayer && i.comida === "cena"));
+  }, [data, faltabaCena, ayer]);
   const ahora = comidaDeLaHora();
   const orden: TipoComida[] = ["desayuno", "almuerzo", "cena"];
   const hasta = orden.slice(0, orden.indexOf(ahora) + 1).reverse();
@@ -102,44 +82,22 @@ function ComidasDeHoy({ patientId }: { patientId: string }) {
   return (
     <section className={seccion} aria-labelledby="comidas">
       <h2 id="comidas" className={h2}>Comidas de hoy</h2>
-      <p className="m-0 text-base text-tinta-suave">Tocá cuánto quedó en el plato. Si comió menos de la mitad varios días seguidos, la nutricionista se va a fijar.</p>
+      <p className="m-0 text-base text-tinta-suave">Tocá cuánto {vos ? "comiste" : "comió"}. Si es menos de la mitad varios días seguidos, la nutricionista se va a fijar.</p>
       {hasta.map((c) => (
         <div key={c} className="grid gap-2 border-t border-borde pt-3 first:border-0 first:pt-0">
-          <CuantoComio patientId={patientId} comida={c} />
+          <CuantoComio patientId={patientId} comida={c} vos={vos} large={large} />
           <button type="button" onClick={() => setFoto(foto === c ? null : c)} className="justify-self-start border-0 bg-transparent p-0 font-sans text-[15px] font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer">
             {foto === c ? "Cerrar la foto" : "O sacá una foto del plato"}
           </button>
           {foto === c && <FotoPlato patientId={patientId} comida={c} onListo={() => setFoto(null)} />}
         </div>
       ))}
-    </section>
-  );
-}
-
-function PermisoCocina({ children }: { children: React.ReactNode }) {
-  const { permitido, cargando } = usePermiso("ia_cocina");
-  const session = useSession();
-  const rol = (session.status === "authed" ? session.profile.role : "familiar") as RolCuenta;
-  const registrar = useRegistrarConsentimientos();
-  const [ver, setVer] = useState(false);
-  const def = CONSENTIMIENTOS.find((c) => c.tipo === "ia_cocina")!;
-  if (cargando) return null;
-  if (permitido) return <>{children}</>;
-  return (
-    <div className="grid gap-2 rounded-2xl bg-campo px-4 py-3">
-      <p className="m-0 text-base text-tinta">{def.resumen}</p>
-      {ver ? (
-        <p className="m-0 text-[15px] leading-relaxed text-tinta-suave">{def.texto(rol)}</p>
-      ) : (
-        <button type="button" onClick={() => setVer(true)} className="justify-self-start border-0 bg-transparent p-0 font-sans text-[15px] font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer">
-          Qué datos usa y dónde se procesan
-        </button>
+      {ahora !== "cena" && faltabaCena && (
+        <div className="border-t border-borde pt-3">
+          <CuantoComio patientId={patientId} comida="cena" fecha={ayer} vos={vos} large={large} />
+        </div>
       )}
-      <Button dense onClick={() => registrar.mutate({ rol, decisiones: { ia_cocina: true } })} disabled={registrar.isPending}>
-        {registrar.isPending ? "Guardando…" : "Activar las ideas con IA"}
-      </Button>
-      {registrar.isError && <p className="m-0 text-[15px] text-alerta-texto">No se pudo guardar. Probá de nuevo.</p>}
-    </div>
+    </section>
   );
 }
 
@@ -240,162 +198,6 @@ function Medidas({ patientId, nombre }: { patientId: string; nombre: string | nu
           </Button>
         </>
       )}
-    </section>
-  );
-}
-
-function Refri({ patientId, nombre, onSumarALista }: { patientId: string; nombre: string | null; onSumarALista: (r: { titulo: string; ingredientes: string[] }) => void }) {
-  const qc = useQueryClient();
-  const { data: pedidos } = useRecetasIA(patientId);
-  const [texto, setTexto] = useState("");
-  const [estado, setEstado] = useState<{ cargando?: boolean; aviso?: string } | null>(null);
-  const input = useRef<HTMLInputElement>(null);
-  const ultimo = (pedidos ?? []).find((p) => p.estado === "mostrada");
-
-  async function pedir(foto?: File) {
-    const ingredientes = texto.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
-    if (!foto && !ingredientes.length) return;
-    setEstado({ cargando: true });
-    const r = await pedirNutricionIA({ accion: "refri", patientId, ingredientes, foto: foto ? await fotoChica(foto) : undefined });
-    setEstado(r.estado === "ok" ? null : { aviso: r.aviso ?? "No pudimos preparar ideas. Probá de nuevo en un rato." });
-    if (r.estado === "ok") setTexto("");
-    void qc.invalidateQueries({ queryKey: ["recetas-ia", patientId] });
-  }
-
-  return (
-    <section className={seccion} aria-labelledby="refri">
-      <h2 id="refri" className={h2}>¿Qué hay en la refri?</h2>
-      <p className="m-0 text-base text-tinta-suave">Contanos qué tienen o sacale una foto a la refri, y te damos ideas de comidas{nombre ? ` para ${nombre}` : ""}, cuidando sus indicaciones.</p>
-      <PermisoCocina>
-        <label className="grid gap-1 text-base font-semibold text-tinta">
-          Lo que tienen en casa
-          <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={2} placeholder="Ej.: huevos, ayote, arroz, queso tierno, plátano maduro" className={`${campo} py-2`} />
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <Button dense onClick={() => void pedir()} disabled={estado?.cargando || !texto.trim()}>
-            {estado?.cargando ? "Pensando ideas…" : "Darme ideas"}
-          </Button>
-          <input ref={input} type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => void pedir(e.target.files?.[0])} aria-label="Foto de la refri" />
-          <Button dense variant="secondary" onClick={() => input.current?.click()} disabled={estado?.cargando}>
-            Con una foto
-          </Button>
-        </div>
-        {estado?.aviso && <p className="m-0 text-[15px] text-aviso-texto" role="status">{estado.aviso}</p>}
-        {ultimo && (
-          <div className="grid gap-3">
-            <p className="m-0 text-[14px] text-tinta-tenue">
-              Ideas del {fecha(ultimo.created_at)}
-              {ultimo.revision === "bien" ? " · revisadas por la nutricionista" : ""}
-            </p>
-            {ultimo.revision === "corregir" && ultimo.comentario && (
-              <p className="m-0 rounded-2xl bg-aviso px-4 py-3 text-[15px] text-aviso-texto">
-                <strong>La nutricionista dice:</strong> {ultimo.comentario}
-              </p>
-            )}
-            {ultimo.recetas.map((r, i) => (
-              <TarjetaReceta key={i} r={r} onSumarALista={onSumarALista} />
-            ))}
-          </div>
-        )}
-      </PermisoCocina>
-    </section>
-  );
-}
-
-function TarjetaReceta({ r, onSumarALista }: { r: RecetaIA; onSumarALista: (r: { titulo: string; ingredientes: string[] }) => void }) {
-  const [abierta, setAbierta] = useState(false);
-  const [sumada, setSumada] = useState(false);
-  return (
-    <article className="grid gap-2 rounded-2xl border border-borde px-4 py-3">
-      <h3 className="m-0 text-[18px] font-semibold text-tinta">{r.titulo}</h3>
-      <p className="m-0 text-[15px] text-tinta-suave">{r.porque}</p>
-      {abierta && (
-        <div className="grid gap-2 text-base text-tinta">
-          <div>
-            <p className="m-0 font-semibold">Alistarse</p>
-            <ul className="m-0 pl-5">{r.alistarse.map((x, i) => <li key={i}>{x}</li>)}</ul>
-          </div>
-          <div>
-            <p className="m-0 font-semibold">Manos a la obra</p>
-            <ol className="m-0 pl-5">{r.pasos.map((x, i) => <li key={i}>{x}</li>)}</ol>
-          </div>
-          {r.textura && <p className="m-0 rounded-xl bg-campo px-3 py-2 text-[15px]"><strong>Para su textura:</strong> {r.textura}</p>}
-          <div>
-            <p className="m-0 font-semibold">Cómo nos fue</p>
-            <p className="m-0">{r.como_nos_fue}</p>
-          </div>
-        </div>
-      )}
-      <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={() => setAbierta(!abierta)} aria-expanded={abierta} className="min-h-11 border-0 bg-transparent p-0 font-sans text-[15px] font-semibold text-verde-profundo underline underline-offset-4 cursor-pointer">
-          {abierta ? "Cerrar" : "Ver la receta"}
-        </button>
-        <button
-          type="button"
-          disabled={sumada}
-          onClick={() => {
-            onSumarALista({ titulo: r.titulo, ingredientes: r.ingredientes });
-            setSumada(true);
-          }}
-          className="min-h-11 border-0 bg-transparent p-0 font-sans text-[15px] font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer disabled:no-underline disabled:text-tinta-tenue"
-        >
-          {sumada ? "En la lista de compras" : "Sumar a la lista de compras"}
-        </button>
-      </div>
-    </article>
-  );
-}
-
-function Menu({ patientId, onSumarALista }: { patientId: string; onSumarALista: (r: { titulo: string; ingredientes: string[] }) => void }) {
-  const { data } = useMenusSemana(patientId);
-  const m = (data ?? []).find((x) => x.estado === "aprobado");
-  if (!m) return null;
-  const compras = (m.contenido as { compras?: string[] }).compras ?? [];
-  return (
-    <section className={seccion} aria-labelledby="menu">
-      <h2 id="menu" className={h2}>Menú de la semana</h2>
-      <p className="m-0 text-base text-tinta-suave">Lo preparó la nutricionista para la semana del {fecha(m.semana)}. Es una guía: cambiá lo que necesiten.</p>
-      {m.nota && <p className="m-0 rounded-2xl bg-campo px-4 py-3 text-base text-tinta">«{m.nota}»</p>}
-      <ul className="m-0 grid list-none gap-2 p-0">
-        {m.contenido.dias.map((d, i) => (
-          <li key={i} className="rounded-2xl border border-borde px-4 py-3 text-base text-tinta">
-            <p className="m-0 font-semibold">{d.dia}</p>
-            <p className="m-0"><span className="text-tinta-tenue">Desayuno:</span> {d.desayuno}</p>
-            <p className="m-0"><span className="text-tinta-tenue">Almuerzo:</span> {d.almuerzo}</p>
-            <p className="m-0"><span className="text-tinta-tenue">Cena:</span> {d.cena}</p>
-          </li>
-        ))}
-      </ul>
-      {compras.length > 0 && (
-        <Button dense variant="secondary" onClick={() => onSumarALista({ titulo: "Menú de la semana", ingredientes: compras })}>
-          Sumar las compras del menú a la lista
-        </Button>
-      )}
-    </section>
-  );
-}
-
-function ListaCompras({ lista, onCambiar }: { lista: ListaLocal; onCambiar: (l: ListaLocal) => void }) {
-  const items = useMemo(() => listaCompras(lista.recetas), [lista.recetas]);
-  if (!items.length) return null;
-  const marcar = (item: string) => onCambiar({ ...lista, hechos: lista.hechos.includes(item) ? lista.hechos.filter((x) => x !== item) : [...lista.hechos, item] });
-  return (
-    <section className={seccion} aria-labelledby="compras">
-      <h2 id="compras" className={h2}>Lista de compras</h2>
-      <ul className="m-0 grid list-none gap-1 p-0">
-        {items.map((it) => (
-          <li key={it.item}>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base text-tinta">
-              <input type="checkbox" checked={lista.hechos.includes(it.item)} onChange={() => marcar(it.item)} className="h-5 w-5 accent-[#3f6a70]" />
-              <span className={lista.hechos.includes(it.item) ? "text-tinta-tenue line-through" : ""}>{it.item}</span>
-              <span className="text-[13px] text-tinta-tenue">· {it.para.join(", ")}</span>
-            </label>
-          </li>
-        ))}
-      </ul>
-      <button type="button" onClick={() => onCambiar({ recetas: [], hechos: [] })} className="justify-self-start border-0 bg-transparent p-0 font-sans text-[15px] font-semibold text-tinta-tenue underline decoration-dotted underline-offset-4 cursor-pointer">
-        Vaciar la lista
-      </button>
     </section>
   );
 }

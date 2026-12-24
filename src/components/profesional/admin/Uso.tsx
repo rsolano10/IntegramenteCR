@@ -46,7 +46,7 @@ interface Metricas {
 const pct = (n: number, d: number) => (d > 0 ? `${Math.round((100 * n) / d)}%` : "Sin datos");
 const fechaSemana = (iso: string) => new Date(iso).toLocaleDateString("es-CR", { day: "numeric", month: "short", timeZone: "UTC" });
 
-const TIPO_AVISO: Record<string, string> = { actividad: "A la hora", grupo: "Varias juntas", resumen: "Resumen 7:30", cierre: "Cierre 7 p.m.", semana: "Semana nueva", cambio: "Cambio de la semana" };
+const TIPO_AVISO: Record<string, string> = { actividad: "A la hora", grupo: "Varias juntas", resumen: "Resumen 7:30", cierre: "Cierre 7 p.m.", comida: "Comida y agua", semana: "Semana nueva", cambio: "Cambio de la semana" };
 const ACCION_AVISO: Record<string, string> = { abrir: "abrieron", empezar: "tocaron «Empezar»", posponer: "pospusieron" };
 
 export function Uso() {

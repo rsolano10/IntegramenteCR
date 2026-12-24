@@ -22,6 +22,8 @@ const crumbs: [string, string][] = [
   ["/app/perfil/resumen", "Tu cuestionario"],
   ["/app/perfil", "Perfil funcional"],
   ["/app/ayuda", "Ayuda"],
+  ["/app/comida", "Comida y agua"],
+  ["/app/herramientas", "Herramientas"],
   ["/app/emergencia", "Emergencia"],
   ["/app/hoy/actividad", "Actividad"],
   ["/app/hoy", "Hoy"],
@@ -53,7 +55,7 @@ const crumbs: [string, string][] = [
 ];
 
 // Las pantallas de la app de la familia (con su propio encabezado).
-const RUTAS_FAMILIA = ["/app/cuenta", "/app/contacto", "/app/mis-datos", "/app/hoy", "/app/plan", "/app/historial", "/app/album", "/app/ayuda", "/app/emergencia", "/app/revision", "/app/resumen", "/app/resumen-medico"];
+const RUTAS_FAMILIA = ["/app/cuenta", "/app/contacto", "/app/mis-datos", "/app/hoy", "/app/plan", "/app/historial", "/app/album", "/app/ayuda", "/app/comida", "/app/herramientas", "/app/emergencia", "/app/revision", "/app/resumen", "/app/resumen-medico"];
 
 function crumbFor(pathname: string): string {
   const hit = crumbs.find(([prefix]) => pathname.startsWith(prefix));
@@ -137,6 +139,7 @@ export function AppHeader() {
             { label: "Mi cuenta", icono: "cuenta" as const, onClick: () => navigate(RUTA_CUENTA["mi-perfil"]) },
             // Todo lo de la persona que acompaña, en su propia ventana.
             ...(myPatient && role === "familiar" ? [{ label: `Perfil de ${myPatient.nombre.split(" ")[0]}`, icono: "persona" as const, onClick: () => navigate(RUTA_CUENTA["perfil-persona"]) }] : []),
+            ...(myPatient && !myPatient.needsReregistration ? [{ label: "Herramientas", icono: "herramientas" as const, onClick: () => navigate("/app/herramientas") }] : []),
             { label: "Mis datos y permisos", icono: "datos" as const, onClick: () => navigate(RUTA_CUENTA["mis-datos"]) },
             ...(myPatient && role === "paciente"
               ? [

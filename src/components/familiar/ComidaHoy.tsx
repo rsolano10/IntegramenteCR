@@ -1,13 +1,10 @@
-import { Link } from "react-router-dom";
-import { COMIDAS, PORCIONES, metaVasos, tocaMedir, type Comida } from "../../lib/nutricion";
+import { COMIDAS, PORCIONES, metaVasos, type Comida } from "../../lib/nutricion";
 import { hoyLocal, useNutricionPersona, useRegistrarIngesta, useSumarVasos } from "../../lib/useNutricion";
 import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
 
-// Comida y agua de hoy (evaluación de nutrición, 2026-12-23): un toque por
-// vaso y un toque para decir cuánto comió en la comida que toca según la
-// hora. Lo demás (medidas, ideas de cocina, menú) en /app/comida.
-
-export const RUTA_COMIDA = "/app/comida";
+// Comida y agua (evaluación de nutrición, 2026-12-23): un toque por vaso y
+// un toque para decir cuánto comió. Se usan en la pantalla «Comida y agua»,
+// que se abre desde el recordatorio del teléfono o desde Herramientas.
 
 export function comidaDeLaHora(d = new Date()): Comida {
   const h = d.getHours();
@@ -49,9 +46,11 @@ export function Vasos({ patientId, large = false }: { patientId: string; large?:
         </button>
       </div>
       {meta ? (
-        <div className="flex justify-center gap-1" aria-hidden="true">
+        <div className="flex justify-center gap-1.5" aria-hidden="true">
           {Array.from({ length: meta }, (_, i) => (
-            <span key={i} className={`h-2.5 w-5 rounded-full ${i < vasos ? "bg-verde-serenidad" : "bg-campo border border-borde"}`} />
+            <svg key={i} width={large ? 26 : 22} height={large ? 32 : 28} viewBox="0 0 22 28">
+              <path d="M2.5 2.5h17L17.6 25.5H4.4L2.5 2.5Z" fill={i < vasos ? "#6a969c" : "#fcfbf5"} stroke={i < vasos ? "#3f6a70" : "#948d76"} strokeWidth="1.8" strokeLinejoin="round" />
+            </svg>
           ))}
         </div>
       ) : (
@@ -69,7 +68,7 @@ export function CuantoComio({ patientId, comida, fecha, large = false, vos = fal
   const label = COMIDAS.find((c) => c.id === comida)!.label.toLowerCase();
   return (
     <fieldset className="m-0 grid gap-2 border-0 p-0">
-      <legend className={`mb-2 font-semibold text-tinta ${large ? "text-[18px]" : "text-[16px]"}`}>¿Cuánto {vos ? "comiste" : "comió"} en el {label}?</legend>
+      <legend className={`mb-2 font-semibold text-tinta ${large ? "text-[18px]" : "text-[16px]"}`}>¿Cuánto {vos ? "comiste" : "comió"} en {comida === "cena" ? "la" : "el"} {label}{fecha && fecha !== hoyLocal() ? " de anoche" : ""}?</legend>
       <div className="flex flex-wrap gap-1.5">
         {PORCIONES.map((p) => {
           const sel = actual === p.valor;
@@ -103,30 +102,5 @@ function PlatoIcono({ valor, claro }: { valor: number; claro: boolean }) {
       <circle cx="9" cy="9" r={r} fill="none" stroke={color} strokeWidth="1.5" />
       {valor === 100 ? <circle cx="9" cy="9" r={r} fill={color} /> : valor > 0 ? <path d={`M9 9 L9 ${9 - r} A${r} ${r} 0 ${valor > 50 ? 1 : 0} 1 ${x} ${y} Z`} fill={color} /> : null}
     </svg>
-  );
-}
-
-// La caja de Hoy.
-export function CajaComidaHoy({ patientId, quien, large = false, ruta = RUTA_COMIDA }: { patientId: string; quien: string | null; large?: boolean; ruta?: string }) {
-  const { data } = useNutricionPersona(patientId);
-  const medir = data ? tocaMedir(data.medidas, hoyLocal()) : false;
-  return (
-    <section aria-labelledby="comida-hoy" className="grid gap-4 rounded-3xl border border-borde bg-white p-5">
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 id="comida-hoy" className={`m-0 font-serif font-normal text-tinta ${large ? "text-[26px]" : "text-[22px]"}`}>
-          Comida y agua{quien ? ` de ${quien}` : ""}
-        </h2>
-        <Link to={ruta} className="min-h-11 inline-flex items-center text-[15px] font-semibold text-verde-profundo underline underline-offset-4 decoration-verde-serenidad/50">
-          Ver más<span aria-hidden="true">&nbsp;›</span>
-        </Link>
-      </div>
-      <Vasos patientId={patientId} large={large} />
-      <CuantoComio patientId={patientId} comida={comidaDeLaHora()} large={large} vos={large} />
-      {medir && (
-        <Link to={`${ruta}#medidas`} className="rounded-2xl bg-aviso px-4 py-3 text-[15px] font-semibold text-aviso-texto no-underline">
-          Toca anotar el peso y la pantorrilla de este mes<span aria-hidden="true"> ›</span>
-        </Link>
-      )}
-    </section>
   );
 }

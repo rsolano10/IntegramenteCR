@@ -21,7 +21,7 @@ export function PreferenciasAvisos() {
   useEffect(() => {
     if (!data) return;
     const p = data.prefs;
-    setPrefs({ resumen: p.resumen, actividad: p.actividad, cierre: p.cierre, anticipacion: p.anticipacion === 15 ? 15 : 0, canal: p.canal });
+    setPrefs({ resumen: p.resumen, actividad: p.actividad, cierre: p.cierre, comida: p.comida ?? 1, anticipacion: p.anticipacion === 15 ? 15 : 0, canal: p.canal });
     setParticipantes(p.participantes ?? []);
   }, [data]);
   if (!data || (!esNativa && !data.conTelefono && !participantes.length)) return null;
@@ -36,6 +36,7 @@ export function PreferenciasAvisos() {
       p_cierre: siguiente.cierre,
       p_anticipacion: siguiente.anticipacion,
       p_canal: siguiente.canal,
+      p_comida: siguiente.comida,
     });
     if (e) {
       setPrefs(anterior);
@@ -92,6 +93,18 @@ export function PreferenciasAvisos() {
               )}
             </FilaInterruptor>
             <FilaInterruptor titulo="Cierre del día" detalle="A las 7:00 p.m., qué dejar a mano para mañana y lo que quedó por anotar." checked={prefs.cierre} onChange={(v) => guardar({ ...prefs, cierre: v })} />
+            <FilaInterruptor titulo="Comida y agua" detalle="Un recordatorio para anotar cuánto comió y los vasos de agua. Si ya está anotado, no suena." checked={prefs.comida > 0} onChange={(v) => guardar({ ...prefs, comida: v ? 1 : 0 })}>
+              {prefs.comida > 0 && (
+                <PillToggle
+                  value={String(prefs.comida) as "1" | "2"}
+                  onChange={(v) => guardar({ ...prefs, comida: v === "2" ? 2 : 1 })}
+                  options={[
+                    { value: "1", label: "1:30 p.m." },
+                    { value: "2", label: "1:30 y 8:00 p.m." },
+                  ]}
+                />
+              )}
+            </FilaInterruptor>
           </>
         )}
         {participantes.map((p) => (

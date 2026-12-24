@@ -47,6 +47,9 @@ export function perdidaPeso(medidas: Medida[]): PerdidaPeso {
   return { mes, seisMeses, alerta };
 }
 
+// La fecha de hoy según el teléfono (YYYY-MM-DD).
+export const hoyLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 // ¿Toca anotar las medidas del mes? (sin medidas, o la última hace 30 días o más)
 export function tocaMedir(medidas: Medida[], hoy: string): boolean {
   const ult = [...medidas].sort((a, b) => b.fecha.localeCompare(a.fecha))[0];

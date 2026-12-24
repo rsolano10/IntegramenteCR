@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PREFERENCIAS_POR_DEFECTO as PREF, construirAvisos, duracionCorta, idActividad, pendientesDeHoy, type PersonaConPlanes, type Servicios } from "./avisosPlan";
+import { PREFERENCIAS_POR_DEFECTO, construirAvisos, duracionCorta, idActividad, pendientesDeHoy, type PersonaConPlanes, type Servicios } from "./avisosPlan";
 
 // Semana que empieza el domingo 6 de diciembre de 2026 (hora local).
 const domingo = new Date(2026, 11, 6, 0, 0, 0);
@@ -17,6 +17,8 @@ const t = (id: string, dia: string, hora: string | null, estado = "pendiente", m
 const familia = (tareas: Parameters<typeof plan>[0]): PersonaConPlanes => ({ id: "p1", nombre: "Esteban Solano", relation: "familiar_admin", planes: plan(tareas) });
 const participante = (tareas: Parameters<typeof plan>[0], avisos = true): PersonaConPlanes => ({ id: "p1", nombre: "Esteban", relation: "participante", avisos_participante: avisos, planes: plan(tareas) });
 const S: Servicios = { avisos_app: "local" };
+// Las pruebas de actividades, sin el recordatorio de comida (tiene las suyas).
+const PREF = { ...PREFERENCIAS_POR_DEFECTO, comida: 0 as const };
 // «Ahora»: sábado 5 de diciembre a las 10:00.
 const ahora = new Date(2026, 11, 5, 10, 0, 0);
 const delLunes = (xs: ReturnType<typeof construirAvisos>) => (xs ?? []).filter((x) => x.at.getDate() === 7);
@@ -138,4 +140,52 @@ test("el servidor calcula los mismos ids que el teléfono (para cancelar en sile
     assert.equal(servidor.idActividad(p, t), idApp(p, t));
     assert.equal(servidor.idPospuesto(p, t), posApp(p, t));
   }
+});
+
+test("comida y agua: una vez al día, abre su pantalla y nombra a la persona", () => {
+  const [a, ...resto] = delLunes(construirAvisos(S, PREFERENCIAS_POR_DEFECTO, [familia([])], ahora));
+  assert.equal(resto.length, 0);
+  assert.equal(a.extra.tipo, "comida");
+  assert.equal(a.extra.ruta, "/app/comida");
+  assert.equal(a.at.getHours() * 60 + a.at.getMinutes(), 13 * 60 + 30);
+  assert.equal(a.title, "Comida y agua de Esteban");
+});
+
+test("comida y agua: dos veces si la familia lo pide, apagado, o apagado desde Administración", () => {
+  const con = (s: Servicios, comida: 0 | 1 | 2) => delLunes(construirAvisos(s, { ...PREF, comida }, [familia([])], ahora)).map((x) => x.at.getHours());
+  assert.deepEqual(con(S, 2), [13, 20]);
+  assert.deepEqual(con(S, 0), []);
+  assert.deepEqual(con({ avisos_app: "local", app: { comida: false } }, 2), []);
+});
+
+test("comida y agua: lo ya anotado hoy no se recuerda, y mañana sí", () => {
+  const p = { ...familia([]), comidaHoy: { anotadas: ["almuerzo"], medir: false } };
+  const xs = construirAvisos(S, PREFERENCIAS_POR_DEFECTO, [p], ahora)!;
+  assert.ok(!xs.some((x) => x.at.getDate() === 5));
+  assert.ok(xs.some((x) => x.at.getDate() === 6));
+});
+
+test("comida y agua: no cae encima de una actividad ni sin programa en marcha", () => {
+  const xs = delLunes(construirAvisos(S, PREFERENCIAS_POR_DEFECTO, [familia([t("a", "Lunes", "13:30")])], ahora));
+  const c = xs.find((x) => x.extra.tipo === "comida")!;
+  assert.equal(c.at.getHours() * 60 + c.at.getMinutes(), 13 * 60 + 45);
+  assert.equal(construirAvisos(S, PREFERENCIAS_POR_DEFECTO, [{ ...familia([]), planes: [] }], ahora)!.length, 0);
+});
+
+test("comida y agua en el teléfono de la persona: solo si no la acompaña una familia", () => {
+  const p = participante([]);
+  assert.equal(delLunes(construirAvisos(S, PREFERENCIAS_POR_DEFECTO, [{ ...p, con_familia: true }], ahora)).length, 0);
+  const [a] = delLunes(construirAvisos(S, PREFERENCIAS_POR_DEFECTO, [p], ahora));
+  assert.equal(a.extra.ruta, "/app/participante/comida");
+  assert.equal(a.title, "Tu comida y tu agua");
+});
+
+test("comida y agua: nunca le quita el lugar a una actividad (tope de 58)", () => {
+  const dias = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+  const muchas = dias.flatMap((d, i) => ["08:00", "09:00", "10:00", "11:00", "12:00", "15:00", "16:00", "17:00", "18:00"].map((h) => t(`x${i}${h}`, d, h)));
+  const desde = new Date(2026, 11, 6, 7, 30, 0);
+  const con = construirAvisos(S, PREFERENCIAS_POR_DEFECTO, [familia(muchas)], desde)!;
+  const sin = construirAvisos(S, PREF, [familia(muchas)], desde)!;
+  assert.ok(con.length <= 58);
+  assert.equal(con.filter((x) => x.extra.tipo !== "comida").length, sin.length);
 });

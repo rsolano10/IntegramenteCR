@@ -179,6 +179,18 @@ function AvatarMenu() {
               Cambiar mi nombre
             </BigActionButton>
             {myPatient?.id && (
+              <BigActionButton
+                variant="principal"
+                size="md"
+                onClick={() => {
+                  closeAll();
+                  navigate("/app/participante/herramientas");
+                }}
+              >
+                Herramientas
+              </BigActionButton>
+            )}
+            {myPatient?.id && (
               <BigActionButton variant="soft" size="md" onClick={() => setScreen("calendar")}>
                 Avisos en tu teléfono
               </BigActionButton>

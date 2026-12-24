@@ -57,7 +57,7 @@ export function trozosDeLinea(linea: string): Trozo[] {
 // pantalla o recomienda algo («Ir a Mi semana», «Ver Contactanos»,
 // «Activar mi programa»…). Así el chat es interactivo: la persona no tiene
 // que ir a buscar lo que Clara le indicó.
-export type Destino = "contacto" | "activar" | "hoy" | "semana" | "evaluar" | "calendario" | "cuenta" | "perfil" | "emergencia";
+export type Destino = "contacto" | "activar" | "hoy" | "semana" | "evaluar" | "calendario" | "cuenta" | "perfil" | "emergencia" | "cocina" | "comida";
 export const destinos: Record<Destino, { label: string; ruta?: string; ventana?: "calendario" | "mi-perfil" }> = {
   contacto: { label: "Ver Contactanos", ruta: "/app/contacto" },
   activar: { label: "Activar mi programa" },
@@ -67,6 +67,8 @@ export const destinos: Record<Destino, { label: string; ruta?: string; ventana?:
   calendario: { label: "Abrir el calendario", ventana: "calendario" },
   cuenta: { label: "Abrir Mi cuenta", ventana: "mi-perfil" },
   perfil: { label: "Ver el perfil", ruta: "/app/perfil/resumen" },
+  cocina: { label: "Abrir La cocina de Clara", ruta: "/app/herramientas/cocina" },
+  comida: { label: "Anotar comida y agua", ruta: "/app/comida" },
   emergencia: { label: "Ver qué hacer en una urgencia", ruta: "/app/emergencia" },
 };
 
@@ -79,6 +81,8 @@ const reglas: { destino: Destino; patron: RegExp }[] = [
   { destino: "activar", patron: /activar (mi|tu|el) programa|activ(á|a) tu programa/i },
   { destino: "evaluar", patron: /evaluar la semana/i },
   { destino: "semana", patron: /mi semana|actividades sugeridas/i },
+  { destino: "cocina", patron: /la cocina de clara/i },
+  { destino: "comida", patron: /comida y agua/i },
   { destino: "calendario", patron: /calendario en tu tel[eé]fono|avisos en tu tel[eé]fono|agregar a mi calendario|calendario del tel[eé]fono/i },
   { destino: "cuenta", patron: /mi cuenta|contraseña|recordatorios por whatsapp/i },
   { destino: "perfil", patron: /perfil de [A-ZÁÉÍÓÚÑ]/ },

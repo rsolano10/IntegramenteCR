@@ -723,3 +723,19 @@ video::cue {
   color: #fff;
   background-color: rgba(20, 30, 32, 0.88);
 }
+
+/* La cocina de Clara: el vapor (sus tres gotas) sube y baja despacio. */
+@keyframes cocina-vapor {
+  0%,
+  100% {
+    transform: translateY(3px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cocina-vapor {
+    animation: cocina-vapor 5s ease-in-out infinite;
+  }
+}
