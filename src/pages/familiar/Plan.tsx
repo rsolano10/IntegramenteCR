@@ -1,24 +1,19 @@
 import { useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { claveSemanaAbierta, marcarHecho } from "../../lib/avisosCuenta";
 import { usePendingReviews, usePlanActual } from "../../lib/usePlan";
-import { weekDays } from "../../lib/planWeek";
 import type { PlanDay } from "../../lib/mockData";
 import { useSemanasAnteriores } from "../../lib/semanasAnteriores";
+import { paradasDeLaSemana } from "../../lib/caminoSemana";
+import { useParaMi } from "../../lib/useParaMi";
 import { useRecuerdos } from "../../lib/recuerdos";
 import { nombrePila } from "../../lib/sesiones";
 import { Cargando } from "../../components/ui/Cargando";
 import { ErrorDeCarga } from "../../components/ui/ErrorDeCarga";
+import { CaminoSemana } from "../../components/semana/CaminoSemana";
 import { CajaProximaSemana } from "../../components/hoy/CajaProximaSemana";
-import { CajaAvance } from "../../components/ui/CajaAvance";
-import { TarjetaActividad } from "../../components/actividad/TarjetaActividad";
-import { GrupoRepetida } from "../../components/actividad/GrupoRepetida";
-import { agruparRepetidas } from "../../lib/agruparRepetidas";
-import { LineaDelDia } from "../../components/hoy/HoyDelDia";
-import { cuentaDelDia, partesDeLaSemana } from "../../lib/hoyDelDia";
 import { AvisoEvaluarSemana } from "../../components/familiar/AvisoEvaluarSemana";
-import { contarHechas, estaHecha } from "../../lib/estadoActividad";
-import { hoyEnCostaRica, rangoSemana, semanaTerminada } from "../../lib/planWeek";
+import { hoyEnCostaRica, semanaTerminada } from "../../lib/planWeek";
 
 export function Plan() {
   const { days: plan, planMeta, estado, reintentar, paciente: myPatient } = usePlanActual();
@@ -60,108 +55,32 @@ export function Plan() {
   );
 }
 
-// La semana: el avance, hoy abierto (igual que en la pantalla Hoy) y los
-// demás días en una fila cada uno, los que ya pasaron arriba.
+// La semana como un camino (CaminoSemana). El día que se mira va en la
+// dirección (#dia-Martes): así «Volver» desde una actividad regresa a ese día
+// y el aviso «Para mañana» del teléfono abre el suyo. Sin él, hoy.
 function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: string | null; planId: string | null }) {
   // Abrir Mi semana quita el aviso «Ya está lista la semana nueva».
   useEffect(() => {
     if (planId) marcarHecho(claveSemanaAbierta(planId));
   }, [planId]);
-  // El aviso «Para mañana» del teléfono abre la semana en ese día (#dia-…).
+  const deVos = useParaMi();
   const { hash } = useLocation();
-  const abierto = hash.startsWith("#dia-") ? decodeURIComponent(hash.slice(5)) : null;
-  useEffect(() => {
-    if (abierto) document.getElementById(`dia-${abierto}`)?.scrollIntoView({ block: "start" });
-  }, [abierto]);
-  const fechas = new Map((publishAt ? weekDays(new Date(publishAt)) : []).map((d) => [d.dia, d.date]));
-  const todas = plan.flatMap((d) => d.tasks);
-  const hechas = contarHechas(todas);
-  // By real date when the plan's start is known (a plan published on a
-  // Sunday starts with that Sunday; a mid-week one ends with the coming
-  // Sunday) — the stored order only knows weekday names.
-  const dias = plan
-    .filter((d) => d.tasks.length > 0)
-    .sort((a, b) => (fechas.get(a.dia)?.getTime() ?? 0) - (fechas.get(b.dia)?.getTime() ?? 0));
-  const { pasados, hoy: deHoy, siguen } = partesDeLaSemana(dias, fechas, hoyEnCostaRica());
-  const rango = publishAt ? rangoSemana(publishAt) : "Tu plan";
+  const navigate = useNavigate();
+  const paradas = paradasDeLaSemana(plan, publishAt, hoyEnCostaRica());
+  const pedido = hash.startsWith("#dia-") ? decodeURIComponent(hash.slice(5)) : null;
+  const hoy = Math.max(0, paradas.findIndex((p) => p.tiempo === "hoy"));
+  const i = paradas.findIndex((p) => p.dia === pedido);
+  if (paradas.length === 0) return <p className="m-0 text-base text-tinta-tenue">Todavía no hay un plan asignado.</p>;
 
   return (
-    <section className="min-w-0">
-      <div className="mb-6">
-        <CajaAvance
-          antetitulo="Esta semana"
-          hechas={hechas}
-          total={todas.length}
-          titulo={rango}
-          detalle={`${todas.length} ${todas.length === 1 ? "actividad" : "actividades"} · ${dias.length} ${dias.length === 1 ? "día" : "días"}`}
-        >
-          {/* El resumen de la semana, siempre a mano, discreto dentro de la caja. */}
-          {planId && (
-            <Link
-              to={`/app/resumen?plan=${planId}`}
-              className="mt-1 -ml-1 inline-flex items-center gap-1.5 min-h-11 px-1 rounded-lg text-base font-semibold text-white underline decoration-white/45 underline-offset-4 hover:decoration-white focus-visible:outline-2 focus-visible:outline-white"
-            >
-              Ver el resumen <span aria-hidden="true">→</span>
-            </Link>
-          )}
-        </CajaAvance>
-      </div>
-
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-        {pasados.length > 0 && <Dias titulo="Lo que ya pasó" dias={pasados} fechas={fechas} paso abierto={abierto} />}
-        {deHoy && (
-          <section id={`dia-${deHoy.dia}`} className="scroll-mt-24">
-            <h2 className="m-0 mb-3 flex items-center gap-2 text-[18px] font-bold text-verde-profundo">
-              {diaConNumero(deHoy.dia, fechas)}
-              <span className="rounded-full bg-verde-profundo px-3 py-0.5 text-[15px] text-white">Hoy</span>
-            </h2>
-            <LineaDelDia tasks={deHoy.tasks} rutaActividad={rutaActividad} />
-          </section>
-        )}
-        {siguen.length > 0 && <Dias titulo={deHoy || pasados.length > 0 ? "Los días que siguen" : "Los días de la semana"} dias={siguen} fechas={fechas} abierto={abierto} />}
-      </div>
-    </section>
-  );
-}
-
-const rutaActividad = (id: string) => `/app/plan/actividad/${id}`;
-const diaConNumero = (dia: string, fechas: Map<string, Date>) => {
-  const n = fechas.get(dia)?.getDate();
-  return n ? `${dia} ${n}` : dia;
-};
-
-// Los demás días, una fila cada uno con su cuenta; se abren con un toque.
-function Dias({ titulo, dias, fechas, paso = false, abierto }: { titulo: string; dias: PlanDay[]; fechas: Map<string, Date>; paso?: boolean; abierto: string | null }) {
-  return (
-    <section aria-label={titulo}>
-      <h2 className="m-0 mb-2.5 text-[16px] font-semibold text-tinta-suave">{titulo}</h2>
-      <ul className="list-none m-0 p-0 rounded-[22px] border border-borde bg-white overflow-hidden divide-y divide-borde-suave">
-        {dias.map((d) => (
-          <li key={d.dia} id={`dia-${d.dia}`} className="scroll-mt-24">
-            <details className="group/dia" open={abierto === d.dia || undefined}>
-              <summary className="list-none [&::-webkit-details-marker]:hidden flex items-center gap-2.5 min-h-14.5 px-4 py-2 cursor-pointer hover:bg-campo focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-verde-profundo">
-                <span className="flex-1 text-[17px] font-semibold text-tinta">{diaConNumero(d.dia, fechas)}</span>
-                <span className={`text-[16px] ${paso && d.tasks.every(estaHecha) ? "font-semibold text-semaforo-verde-texto" : "text-tinta-suave"}`}>{cuentaDelDia(d.tasks, paso)}</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-tinta-suave transition-transform motion-reduce:transition-none group-open/dia:rotate-180">
-                  <path d="M5 9l7 7 7-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </summary>
-              <div className="pb-2.5">
-                {agruparRepetidas(d.tasks).map((g) =>
-                  g.length > 1 ? (
-                    <div key={g[0]!.id} className="px-3 py-1.5">
-                      <GrupoRepetida tasks={g} ruta={rutaActividad} />
-                    </div>
-                  ) : (
-                    <TarjetaActividad key={g[0]!.id} task={g[0]!} suelta={false} to={rutaActividad(g[0]!.id)} />
-                  ),
-                )}
-              </div>
-            </details>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <CaminoSemana
+      paradas={paradas}
+      elegido={i >= 0 ? i : hoy}
+      onElegir={(k) => navigate({ hash: paradas[k]!.tiempo === "hoy" ? "" : `dia-${paradas[k]!.dia}` }, { replace: true, preventScrollReset: true })}
+      rutaActividad={(id) => `/app/plan/actividad/${id}`}
+      resumen={planId ? `/app/resumen?plan=${planId}` : null}
+      deVos={deVos}
+    />
   );
 }
 

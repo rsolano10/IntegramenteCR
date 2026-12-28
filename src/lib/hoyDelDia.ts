@@ -35,14 +35,6 @@ export function textoRegistradas(registradas: PlanTask[], deVos: boolean): strin
   return `Ya ${deVos ? "contaste" : "contaron"} cómo ${deVos ? "te" : "les"} fue en ${n}`;
 }
 
-// Mi semana en tres: los días que ya pasaron, hoy y los que siguen. Sin la
-// fecha de inicio del plan no se sabe qué pasó: va todo en «siguen».
-export function partesDeLaSemana<T extends { dia: string; isToday?: boolean }>(dias: T[], fechas: Map<string, Date>, hoy: Date): { pasados: T[]; hoy: T | null; siguen: T[] } {
-  const paso = (d: T) => (fechas.get(d.dia)?.getTime() ?? Infinity) < hoy.getTime();
-  const otros = dias.filter((d) => !d.isToday);
-  return { pasados: otros.filter(paso), hoy: dias.find((d) => d.isToday) ?? null, siguen: otros.filter((d) => !paso(d)) };
-}
-
 // Lo que dice la fila de un día cerrado: «2 de 3 hechas» si ya pasó o si
 // adelantaron algo; si no, «3 actividades».
 export function cuentaDelDia(tasks: PlanTask[], paso: boolean): string {

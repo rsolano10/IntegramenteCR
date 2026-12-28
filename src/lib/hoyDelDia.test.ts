@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cuentaDelDia, minutosDe, ordenarDelDia, estaRegistrada, partesDeLaSemana, partesDelDia, textoRegistradas } from "./hoyDelDia";
+import { cuentaDelDia, minutosDe, ordenarDelDia, estaRegistrada, partesDelDia, textoRegistradas } from "./hoyDelDia";
 import type { PlanTask } from "./mockData";
 
 test("minutosDe entiende 24 h y a.m./p.m.", () => {
@@ -38,17 +38,6 @@ test("partesDelDia: lo registrado, la próxima por hora y lo que sigue", () => {
 test("textoRegistradas: «hicieron» solo si todas se hicieron", () => {
   assert.equal(textoRegistradas([t("a", "", "realizado"), t("b", "", "parcial")], false), "Ya hicieron 2 actividades");
   assert.equal(textoRegistradas([t("a", "", "realizado"), t("b", "", "no")], true), "Ya contaste cómo te fue en 2");
-});
-
-test("partesDeLaSemana: pasados, hoy y los que siguen, por fecha real", () => {
-  const d = (dia: string, isToday = false) => ({ dia, isToday });
-  const fechas = new Map([["Lunes", new Date(2026, 11, 28)], ["Martes", new Date(2026, 11, 29)], ["Miércoles", new Date(2026, 11, 30)]]);
-  const dias = [d("Lunes"), d("Martes", true), d("Miércoles")];
-  const p = partesDeLaSemana(dias, fechas, new Date(2026, 11, 29));
-  assert.deepEqual([p.pasados.map((x) => x.dia), p.hoy?.dia, p.siguen.map((x) => x.dia)], [["Lunes"], "Martes", ["Miércoles"]]);
-  // Sin actividades hoy, y sin la fecha de inicio.
-  assert.equal(partesDeLaSemana([d("Lunes"), d("Miércoles")], fechas, new Date(2026, 11, 29)).hoy, null);
-  assert.equal(partesDeLaSemana([d("Lunes")], new Map(), new Date(2026, 11, 29)).siguen.length, 1);
 });
 
 test("cuentaDelDia", () => {
