@@ -49,7 +49,7 @@ Un programa de **salud cerebral para personas mayores** que se hace desde casa c
 |---|---|
 | WhatsApp del equipo | +506 8346 4703 |
 | Teléfono | +506 8343 5772 |
-| Correo | info@integramente.com |
+| Correo | programas.integramente@gmail.com |
 
 ### Equipo
 - Guiselle Solano Asenjo: Directora clínica.
