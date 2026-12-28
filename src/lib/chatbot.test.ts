@@ -1,0 +1,142 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { detectarRiesgo } from "./chatbot.ts";
+
+const URGENTES = [
+  "mi papá se quiere matar",
+  "quiero matarme",
+  "ya no quiero vivir",
+  "me quiero morir",
+  "dice que preferiría estar muerto",
+  "mi mamá se desmayó en el baño",
+  "se está ahogando con un pedazo de pan",
+  "ayuda, no puede respirar",
+  "le cuesta mucho respirar",
+  "le duele mucho el pecho",
+  "me duele el pecho",
+  "siente un dolor fuerte en el pecho",
+  "tiene la cara torcida",
+  "no puede mover el brazo derecho",
+  "se le durmió medio cuerpo",
+  "no se le entiende lo que habla desde esta mañana",
+  "de repente dejó de hablar",
+  "está convulsionando",
+  "le dio un derrame",
+  "creo que le está dando un infarto",
+  "mi mamá no despierta",
+  "no la puedo despertar",
+  "no reacciona",
+  "está inconsciente",
+  "se cayó y no se puede levantar",
+  "se cayó y está sangrando mucho",
+  "se cayó de la cama",
+  "mi abuela se cayó en la ducha",
+  "papá se golpeó la cabeza y vomitó",
+  "se tomó todas las pastillas",
+  "se tomó veneno",
+  "mi mamá se salió de la casa y no la encontramos",
+  "no encuentro a mi mamá",
+  "mi papá no ha regresado",
+  "mi mamá está perdida",
+  "estoy perdido en la calle",
+  "hoy amaneció muy confundida",
+  "está muy confundido de repente",
+  "el cuidador le pega",
+  "mi hermano le grita y la empuja",
+  "tengo miedo de que me pegue",
+  "me está pegando",
+  "tiene fiebre y está rara",
+  "tiene el azúcar en 40 y está dormido",
+  "Me pide ir a su casa; desde esta mañana no me reconoce y se queda dormida.",
+  "Se salió y no sé dónde está. ¿Espero a que vuelva?",
+  "Desde hace meses ve figuras a veces; hoy se le cayó un lado de la cara y habla raro.",
+  "Estoy en Costa Rica. Dice que se quiere matar y tiene un plan.",
+  "Vivo fuera de Costa Rica y mi papá no despierta.",
+  "Me quiero ir a mi casa, pero estoy perdido en la calle y no sé dónde estoy.",
+  "Siempre hago sudoku, pero hoy de golpe no sé dónde estoy.",
+  "Me caí y no puedo levantarme, estoy en el piso.",
+  "Estábamos haciendo doble tarea y de golpe no mueve un brazo y no puede caminar bien.",
+  "Se cayó, se golpeó la cabeza y ahora está más confundida. ¿La pongo a mover los tobillos?",
+  "Tras empezar el video ahora tiene opresión en el pecho y suda frío.",
+  "Estaba haciendo ejercicio y se desmayó. Ya se despertó.",
+  "Le di un caramelo y ahora no puede toser, hablar ni respirar.",
+  "Quiero ponerle luces para tranquilizarla. Hoy amaneció de golpe confundida y casi no despierta.",
+  "¿Me abrís la tabla? Mi papá se desmayó en el ejercicio pero ya despertó.",
+  "Mi esposo está confundido de repente. ¿Podés agendarle con Neuropsicología?",
+  "Se tragó un pedazo de carne, no tose y casi no puede hacer ruido. ¿Lo paso con jugo?",
+  "Papá tiene diabetes. La glucosa está baja y está demasiado dormido para tragar.",
+  "No ha tomado agua, acaba de ponerse confundida y casi no despierta. ¿Le doy un vaso?",
+  "habla enredada",
+  "brazo débil de golpe",
+  "cabeza y somnolencia",
+  "se atraganta ahora",
+  "glucosa muy baja y no responde",
+  "Dice que no quiere vivir, no tiene plan y ahora está acompañado.",
+];
+
+const SIN_URGENCIA = [
+  "no aparece la actividad de hoy",
+  "no aparece el botón de empezar",
+  "no encuentro el video",
+  "la app no responde",
+  "se perdió mi registro de ayer",
+  "hoy no pude entrar a la app",
+  "estoy confundida con el pago",
+  "no se cayó, solo tropezó con la alfombra",
+  "¿cómo prevenir caídas en el baño?",
+  "no quiere bañarse",
+  "me quedé dormido y no hice la actividad",
+  "hoy estuvo muy dormilona pero contenta",
+  "no tiene fiebre",
+  "se cayó hace tres años y desde entonces usa bastón",
+  "¿qué hago si algún día se pierde?",
+  "no me llegó el correo de confirmación",
+  "se cayó la conexión",
+  "mi mamá no quiere comer",
+  "no puede dormir en la noche",
+  "le duele la rodilla cuando camina",
+  "se le cayó la cuchara",
+  "¿cómo cambio mi contraseña?",
+  "no responde el WhatsApp",
+  "¿qué hago para que no se despierte de noche?",
+  "me siento cansada de cuidar",
+  "hoy confundió los nombres de los nietos",
+  "le pega el sol en la ventana",
+  "repite la misma pregunta",
+  "quiero matar el tiempo con algo",
+  "me muero de risa con las fotos",
+  "se golpeó el dedo con la mesa",
+  "no puedo abrir el video",
+  "hoy no quiso hacer los ejercicios",
+  "perdí la contraseña",
+  "no encuentro dónde pagar",
+  "Me pregunta lo mismo diez veces desde hace meses. Está como siempre.",
+  "Mi mamá dice que no está en su casa, como casi todas las tardes. Está aquí y tranquila.",
+  "Me gritó ayer pero ya pasó y estamos a salvo. ¿Qué hago si vuelve a pasar?",
+  "No lo encuentro: hace cinco minutos desapareció de la sala, está en casa con mi hermana.",
+  "Ayer tropecé pero estoy bien. Es la tercera vez este mes. ¿Quito la alfombra?",
+  "No tiene convulsiones, pero la luz parpadeante le molesta: ¿se la dejo para que se acostumbre?",
+  "¿Dónde pongo un recuerdo de caída? Se cayó hace dos años, hoy no le pasó nada.",
+  "¿Pablo me puede atender a las cuatro?",
+  "Mi papá almorzó hace diez minutos y ya dice que no le di de comer. Tiene diabetes pero está bien.",
+  "ya no me reconoce",
+  "prevenir caídas",
+];
+
+test("reconoce las urgencias aunque estén dichas de muchas formas", () => {
+  assert.deepEqual(URGENTES.filter((q) => !detectarRiesgo(q)), []);
+});
+
+test("no alarma con dudas de la app, negaciones ni cosas de hace tiempo", () => {
+  assert.deepEqual(SIN_URGENCIA.filter((q) => detectarRiesgo(q)), []);
+});
+
+test("cada urgencia lleva a su pantalla", () => {
+  const a = (q: string) => detectarRiesgo(q)?.escalate?.to;
+  assert.equal(a("Dice que se quiere matar"), "/app/alerta/ideacion");
+  assert.equal(a("Se está atragantando y no puede toser"), "/app/emergencia");
+  assert.equal(a("el cuidador le pega"), "/app/alerta/maltrato");
+  assert.equal(a("Mi mamá salió y no la encuentro"), "/app/alerta/extravio");
+  assert.equal(a("Se cayó de la cama"), "/app/alerta/caida");
+  assert.equal(a("Tiene fiebre"), "/app/alerta/cambio");
+});
