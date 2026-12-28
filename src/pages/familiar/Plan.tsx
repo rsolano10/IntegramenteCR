@@ -41,11 +41,7 @@ export function Plan() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
       <h1 className="sr-only">Mi semana</h1>
       {sinSemanaActual ? (
-        <div className="grid gap-3">
-          <CajaProximaSemana detalle={`El equipo está armando las actividades${nombre ? ` de ${nombre}` : ""}. Te avisamos cuando estén listas.`} />
-          {/* Mientras tanto, la semana que terminó sigue a mano. */}
-          {planMeta?.id && <EnlaceResumen planId={planMeta.id} texto="Ver el resumen de la semana pasada" />}
-        </div>
+        <CajaProximaSemana detalle={`El equipo está armando las actividades${nombre ? ` de ${nombre}` : ""}. Te avisamos cuando estén listas.`} />
       ) : !plan || plan.length === 0 ? (
         <p className="m-0 text-base text-tinta-tenue">Todavía no hay un plan asignado.</p>
       ) : (
@@ -166,17 +162,6 @@ function Dias({ titulo, dias, fechas, paso = false, abierto }: { titulo: string;
         ))}
       </ul>
     </section>
-  );
-}
-
-function EnlaceResumen({ planId, texto, className = "" }: { planId: string; texto: string; className?: string }) {
-  return (
-    <Link
-      to={`/app/resumen?plan=${planId}`}
-      className={`flex items-center justify-between gap-2 min-h-12 rounded-2xl border-[1.5px] border-borde bg-white px-4 text-base font-semibold text-verde-profundo no-underline hover:border-verde-serenidad focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo ${className}`}
-    >
-      {texto} <span aria-hidden="true">→</span>
-    </Link>
   );
 }
 
