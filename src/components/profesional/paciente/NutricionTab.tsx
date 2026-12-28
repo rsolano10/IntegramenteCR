@@ -70,7 +70,7 @@ export function NutricionTab({ patientId, patientNombre, answers, onAviso }: { p
   if (isLoading || buscando) return <p className="m-0 text-[15px] text-tinta-tenue">Cargando…</p>;
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <IndicacionesContadas key={patientId} patientId={patientId} answers={answers} onAviso={onAviso} />
       <Activacion patientId={patientId} primer={primer} area={area ?? null} onAviso={onAviso} />
       <section className={seccion}>
