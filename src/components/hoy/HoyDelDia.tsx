@@ -1,13 +1,14 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { PlanTask } from "../../lib/mockData";
 import { partesDelDia, textoRegistradas } from "../../lib/hoyDelDia";
 import { useParaMi } from "../../lib/useParaMi";
-import { contarHechas, estaRegistrada } from "../../lib/estadoActividad";
+import { ETIQUETA_ESTADO, contarHechas, estaRegistrada } from "../../lib/estadoActividad";
 import { cierreDelDia, mensajeDelDia } from "../../lib/textosDelDia";
 import type { SiguienteDia } from "../../lib/siguienteDia";
 import { CajaAvance } from "../ui/CajaAvance";
 import { CajaDiaLibre } from "./CajaProximaSemana";
-import { FilaRegistrada, TarjetaActividad, Visto } from "../actividad/TarjetaActividad";
+import { TarjetaActividad, Visto } from "../actividad/TarjetaActividad";
 
 // Pantalla "Hoy" (familia y participante). Pocas actividades por día (no más
 // de 8): el avance arriba, lo ya hecho en una línea, la próxima destacada y
@@ -36,55 +37,87 @@ export function ResumenDelDia({ tasks, quien, size = "compact" }: { tasks: PlanT
 
 // ─── Las actividades del día ───
 
-// La próxima, siempre a la vista: lo ya registrado va arriba en una línea
-// (con dos o más, juntas en una sola que se abre), después la próxima
-// destacada y, abajo, lo que sigue. Con todo registrado, una línea por cada una.
+// El día en una línea vertical, en orden: con visto lo ya registrado (con más
+// de tres, juntas en una sola que se abre), la próxima destacada con su botón
+// y las demás de hoy, cada una con su hora.
 export function LineaDelDia({ tasks, size = "compact", rutaActividad }: { tasks: PlanTask[]; size?: HoySize; rutaActividad: (id: string) => string }) {
   const large = size === "large";
   const paraMi = useParaMi();
   const { registradas, proxima, despues } = partesDelDia(tasks);
-  const filas = (suelta: boolean) =>
-    registradas.map((t) => (
-      <li key={t.id}>
-        <FilaRegistrada task={t} large={large} suelta={suelta} to={rutaActividad(t.id)} />
-      </li>
-    ));
+  const juntas = registradas.length > 3 && !!proxima;
+  const paradas: { clave: string; tipo: "hecha" | "ahora" | "sigue"; cuerpo: ReactNode }[] = [
+    ...(juntas
+      ? [
+          {
+            clave: "registradas",
+            tipo: "hecha" as const,
+            cuerpo: (
+              <details className="group/hechas">
+                <summary
+                  className={`list-none [&::-webkit-details-marker]:hidden flex items-center gap-3 rounded-[14px] px-3 cursor-pointer hover:bg-white focus-visible:outline-2 focus-visible:outline-verde-profundo ${large ? "min-h-13" : "min-h-11"}`}
+                >
+                  <span className={`min-w-0 flex-1 font-medium leading-snug text-tinta-suave ${large ? "text-[18px]" : "text-[16px]"}`}>{textoRegistradas(registradas, large || paraMi)}</span>
+                  <span className={`shrink-0 font-semibold text-verde-profundo ${large ? "text-[17px]" : "text-[15px]"}`}>
+                    <span className="group-open/hechas:hidden">Ver</span>
+                    <span className="hidden group-open/hechas:inline">Cerrar</span>
+                  </span>
+                </summary>
+                <ul className="list-none m-0 p-0">
+                  {registradas.map((t) => (
+                    <li key={t.id}>
+                      <Registrada task={t} large={large} to={rutaActividad(t.id)} />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ),
+          },
+        ]
+      : registradas.map((t) => ({ clave: t.id, tipo: "hecha" as const, cuerpo: <Registrada task={t} large={large} to={rutaActividad(t.id)} /> }))),
+    ...(proxima ? [{ clave: proxima.id, tipo: "ahora" as const, cuerpo: <TarjetaActividad task={proxima} large={large} proxima to={rutaActividad(proxima.id)} /> }] : []),
+    ...despues.map((t) => ({ clave: t.id, tipo: "sigue" as const, cuerpo: <TarjetaActividad task={t} large={large} suelta={false} enLinea to={rutaActividad(t.id)} /> })),
+  ];
 
+  // Una sola línea vertical: verde hasta donde va el día, arena lo que falta.
   return (
-    <div className={`grid grid-cols-[minmax(0,1fr)] max-[374px]:gap-3 ${large ? "gap-3.5" : "gap-4"}`}>
-      {registradas.length > 1 && proxima ? (
-        <details className="group/hechas rounded-[18px] border border-borde bg-white overflow-hidden">
-          <summary
-            className={`list-none [&::-webkit-details-marker]:hidden flex items-center gap-3 px-3.5 py-2 cursor-pointer hover:bg-campo focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-verde-profundo ${large ? "min-h-15" : "min-h-13"}`}
-          >
-            <span aria-hidden="true" className={`shrink-0 rounded-full flex items-center justify-center bg-seccion-fria text-semaforo-verde-texto ${large ? "w-8 h-8" : "w-7 h-7"}`}>
-              <Visto />
-            </span>
-            <span className={`min-w-0 flex-1 font-medium leading-snug text-tinta-suave ${large ? "text-[18px]" : "text-[16px]"}`}>{textoRegistradas(registradas, large || paraMi)}</span>
-            <span className={`shrink-0 font-semibold text-verde-profundo ${large ? "text-[17px]" : "text-[15px]"}`}>
-              <span className="group-open/hechas:hidden">Ver</span>
-              <span className="hidden group-open/hechas:inline">Cerrar</span>
-            </span>
-          </summary>
-          <ul className="list-none m-0 p-0 border-t border-borde-suave">{filas(false)}</ul>
-        </details>
-      ) : (
-        registradas.length > 0 && <ul className="list-none m-0 p-0 grid gap-2">{filas(true)}</ul>
-      )}
-      {proxima && <TarjetaActividad task={proxima} large={large} proxima to={rutaActividad(proxima.id)} />}
-      {despues.length > 0 && (
-        <section aria-label="Después">
-          <p className={`m-0 mb-2 font-semibold text-tinta-suave ${large ? "text-[18px]" : "text-[16px]"}`}>Después</p>
-          <ul className="list-none m-0 p-0 grid gap-2">
-            {despues.map((t) => (
-              <li key={t.id}>
-                <TarjetaActividad task={t} large={large} to={rutaActividad(t.id)} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
+    <ol aria-label="Las actividades de hoy, en orden" className="list-none m-0 p-0">
+      {paradas.map((x, i) => {
+        const alto = x.tipo === "hecha" ? (large ? 26 : 22) : x.tipo === "ahora" ? (large ? 58 : 50) : large ? 42 : 38; // centro del punto
+        return (
+          <li key={x.clave} className={`relative ${large ? "pl-10" : "pl-9"} ${i === paradas.length - 1 ? "" : x.tipo === "ahora" ? "pb-4" : "pb-2"} ${x.tipo === "ahora" && i > 0 ? "pt-2" : ""}`}>
+            {i > 0 && <span aria-hidden="true" className={`absolute left-[12.5px] top-0 w-[3px] ${x.tipo === "sigue" ? "bg-borde-campo" : "bg-verde-serenidad"}`} style={{ height: alto }} />}
+            {i < paradas.length - 1 && <span aria-hidden="true" className={`absolute left-[12.5px] bottom-0 w-[3px] ${x.tipo === "hecha" ? "bg-verde-serenidad" : "bg-borde-campo"}`} style={{ top: alto }} />}
+            <Punto tipo={x.tipo} centro={alto} />
+            {x.cuerpo}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Punto({ tipo, centro }: { tipo: "hecha" | "ahora" | "sigue"; centro: number }) {
+  const lado = tipo === "sigue" ? 16 : 28;
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute z-[1] flex items-center justify-center rounded-full ${
+        tipo === "hecha" ? "bg-verde-profundo text-white" : tipo === "ahora" ? "bg-mostaza-vital border-[3px] border-verde-profundo" : "bg-fondo-papel border-[3px] border-[#b9b291]"
+      }`}
+      style={{ width: lado, height: lado, left: 14 - lado / 2, top: centro - lado / 2 }}
+    >
+      {tipo === "hecha" && <Visto />}
+    </span>
+  );
+}
+
+// Lo ya contado, en una línea tranquila.
+function Registrada({ task, to, large }: { task: PlanTask; to: string; large: boolean }) {
+  return (
+    <Link to={to} className={`flex items-center gap-3 rounded-[14px] px-3 py-1.5 no-underline hover:bg-white focus-visible:outline-2 focus-visible:outline-verde-profundo ${large ? "min-h-13" : "min-h-11"}`}>
+      <span className={`min-w-0 flex-1 font-medium leading-snug text-tinta-suave ${large ? "text-[18px]" : "text-[16px]"}`}>{task.titulo}</span>
+      <span className={`shrink-0 font-semibold ${large ? "text-[17px]" : "text-[15px]"} ${task.estado === "realizado" ? "text-semaforo-verde-texto" : "text-tinta-suave"}`}>{ETIQUETA_ESTADO[task.estado]}</span>
+    </Link>
   );
 }
 

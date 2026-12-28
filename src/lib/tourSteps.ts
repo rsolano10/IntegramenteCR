@@ -12,39 +12,39 @@ export const familiarTourSteps = (paraMi = false): TourStep[] => [
   },
   {
     title: "Las actividades de hoy",
-    destino: "actividades",
+    destino: "actividades", icono: "actividades",
     tocar: true,
     opcional: true,
     body: "Acá están las de cada día. Tocá la primera para verla.",
   },
   {
     title: "Así se ve una actividad",
-    destino: "empezar",
+    destino: "empezar", icono: "empezar",
     opcional: true,
     body: paraMi
       ? "Te cuenta de qué se trata y qué necesitás. Con este botón se hace paso a paso y, al terminar, te pregunta cómo te fue."
       : "Te cuenta de qué se trata y qué necesitan. Con este botón se hace paso a paso y, al terminar, les pregunta cómo les fue.",
   },
-  { title: "Mi semana", destino: "/app/plan", tocar: true, body: "Ahora tocá «Mi semana»." },
-  { title: "La semana completa", mirar: true, body: "Acá ves todos los días del plan. Cuando la semana termina, contás en tres preguntas cómo estuvo y el equipo prepara la siguiente." },
-  { title: "Ayuda", destino: "/app/ayuda", tocar: true, body: "Tocá «Ayuda» para conocer a Clara." },
-  { title: "Preguntale a Clara", mirar: true, body: "Es la asistente de la app: le escribís o le hablás para resolver dudas. Si hace falta una persona, te pasa con el equipo." },
+  { title: "Mi semana", destino: "/app/plan", icono: "semana", tocar: true, body: "Ahora tocá «Mi semana»." },
+  { title: "La semana completa", icono: "semana", mirar: true, body: "Acá ves todos los días del plan. Cuando la semana termina, contás en tres preguntas cómo estuvo y el equipo prepara la siguiente." },
+  { title: "Ayuda", destino: "/app/ayuda", icono: "clara", tocar: true, body: "Tocá «Ayuda» para conocer a Clara." },
+  { title: "Preguntale a Clara", icono: "clara", mirar: true, body: "Es la asistente de la app: le escribís o le hablás para resolver dudas. Si hace falta una persona, te pasa con el equipo." },
   {
     title: "Tu cuenta",
-    destino: "cuenta",
+    destino: "cuenta", icono: "cuenta",
     ir: "/app/hoy",
     body: paraMi ? "En este círculo están tu cuenta, tu perfil y los avisos en tu teléfono." : "En este círculo están tu cuenta, el perfil de la persona que acompañás y los avisos en tu teléfono.",
   },
-  { title: "Avisos", destino: "avisos", opcional: true, body: "En la campana te avisamos lo de tu cuenta. El número te dice si hay algo nuevo." },
+  { title: "Avisos", destino: "avisos", icono: "avisos", opcional: true, body: "En la campana te avisamos lo de tu cuenta. El número te dice si hay algo nuevo." },
   { title: "¡Ya la conocés!", body: "Podés repetir este recorrido cuando quieras: está en tu cuenta, en «Contactanos»." },
 ];
 
 export const participanteTourSteps: TourStep[] = [
   { title: "Conozcamos la app", body: "Es un minuto. Vas a tocar los botones de verdad, con calma: es solo para conocerla y nada queda registrado." },
-  { title: "Tus actividades de hoy", destino: "actividades", tocar: true, opcional: true, body: "Tocá la primera para verla." },
-  { title: "Así se ve una actividad", destino: "empezar", opcional: true, body: "Con este botón empezás. Vas paso a paso y, al terminar, te pregunta cómo te fue." },
-  { title: "Si necesitás ayuda", destino: "pedir-ayuda", ir: "/app/participante/hoy", body: "Este botón está siempre acá. Le avisa a quien te acompaña y te muestra a quién llamar." },
-  { title: "Tu cuenta", destino: "cuenta", body: "En este círculo podés cambiar tu foto, cerrar sesión o repetir este recorrido." },
+  { title: "Tus actividades de hoy", destino: "actividades", icono: "actividades", tocar: true, opcional: true, body: "Tocá la primera para verla." },
+  { title: "Así se ve una actividad", destino: "empezar", icono: "empezar", opcional: true, body: "Con este botón empezás. Vas paso a paso y, al terminar, te pregunta cómo te fue." },
+  { title: "Si necesitás ayuda", destino: "pedir-ayuda", icono: "ayuda", ir: "/app/participante/hoy", body: "Este botón está siempre acá. Le avisa a quien te acompaña y te muestra a quién llamar." },
+  { title: "Tu cuenta", destino: "cuenta", icono: "cuenta", body: "En este círculo podés cambiar tu foto, cerrar sesión o repetir este recorrido." },
   { title: "¡Ya la conocés!", body: "Cuando quieras, tocá la primera actividad de hoy." },
 ];
 

@@ -6,8 +6,9 @@ import { useEffect, type RefObject } from "react";
 const ENFOCABLES =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 
+// Con getClientRects y no offsetParent: lo que está en posición fija también cuenta.
 function enfocables(panel: HTMLElement): HTMLElement[] {
-  return [...panel.querySelectorAll<HTMLElement>(ENFOCABLES)].filter((el) => el.offsetParent !== null || el === document.activeElement);
+  return [...panel.querySelectorAll<HTMLElement>(ENFOCABLES)].filter((el) => el.getClientRects().length > 0 || el === document.activeElement);
 }
 
 let contador = 0;

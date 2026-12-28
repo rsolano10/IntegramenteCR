@@ -26,11 +26,11 @@ export function FilaRegistrada({ task, to, large = false, suelta = true }: { tas
   return (
     <Link
       to={to}
-      className={`flex items-center gap-3 px-3.5 py-2 no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo ${large ? "min-h-15" : "min-h-13"} ${
-        suelta ? "rounded-[18px] border border-borde bg-white hover:border-verde-serenidad/60" : "hover:bg-campo"
+      className={`flex items-center gap-3 py-2 no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo ${large ? "min-h-15" : "min-h-13"} ${
+        suelta ? "rounded-[18px] border border-borde bg-white px-3.5 hover:border-verde-serenidad/60" : "px-4 hover:bg-campo"
       }`}
     >
-      <span aria-hidden="true" className={`shrink-0 rounded-full flex items-center justify-center ${large ? "w-8 h-8" : "w-7 h-7"} ${hecha ? "bg-seccion-fria text-semaforo-verde-texto" : CHIP_ESTADO[task.estado]}`}>
+      <span aria-hidden="true" className={`shrink-0 rounded-full flex items-center justify-center ${large ? "w-8 h-8" : "w-7 h-7"} ${suelta ? "" : large ? "mx-2.5" : "mx-[9px]"} ${hecha ? "bg-seccion-fria text-semaforo-verde-texto" : CHIP_ESTADO[task.estado]}`}>
         {hecha ? <Visto /> : <span className="w-2 h-2 rounded-full bg-current" />}
       </span>
       <span className={`min-w-0 flex-1 font-medium leading-snug text-tinta-suave ${large ? "text-[18px]" : "text-[16px]"}`}>{task.titulo}</span>
@@ -58,6 +58,7 @@ export function TarjetaActividad({
   large = false,
   proxima = false,
   suelta = true,
+  enLinea = false,
 }: {
   task: PlanTask;
   to: string;
@@ -65,11 +66,13 @@ export function TarjetaActividad({
   proxima?: boolean;
   // false: dentro de una caja (un día de Mi semana), sin borde propio.
   suelta?: boolean;
+  // En la línea del día: la hora arriba del título y sin caja.
+  enLinea?: boolean;
 }) {
   if (estaRegistrada(task)) return <FilaRegistrada task={task} to={to} large={large} suelta={suelta} />;
 
   const conVideo = tieneVideo({ media_kind: task.mediaKind, storage_path: task.storagePath, external_url: task.externalUrl });
-  const datos = [proxima ? null : task.hora, tipoFamilia[tipoDe(task.tipo)], duracionCorta(task.duracion), conVideo ? "Con video" : null].filter(Boolean).join(" · ");
+  const datos = [proxima || enLinea ? null : task.hora, tipoFamilia[tipoDe(task.tipo)], duracionCorta(task.duracion), conVideo ? "Con video" : null].filter(Boolean).join(" · ");
   const juego = task.extras?.modo === "interactiva";
   const nota = task.notaClinica && (
     <span className={`mt-1 flex items-center gap-1.5 font-semibold text-verde-profundo ${large ? "text-[17px]" : "text-[15px]"}`}>
@@ -83,11 +86,12 @@ export function TarjetaActividad({
       <Link
         to={to}
         className={`group flex items-center gap-3 no-underline text-tinta transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo ${large ? "min-h-19" : "min-h-17"} ${
-          suelta ? "rounded-[18px] border border-borde bg-white px-3 py-2.5 hover:border-verde-serenidad/60" : "px-4 py-2 hover:bg-campo"
+          suelta ? "rounded-[18px] border border-borde bg-white px-3 py-2.5 hover:border-verde-serenidad/60" : enLinea ? "rounded-[18px] px-3 py-2 hover:bg-white" : "px-4 py-2 hover:bg-campo"
         }`}
       >
-        <IconoActividad modulo={task.modulo} juego={juego} lado={large ? 48 : 44} />
+        <IconoActividad modulo={task.modulo} juego={juego} lado={large ? 52 : 46} />
         <span className="min-w-0 flex-1">
+          {enLinea && task.hora && <span className={`block font-semibold leading-snug text-verde-profundo ${large ? "text-[17px]" : "text-[15px]"}`}>{task.hora}</span>}
           <span className={`block font-semibold leading-snug ${large ? "text-[19px]" : "text-[16px]"}`}>{task.titulo}</span>
           <span className={`block leading-snug text-tinta-suave ${large ? "text-[17px]" : "text-[15px]"}`}>{datos}</span>
           {nota}
@@ -106,7 +110,7 @@ export function TarjetaActividad({
     <span className="flex min-w-0 flex-1 items-center gap-3.5">
       <IconoActividad modulo={task.modulo} juego={juego} lado={large ? 76 : 64} className="max-[374px]:!w-13 max-[374px]:!h-13" />
       <span className="min-w-0">
-        <span className={`block font-bold leading-snug text-verde-profundo ${large ? "text-[18px] max-[374px]:text-[16px]" : "text-[15px]"}`}>{["Próxima", task.hora].filter(Boolean).join(" · ")}</span>
+        <span className={`block font-bold leading-snug text-verde-profundo ${large ? "text-[18px] max-[374px]:text-[16px]" : "text-[15px]"}`}><span className="sr-only">La próxima. </span>{task.hora}</span>
         <span className={`block mt-0.5 font-semibold leading-snug text-tinta ${large ? "text-[23px] max-[374px]:text-[20px]" : "text-[19px] max-[374px]:text-[18px]"}`}>{task.titulo}</span>
         <span className={`block mt-0.5 leading-snug text-tinta-suave ${large ? "text-[17px]" : "text-[15px]"}`}>{datos}</span>
         {nota}
