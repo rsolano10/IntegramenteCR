@@ -81,7 +81,7 @@ const reglas: { destino: Destino; patron: RegExp }[] = [
   { destino: "activar", patron: /activar (mi|tu|el) programa|activ(á|a) tu programa/i },
   { destino: "evaluar", patron: /evaluar la semana/i },
   { destino: "semana", patron: /mi semana|actividades sugeridas/i },
-  { destino: "cocina", patron: /la cocina de clara/i },
+  { destino: "cocina", patron: /qu[eé] cocino hoy|la cocina de clara/i },
   { destino: "comida", patron: /comida y agua/i },
   { destino: "calendario", patron: /calendario en tu tel[eé]fono|avisos en tu tel[eé]fono|agregar a mi calendario|calendario del tel[eé]fono/i },
   { destino: "cuenta", patron: /mi cuenta|contraseña|recordatorios por whatsapp/i },

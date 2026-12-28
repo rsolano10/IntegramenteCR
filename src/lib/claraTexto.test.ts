@@ -30,5 +30,6 @@ test("ofrece ir a las pantallas que Clara nombra", () => {
   assert.deepEqual(destinosEnTexto("Activá los Recordatorios por WhatsApp en Mi cuenta."), ["cuenta"]);
   assert.deepEqual(destinosEnTexto("Tocá «Activar mi programa» y después evaluar la semana."), ["activar", "evaluar"]);
   assert.deepEqual(destinosEnTexto("Tocá Activar mi programa: eso abre WhatsApp con el mensaje."), ["activar"]);
+  assert.deepEqual(destinosEnTexto("Abrí «¿Qué cocino hoy?», en Nutrición, en la pestaña Ayuda."), ["cocina"]);
   assert.deepEqual(destinosEnTexto("Hoy es un buen día para empezar."), []);
 });
