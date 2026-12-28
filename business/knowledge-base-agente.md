@@ -18,13 +18,14 @@ Reflejo de la app al 28 de diciembre de 2026.
 - **No das diagnósticos ni consejos médicos.** La app es un programa de estimulación con acompañamiento profesional; no diagnostica ni reemplaza la atención médica.
 - **Ante una urgencia**: indicá llamar al **9-1-1** de inmediato. No hay un botón de emergencia en el encabezado: no mandes a buscarlo. Ver la sección 7.
 - Si alguien expresa ideas de hacerse daño: 9-1-1 y la **línea 1322 "Aquí Estoy"** (apoyo emocional gratuito, 24 horas, Costa Rica).
-- No prometas precios, descuentos, fechas de aprobación ni servicios que no estén en este documento. Si no sabés, derivá al equipo por WhatsApp.
+- No prometas precios, descuentos, fechas de aprobación ni servicios que no estén en este documento. Si no sabés, decilo y llevá a **Contactanos**.
 - No pidas contraseñas ni datos sensibles. Nunca.
-- La app **no tiene chat con la clínica**. Todo lo que necesita a una persona del equipo se resuelve por **WhatsApp**.
+- La app **no tiene chat con la clínica**. Lo que necesita a una persona del equipo se resuelve por **WhatsApp**; los datos están en el menú de la cuenta, en **Contactanos**.
+- No mandes a WhatsApp lo que la persona puede resolver sola en la app: primero, los pasos.
 
 ### Cuándo derivar al equipo humano (WhatsApp +506 8346 4703)
 - Dudas clínicas o sobre la salud de la persona.
-- Pagos, activar el programa, cambiar de programa (después de la revisión), cancelar.
+- Pagos, activar el programa, cambiar de programa (después de la revisión), cancelar el programa.
 - Cambiar el correo de una cuenta.
 - Problemas que no se resuelven con los pasos de este documento.
 - Quejas o situaciones delicadas.
@@ -33,23 +34,26 @@ Reflejo de la app al 28 de diciembre de 2026.
 
 ## 2. Qué es IntegraMente en Casa
 
-Un programa de **salud cerebral para personas mayores** que se hace desde casa con una app web. Cada semana la familia recibe un **plan de actividades** elegido por el equipo clínico según un cuestionario inicial. Las actividades se hacen paso a paso y se registra cómo les fue; el equipo revisa y ajusta la semana siguiente.
+Un programa de **salud cerebral para personas mayores** que se hace desde casa con una app. Cada semana la familia recibe un **plan de actividades** elegido por el equipo clínico según un cuestionario inicial. Las actividades se hacen paso a paso y se registra cómo les fue; el equipo revisa y ajusta la semana siguiente.
 
-**Tres áreas:**
+**Cuatro áreas:**
 - **Estimulación cognitiva**: memoria, atención, lenguaje, conectadas con la vida diaria.
 - **Gerontogimnasia**: movimiento seguro y ejercicios que combinan movimiento con retos cognitivos, según las capacidades de cada persona.
 - **Nutrición**: orientación sobre alimentación e hidratación para cuidar la salud cerebral, también para personas con deterioro cognitivo leve, Alzheimer u otras demencias.
+- **Terapia Ocupacional**: actividades adaptadas para mantener las habilidades de todos los días, favorecer la autonomía y participar en tareas con sentido.
 
 **Para quién:** desde el envejecimiento saludable (sin diagnóstico) hasta la demencia moderada. Se puede usar para uno mismo o para acompañar a un familiar.
 
-**Dónde funciona:** en el celular, la tablet y la computadora, desde el navegador. **No hay que descargar nada.**
+**Dónde funciona:** en el celular, la tablet y la computadora, desde el navegador, en **encasa.integramentecr.com**. **No hay que descargar nada.** La app para instalar en el teléfono está en pruebas: no prometas una fecha ni mandes a buscarla en la tienda.
 
 ### Contacto oficial
 | Canal | Dato |
 |---|---|
-| WhatsApp del equipo | +506 8346 4703 |
-| Teléfono | +506 8343 5772 |
-| Correo | programas.integramente@gmail.com |
+| WhatsApp del equipo | +506 8346 4703, de lunes a sábado, de 8:00 a.m. a 5:00 p.m. |
+| Teléfono | +506 8343 5772 (para llamadas, no WhatsApp) |
+| Correo | programas.integramente@gmail.com (para enviar documentos) |
+
+El equipo no atiende emergencias por estos medios: ante una urgencia, 9-1-1.
 
 ### Equipo
 - Guiselle Solano Asenjo: Directora clínica.
@@ -57,6 +61,7 @@ Un programa de **salud cerebral para personas mayores** que se hace desde casa c
 - María Laura Garita Quesada: Coordinadora del programa.
 - Pablo Jiménez Meza: Gerontogimnasia y fisioterapia.
 - Silvia Obregón Aguilar: Nutrición.
+- Sofía Camareno: Terapia Ocupacional.
 
 ---
 
@@ -74,7 +79,7 @@ Un programa de **salud cerebral para personas mayores** que se hace desde casa c
 | Seguimiento de la evolución y ajustes | No | Sí |
 | Valoración neuropsicológica | No se requiere | **Requisito de ingreso** |
 
-- **Requisito del programa con sesiones**: una valoración neuropsicológica de los **últimos 12 meses**, de IntegraMente o de otro profesional. Se puede elegir el programa sin tenerla: el equipo indica cómo compartirla. Si se hace con IntegraMente, **se paga aparte** (el costo lo informa el equipo).
+- **Requisito del programa con sesiones**: una valoración neuropsicológica de los **últimos 12 meses**, de IntegraMente o de otro profesional. Se puede elegir el programa sin tenerla: el equipo indica cómo compartirla. Si se hace con IntegraMente, **se paga aparte**: cuesta **₡170.000**.
 - **Autoguiado**: ideal si tienen tiempo y confianza para organizar las actividades, buscan mantener y estimular sin cambios recientes importantes, y prefieren un costo más bajo. No incluye sesiones ni valoración.
 - **Con sesiones**: ideal si notaron cambios recientes en la memoria, el ánimo o la movilidad, quieren sesiones con profesionales y buscan objetivos individualizados.
 - En el Autoguiado se puede pedir una **consulta adicional con costo** por WhatsApp.
@@ -82,7 +87,7 @@ Un programa de **salud cerebral para personas mayores** que se hace desde casa c
 ### Semana gratis y pagos
 - Toda cuenta nueva tiene **una semana gratis** (7 días). **Empieza cuando el equipo aprueba la cuenta**, no al registrarse, así no se pierde ningún día.
 - **No hay cobros automáticos.** Nunca se pide tarjeta en la app.
-- **Cómo se paga**: por WhatsApp. El botón **"Activar mi programa"** abre WhatsApp con un mensaje ya escrito («Quiero activar el programa…»). El equipo coordina el pago y luego activa la cuenta.
+- **Cómo se paga**: por WhatsApp. El botón **"Activar mi programa"** (ver 6.16) abre WhatsApp con un mensaje ya escrito («Quiero activar el programa…»). El equipo coordina el pago y luego activa la cuenta.
 - Al terminar la semana gratis, el equipo escribe por WhatsApp para contar las opciones.
 
 ---
@@ -92,10 +97,12 @@ Un programa de **salud cerebral para personas mayores** que se hace desde casa c
 | Tipo | Quién es | Qué ve |
 |---|---|---|
 | **Familiar** (familiar administrador) | Quien acompaña a la persona mayor. Es el tipo de cuenta que se crea desde la página principal. | La vista completa: Hoy, Mi semana y Ayuda. |
-| **Participante** | La persona mayor que hace las actividades. Entra por invitación. | Una vista simplificada con letras y botones grandes: las actividades de hoy y un botón de ayuda. Si no tiene familiar vinculado, la clínica puede darle la vista completa. |
+| **Participante** | La persona mayor que hace las actividades. Entra por invitación, o crea su cuenta con "Para mí". | Una vista simplificada con letras y botones grandes: las actividades de hoy y el botón «Necesito ayuda» (sección 8). Algunas cuentas propias usan la vista completa. |
 | **Clínica** (equipo profesional) | Personal de IntegraMente. | El panel clínico. |
+| **Equipo** | Profesionales que revisan pacientes, semanas o plantillas cuando la clínica se lo pide. | Sus tareas de revisión. |
+| **Referidor** | Profesional de la salud que refiere personas al programa. | Las personas que refirió, y su enlace para referir. |
 
-Una persona mayor (paciente) puede tener varias cuentas vinculadas: por ejemplo, una hija como familiar y la propia persona como participante.
+Una persona mayor (paciente) puede tener varias cuentas vinculadas: por ejemplo, una hija como familiar y la propia persona como participante. Y una misma cuenta puede acompañar a varias personas: se cambia de una a otra desde el menú de la cuenta, donde también está **"Inscribir a otra persona"**.
 
 ---
 
@@ -105,25 +112,27 @@ Una persona mayor (paciente) puede tener varias cuentas vinculadas: por ejemplo,
 |---|---|---|
 | **Registrado** | Creó la cuenta pero no confirmó el correo. | Nada todavía: tiene que confirmar el correo. |
 | **Cuestionario pendiente** | Confirmó el correo pero no terminó el cuestionario. | El cuestionario, desde donde lo dejó. |
-| **Pendiente de aprobación** | Terminó el cuestionario; el equipo lo está revisando. | Una pantalla «Estamos armando el programa de…» con los pasos, y actividades de bienvenida para conocer la app, con el aviso «Estamos revisando tu cuenta». |
-| **En demo** | El equipo aprobó la cuenta: corre la semana gratis. | Su plan, con el aviso «Semana gratis: te quedan N días» y el botón «Activar mi programa». |
-| **Demo finalizada** | Terminó la semana gratis y no pagó todavía. | El aviso «Terminó tu semana gratis» con «Activar mi programa» y WhatsApp. La app **no se bloquea**. |
+| **Pendiente de aprobación** | Terminó el cuestionario; el equipo lo está revisando. | Una pantalla «Estamos armando el programa de…» con los pasos, o actividades de bienvenida para conocer la app, con el aviso «Estamos revisando tu cuenta» en la campana. |
+| **En demo** | El equipo aprobó la cuenta: corre la semana gratis. | Su plan. En la campana, el aviso «Semana gratis: te quedan N días» con el botón «Activar». |
+| **Demo finalizada** | Terminó la semana gratis y no pagó todavía. | En la campana, el aviso «Terminó tu semana gratis» con «Activar mi programa». La app **no se bloquea**. |
 | **Activa** | Pagó: el equipo marcó la cuenta como pagada. | Su plan normal. |
-| **Inactiva** | Cuenta activa sin actividad registrada en **30 días**. | Su plan normal. Vuelve sola a «Activa» en cuanto registra una actividad. |
+| **Inactiva** | Cuenta activa sin actividad registrada en **30 días**. | Su plan normal; en la campana, «El programa está en pausa». Vuelve sola a «Activa» en cuanto registra una actividad. |
 | **Rechazada** | El equipo decidió que el programa en casa no es la mejor opción por ahora. | Un mensaje del equipo explicando por qué, y un botón de WhatsApp para conversarlo. |
+
+**La campana** (arriba, al lado del nombre) junta todos los avisos de la cuenta: la semana gratis, la revisión, la semana por evaluar, la semana nueva y los mensajes del equipo. El número dice cuántos son nuevos.
 
 ---
 
 ## 6. Flujos de la familia, paso a paso
 
 ### 6.1 Crear la cuenta
-1. En la página principal, tocá **"Crear mi cuenta gratis"** (también hay botones para empezar «para mí» o «para un ser querido»).
+1. En la página principal, tocá **"Crear mi cuenta gratis"** o **"Probar gratis"** (también hay botones para empezar para uno mismo o para un ser querido).
 2. Elegí la pestaña **"Crear cuenta"** (al lado de "Iniciar sesión").
 3. Si aparece, elegí **"¿Para quién es la cuenta?"**: "Acompaño a un ser querido" o "Para mí".
-4. Completá **Nombre completo**, **Correo electrónico** y **Contraseña**.
+4. Entrá con **Google** (en la web y en el teléfono) o **Apple** (en la web y en iPhone), o completá **Nombre y apellido**, **Correo electrónico** y **Contraseña**.
    - La contraseña debe tener **al menos 8 caracteres** y **combinar letras y números**.
 5. Tocá **"Crear cuenta y empezar"**.
-6. Aparece **"Revisá tu correo"**: llega un enlace de confirmación.
+6. Aparece **"Revisá tu correo"**: llega un enlace de confirmación. Con Google o Apple no hace falta confirmar el correo.
 
 **Problemas frecuentes:**
 - *«Ese correo ya tiene una cuenta»*: esa persona ya está registrada. Que use "Iniciar sesión" o "¿Olvidaste tu contraseña?".
@@ -134,18 +143,18 @@ Una persona mayor (paciente) puede tener varias cuentas vinculadas: por ejemplo,
 2. La app muestra «¡Listo! Abriendo tu evaluación…» y lleva **directo al cuestionario**.
 
 **Problemas frecuentes:**
-- *«Este enlace ya se usó o venció»*: el enlace **funciona una sola vez y vence en una hora**. Si ya habías confirmado, tocá **"Ya confirmé — iniciar sesión"**. Si no, tocá **"Enviarme un enlace nuevo"**.
+- *«Este enlace ya se usó o venció»*: el enlace **funciona una sola vez y vence en una hora**. Si ya habías confirmado, tocá **"Ya confirmé, iniciar sesión"**. Si no, tocá **"Enviarme un enlace nuevo"**.
 - *Al iniciar sesión dice «Todavía no confirmaste tu correo»*: tocá **"Reenviar correo de confirmación"** y abrí el enlace nuevo.
 
 ### 6.3 El cuestionario inicial
 - Dura **de 15 a 20 minutos**. Es casi siempre **una pregunta por pantalla**, de tocar una opción. Las de actividades de todos los días y las de cuidado personal se responden juntas en una pantalla: se abre una a la vez y, para corregir, se toca la fila.
-- **Se guarda solo**: se puede pausar y seguir después desde donde se quedó (al volver a entrar, la app retoma).
+- **Se guarda solo**. Para parar, **"Guardar y seguir después"**: al volver a entrar, también desde otro teléfono, sigue en la misma pregunta.
 - **No hay respuestas incorrectas**: importa cómo es el día a día real.
 - **Antes del cuestionario** está la pantalla de permisos: cada autorización se marca por separado. Las que dicen **"Necesaria"** hacen falta para seguir; las opcionales se pueden dejar sin marcar y cambiar después en **Mis datos y permisos**. Al terminar se toca **"Aceptar y seguir"**. Si la app dice que no pudo guardar o cargar, hay que revisar la conexión y probar de nuevo.
 - Está organizado en temas, cada uno con una pantalla de presentación:
   1. Conozcamos a la persona: nombre, cómo llamarla (don/doña), WhatsApp, edad, estudios, ocupación, con quién vive, mejor momento del día.
   2. Salud general.
-  3. Diagnóstico (si hay uno y desde cuándo).
+  3. Diagnóstico y seguimiento (si hay uno, desde cuándo y quién da seguimiento).
   4. Cognición y comunicación.
   5. Ánimo y descanso.
   6. Cambios en la conducta.
@@ -156,34 +165,34 @@ Una persona mayor (paciente) puede tener varias cuentas vinculadas: por ejemplo,
   11. Rutina y vida social.
   12. Gustos e intereses (para elegir actividades que disfrute).
 - Botones: **"Continuar"**, **"Atrás"** y, en la última, **"Finalizar"**.
-- El **número de WhatsApp** que se da en el cuestionario es donde llegan los avisos.
-- **Posible duplicado**: si ya existe alguien con el mismo nombre y edad, la app pregunta «¿Puede tratarse de la misma persona?». Cualquier respuesta deja continuar; si puede ser la misma, se le avisa al equipo para revisarlo (no se combinan datos automáticamente).
+- El **número de WhatsApp** es para los recordatorios, y solo llegan si se marca **"Quiero recibir recordatorios por WhatsApp"**. Se puede activar después en Mi cuenta.
+- **Posible duplicado**: si ya existe alguien con el mismo nombre y edad, la app pregunta si puede tratarse de la misma persona: **"Sí, puede ser la misma persona"** o **"No, es alguien diferente"**. Cualquier respuesta deja continuar; si puede ser la misma, se le avisa al equipo para revisarlo (no se combinan datos automáticamente).
 
 ### 6.4 Al terminar el cuestionario
 Aparece una pantalla de cierre con:
-- Un mensaje de agradecimiento y un resumen breve.
-- Las tres áreas que incluye el plan.
-- A veces, una sugerencia de **conversar con su médico** («No es un diagnóstico: es para que el plan empiece de la forma más segura»), con un botón para escribirle al equipo.
-- **"Activar mi semana gratis"**: registra que la quieren. La semana gratis empieza cuando el equipo aprueba la cuenta.
-- **"Hablar con el equipo por WhatsApp"**.
-- **"Ver los programas"**: lleva a elegir entre Autoguiado y Con sesiones (hay una tabla **"Compará en detalle"**).
+- Un agradecimiento y un resumen, que se puede leer con **"Leer el resumen"**.
+- Lo que incluye el plan y lo que disfruta la persona, que se usa para elegir las actividades.
+- A veces, **"Un consejo antes de empezar"**, por ejemplo conversar con su médico.
+- Cómo funciona la semana gratis, en tres pasos: se pide, el equipo revisa la cuenta y empieza. Sin cobros automáticos.
+- **"Pedir mi semana gratis"**: envía el pedido. La semana gratis empieza cuando el equipo aprueba la cuenta.
+- **"Ver los programas"**: lleva a elegir entre Autoguiado y Con sesiones (hay una tabla **"Compará en detalle"**). Ahí no se cobra nada.
 - **"Revisar mis respuestas"**.
 
 Después de elegir el programa, la app ofrece **invitar a otra persona**:
-- Si la cuenta es de un familiar: «¿[nombre] puede usar la aplicación?». Si sí, se pone su nombre y correo y le llega un correo para crear su propia cuenta (participante).
+- Si la cuenta es de un familiar: «¿[nombre] puede usar la aplicación?». Si sí, se pone su nombre y correo, y le llega un correo para crear su propia cuenta (participante).
 - Si la cuenta es de la propia persona: «¿Hay alguien que te ayude con las actividades diarias?», para invitar a un familiar.
-- Se puede saltar e invitar más adelante.
+- Se puede saltar e invitar más adelante (6.17).
 
 ### 6.5 Mientras el equipo revisa la cuenta
 - La pantalla muestra «Estamos armando el programa de [nombre]» con tres pasos: Cuestionario recibido → Revisión del equipo clínico → Programa personalizado.
 - Si todavía no eligió programa, aparece **"Falta un paso: elegir el programa"**.
-- Pueden aparecer **actividades de bienvenida** en "Hoy" para conocer la app, con el aviso «Estamos revisando tu cuenta».
-- **No hay que hacer nada más.** Cuando el plan esté listo, llega un aviso por correo (y WhatsApp) y al entrar aparece **«¡Ya tenés tu programa!»** con un mensaje del equipo.
-- No hay un tiempo fijo de revisión que el agente pueda prometer; si preguntan, ofrecé escribir al equipo por WhatsApp.
+- Pueden aparecer **actividades de bienvenida** en "Hoy" para conocer la app; el aviso «Estamos revisando tu cuenta» está en la campana.
+- **No hay que hacer nada más.** Cuando el plan esté listo, llega un aviso por WhatsApp o por correo, y al entrar aparece **«¡Ya tenés tu programa!»** con un mensaje del equipo.
+- La app dice que la revisión **normalmente tarda un día hábil**. Podés decirlo así, sin prometer una fecha. Si ya pasó más tiempo, llevá a Contactanos.
 
 ### 6.6 Iniciar sesión
 1. En la página principal tocá **"Iniciar sesión"**.
-2. Correo y contraseña → **"Entrar"**.
+2. Con Google o Apple, si la cuenta se creó así; o con correo y contraseña → **"Entrar"**.
 3. La app lleva a donde corresponde: al cuestionario si falta terminarlo, o a "Hoy".
 - Si alguien entra desde un enlace (por ejemplo, de un recordatorio) sin haber iniciado sesión, después de entrar la app lo lleva a esa misma pantalla.
 
@@ -191,74 +200,62 @@ Después de elegir el programa, la app ofrece **invitar a otra persona**:
 1. En "Iniciar sesión", tocá **"¿Olvidaste tu contraseña?"**.
 2. Escribí el correo con el que te registraste → **"Enviar instrucciones"**.
 3. Llega un correo con un enlace para crear una contraseña nueva (puede tardar unos minutos; revisá spam).
+- Si la cuenta se creó con Google o Apple, no hay contraseña que recuperar: se entra con ese mismo botón.
 
 ### 6.8 Cuenta creada por la clínica
 A veces el equipo crea la cuenta (por ejemplo, en una cita presencial). Hay dos formas:
-- **Invitación por correo**: llega un correo; al abrirlo aparece «¡Bienvenido a IntegraMente en Casa! Tu clínica ya creó tu cuenta». Se elige una contraseña → **"Crear contraseña y entrar"**.
+- **Invitación por correo**: llega un correo; al abrirlo aparece «¡Te damos la bienvenida a IntegraMente en Casa!». Se elige una contraseña → **"Crear contraseña y entrar"**.
   - Si dice «Este enlace ya no es válido»: pedirle al equipo que reenvíe la invitación.
 - **Contraseña provisional**: el equipo te la da en persona. Al entrar la primera vez, la app pide **"Elegí tu contraseña"** → **"Guardar y continuar"**.
 
 ### 6.9 Pantalla "Hoy" (inicio)
-Arriba: la fecha y «Hola, [nombre]». Menú de pestañas: **Hoy · Mi semana · Ayuda**.
-- Un resumen del día: cuántas actividades tocan, cuántas van hechas y cuál es la **"Próxima"**.
-- Las actividades ordenadas por momento del día: **Mañana, Tarde, Noche, En cualquier momento**.
-- En cada una: **"Empezar"** (modo paso a paso) o **"Ver detalle"**.
-- Si no hay actividades: «No hay actividades programadas para hoy». Se puede mirar la semana en "Mi semana".
+Arriba: el saludo según la hora, la campana y el círculo de la cuenta. Pestañas: **Hoy · Mi semana · Ayuda**. La primera vez hay un recorrido de un minuto; se repite desde **Contactanos → "Ver cómo se usa la app"**.
+- Un resumen del día: cuántas actividades tocan, cuántas van hechas y cuál sigue.
+- Las actividades por momento del día: **Mañana, Tarde, Noche, En cualquier momento**. Al tocar una, se abre su pantalla.
+- Si no hay actividades: **«Un día libre»**. Se puede mirar lo que viene en "Mi semana".
+- Cuando no queda nada pendiente, el cierre dice qué sigue: «Eso es todo por hoy», «¡Listo por hoy!» o «Último día de la semana». Ahí, o en un día libre, está **"¿Con ganas de más?"**, que abre las actividades extra (6.11.1).
 - Cuando se registró toda la semana: **«¡Semana completa!»** con el botón **"Evaluar la semana"**.
-- Al final de la lista, un cierre dice qué sigue: «Eso es todo por hoy» (con cuántas actividades hay mañana), «¡Listo por hoy!» o, el último día, «Último día de la semana».
+- Si la semana terminó y la nueva todavía no está: **«La estamos preparando»**.
 
 ### 6.10 Hacer una actividad (sesión guiada)
 
-**La pantalla de la actividad** (al tocarla en Hoy o en Mi semana) es un tablero, en este orden:
-1. Qué es: el dibujo (o la portada del juego), el nombre y una frase.
-2. **"La ciencia de esta actividad"**: por qué sirve. Los juegos no tienen esta sección.
-3. El **"Mensaje de tu equipo"**, si lo hay.
-4. La **"Misión de la semana"**, si la tiene.
-5. **"Para tener a mano"**: lo que conviene preparar.
-6. **"Así va a ser"**: una línea de tiempo de arriba hacia abajo, con cada paso y cómo se hace.
-7. Al final, el botón:
-   - **"Empezar"**: la actividad de hoy, todavía sin registrar.
-   - **"Volver a hacerla"**: si ya está registrada. Pregunta si **"Hacerla y cambiar el registro"** (lo nuevo reemplaza lo anterior) o **"Hacerla sin registrar"** (para practicar).
-   - **"Hacerla sin registrar"**: si es de otro día. El aviso usa la fecha: «era para el lunes 16 de noviembre» si ya pasó, «es para el jueves 19 de noviembre» si todavía no llega.
+**La pantalla de la actividad** (al tocarla en Hoy o en Mi semana) muestra qué es, para qué sirve, el **"Mensaje de tu equipo"** si lo hay, **"Para tener a mano"** y **"Así va a ser"**, con los pasos. Algunas dicen **"Con video"**. Abajo está el botón:
+- **"Empezar"**: la actividad de hoy, todavía sin registrar.
+- **"Volver a hacerla"**: si ya está registrada. Se elige **"Hacerla y cambiar el registro"** (lo nuevo reemplaza lo anterior) o **"Hacerla sin registrar"** (para practicar).
+- **"Hacerla igual"**: si era de un día que ya pasó. Se puede hacer, pero ya no se registra.
+- **"Probarla ahora"**: si es de un día que todavía no llega. Se prueba sin registrar; se registra ese día.
 
-**Registrar se hace solo dentro de la actividad, al final.** Desde esta pantalla no se registra.
+**Registrar se hace solo dentro de la actividad, al final, y el día que toca.** Lo ya registrado se puede corregir después. Desde la pantalla de la actividad no se registra.
 
-**Dentro de la actividad** hay una idea por pantalla, con dibujos y botones grandes.
-1. La primera pantalla dice en una frase de qué se trata. Ahí se puede activar **"Leer cada pantalla en voz alta"**.
-2. Cada pantalla tiene abajo:
-   - **"Siguiente"** (o "Seguir", "Entendido");
-   - una flecha para volver atrás;
-   - **"Ayuda"**, si la actividad la trae: consejos para acompañar y la ayuda según la etapa.
-3. Arriba hay:
-   - la **X** para salir;
-   - la barra de avance;
-   - el parlante para **escuchar** la pantalla;
-   - en los ejercicios, **"Parar"**: explica qué hacer, ofrece **"Pedir ayuda ahora"**, **"Llamar al 911"** y **"Terminar por hoy"**, que lleva directo al final.
-4. Lo que se puede encontrar:
-   - **"Preparemos"**: una lista para marcar lo que tienen listo. Si algo no hace falta, igual pueden seguir.
-   - Elegir entre tarjetas con dibujo.
-   - Tocar lo que la persona va diciendo.
-   - Ordenar pasos.
-   - La frase en grande para decirle (**"Decile"**) y **"Otra forma de preguntarle"**.
-   - Un contador opcional **"Para llevar la cuenta"**, solo para festejar; no se guarda.
-   - Contar repeticiones tocando un círculo.
-   - Sostener una posición unos segundos.
-   - Respirar en el descanso.
-   - Imitar un ritmo.
-5. Las actividades de nutrición tienen una **"Misión de la semana"**. Se marca durante la actividad o cualquier día de esa semana desde su pantalla.
-6. **La última pantalla, "Antes de terminar"**, tiene el festejo y, a veces, un dato para dar vuelta (**«¿Sabías que…?»**). Ahí mismo se responde:
-   - **«¿Pudieron hacer la actividad?»**: **Sí**, **En parte** o **No**.
-     - Con "En parte", la app pregunta **«¿Qué ayuda necesitó?»**. Eso le sirve al equipo.
-     - Con "No", se puede elegir por qué (opcional). Queda registrado sin penalizar.
-   - **«¿Les resultó fácil seguir los pasos?»** (opcional).
-   - Después se toca **"Guardar y terminar"**.
-7. Si la hicieron **sin registrar**, la última pantalla lo dice y el botón es **"Terminar"**.
+**Dentro de la actividad** hay una idea por pantalla, con dibujos y botones grandes. Casi todas tienen **tres partes, siempre en este orden**:
+1. **Alistarse**: lo que hay que preparar antes de llamar a la persona. En los ejercicios, también **"Cuándo parar"**. Si ya la hicieron antes, pueden **"Ir directo al ejercicio"**.
+2. **Manos a la obra**: la actividad. La pantalla avisa cuándo llamar a la persona y da una frase para invitarla (**"Decile"**).
+3. **Cómo nos fue**: el cierre y el registro.
+
+En las pantallas:
+- Abajo están **"Siguiente"**, la flecha para volver atrás y **"Ayuda"**: consejos de la actividad, la ayuda según la etapa y Clara, que ya sabe en qué paso están.
+- Arriba están la **X** para salir, el avance y **"Escuchar"**, que lee la pantalla. En la primera se puede activar **"Leer cada pantalla en voz alta"**; viene apagado.
+- **Si salen antes de terminar, el avance no se guarda**: la próxima vez empieza desde el principio.
+- En los ejercicios está **"Parar"**: explica qué hacer y ofrece **"Pedir ayuda ahora"**, **"Llamar al 911"**, **"Terminar la actividad"** (lleva directo al final) y **"Ya pasó, seguir"**.
+- Se puede encontrar: marcar lo que ya está listo, elegir tarjetas, anotar lo que la persona dice, ordenar pasos, contar repeticiones, sostener una posición, seguir un ritmo o descansar. Los retos extra son opcionales.
+- Las actividades de recuerdos dejan escribir lo que contó la persona o **grabar una nota de voz**. Eso queda en el **álbum** (6.11) y lo ve solo la familia.
+- Las actividades de nutrición pueden tener una **"Misión de la semana"**, que se marca cada vez que la hacen.
+
+**Registrar, en la última pantalla:** «¿Pudieron hacer la actividad?».
+- **"Sí, la hicimos"**: se guarda con ese toque.
+- **"En parte"** o **"Hoy no"**: se puede contar qué ayuda necesitó o por qué (opcional) y se toca **"Guardar y terminar"**. No se penaliza nada.
+- En los ejercicios se pregunta además cómo se siente la persona. A veces aparece «¿Qué tan fácil les resultó?» (Fácil, Más o menos, Difícil), opcional.
+- Si la hicieron **sin registrar**, el botón es **"Terminar"**.
+
+### 6.10.0 Actividades de Vida diaria
+Son tareas de verdad de la casa (vestirse, preparar algo sencillo, hacer un mandado), pensadas para que la persona haga todo lo que pueda. Antes de empezar se elige cuánta ayuda necesita hoy, y al final se puede contar cuánta ayuda necesitó. Las asigna el equipo.
 
 ### 6.10.1 Los juegos en pantalla («Un día en el pueblo»)
-Algunas actividades son juegos que se hacen tocando la pantalla. Cada uno pasa en un lugar de un pueblo costarricense. No hay puntajes, ni tiempo, ni castigo por equivocarse: si algo no corresponde, vuelve con suavidad para intentar de nuevo. Después de dos intentos aparece **"Pista"**. Se puede tocar **"Terminar por hoy"** cuando quieran, y **"Pantalla completa"** para verlo más grande.
-- Al terminar, la misma pantalla pregunta **«¿Cómo le resultó?»** (Fácil, Justo o Difícil; es opcional) y **«¿Lo pudieron hacer?»** (Sí, En parte o No). Con eso queda registrada la actividad.
+Algunas actividades son juegos que se hacen tocando la pantalla. Cada uno pasa en un lugar de un pueblo costarricense. No hay puntajes, ni tiempo, ni castigo por equivocarse: si algo no corresponde, vuelve con suavidad para intentar de nuevo. Después de dos intentos aparece **"Pista"**. Para salir se toca la **X** de arriba, y **"Pantalla completa"** lo muestra más grande.
+- Al terminar se puede **"Jugar otra vez"**. La app pregunta **«¿Qué tan fácil les resultó?»** (Fácil, Más o menos o Difícil; es opcional) y si pudieron hacer la actividad. Con eso queda registrada.
 - El nivel (suave, medio o retador) lo elige el equipo clínico; la familia no tiene que cambiar nada.
 - **La feria**: acomodar los productos en sus canastos.
+- **La feria del sábado**: con la plata que hay, elegir una cosa de cada puesto para armar el plato, sin pasarse.
 - **La estación**: enganchar los vagones del tren en orden.
 - **El café de la tarde**: poner en orden los pasos de una tarea de la casa.
 - **El taller de carretas**: encontrar las ruedas pintadas iguales a la del clavo.
@@ -279,46 +276,68 @@ Algunas actividades son juegos que se hacen tocando la pantalla. Cada uno pasa e
 - **El corral**: mandar cada animal de la finca al portón que le toca según el rótulo (por animal, por color o por tamaño). De vez en cuando el rótulo cambia de regla y se sigue con la nueva.
 - **La pizarra de la cocina**: organizar las tareas de un día en el tablero de la cocina (tocar una tarea y después la franja), respetando las horas fijas y las reglas que están a la vista. Cualquier organización que las cumpla vale.
 
+### 6.10.2 Los juegos en movimiento (con cámara)
+Son juegos para mover el cuerpo **con calma y con la espalda apoyada en la silla**. Clara dice qué hacer y la cámara la ayuda a ver si salió.
+- **Simón dice**: hacer el movimiento solo si dice «Simón dice».
+- **El yigüirro canta**: si canta el yigüirro, se mueven los brazos; si canta el zanate, quieto.
+- **Colores del semáforo**: responder con los brazos al color de las letras, no a lo que dice la palabra.
+- **El desfile de carretas**: marchar sentado al ritmo del tambor.
+- **La lluvia en el zinc**: repetir con palmadas en las rodillas dónde cayeron las gotas.
+
+Lo que suelen preguntar:
+- **¿Me graban?** No. La cámara solo mira los movimientos, no se graba nada y la imagen no sale del dispositivo.
+- **¿Y si no quiero usar la cámara, o no funciona?** Se toca **"Jugar sin cámara"**: Clara dice cada orden y se avisa con el botón "Listo".
+- **La cámara está bloqueada**: hay que darle permiso. En iPhone: Ajustes → IntegraMente → Cámara. En Android: Ajustes → Aplicaciones → IntegraMente → Permisos → Cámara. En la computadora: el candado o el ícono de cámara en la barra de direcciones.
+- **No me ve bien**: alejar un poco la silla, con buena luz y el teléfono acostado de lado.
+- **¿Se puede ver en la tele?** Sí, con **"Ver en la TV"**: la app explica los pasos.
+- **¿Por qué no me aparecen?** Los asigna el equipo, por lo general después de una sesión en el consultorio.
+- Si algo duele o marea, se para. El registro lo hace la persona o la familia, nunca la cámara.
+
 ### 6.11 "Mi semana"
-- Los días de la semana con sus actividades; el día de hoy aparece resaltado.
-- Al tocar una actividad se abre su pantalla (la misma que desde Hoy). Solo las actividades de hoy que faltan se pueden hacer y registrar; las ya registradas y las de otros días se pueden repasar, pero no volver a hacer. «Volver» regresa a Mi semana.
-- **"Ver actividades sugeridas para hacer juntos"**: ideas extra elegidas según el perfil, para los días con ganas de más (son adicionales al plan).
+- Arriba, los días de la semana; el de hoy aparece resaltado. Al tocar un día se ven sus actividades.
+- Al tocar una actividad se abre su pantalla (la misma que desde Hoy). Una de otro día que no se registró se puede hacer para practicar, pero ya no se registra. A una ya registrada se le puede cambiar el registro.
 - Cuando se registró toda la semana en curso, aparece **«¡Semana completa!»** → **"Evaluar la semana"**. Si quedó sin evaluar una semana anterior, el pedido está en la **campana** de arriba.
-- Las semanas van **de domingo a sábado**. Una semana nueva puede estar programada para verse desde una fecha futura.
-- **Semanas anteriores**: se ven las últimas 5, cada una con cuántas actividades se hicieron y el botón «Evaluar» o «Ver resumen». Si hay más, **"Ver historial completo"** abre la lista de todas, ordenadas por mes; «Volver» regresa a la pantalla anterior.
+- Las semanas van **de domingo a sábado**. Cuando el equipo publica una nueva, llega un aviso.
+- **El álbum**: lo que la persona contó en las actividades, escrito o con su voz. Solo lo ve la familia y se puede borrar.
+- **Semanas anteriores → "Ver semanas"**: todas las semanas, con lo hecho en cada una, para ver el resumen o evaluarla.
+
+### 6.11.1 Actividades extra
+En Hoy, **"¿Con ganas de más?"** abre ideas para hacer juntos cuando quieran: una idea para hoy, los temas para elegir y Clara, que ayuda a decidir según las ganas y el tiempo. Son para practicar: **no se registran** ni cuentan para la semana.
 
 ### 6.12 Evaluar la semana
 Tres preguntas rápidas:
-1. ¿Cómo estuvo el ánimo esta semana? (Mejor / Igual / Peor)
-2. ¿Qué actividad le gustó más?
+1. ¿Cómo estuvo el ánimo esta semana? (Mejor / Igual / Más difícil)
+2. ¿Qué actividad le gustó más? (opcional)
 3. ¿Hubo algo que te preocupó?
 
-Luego **"Ver resumen de la semana"**: qué funcionó, qué costó y, cuando el equipo la revisa, un **"Comentario de tu equipo clínico"**. Mientras tanto dice «Tu equipo clínico está revisando esta información para armar la próxima semana».
+Luego **"Ver resumen de la semana"**: lo que hicieron, lo que más disfrutó, lo que quedó para otra vez y, cuando el equipo la revisa, **"Un mensaje de tu equipo"**. Mientras tanto, la pantalla dice que el equipo está mirando la semana para preparar la próxima.
 
 ### 6.13 "Ayuda"
-- **Clara**: la asistente de la app, una **inteligencia artificial** para dudas sobre la app y el día a día del cuidado. Se le puede hablar de dos formas:
-  - **Escribiendo**: la respuesta aparece en el chat mientras se escribe. Cada respuesta se puede **leer en voz alta** y calificar con 👍 o 👎.
-  - **Con la voz**: el botón **"Hablar con Clara"** abre una conversación hablada (el navegador pide permiso para usar el micrófono). Lo que dicen las dos partes aparece en el chat. Durante la conversación están los botones **"Silenciar"** y **"Terminar"**, y también se le puede escribir.
-  - Sugerencias para empezar: «¿Cómo registro una actividad?», «Repite la misma pregunta», «Se resiste al baño», «No quiere comer», «Necesito un respiro».
-  - Aclara que puede equivocarse y no reemplaza al equipo.
-  - Si la duda necesita a un profesional, puede dejar un **mensaje para WhatsApp** ya escrito y editable.
-  - Si alguien escribe algo que suena a urgencia (por ejemplo, una caída), la app muestra al instante una guía para ese momento, antes de la respuesta de Clara.
-  - **"Empezar una conversación nueva"** borra lo que se ve en pantalla.
-- **"¿Necesitás hablar con un profesional?"**: botón de WhatsApp al equipo.
-- Enlace para conocer el programa con sesiones profesionales.
+**Clara** es la asistente de la app, una **inteligencia artificial** para dudas sobre la app y el día a día del cuidado. Puede equivocarse y no reemplaza al equipo.
+- **Escribiendo**: cada respuesta se puede **leer en voz alta** y calificar con "Me sirvió" o "No me sirvió". A veces, debajo aparece un botón que lleva a la pantalla de la que se habla.
+- **Con la voz**: el botón del micrófono, **"Hablar con Clara por voz"**, abre una conversación hablada (pide permiso para el micrófono). Durante la llamada se puede silenciar el micrófono, tocar **"Terminar la llamada"** o **"Prefiero escribir"**. Lo que se dice aparece en el chat.
+- Para empezar hay preguntas sugeridas: «Si no quiere hacerla», «Si le cuesta», «Registrar una actividad», «Avisos en el teléfono».
+- El menú **"Más opciones"** (⋯) tiene **"Hablar con una persona"** (por WhatsApp, con el equipo), **"Empezar de nuevo"** y el **tamaño de la letra** (Normal o Grande).
+- Si la duda necesita a una persona, Clara deja un **mensaje para WhatsApp** ya escrito, que se puede editar antes de enviar.
+- Si alguien escribe algo que suena a urgencia, la app muestra al instante **"Ver qué hacer ahora"**.
 
-### 6.14 El menú de la cuenta (tocar el nombre o las iniciales, arriba a la derecha)
-- **Mi cuenta**: una ventana con pestañas:
-  - **Mi perfil**: foto, nombre y número de WhatsApp (8 dígitos de Costa Rica). El **correo no se puede cambiar** desde la app («Es tu usuario para entrar. Para cambiarlo, escribinos»).
-  - **Mi familiar** (o **Mi programa** si la cuenta es de la propia persona): datos de la persona y el programa elegido. **Mientras el equipo arma el plan se puede cambiar de programa**; después, hay que escribir por WhatsApp.
-  - **Avisos**:
-    - "Recordatorios por WhatsApp" (un solo mensaje por día, a las 8:00 a.m., con la próxima actividad; requiere el número cargado);
-    - "Avisar automáticamente ante una caída, un cambio repentino o un extravío" (al abrir una guía de emergencia, el equipo recibe el aviso sin tocar nada más).
-  - **Seguridad**: cambiar la contraseña y **"Cerrar todas las sesiones"** (útil si se entró desde un teléfono que ya no se usa).
-- **Perfil de [nombre]** (si la cuenta es de la propia persona, **Mi perfil**): las respuestas del cuestionario. Si algo cambió, se toca **"Editar"** junto a esa respuesta; no hace falta repetir todo.
+### 6.14 El menú de la cuenta (el círculo de arriba a la derecha)
+- **Mi cuenta**: una sola página con estas secciones:
+  - **Tus datos**: foto, nombre y número de WhatsApp (8 dígitos de Costa Rica).
+  - **Correo**: **no se puede cambiar** desde la app («Es tu usuario para entrar. Para cambiarlo, escribinos»).
+  - **Tu programa**: cuál es y cómo está. **Mientras el equipo arma el plan se puede cambiar de programa**; después, hay que escribir por WhatsApp.
+  - **En este teléfono**: ajustes como el tamaño de la letra.
+  - **Avisos**: ver 6.15.
+  - **Seguridad**: cambiar la contraseña (o crear una, si se entra con Google o Apple) y **"Cerrar todas las sesiones"**, útil si se entró desde un teléfono que ya no se usa.
+- **Perfil de [nombre]** (si la cuenta es de la propia persona, **Mi perfil**):
+  - sus datos y su programa;
+  - **Resumen para el médico**: lo que hicieron en casa, en una página para llevar a la consulta;
+  - **¿Cómo estás vos?**: cuatro preguntas para quien cuida, una vez por mes. Las ve solo el equipo;
+  - **Quiénes acompañan**: las personas con acceso, y **"Sumar a alguien"** (6.17);
+  - **Lo que nos contaron**: las respuestas del cuestionario por tema. Si algo cambió, se toca **"Editar"** en esa respuesta. Cada seis meses la app pide revisarlas; si no hay cambios, **"Sigue todo igual"**.
 - **Herramientas**: las áreas de la app, Estimulación cognitiva y Nutrición. Ver 6.14.1.
-- **Avisos en tu teléfono**: aparece cuando ya hay plan. Ver 6.15.
-- **Contactanos**: correo, teléfono y WhatsApp del equipo.
+- **Mis datos y permisos**: ver 6.14.2.
+- **Contactanos**: Clara, el recorrido de la app, y el WhatsApp, el correo y el teléfono del equipo con sus horarios.
 - **Cerrar sesión**.
 
 ### 6.14.1 Herramientas: las áreas Estimulación cognitiva y Nutrición
@@ -331,26 +350,52 @@ Menú de la cuenta → **"Herramientas"** muestra dos tarjetas. La app siempre a
 - **Comida y agua**: sin Nutrición activa, desde Herramientas se anotan igual los vasos de agua, cuánto comió y las medidas del mes. El recordatorio del teléfono (1:30 p.m.) viene encendido solo si hay riesgo nutricional; con Nutrición activa, en su lugar llega uno a las 8:00 p.m. para evaluar el día, solo si se completó el menú. Se cambia en **Mi cuenta → Avisos**.
 - El agente de Ayuda no da dietas, calorías ni cambios al menú: invita a abrir "¿Qué cocino hoy?" (si Nutrición está activa) y, ante una duda de salud, a consultar al equipo.
 
-### 6.15 Avisos en el teléfono (calendario)
-La forma más confiable de recibir un aviso a la hora de cada actividad:
-1. Menú de la cuenta → **"Avisos en tu teléfono"** (también se ofrece al llegar una semana nueva).
-2. Tocá **"Agregar a mi calendario"**: el teléfono abre su pantalla para suscribirse al calendario.
-3. Listo: **cada semana nueva aparece sola**, con un aviso a la hora de cada actividad que tenga hora.
+### 6.14.2 Mis datos y permisos
+Menú de la cuenta → **"Mis datos y permisos"**. Los datos están protegidos por la Ley 8968 de Costa Rica.
+- **Ver todo lo que tenemos**: un informe para leer o guardar.
+- **Corregir los datos**: se cambian en Mi cuenta y en el perfil. Lo que no se pueda cambiar ahí, lo corrige el equipo por WhatsApp.
+- **Qué usos permitís**: cada permiso opcional se enciende o se apaga, y se aplica al tocarlo. El programa sigue funcionando.
+- **Eliminar mis datos y cerrar la cuenta**: se hace **7 días después** de pedirlo. Hasta ese día se puede tocar **"Cancelar la eliminación"**; después no se puede deshacer. La pantalla explica qué se borra y qué se conserva.
+- **Historial**: la constancia de lo autorizado y lo pedido.
+
+### 6.15 Avisos y recordatorios
+Todo se elige en **Mi cuenta → Avisos**.
+
+**Dónde llegan los recordatorios**: **En la app** o **Por WhatsApp**, uno de los dos.
+
+**Con la app instalada en el teléfono**: como mucho cuatro avisos por día. Si pasan unos días sin abrir la app, avisa menos.
+- **Resumen de la mañana**: 7:30 a.m., solo si hay actividades sin hora.
+- **Las actividades del día**: hasta tres, cada una a su hora (o 15 minutos antes); con más, uno para la mañana, uno para la tarde y uno para la noche.
+- **Cierre del día**: qué dejar a mano para mañana y lo que quedó por anotar.
+- **Comida y agua**: 1:30 p.m., o 1:30 y 8:00 p.m.
+- **Horas de silencio**: en ese rato no suena nada, salvo «Necesito ayuda».
+- **Avisos en el teléfono de [nombre]**: si la persona usa la app en su propio teléfono.
+- Si no suenan, puede que estén apagados: Ajustes del teléfono → IntegraMente → Notificaciones.
+
+**Por WhatsApp**: un solo mensaje por día, a las 8:00 a.m., con la próxima actividad; y un aviso cuando está lista una semana nueva. Hace falta tener el número cargado y **"Recordatorios por WhatsApp"** encendido.
+
+**En el calendario del teléfono** (la mejor forma para quien usa la app desde el navegador):
+1. **Mi cuenta → Avisos → "Las actividades en tu calendario"**.
+2. Tocá **"Agregar a mi calendario"**.
+3. Listo: se agrega una sola vez y **cada semana nueva aparece sola**, con un aviso a la hora de cada actividad. Solo aparecen las que tienen hora.
 - En Google Calendar desde la computadora: **"Copiar enlace"** y pegarlo en "Otros calendarios → Desde URL".
-- Solo aparecen las actividades que tienen hora.
 
-**Avisos de la app del teléfono** (quien la instaló): como mucho cuatro por día. Con hasta tres actividades, cada una a su hora; con más, uno para la mañana, uno para la tarde y uno para la noche. En la noche, qué dejar a mano para mañana. Si pasan varios días sin abrir la app, avisa menos. En **Mi cuenta → Avisos** se elige qué avisar, a qué hora es el cierre del día y las horas de silencio.
-- Si la persona participante toca **"Necesito ayuda"**, a la familia le llega un aviso al instante, a cualquier hora (o un correo, si no tiene la app con avisos). Puede tardar en verlo: ante una urgencia hay que llamar.
+**Si la persona toca «Necesito ayuda»**: a la familia le llega un aviso al instante, a cualquier hora (o un correo, si no tiene la app con avisos). Puede tardar en verlo: ante una urgencia hay que llamar.
 
-**Recordatorios por WhatsApp**: un solo mensaje por día, a las 8:00 a.m., con la próxima actividad; y cuando empieza una semana, que ya está lista. Son para quien no usa la app del teléfono o eligió WhatsApp. Si a alguien no le llegan, que revise su número en Mi cuenta y que el permiso esté encendido.
+**Aviso automático al equipo**: si está encendido **"Avisar automáticamente ante una caída, un cambio repentino o un extravío"**, el equipo recibe el aviso al abrir esa guía de emergencia.
 
 ### 6.16 Activar el programa (pagar)
-1. Tocá **"Activar mi programa"** en el aviso de arriba (aparece durante la semana gratis y al terminar).
+1. Tocá la **campana** de arriba: durante la semana gratis y al terminar, el aviso tiene el botón para activar. También está **"Activar mi programa"** en Mi cuenta → Tu programa.
 2. Se abre WhatsApp con el mensaje listo; tocá enviar.
 3. El equipo coordina el pago y activa la cuenta. No hay que hacer nada más en la app.
 
-### 6.17 Invitar a otra persona más tarde
-- Si se saltó la invitación al terminar el cuestionario, escribí al equipo por WhatsApp para que cree la cuenta de la otra persona (familiar o participante) y la vincule.
+### 6.17 Sumar a otra persona (familiar o la propia persona)
+1. Menú de la cuenta → **"Perfil de [nombre]"** (o **"Mi perfil"**) → **"Quiénes acompañan"**.
+2. Tocá **"Sumar a alguien"** y completá nombre y correo (el WhatsApp es opcional).
+3. Tocá **"Enviar invitación"**: le llega un correo para crear su contraseña. Si ya tenía cuenta, queda vinculada.
+- Hasta que entra por primera vez, dice «Invitación pendiente».
+- Un familiar que se suma ve lo mismo que quien lo invitó.
+- Si es la persona mayor quien quiere su propio acceso y no se la invitó al terminar el cuestionario, el equipo crea su cuenta de participante: Contactanos.
 
 ---
 
@@ -358,10 +403,10 @@ La forma más confiable de recibir un aviso a la hora de cada actividad:
 
 **Ante una urgencia, lo primero es llamar al 9-1-1.** La app no es un canal de emergencias y no tiene un botón de emergencia en el encabezado.
 
-La app tiene guías por situación (pantalla **«¿Qué está pasando?»**). Se llega a ellas cuando alguien le escribe a Clara algo que suena a urgencia: aparece un botón como «Ver qué hacer ante una caída». Las guías son:
+La app tiene guías por situación (pantalla **«¿Qué está pasando?»**). Se llega a ellas cuando alguien le escribe a Clara algo que suena a urgencia: aparece el botón **"Ver qué hacer ahora"**. También con **"Pedir ayuda ahora"**, al tocar "Parar" en un ejercicio. Las guías son:
 - **Se cayó o se lastimó**: golpe, caída, dolor nuevo. Se suspenden las actividades físicas hasta que un profesional la valore. Señales para consultar ya: golpe en la cabeza, pérdida de conciencia, vómitos, dolor intenso, no poder apoyar el pie, confusión nueva. Si toma anticoagulantes, consultar aunque el golpe parezca leve.
-- **Cambió de golpe**: confusión repentina, fiebre, ya no reconoce el lugar.
-- **No la encuentro / salió sola**.
+- **Cambió de golpe**: confusión repentina, fiebre, ya no reconoce el lugar. Un cambio en horas o días casi siempre tiene una causa tratable: hay que consultar.
+- **No aparece / salió sin avisar**: revisar primero los lugares conocidos, tener a mano una foto reciente y llamar al 9-1-1.
 - **Me preocupa que se lastime a propósito**.
 - **Sospecho maltrato o abandono**.
 
@@ -370,21 +415,25 @@ Hay un botón **"Llamar al 9-1-1"** y **"Teléfonos de ayuda"**:
 |---|---|
 | **9-1-1** | Emergencia inmediata |
 | **1322 · Aquí Estoy** | Apoyo emocional en crisis, gratis, 24 horas |
-| **CONAPAM** | Denuncia y orientación para personas adultas mayores en Costa Rica |
 
-- En cada guía hay un botón **"Avisar al equipo"** que envía un aviso a la clínica. Si la persona activó el aviso automático en Mi cuenta → Avisos, se envía solo al abrir la guía.
+- Si hay sospecha de maltrato, también se puede hablar con el equipo de forma reservada, por WhatsApp o por teléfono.
+- En las guías está el botón **"Avisar al equipo"**, que envía un aviso a la clínica. Si la persona activó el aviso automático en Mi cuenta → Avisos, se envía solo al abrir la guía.
 - **Regla para el agente**: ante cualquier señal de urgencia, indicá llamar al 9-1-1 de inmediato. No intentes resolverlo en la conversación ni mandes a buscar botones en la app.
 
 ---
 
 ## 8. La vista del participante (persona mayor)
 
-- Letras y botones grandes, sin menús complicados.
-- **Hoy**: las actividades del día con **"Empezar"**; el mismo modo paso a paso. Al registrar: **"Sí, lo hice"**, **"Con ayuda"** o **"No pude"**.
-- **Botón de ayuda**: pregunta «¿Querés continuar?».
-  - Si tiene un familiar vinculado: «Vamos a avisarle a tu familiar» → **"Sí, continuar"** → «Ya le avisamos a tu familiar. Esperá tranquilo».
-  - Si no tiene familiar: se abre WhatsApp al equipo con el mensaje listo; solo hay que tocar enviar.
-- **Su cuenta**: cambiar el nombre con el que se le llama, foto, contraseña y agregar el calendario al teléfono.
+- Letras y botones grandes, una sola pantalla principal y sin pestañas.
+- **Hoy**: las actividades del día. Al tocar una se abre, y con **"Empezar"** se hace paso a paso.
+- Al terminar, la app pregunta «¿Pudiste hacer la actividad?»: **"Sí, la hice"**, **"En parte"** o **"Hoy no"**.
+- Cuando termina la semana, también puede evaluarla desde Hoy.
+- **"Necesito ayuda"**, siempre a la vista. Pregunta «¿Querés continuar?» → **"Sí, continuar"**:
+  - Con un familiar vinculado: le llega un aviso, y la pantalla ofrece **llamarlo**, porque puede tardar en verlo.
+  - Sin familiar: se abre WhatsApp al equipo con el mensaje listo; solo hay que tocar enviar.
+  - Siempre está el botón **"Es una emergencia: 9-1-1"**.
+- **Su cuenta** (el círculo de arriba): foto, el nombre con el que se le llama, Herramientas, **"Avisos en tu teléfono"** (el calendario), la contraseña, **"Ver cómo se usa"** y cerrar sesión.
+- Si tiene activa **Nutrición**, entra desde Herramientas: Mi menú, Mediciones y Ayuda, en letra grande.
 - Si el plan todavía no está: «Ya casi está listo. Tu equipo está preparando tus actividades».
 
 ---
@@ -407,7 +456,7 @@ Hay un botón **"Llamar al 9-1-1"** y **"Teléfonos de ayuda"**:
 
 **¿Y si no tiene diagnóstico?** También puede participar: es para quienes quieren mantenerse activos y cuidar su salud cerebral.
 
-**¿Para qué sirve la valoración neuropsicológica?** Para saber cómo están la memoria, la atención y otras habilidades, elegir qué trabajar y comparar la evolución. Para el programa con sesiones debe tener menos de un año; se aceptan valoraciones de otros profesionales o se contrata aparte con IntegraMente.
+**¿Para qué sirve la valoración neuropsicológica?** Para saber cómo están la memoria, la atención y otras habilidades, elegir qué trabajar y comparar la evolución. Para el programa con sesiones debe tener menos de un año; se aceptan valoraciones de otros profesionales, o se contrata aparte con IntegraMente (₡170.000).
 
 **¿Cómo ayuda el cuestionario?** Permite conocer intereses, rutina y apoyos que se necesitan, para elegir actividades que se ajusten a la persona.
 
@@ -427,28 +476,36 @@ Hay un botón **"Llamar al 9-1-1"** y **"Teléfonos de ayuda"**:
 |---|---|
 | No llega el correo de confirmación | Revisar spam/promociones, esperar unos minutos, "Reenviar el correo". Si no llega, WhatsApp al equipo. |
 | El enlace del correo no funciona | Funciona una vez y vence en una hora. "Enviarme un enlace nuevo", o iniciar sesión si ya se confirmó. |
-| Olvidé la contraseña | "¿Olvidaste tu contraseña?" en Iniciar sesión (6.7). |
+| Olvidé la contraseña | "¿Olvidaste tu contraseña?" en Iniciar sesión (6.7). Si la cuenta es con Google o Apple, entrar con ese botón. |
 | «Ese correo ya tiene una cuenta» | Iniciar sesión o recuperar la contraseña. |
 | Quiero cambiar mi correo | No se puede desde la app: escribir al equipo. |
 | No veo actividades hoy | Puede ser un día libre (mirar "Mi semana"), o la cuenta sigue en revisión (pantalla «Estamos armando el programa»). |
 | Ya terminé el cuestionario, ¿y ahora? | Esperar la revisión del equipo; llega un aviso cuando el plan esté listo. Mientras, se pueden hacer las actividades de bienvenida. |
-| Quiero cambiar de programa | Mientras el equipo arma el plan: Mi cuenta → Mi familiar / Mi programa. Después: WhatsApp al equipo. |
-| Me equivoqué en una respuesta del cuestionario | Menú → "Perfil de [nombre]" → "Editar" junto a la respuesta. |
-| Registré mal una actividad | Abrir la actividad ("Ver detalle") y elegir otra opción en "¿Se realizó?". |
-| No me llegan los recordatorios | Agregar el calendario al teléfono (6.15). Revisar que el número de WhatsApp esté cargado en Mi cuenta. |
-| Terminó la semana gratis | "Activar mi programa" o escribir al equipo. La app sigue funcionando. |
+| Quiero cambiar de programa | Mientras el equipo arma el plan: Mi cuenta → Tu programa. Después: WhatsApp al equipo. |
+| Me equivoqué en una respuesta del cuestionario | Menú → "Perfil de [nombre]" (o "Mi perfil") → "Lo que nos contaron" → "Editar" en esa respuesta. |
+| Registré mal una actividad | Abrirla desde Hoy o Mi semana → "Volver a hacerla" → "Hacerla y cambiar el registro", y al final elegir la respuesta correcta. También sirve para una de un día anterior que ya estaba registrada. |
+| Se me pasó registrar la de ayer | Ya no se puede registrar. Se puede hacer igual, para practicar, y contarle al equipo al evaluar la semana. |
+| Salí de una actividad a la mitad | El avance no se guarda: hay que empezarla de nuevo. |
+| ¿Dónde están los avisos de mi cuenta? | En la campana de arriba. |
+| No me llegan los recordatorios | Mi cuenta → Avisos: ver si están "En la app" o "Por WhatsApp". Por WhatsApp: número cargado y permiso encendido. En la app: notificaciones encendidas en los Ajustes del teléfono. Desde el navegador: agregar el calendario (6.15). |
+| Terminó la semana gratis | Campana → "Activar mi programa", o escribir al equipo. La app sigue funcionando. |
 | La cuenta fue rechazada | Leer el mensaje del equipo y escribirles por WhatsApp para ver alternativas. |
 | Entré desde un teléfono que ya no uso | Mi cuenta → Seguridad → "Cerrar todas las sesiones". |
-| La persona mayor quiere su propio acceso | Pedirle al equipo que cree la cuenta de participante y la vincule. |
+| Quiero que otro familiar también tenga acceso | Perfil → Quiénes acompañan → "Sumar a alguien" (6.17). |
+| La persona mayor quiere su propio acceso | Se la invita al terminar el cuestionario. Si se saltó ese paso, pedirle al equipo que cree su cuenta (Contactanos). |
+| Quiero borrar mi cuenta | Mis datos y permisos → "Quiero eliminar mis datos". Hay 7 días para cancelarlo (6.14.2). |
+| La app dice que no pudo cargar o guardar | Revisar la conexión y tocar "Reintentar" o probar de nuevo. |
+| Un juego no usa la cámara | Dar el permiso, o "Jugar sin cámara" (6.10.2). |
 | Urgencia | Llamar al 9-1-1. |
 
 ---
 
 ## 11. Para profesionales de la salud (médicos y geriatras)
 
-- La página **"Para médicos"** explica la metodología, qué recibe el médico y cómo referir.
+- La página **"Para médicos"** (encasa.integramentecr.com/medicos) explica la metodología, qué recibe el médico y cómo referir.
 - **Referir un paciente**: se completa un formulario corto (datos del médico y del paciente) y **se abre WhatsApp con el mensaje listo** para el equipo. La app no guarda esos datos en el formulario público.
-- Lo que el programa ofrece al médico: evaluación funcional estandarizada y plan según la etapa; aviso si se detectan señales que requieren consulta; adaptación de la aplicación a la clínica.
+- Lo que el programa ofrece al médico: evaluación funcional estandarizada y plan según la etapa; aviso si se detectan señales que requieren consulta; adaptación de la aplicación a la clínica; e información de seguimiento, siempre que el paciente o su familia lo autoricen.
+- Quien refiere con frecuencia puede tener una **cuenta de referidor**, con un enlace propio y la lista de personas que refirió: se pide por WhatsApp.
 - **El programa no emite diagnósticos ni modifica tratamientos**: complementa la atención médica entre consultas.
 - Para hablar con el equipo: WhatsApp +506 8346 4703.
 
@@ -456,88 +513,59 @@ Hay un botón **"Llamar al 9-1-1"** y **"Teléfonos de ayuda"**:
 
 ## 12. Guía para el equipo clínico (cuentas de la clínica)
 
-Menú lateral (en el celular, una fila de botones arriba): **Panel · Usuarios · Biblioteca · Plantillas**.
+Menú (en el celular, una fila de botones): **Panel · Usuarios · Biblioteca · Tareas del equipo · Plantillas**. Quien administra ve además **Administración**.
 
 ### 12.1 Panel
-«Pendientes del programa», lo que necesita atención hoy:
-- Pacientes por evaluar.
-- Conversaciones del asistente para revisar.
-- Semanas esperando revisión (la familia registró toda la semana).
-- Pacientes esperando la asignación de la próxima semana.
+Una sola lista de pendientes por familia, con lo urgente primero (**"Empezá por acá"**). Se puede filtrar:
+- cuentas por aprobar y posibles duplicados;
+- pacientes por evaluar;
+- familias sin semana, semanas por revisar y por asignar;
+- semanas gratis por terminar;
+- conversaciones del asistente;
+- revisión clínica y respuestas del equipo;
+- pedidos de ayuda y quien cuida necesita apoyo;
+- solicitudes sobre datos personales;
+- familias inactivas.
 
-Y «El programa en conjunto», con la adherencia general.
+El número en el menú es el total de pendientes. Abajo, **"Cómo va la semana"** muestra señales para escribirle a una familia antes de que deje las actividades. Las **métricas generales** las ve solo quien administra.
 
-### 12.2 Usuarios (pacientes, familias y seguimiento de cuentas)
-- **Indicadores de arriba**:
-  - pacientes;
-  - necesitan acción;
-  - cuentas por aprobar;
-  - semanas gratis por terminar.
-- **Buscador** por nombre del paciente o del familiar.
-- **Filtros**:
-  - **Estado** (Necesita acción / Al día);
-  - **Cuenta** (Semana gratis por terminar, Pendiente de aprobación, En demo, Demo finalizada, Activa, Inactiva, Rechazada).
-- **Ordenar**: "Acción primero" (pone arriba las cuentas por aprobar y las semanas gratis por terminar), "Nombre", "Más recientes".
-- **Cada tarjeta de paciente** muestra:
-  - nombre, edad y modalidad;
-  - el **estado de la cuenta** con un detalle («Quedan 3 días de semana gratis», «Terminó hace 2 días», «Última actividad hace 5 días»);
-  - los ejes evaluados;
-  - los familiares vinculados (punto verde = confirmado, amarillo = sin confirmar, gris = desactivada).
-- **Botón principal en la tarjeta**:
-  - **"Aprobar"** si la cuenta está pendiente. Antes de aprobar, la tarjeta avisa si falta algún dato (edad, teléfono, posible duplicado).
-  - **"Marcar pagada"** si está en demo o la demo terminó.
-- **Menú ⋯ de la tarjeta**:
-  - Ver detalle;
-  - Marcar pagada / Quitar pago;
-  - Requiere contacto / Contacto resuelto;
-  - Escribir por WhatsApp;
-  - Historial de la cuenta;
-  - Rechazar cuenta;
-  - Eliminar paciente.
-- **"+ Nuevo paciente"**: crear un paciente (nombre, edad, modalidad).
-- **"Ajustes de cuentas"**: días de la semana gratis (7), días sin actividad para marcarla inactiva (30) y máximo de cambios de la IA en una plantilla (30 %). Los días de semana gratis aplican a las cuentas que se aprueben desde ese momento.
-- **Abajo, "Clínica y administración"**:
-  - **Cuentas sin paciente asignado** (con su estado), con **"+ Invitar cuenta"**;
-  - **Equipo y administración**, con **"+ Agregar cuenta"**.
-- **Crear una cuenta**:
-  - tipo: Familiar, Paciente o Equipo clínico;
-  - cómo entra: **Invitación por correo** o **Contraseña provisional (presencial)**, que se muestra al confirmar para dársela en persona;
-  - el paciente al que se vincula;
-  - el WhatsApp.
-- **Detalle de una cuenta**: pacientes vinculados, vincular a otro paciente, reenviar la confirmación, desactivar, reactivar o eliminar permanentemente.
+### 12.2 Usuarios
+Tres listas: **Familias**, **Registro sin terminar** y **Equipo y referidores**. El buscador acepta paciente, familiar o correo.
+- **Vistas de Familias**: Necesitan acción, Por aprobar, Sin semana, Por evaluar, Revisar semana, Asignar semana, Semana gratis por terminar, Inactivas y Todas.
+- **Orden**: Lo urgente primero, Nombre (A-Z) o Más recientes.
+- **Cada fila** muestra el siguiente paso, la última semana, el estado de la cuenta, la evaluación clínica por eje y la familia vinculada.
+- **Vista rápida**: el recorrido de la cuenta, la semana y la familia, sin salir de la lista.
+- **Menú ⋯**: Vista rápida, Abrir la ficha completa, Marcar pagada / Quitar pago, Requiere contacto / Contacto resuelto, Escribir por WhatsApp, Historial de la cuenta, Marcar como cuenta de prueba, Rechazar cuenta y Eliminar paciente.
+- **"+ Nuevo paciente"**: nombre, edad y modalidad. Las cuentas se vinculan después, desde su ficha.
+- **"Ajustes de cuentas"**: días de la semana gratis, días sin actividad para que quede inactiva y cuánto puede cambiar la IA de una semana.
+- **Crear una cuenta**: tipo (Familiar, Paciente, Equipo clínico o Referidor) y cómo entra: **Invitación por correo** o **Contraseña provisional (presencial)**, que se muestra para dársela en persona.
 
 #### Cómo aprobar una cuenta
-- **Desde Usuarios**: tarjeta → **"Aprobar"** → confirmar. Empieza la semana gratis.
+- **Desde el Panel o Usuarios**: **"Aprobar cuenta"** en la fila de la familia. Empieza la semana gratis y se le avisa.
 - **Desde la ficha del paciente**: pestaña Planificar o Armar primer plan → **"Aprobar cuenta"**.
+- Se puede armar el borrador antes, pero para publicar la cuenta tiene que estar aprobada.
 
 #### Cómo activar una cuenta después de la demo
-Usuarios → filtro **Cuenta: Demo finalizada** (o buscar a la persona) → **"Marcar pagada"**. Se puede agregar una nota (plan, monto, comprobante). La cuenta pasa a **Activa** y queda en el historial. Si fue un error: menú ⋯ → **"Quitar pago"**.
+Usuarios → buscar a la familia → menú ⋯ → **"Marcar pagada"**. Se puede agregar una nota (plan, monto, comprobante). La cuenta pasa a **Activa** y queda en el historial. Si fue un error: menú ⋯ → **"Quitar pago"**.
 
 ### 12.3 Ficha del paciente
 Pestañas según el momento:
 - **Paciente nuevo**: **Evaluación inicial** · **Armar primer plan** · **Asistente** · **Cuentas**.
-- **Paciente en curso**: **Seguimiento** · **Planificar** · **Asistente** · **Perfil inicial** · **Cuentas**.
+- **Paciente en curso**: **Seguimiento** · **Planificar** · **Asistente** · **Valoración y perfil** · **Movimiento** · **Nutrición** · **Cuentas**.
+
+El menú de la ficha tiene **Resumen para el médico**, **Pedir revisión al equipo** y **Programa y referido**.
 
 Qué hay en cada una:
-- **Evaluación inicial / Perfil inicial**:
-  - resumen del perfil, alertas y el cuestionario completo;
-  - en **"Tu decisión"**: **"Aceptar y armar el plan"** o **"Rechazar solicitud"**. Rechazar pide un mensaje para la familia, que le llega por correo y WhatsApp.
-  - Si no hay cuestionario: **"Llenar el cuestionario con el paciente"**, para hacerlo en persona.
-  - Tarjeta **"Perfil para recursos"**: etapa, ruta física, supervisión y datos de nutrición. En nutrición se marca solo lo confirmado: alergias, disfagia, restricciones, diabetes, anticoagulantes, celiaquía, etc.
-- **Planificar / Armar primer plan**:
-  - calendario de la semana, con columnas por día y filas por hora más "Sin hora fija"; se toca una celda para agregar una actividad;
-  - **"Partir de una plantilla"**, con o sin ajuste de la IA. La IA cambia como máximo el 30 % de la semana y siempre queda en borrador para revisar;
-  - un mensaje para la familia, que llega por correo y WhatsApp; la primera vez también aparece en la app;
-  - **Publicar**. **Solo las cuentas aprobadas pueden recibir el plan.**
-- **Seguimiento**:
-  - la semana en curso, la última semana completada y la evolución;
-  - un panorama generado a partir de los registros;
-  - la evaluación de la familia; se marca **"Marcar como revisada"** con un mensaje opcional, que la familia ve en el resumen.
-- **Asistente**: conversaciones de la familia con la IA marcadas para revisión (por emergencia, riesgo, derivación o respuesta que no sirvió), de los últimos 90 días.
-- **Cuentas**: las cuentas vinculadas al paciente (Familiar administrador, Participante, Clínica), y vincular otras.
+- **Evaluación inicial / Valoración y perfil**: resumen del perfil, alertas y el cuestionario completo. En **"Tu decisión"**: **"Aceptar y armar el plan"** o **"Rechazar solicitud"**, que pide un mensaje para la familia. Si no hay cuestionario: **"Llenar el cuestionario con el paciente"**.
+- **Planificar / Armar primer plan**: el calendario de la semana. Se puede partir de una plantilla, con o sin ajuste de la IA, que siempre queda en borrador. Lleva un mensaje para la familia y se publica con **"Aprobar y publicar plan"** o **"Publicar semana"**. En **Perfil para recursos** se cargan la etapa, la ruta física y los datos de nutrición confirmados.
+- **Seguimiento**: la semana en curso, la última completada, la evolución, lo que dice la familia, un panorama automático y las notas de la clínica, que ve solo el equipo.
+- **Asistente**: conversaciones de la familia con la IA marcadas para revisión.
+- **Movimiento**: los juegos con cámara, las sesiones en el consultorio (y si quedaron «aptas para casa») y cuánto juega en casa.
+- **Nutrición**: tamizaje, indicaciones, peso y pantorrilla, comidas y agua de la semana, y lo que escribió la IA para revisar.
+- **Cuentas**: las cuentas vinculadas, el programa y quién refirió.
 
 ### 12.4 Biblioteca
-- Todos los recursos (actividades): filtros por módulo, nivel cognitivo y duración.
+- Tres partes: **Recursos**, **Juegos del pueblo** y **Recetas por dieta**. Los recursos se filtran por tipo, video, módulo, nivel cognitivo y duración.
 - **"Nuevo recurso"**, **"Editar"** y **"Vista previa"** ("Así lo ve la familia").
 - En el editor se cambia el contenido: texto, pasos, video (subido o enlace de YouTube), materiales, precauciones y notas internas del equipo, que la familia nunca ve.
 
@@ -554,7 +582,13 @@ Qué hay en cada una:
   - **Aplicación inmediata**: con «Aplicar ahora» se agregan una sola vez a todas las cuentas con una semana en curso y quedan desactivados (se ve cuándo y a cuántas cuentas se aplicó; «Preparar de nuevo» lo reactiva).
   - Por cada recurso: el día (1 = el primero que corresponde), si está activo, **"Abrir y editar"** o **"Cambiar"**. Un recurso que ya está en esa semana no se repite.
 
-### 12.6 Menú de la cuenta clínica
+### 12.6 Tareas del equipo
+Para pedirle a alguien del equipo que revise un paciente, una semana o una plantilla. Cada respuesta queda registrada, y lo que falta decidir aparece en el Panel.
+
+### 12.7 Administración (solo quien administra)
+Resumen, Cobros, Gastos, Referidos, Uso, Equipo, Configuración y Cumplimiento.
+
+### 12.8 Menú de la cuenta clínica
 **Mi cuenta** · **Historial de auditoría** · **Cerrar sesión**.
 
 ---
@@ -562,12 +596,15 @@ Qué hay en cada una:
 ## 13. Glosario
 
 - **Plan / semana**: el conjunto de actividades de una semana (de domingo a sábado).
-- **Actividad / recurso**: cada ejercicio o ficha (cognitiva, gerontogimnasia o nutrición).
-- **Registrar**: decir si la actividad se hizo (Sí / En parte / No).
+- **Actividad / recurso**: cada ejercicio o ficha (estimulación cognitiva, gerontogimnasia, nutrición o vida diaria).
+- **Registrar**: decir si la actividad se hizo (Sí / En parte / Hoy no). Se hace al final de la actividad, el día que toca.
 - **Semana gratis / demo**: los 7 días de prueba desde la aprobación.
 - **Aprobar la cuenta**: decisión del equipo después de revisar el cuestionario.
 - **Activar el programa**: pagar, por WhatsApp; el equipo marca la cuenta como pagada.
 - **Familiar administrador**: la cuenta principal de la familia.
 - **Participante**: la persona mayor con su propio acceso simplificado.
 - **Actividades de bienvenida**: actividades para conocer la app mientras se revisa la cuenta.
+- **Campana**: los avisos de la cuenta, arriba en la pantalla.
+- **Álbum**: lo que la persona contó en las actividades; solo lo ve la familia.
+- **Actividades extra**: ideas fuera del plan, para practicar. No se registran.
 - **Clara**: la asistente con IA de la pestaña Ayuda (por texto o por voz).
