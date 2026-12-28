@@ -7,7 +7,7 @@ import { usePreferenciasAvisos } from "./usePreferenciasAvisos";
 import type { FuentesAvisos } from "./avisosCuenta";
 import type { MyPatient } from "./useMyPatient";
 import { useSession } from "./useSession";
-import { useParaMi } from "./useParaMi";
+import { useParaMiEstado } from "./useParaMi";
 import { useMisChequeos } from "./useChequeoCuidador";
 import { useAreaNutricion } from "./useNutricionArea";
 import { useDiaMenu } from "./useDiaMenu";
@@ -44,8 +44,8 @@ export function useFuentesAvisos(patient: MyPatient | null | undefined): Fuentes
   const telefono = esNativa && canalApp && (estado === "sin-pedir" || estado === "bloqueados") ? estado : null;
   // «¿Cómo estás vos?»: solo a quien cuida (no a la propia persona).
   const session = useSession();
-  const paraMi = useParaMi();
-  const cuida = session.status === "authed" && session.profile.role === "familiar" && !paraMi && !!pid;
+  const { paraMi, cargando: sinSaber } = useParaMiEstado();
+  const cuida = session.status === "authed" && session.profile.role === "familiar" && !sinSaber && !paraMi && !!pid;
   const { data: chequeos, isSuccess: chequeosListos } = useMisChequeos(cuida);
   const chequeoMes = cuida && chequeosListos && tocaChequeo(chequeos?.[0]?.created_at) ? mesDe(new Date()) : null;
 
@@ -67,6 +67,7 @@ export function useFuentesAvisos(patient: MyPatient | null | undefined): Fuentes
   const diasDeComida = diaMenu ? [hoy, sumarDias(hoy, -1)].filter((d) => diaMenu(d).estado === "completo").map((fecha) => ({ fecha, hoy: fecha === hoy })) : [];
 
   return {
+    paraMi,
     diasDeComida,
     cuestionarioRevisadoEn: revisadoEn ?? null,
     porEvaluar: porEvaluar ?? [],

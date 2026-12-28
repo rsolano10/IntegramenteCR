@@ -65,6 +65,8 @@ export interface FuentesAvisos {
   cuestionarioRevisadoEn?: string | null;
   /** Días con el menú completo y sin evaluar (hoy y ayer), con Nutrición activa. */
   diasDeComida?: { fecha: string; hoy: boolean }[];
+  /** La cuenta es de la propia persona: se le habla de vos. */
+  paraMi?: boolean;
 }
 
 /** Cada cuánto pedimos repasar el cuestionario. */
@@ -97,7 +99,7 @@ function diasRestantes(fin: string | null, ahora: number): number {
 // Los avisos que corresponden ahora, ya ordenados por prioridad.
 export function avisosDe(patient: MyPatient | null | undefined, fuentes: FuentesAvisos = {}, ahora = Date.now()): AvisoCuenta[] {
   if (!patient) return [];
-  const { porEvaluar = [], mensajes = [], semanaActual = null, telefono = null, chequeoMes = null, cuestionarioRevisadoEn = null, diasDeComida = [] } = fuentes;
+  const { porEvaluar = [], mensajes = [], semanaActual = null, telefono = null, chequeoMes = null, cuestionarioRevisadoEn = null, diasDeComida = [], paraMi = false } = fuentes;
   const pid = patient.id;
   const lista: AvisoCuenta[] = [];
 
@@ -217,8 +219,8 @@ export function avisosDe(patient: MyPatient | null | undefined, fuentes: Fuentes
       id: `cuestionario:${pid}`,
       version: cuestionarioRevisadoEn!.slice(0, 10),
       tipo: "cuestionario",
-      titulo: `¿Sigue todo igual con ${patient.nombre.split(" ")[0]}?`,
-      detalle: "Pasaron seis meses desde que revisaron sus respuestas. Mirá si algo cambió: con eso el equipo ajusta el plan.",
+      titulo: paraMi ? "¿Seguís igual que hace seis meses?" : `¿Sigue todo igual con ${patient.nombre.split(" ")[0]}?`,
+      detalle: "Pasaron seis meses desde la última revisión de las respuestas. Mirá si algo cambió: con eso el equipo ajusta el plan.",
       nota: "Se va al revisarlo.",
     });
   }

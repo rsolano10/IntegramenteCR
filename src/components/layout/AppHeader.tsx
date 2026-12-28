@@ -140,7 +140,7 @@ export function AppHeader() {
           items={[
             { label: "Mi cuenta", icono: "cuenta" as const, onClick: () => navigate(RUTA_CUENTA["mi-perfil"]) },
             // Todo lo de la persona que acompaña, en su propia ventana.
-            ...(myPatient && role === "familiar" ? [{ label: `Perfil de ${myPatient.nombre.split(" ")[0]}`, icono: "persona" as const, onClick: () => navigate(RUTA_CUENTA["perfil-persona"]) }] : []),
+            ...(myPatient && role === "familiar" ? [{ label: paraMi ? "Mi perfil" : `Perfil de ${myPatient.nombre.split(" ")[0]}`, icono: "persona" as const, onClick: () => navigate(RUTA_CUENTA["perfil-persona"]) }] : []),
             ...(myPatient && !myPatient.needsReregistration ? [{ label: "Herramientas", icono: "herramientas" as const, onClick: () => navigate("/app/herramientas") }] : []),
             { label: "Mis datos y permisos", icono: "datos" as const, onClick: () => navigate(RUTA_CUENTA["mis-datos"]) },
             ...(myPatient && role === "paciente"

@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { useMyPatient, type MyPatient } from "../../lib/useMyPatient";
+import { useParaMi } from "../../lib/useParaMi";
 import { useAppStore } from "../../lib/store";
 import { planTiers } from "../../lib/mockData";
 import { describeAnswer, groupAnswerableByModule, resolveText, type Answers } from "../../lib/onboardingSchema";
@@ -15,7 +16,9 @@ import { FiguraPersona } from "../../components/pagina/Figuras";
 
 // «Perfil de Rosa»: todo lo de la persona que acompaña la familia, en una
 // sola página por secciones. El programa y el resumen para el médico tienen
-// su propia pantalla: acá van como filas que llevan a ellas.
+// su propia pantalla: acá van como filas que llevan a ellas. Si la cuenta es
+// de la propia persona («Mi perfil»), todo le habla de vos y no hay nada
+// sobre cuidar a alguien.
 const ESTADO: Record<string, string> = {
   en_demo: "Semana gratis",
   demo_finalizada: "Terminó la semana gratis",
@@ -38,12 +41,13 @@ export function PerfilPersona() {
 
 function Contenido({ persona }: { persona: MyPatient }) {
   const primer = persona.nombre.split(" ")[0];
+  const paraMi = useParaMi();
   const programa = planTiers.find((t) => t.id === persona.modalidad)?.nombre ?? persona.modalidad;
   const estado = ESTADO[persona.estado_cuenta ?? ""] ?? (persona.plan_status === "pendiente" ? ESTADO.pendiente_aprobacion : ESTADO.activa);
 
   return (
     <PaginaAjustes
-      titulo={`Perfil de ${primer}`}
+      titulo={paraMi ? "Mi perfil" : `Perfil de ${primer}`}
       bajada="Lo que cambies acá lo ve el equipo."
       figura={<FiguraPersona nombre={persona.nombre} />}
       datos={[
@@ -52,11 +56,11 @@ function Contenido({ persona }: { persona: MyPatient }) {
         { etiqueta: "Estado", valor: estado },
       ]}
     >
-      <Seccion tono="arena" titulo="Sus datos">
+      <Seccion tono="arena" titulo={paraMi ? "Tus datos" : "Sus datos"}>
         <DatosBasicos persona={persona} />
       </Seccion>
 
-      <Seccion tono="serenidad" titulo="Su programa">
+      <Seccion tono="serenidad" titulo={paraMi ? "Tu programa" : "Su programa"}>
         <Grupo>
           <Fila
             titulo={programa}
@@ -71,7 +75,7 @@ function Contenido({ persona }: { persona: MyPatient }) {
           />
           <Fila
             titulo="Resumen para el médico"
-            detalle={`Lo que hicieron en casa, en una página para la consulta de ${primer}.`}
+            detalle={paraMi ? "Lo que hiciste en casa, en una página para tu consulta." : `Lo que hicieron en casa, en una página para la consulta de ${primer}.`}
             to="/app/resumen-medico"
             icono={
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -80,24 +84,27 @@ function Contenido({ persona }: { persona: MyPatient }) {
               </svg>
             }
           />
-          <Fila
-            titulo="¿Cómo estás vos?"
-            detalle={`Cuatro preguntas sobre cómo te sentís cuidando a ${primer}. Las ve solo el equipo.`}
-            to="/app/cuenta/como-estas"
-            icono={
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 19.5s-7-4.3-7-9.3A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" />
-              </svg>
-            }
-          />
+          {/* Solo a quien cuida a otra persona. */}
+          {!paraMi && (
+            <Fila
+              titulo="¿Cómo estás vos?"
+              detalle={`Cuatro preguntas sobre cómo te sentís cuidando a ${primer}. Las ve solo el equipo.`}
+              to="/app/cuenta/como-estas"
+              icono={
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 19.5s-7-4.3-7-9.3A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" />
+                </svg>
+              }
+            />
+          )}
         </Grupo>
       </Seccion>
 
-      <Seccion tono="mostaza" titulo={`Quiénes acompañan a ${primer}`}>
+      <Seccion tono="mostaza" titulo={paraMi ? "Quiénes te acompañan" : `Quiénes acompañan a ${primer}`}>
         <AcompanantesContenido />
       </Seccion>
 
-      <LoQueContaron persona={persona} />
+      <LoQueContaron persona={persona} paraMi={paraMi} />
     </PaginaAjustes>
   );
 }
@@ -142,7 +149,7 @@ function DatosBasicos({ persona }: { persona: MyPatient }) {
 }
 
 // Lo que contaron al inscribirla, por tema, con «Editar» en cada respuesta.
-function LoQueContaron({ persona }: { persona: MyPatient }) {
+function LoQueContaron({ persona, paraMi }: { persona: MyPatient; paraMi: boolean }) {
   const navigate = useNavigate();
   const hydrateOnboarding = useAppStore((s) => s.hydrateOnboarding);
   const startQuestionEdit = useAppStore((s) => s.startQuestionEdit);
@@ -174,7 +181,7 @@ function LoQueContaron({ persona }: { persona: MyPatient }) {
   }
 
   return (
-    <Seccion tono="arena" titulo={`Lo que nos contaron de ${primer}`} descripcion="Con esto el equipo arma su plan. Abrí cada tema para ver las respuestas; si algo cambió, tocá «Editar».">
+    <Seccion tono="arena" titulo={paraMi ? "Lo que nos contaste" : `Lo que nos contaron de ${primer}`} descripcion="Con esto el equipo arma el plan. Abrí cada tema para ver las respuestas; si algo cambió, tocá «Editar».">
       {isLoading ? (
         <p className="m-0 text-base text-tinta-suave">Cargando…</p>
       ) : grupos.length === 0 ? (
@@ -182,7 +189,7 @@ function LoQueContaron({ persona }: { persona: MyPatient }) {
       ) : (
         <>
         {medidas.length > 0 && <CasaSegura medidas={medidas} />}
-        {toca && <RevisionSeisMeses patientId={persona.id} primer={primer} />}
+        {toca && <RevisionSeisMeses patientId={persona.id} primer={primer} paraMi={paraMi} />}
         <Grupo>
           {grupos.map((g) => (
             <details key={g.module} className="group">
@@ -235,7 +242,7 @@ function CasaSegura({ medidas }: { medidas: string[] }) {
 
 // Cada seis meses: repasar las respuestas. Editar una ya cuenta como revisado;
 // si no cambió nada, «Sigue todo igual» lo deja registrado.
-function RevisionSeisMeses({ patientId, primer }: { patientId: string; primer: string }) {
+function RevisionSeisMeses({ patientId, primer, paraMi }: { patientId: string; primer: string; paraMi: boolean }) {
   const qc = useQueryClient();
   const { hash } = useLocation();
   const [guardando, setGuardando] = useState(false);
@@ -255,7 +262,10 @@ function RevisionSeisMeses({ patientId, primer }: { patientId: string; primer: s
     <div id="revision-6-meses" className="mb-4 rounded-[20px] border border-riesgo-borde bg-fila-calida px-5 sm:px-6 py-5 grid gap-2">
       <h3 className="m-0 text-[17px] font-semibold leading-snug text-tinta">Revisión de los seis meses</h3>
       <p className="m-0 text-base leading-relaxed text-tinta-suave">
-        Mirá sobre todo la memoria, las actividades de todos los días, cómo se mueve, el ánimo, la comida y la salud de {primer}. Si algo cambió, tocá «Editar» en esa respuesta. Si sigue todo igual, avisanos acá.
+        {paraMi
+          ? "Mirá sobre todo tu memoria, tus actividades de todos los días, cómo te movés, el ánimo, la comida y la salud."
+          : `Mirá sobre todo la memoria, las actividades de todos los días, cómo se mueve, el ánimo, la comida y la salud de ${primer}.`}{" "}
+        Si algo cambió, tocá «Editar» en esa respuesta. Si sigue todo igual, avisanos acá.
       </p>
       <div className="mt-1">
         <button

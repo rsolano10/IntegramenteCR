@@ -138,7 +138,7 @@ Una persona mayor (paciente) puede tener varias cuentas vinculadas: por ejemplo,
 - *Al iniciar sesión dice «Todavía no confirmaste tu correo»*: tocá **"Reenviar correo de confirmación"** y abrí el enlace nuevo.
 
 ### 6.3 El cuestionario inicial
-- Dura **unos 10 minutos**. Es **una pregunta por pantalla**, casi todas de tocar una opción.
+- Dura **de 15 a 20 minutos**. Es casi siempre **una pregunta por pantalla**, de tocar una opción. Las de actividades de todos los días y las de cuidado personal se responden juntas en una pantalla: se abre una a la vez y, para corregir, se toca la fila.
 - **Se guarda solo**: se puede pausar y seguir después desde donde se quedó (al volver a entrar, la app retoma).
 - **No hay respuestas incorrectas**: importa cómo es el día a día real.
 - **Primera pantalla**: hay que marcar dos casillas antes de **"Empezar"**:
@@ -317,7 +317,7 @@ Luego **"Ver resumen de la semana"**: qué funcionó, qué costó y, cuando el e
     - "Recordatorios por WhatsApp" (un solo mensaje por día, a las 8:00 a.m., con la próxima actividad; requiere el número cargado);
     - "Avisar automáticamente ante una caída, un cambio repentino o un extravío" (al abrir una guía de emergencia, el equipo recibe el aviso sin tocar nada más).
   - **Seguridad**: cambiar la contraseña y **"Cerrar todas las sesiones"** (útil si se entró desde un teléfono que ya no se usa).
-- **Perfil de [nombre]**: las respuestas del cuestionario. Si algo cambió, se toca **"Editar"** junto a esa respuesta; no hace falta repetir todo.
+- **Perfil de [nombre]** (si la cuenta es de la propia persona, **Mi perfil**): las respuestas del cuestionario. Si algo cambió, se toca **"Editar"** junto a esa respuesta; no hace falta repetir todo.
 - **Herramientas**: las áreas de la app, Estimulación cognitiva y Nutrición. Ver 6.14.1.
 - **Avisos en tu teléfono**: aparece cuando ya hay plan. Ver 6.15.
 - **Contactanos**: correo, teléfono y WhatsApp del equipo.

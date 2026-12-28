@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { Grupo, PaginaAjustes, Seccion, FiguraGota } from "../../components/pagina/Ajustes";
 import { FiguraConversacion } from "../../components/pagina/Figuras";
 import { BotonWhatsApp } from "../../components/ui/BotonWhatsApp";
 import { useMyPatient } from "../../lib/useMyPatient";
+import { useParaMi } from "../../lib/useParaMi";
 import { waEquipo } from "../../lib/whatsapp";
 import { chequeoCompleto, PREGUNTAS_CHEQUEO, tocaChequeo, type Carga, type RespuestasChequeo } from "../../lib/chequeoCuidador";
 import { useGuardarChequeo, useMisChequeos } from "../../lib/useChequeoCuidador";
@@ -26,6 +27,7 @@ const RESPUESTA: Record<Carga, { titulo: string; texto: string }> = {
 
 export function ComoEstas() {
   const { data: persona } = useMyPatient();
+  const paraMi = useParaMi();
   const { data: mios, isLoading } = useMisChequeos();
   const guardar = useGuardarChequeo();
   const [r, setR] = useState<RespuestasChequeo>({});
@@ -46,6 +48,9 @@ export function ComoEstas() {
   }
 
   const res = resultado ? RESPUESTA[resultado] : null;
+
+  // Es para quien cuida a otra persona.
+  if (paraMi) return <Navigate to="/app/cuenta/persona" replace />;
 
   return (
     <PaginaAjustes

@@ -10,6 +10,8 @@ import { CONSENTIMIENTOS, usePermiso, useRegistrarConsentimientos, type RolCuent
 import { CheckRow } from "../../components/ui/CheckRow";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { applicableQuestions, questions, resolveOptions, resolveText } from "../../lib/onboardingSchema";
+import { pantallaEn } from "../../lib/pantallasCuestionario";
+import { PreguntasJuntas } from "../../components/onboarding/PreguntasJuntas";
 import { normalizeCrPhone } from "../../lib/phone";
 import { Button } from "../../components/ui/Button";
 import { IconoCategoria } from "../../components/onboarding/IconoCategoria";
@@ -69,12 +71,14 @@ function marcarIntroVista(modulo: string) {
 function OpcionTarjeta({
   activa,
   multiple,
+  compacta,
   disabled,
   onClick,
   children,
 }: {
   activa: boolean;
   multiple: boolean;
+  compacta?: boolean;
   disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
@@ -86,7 +90,7 @@ function OpcionTarjeta({
       aria-checked={activa}
       disabled={disabled}
       onClick={onClick}
-      className={`group w-full text-left flex items-center gap-4 min-h-[64px] px-5 py-4 rounded-[20px] border-2 font-sans text-[16.5px] leading-snug cursor-pointer transition-[border-color,background-color,box-shadow] duration-200 disabled:opacity-45 disabled:cursor-default ${
+      className={`group w-full text-left flex items-center gap-4 ${compacta ? "min-h-[54px] px-4 py-2.5 rounded-[16px]" : "min-h-[64px] px-5 py-4 rounded-[20px]"} border-2 font-sans text-[16.5px] leading-snug cursor-pointer transition-[border-color,background-color,box-shadow] duration-200 disabled:opacity-45 disabled:cursor-default ${
         activa
           ? "im-pop border-verde-serenidad bg-verde-tenue text-tinta font-semibold shadow-[0_10px_24px_-16px_rgba(63,106,112,.7)]"
           : "border-borde bg-white text-tinta hover:border-verde-serenidad hover:shadow-[0_8px_20px_-16px_rgba(31,51,56,.5)]"
@@ -258,8 +262,15 @@ export function OnboardingStep() {
   const queryClient = useQueryClient();
 
   const applicable = applicableQuestions(answers);
-  const idx = applicable.findIndex((q) => q.id === stepId);
+  // Algunas preguntas se responden juntas (pantallasCuestionario.ts). La
+  // pantalla se identifica por la primera, aunque el paso guardado sea otra
+  // del grupo. Al tocar «Editar» en una respuesta, se abre solo esa.
+  const idxPaso = applicable.findIndex((q) => q.id === stepId);
+  const pantalla = perfilEditQuestionId ? null : pantallaEn(applicable, idxPaso);
+  const idx = pantalla?.desde ?? idxPaso;
+  const idxFin = pantalla?.hasta ?? idxPaso;
   const question = idx >= 0 ? applicable[idx] : null;
+  const grupo = pantalla?.grupo ?? null;
 
   const questionSteps = applicable.filter((q) => q.type !== "info");
 
@@ -268,6 +279,7 @@ export function OnboardingStep() {
   // same module still apply.
   const editQuestions = perfilEditModule ? applicable.filter((q) => q.module === perfilEditModule) : null;
   const editIdx = editQuestions && question ? editQuestions.findIndex((q) => q.id === question.id) : -1;
+  const editFin = editQuestions ? (pantallaEn(editQuestions, editIdx)?.hasta ?? editIdx) : -1;
   const editando = !!perfilEditQuestionId || !!editQuestions;
   const hydrateOnboarding = useAppStore((s) => s.hydrateOnboarding);
   const location = useLocation();
@@ -286,7 +298,7 @@ export function OnboardingStep() {
   const modulo = idx >= 0 ? moduloDe(idx) : undefined;
   const idxModulo = modulo ? modulos.indexOf(modulo) : -1;
   const preguntasDelModulo = modulo ? questionSteps.filter((q) => q.module === modulo) : [];
-  const posEnModulo = question ? preguntasDelModulo.findIndex((q) => q.id === question.id) : -1;
+  const posEnModulo = question ? preguntasDelModulo.findIndex((q) => q.id === applicable[idxFin].id) : -1;
   let moduloAnterior: string | undefined;
   for (let k = idx - 1; k >= 0; k--) {
     if (applicable[k].type !== "info") {
@@ -457,7 +469,7 @@ export function OnboardingStep() {
       return;
     }
     if (editQuestions) {
-      const next = editQuestions[editIdx + 1];
+      const next = editQuestions[editFin + 1];
       if (next) {
         navigate(`/app/perfil/${next.id}`);
         return;
@@ -468,7 +480,7 @@ export function OnboardingStep() {
       await saveAndReturnToResumen(endModuleEdit);
       return;
     }
-    const next = applicable[idx + 1]?.id;
+    const next = applicable[idxFin + 1]?.id;
     if (next) {
       navigate(withAssisted(`/app/perfil/${next}`));
       return;
@@ -559,12 +571,12 @@ export function OnboardingStep() {
       return;
     }
     if (editQuestions) {
-      const prev = editQuestions[editIdx - 1];
+      const prev = pantallaEn(editQuestions, editIdx - 1)?.preguntas[0];
       if (prev) navigate(`/app/perfil/${prev.id}`);
       else navigate("/app/perfil/resumen");
       return;
     }
-    goTo(applicable[idx - 1]?.id, assistedPatientId ? "/app/profesional/usuarios" : "/app/consent");
+    goTo(pantallaEn(applicable, idx - 1)?.preguntas[0].id, assistedPatientId ? "/app/profesional/usuarios" : "/app/consent");
   }
 
   if (duplicateCandidate && !duplicateResolved) {
@@ -602,7 +614,10 @@ export function OnboardingStep() {
   // recordatorios por WhatsApp (D2, ver campoObligatorio.ts).
   const opcionesCampo = { quiereWhatsApp: quiereWa && !assistedPatientId };
   const faltaTexto = question.type === "text" ? faltaEnCampo(question.id, text, opcionesCampo) : null;
-  const canContinue = question.type === "text" ? !faltaTexto : question.type === "info" || hasAnswer(value);
+  const juntas = grupo?.titulo ? pantalla!.preguntas : null;
+  const canContinue = juntas ? juntas.every((q) => hasAnswer(answers[q.id])) : question.type === "text" ? !faltaTexto : question.type === "info" || hasAnswer(value);
+  // El diagnóstico: debajo de las opciones, cómo se lo explicaron.
+  const detalle = grupo?.id === "diagnostico" ? pantalla!.preguntas.find((q) => q.type === "text") : undefined;
 
   if (mostrarIntro && modulo) {
     return (
@@ -683,7 +698,7 @@ export function OnboardingStep() {
       )}
 
       <h1 id="pregunta-titulo" className="font-serif font-normal text-[24px] sm:text-[32px] leading-[1.2] lg:leading-[1.14] m-0 mb-2">
-        {resolveText(question.title, answers)}
+        {resolveText(grupo?.titulo ?? question.title, answers)}
         {question.type === "text" && campoEsOpcional(question.id, opcionesCampo) && (
           <span className="text-[0.65em] text-tinta-suave whitespace-nowrap"> (opcional)</span>
         )}
@@ -692,7 +707,19 @@ export function OnboardingStep() {
       {question.example && <p id="pregunta-ejemplo" className="m-0 mb-6 text-base text-tinta-suave">{resolveText(question.example, answers)}</p>}
       {!question.example && <div className="mb-6" />}
 
-      {question.type === "single" && (
+      {juntas && (
+        <>
+          <PreguntasJuntas
+            preguntas={juntas}
+            answers={answers}
+            onResponder={answerQuestion}
+            opcion={({ key, ...p }) => <OpcionTarjeta key={key} multiple={false} compacta {...p} />}
+          />
+          {!canContinue && <p className="m-0 mt-4 text-base text-tinta-suave">Para seguir, respondé las que faltan.</p>}
+        </>
+      )}
+
+      {!juntas && question.type === "single" && (
         <div role="radiogroup" aria-labelledby="pregunta-titulo" className="grid gap-3 mb-2">
           {resolveOptions(question, answers).map((opt) => (
             <OpcionTarjeta
@@ -704,6 +731,22 @@ export function OnboardingStep() {
               {opt.label}
             </OpcionTarjeta>
           ))}
+        </div>
+      )}
+
+      {detalle && (
+        <div className="mt-6">
+          <label htmlFor="detalle-diagnostico" className="block mb-2.5 text-[17px] leading-snug text-tinta">
+            {resolveText(detalle.title, answers)} <span className="text-tinta-suave whitespace-nowrap">(opcional)</span>
+          </label>
+          <input
+            id="detalle-diagnostico"
+            type="text"
+            autoComplete="off"
+            value={typeof answers[detalle.id] === "string" ? (answers[detalle.id] as string) : ""}
+            onChange={(e) => answerQuestion(detalle.id, e.target.value)}
+            className="w-full min-h-14 px-5 rounded-[18px] border-2 border-borde-control bg-white font-sans text-[18px] text-tinta mb-2 focus:border-verde-profundo"
+          />
         </div>
       )}
 
@@ -784,9 +827,9 @@ export function OnboardingStep() {
             ? "Guardando…"
             : perfilEditQuestionId
               ? "Guardar y volver"
-              : editQuestions && editIdx >= editQuestions.length - 1
+              : editQuestions && editFin >= editQuestions.length - 1
                 ? "Guardar y volver"
-                : !editQuestions && !applicable[idx + 1]
+                : !editQuestions && !applicable[idxFin + 1]
                   ? "Finalizar"
                   : "Continuar"}
         </Button>

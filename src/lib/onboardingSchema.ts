@@ -1276,6 +1276,22 @@ export const questions: Question[] = [
     options: avdiScale,
   },
   {
+    id: "avdi_telefono",
+    module: "Actividades cotidianas",
+    type: "single",
+    title: "¿Cómo utiliza el teléfono para llamar, responder mensajes o comunicarse con otras personas?",
+    options: avdiScale,
+  },
+  {
+    id: "avdi_agenda_responsabilidades",
+    module: "Actividades cotidianas",
+    type: "single",
+    title: "¿Cómo organiza citas, horarios o actividades pendientes?",
+    options: avdiScale,
+  },
+  {
+    // Después de las cinco de actividades: se responden juntas en una
+    // pantalla (pantallasCuestionario.ts).
     id: "riesgo_cocina",
     module: "Actividades cotidianas",
     type: "multi",
@@ -1290,20 +1306,6 @@ export const questions: Question[] = [
       { value: "ya_no_usa_cocina", label: "Ya no utiliza la cocina por seguridad" },
       { value: "no_se", label: "No lo sé" },
     ],
-  },
-  {
-    id: "avdi_telefono",
-    module: "Actividades cotidianas",
-    type: "single",
-    title: "¿Cómo utiliza el teléfono para llamar, responder mensajes o comunicarse con otras personas?",
-    options: avdiScale,
-  },
-  {
-    id: "avdi_agenda_responsabilidades",
-    module: "Actividades cotidianas",
-    type: "single",
-    title: "¿Cómo organiza citas, horarios o actividades pendientes?",
-    options: avdiScale,
   },
   {
     id: "origen_cambio_funcional",

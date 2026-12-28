@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabase";
 import { callAdminAccounts } from "../../lib/adminAccounts";
 import { normalizeCrPhone } from "../../lib/phone";
 import { useMyPatient } from "../../lib/useMyPatient";
+import { useParaMi } from "../../lib/useParaMi";
 import { Bloque, Campo, Grupo } from "../pagina/Ajustes";
 import { claseCampo } from "../../lib/cuenta";
 import { Button } from "../ui/Button";
@@ -27,6 +28,7 @@ const TONOS = ["bg-verde-profundo text-white", "bg-mostaza-vital text-tinta", "b
 export function AcompanantesContenido({ onListo }: { onListo?: () => void }) {
   const qc = useQueryClient();
   const { data: persona } = useMyPatient();
+  const paraMi = useParaMi();
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
@@ -59,7 +61,7 @@ export function AcompanantesContenido({ onListo }: { onListo?: () => void }) {
       setListo(
         r?.invitado
           ? `Listo. Le enviamos un correo a ${nombre.split(" ")[0]} para que cree su contraseña. Cuando entre, va a ver lo mismo que vos.`
-          : `Listo. ${nombre.split(" ")[0]} ya tenía cuenta: ahora también acompaña a ${quien}.`,
+          : `Listo. ${nombre.split(" ")[0]} ya tenía cuenta: ahora también ${paraMi ? "te acompaña" : `acompaña a ${quien}`}.`,
       );
       qc.invalidateQueries({ queryKey: ["acompanantes"] });
     },
@@ -68,7 +70,7 @@ export function AcompanantesContenido({ onListo }: { onListo?: () => void }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <p className="m-0 text-base leading-relaxed text-tinta-suave">
-        Un hijo o hija, la pareja, quien le ayuda en el día a día. Ven las actividades de la semana y pueden registrar cómo les fue.
+        Un hijo o hija, la pareja, quien {paraMi ? "te" : "le"} ayuda en el día a día. Ven las actividades de la semana y pueden registrar cómo {paraMi ? "te" : "les"} fue.
       </p>
 
       {acompanan && acompanan.length > 0 && (

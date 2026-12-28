@@ -7,6 +7,7 @@ import { Bloque, Fila, Grupo, PaginaAjustes, Seccion } from "../../components/pa
 import { FiguraAcompanan, FiguraBrote, FiguraCalendario, FiguraConversacion, FiguraLista } from "../../components/pagina/Figuras";
 import { useSession } from "../../lib/useSession";
 import { useMyPatient } from "../../lib/useMyPatient";
+import { useParaMi } from "../../lib/useParaMi";
 import { useAppStore } from "../../lib/store";
 import { repetirRecorrido } from "../../lib/useProductTour";
 import { waEquipo } from "../../lib/whatsapp";
@@ -18,6 +19,7 @@ import { marcarCalendarioSuscrito } from "../../lib/calendarPrompt";
 export function ProgramaPagina() {
   const session = useSession();
   const { data: persona } = useMyPatient();
+  const paraMi = useParaMi();
   if (!persona) {
     return (
       <PaginaAjustes titulo="El programa">
@@ -30,7 +32,7 @@ export function ProgramaPagina() {
   const [estadoCorto, resto] = estado.split(" · ");
   return (
     <PaginaAjustes
-      titulo={`El programa de ${persona.nombre.split(" ")[0]}`}
+      titulo={paraMi ? "Mi programa" : `El programa de ${persona.nombre.split(" ")[0]}`}
       figura={<FiguraBrote />}
       datos={[
         { etiqueta: "Programa", valor: nombre },
@@ -45,10 +47,11 @@ export function ProgramaPagina() {
 
 export function AcompanantesPagina() {
   const { data: persona } = useMyPatient();
+  const paraMi = useParaMi();
   const quien = persona?.nombre.split(" ")[0];
   return (
     <PaginaAjustes
-      titulo={quien ? `Quiénes acompañan a ${quien}` : "Quiénes acompañan"}
+      titulo={paraMi ? "Quiénes te acompañan" : quien ? `Quiénes acompañan a ${quien}` : "Quiénes acompañan"}
       figura={<FiguraAcompanan />}
     >
       <AcompanantesContenido />
