@@ -90,7 +90,7 @@ export function Juego({ ejercicio: ej, config, ctl }: { ejercicio: EjercicioComp
       {fase === "preguntas" && (
         <div className="grid gap-3">
           {ej.preguntas.length > 1 && (
-            <p className="m-0 text-[14px] tracking-[0.12em] uppercase font-semibold text-tinta-tenue">
+            <p className="m-0 text-base font-semibold text-tinta-tenue">
               Pregunta {q + 1} de {ej.preguntas.length}
             </p>
           )}

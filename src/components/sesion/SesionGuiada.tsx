@@ -328,11 +328,11 @@ function SesionGuiadaInterna({
         <Hoja titulo="Ayuda" onClose={() => setPanel(null)}>
           <div className="grid gap-3 text-[16px] leading-relaxed text-tinta">
             {(pista || consejos.length > 0 || porEtapa.length > 0) && (
-              <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">Consejos de la actividad</p>
+              <p className="m-0 text-base font-semibold text-tinta-suave">Consejos de la actividad</p>
             )}
             {pista && (
               <div className="rounded-2xl bg-beige-serenidad px-4 py-3">
-                <p className="m-0 mb-1 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">Una pista</p>
+                <p className="m-0 mb-1 text-base font-semibold text-tinta-suave">Una pista</p>
                 <p className="m-0">{pista}</p>
               </div>
             )}
@@ -346,7 +346,7 @@ function SesionGuiadaInterna({
             </ul>
             {porEtapa.length > 0 && (
               <div className="rounded-2xl bg-fila-fria px-4 py-3 grid gap-1.5">
-                <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">{etapas.length ? "Para su etapa" : "Según la etapa"}</p>
+                <p className="m-0 text-base font-semibold text-tinta-suave">{etapas.length ? "Para su etapa" : "Según la etapa"}</p>
                 {porEtapa.map((a) => (
                   <p key={a.etapa} className="m-0">
                     {!etapas.length && <strong className="font-semibold">{nivelCognitivoLabel[a.etapa]}: </strong>}

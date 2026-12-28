@@ -120,7 +120,11 @@ export function ContactoPagina() {
             titulo="Correo"
             detalle={
               <>
-                <span className="text-tinta break-all">{CORREO}</span>
+                {/* Si no cabe, se corta en la arroba. */}
+                <span className="text-tinta [overflow-wrap:anywhere]">
+                  {CORREO.split("@")[0]}
+                  <wbr />@{CORREO.split("@")[1]}
+                </span>
                 <br />
                 Para enviar documentos.
               </>
@@ -144,19 +148,19 @@ export function ContactoPagina() {
       </Seccion>
 
       <Seccion tono="mostaza" titulo="Urgencias" descripcion="El equipo no atiende emergencias por WhatsApp.">
-        <a href="tel:911" className="flex items-center gap-4 rounded-[22px] bg-alerta border-[1.5px] border-alerta-borde px-5 py-5 no-underline text-tinta hover:brightness-[0.98]">
+        <a href="tel:911" className="flex items-center gap-4 rounded-caja bg-alerta border-[1.5px] border-alerta-borde px-5 py-5 no-underline text-tinta hover:brightness-[0.98]">
           <span aria-hidden="true" className="w-12 h-12 shrink-0 rounded-full bg-alerta-texto text-white inline-flex items-center justify-center">
             <IconoTelefono />
           </span>
           <span className="min-w-0">
-            <span className="block text-[17px] font-semibold text-tinta">Ante una urgencia, llamá al</span>
-            <span className="block font-serif text-[32px] leading-none text-alerta-texto mt-1">9‑1‑1</span>
+            <span className="block text-lectura font-semibold text-tinta">Ante una urgencia, llamá al</span>
+            <span className="block font-serif text-titulo leading-none text-alerta-texto mt-1">9‑1‑1</span>
           </span>
         </a>
         <Grupo>
           <Bloque className="grid gap-3">
             <div>
-              <p className="m-0 text-[17px] font-semibold text-tinta">Después, avisanos</p>
+              <p className="m-0 text-lectura font-semibold text-tinta">Después, avisanos</p>
               <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">Cuando pase la urgencia, contanos por WhatsApp qué ocurrió. Así el equipo ajusta el plan de la semana.</p>
             </div>
           </Bloque>

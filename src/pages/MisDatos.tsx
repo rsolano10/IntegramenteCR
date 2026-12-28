@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import { useSession } from "../lib/useSession";
 import { useMyPatient } from "../lib/useMyPatient";
-import { Fila, FilaInterruptor, Grupo, PaginaAjustes, Seccion } from "../components/pagina/Ajustes";
+import { Fila, FilaInterruptor, Grupo, PaginaAjustes, Seccion, TextoCompleto } from "../components/pagina/Ajustes";
 import { WhatsAppIcon } from "../components/ui/WhatsAppIcon";
 import { FiguraEscudo } from "../components/pagina/Figuras";
 import { useMiReferidor } from "../lib/referidos";
@@ -98,7 +98,7 @@ export function MisDatos() {
       ]}
     >
       {aviso && (
-        <p role="status" className="m-0 -my-4 rounded-2xl bg-verde-tenue border border-verde-serenidad px-4 py-3 text-base text-tinta">
+        <p role="status" className="m-0 -my-4 rounded-fila bg-verde-tenue border border-verde-serenidad px-4 py-3 text-base text-tinta">
           {aviso}
         </p>
       )}
@@ -133,11 +133,13 @@ export function MisDatos() {
                 <FilaInterruptor
                   key={d.tipo}
                   titulo={d.titulo}
-                  detalle={d.texto(rol)}
+                  detalle={d.resumen}
                   checked={activo}
                   disabled={registrar.isPending}
                   onChange={() => registrar.mutate({ rol, decisiones: { [d.tipo]: !activo } }, { onSuccess: () => setAviso(`${d.titulo}: ${activo ? "desactivado" : "activado"}.`) })}
-                />
+                >
+                  <TextoCompleto de={d.titulo} texto={d.texto(rol)} />
+                </FilaInterruptor>
               );
             })}
           </Grupo>
@@ -152,8 +154,8 @@ export function MisDatos() {
       )}
 
       <Seccion tono="arena" titulo="Historial" descripcion="La constancia de lo que autorizaste y de lo que pediste.">
-        <details className="rounded-[22px] border border-borde bg-white px-5 sm:px-6 py-4 group">
-          <summary className="cursor-pointer min-h-8 text-[17px] font-semibold text-tinta">Autorizaciones ({historial?.length ?? 0})</summary>
+        <details className="rounded-caja border border-borde bg-white px-5 sm:px-6 py-4 group">
+          <summary className="cursor-pointer min-h-8 text-lectura font-semibold text-tinta">Autorizaciones ({historial?.length ?? 0})</summary>
           {(historial ?? []).length === 0 ? (
             <p className="m-0 mt-2 text-base text-tinta-suave">Todavía no hay registros.</p>
           ) : (
@@ -170,8 +172,8 @@ export function MisDatos() {
           )}
         </details>
         {(solicitudes ?? []).length > 0 && (
-          <details className="rounded-[22px] border border-borde bg-white px-5 sm:px-6 py-4">
-            <summary className="cursor-pointer min-h-8 text-[17px] font-semibold text-tinta">Lo que pediste ({solicitudes!.length})</summary>
+          <details className="rounded-caja border border-borde bg-white px-5 sm:px-6 py-4">
+            <summary className="cursor-pointer min-h-8 text-lectura font-semibold text-tinta">Lo que pediste ({solicitudes!.length})</summary>
             <ul className="m-0 mt-2 p-0 list-none grid">
               {solicitudes!.map((s) => (
                 <li key={s.id} className="border-t border-borde-suave py-2.5 text-base text-tinta-suave">
@@ -200,9 +202,9 @@ function Eliminar({ uid }: { uid: string | null }) {
 
   if (programada) {
     return (
-      <section className="rounded-[24px] bg-mostaza-vital/35 border border-mostaza-vital px-5 sm:px-6 py-5 grid gap-3">
-        <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-[#6e521c]">Eliminación programada</p>
-        <p className="m-0 font-serif text-[22px] leading-snug text-tinta">Tus datos se eliminan el {fechaLarga(programada)}</p>
+      <section className="rounded-caja bg-mostaza-vital/35 border border-mostaza-vital px-5 sm:px-6 py-5 grid gap-3">
+        <p className="m-0 text-base font-semibold text-[#6e521c]">Eliminación programada</p>
+        <p className="m-0 font-serif text-seccion leading-snug text-tinta">Tus datos se eliminan el {fechaLarga(programada)}</p>
         <p className="m-0 text-base leading-relaxed text-tinta-suave">Hasta ese día todo sigue igual. Si cambiaste de idea, cancelalo y no se borra nada.</p>
         <div>
           <button
@@ -220,7 +222,7 @@ function Eliminar({ uid }: { uid: string | null }) {
   }
 
   return (
-    <section className="rounded-[22px] border border-borde bg-white px-5 sm:px-6 py-5 grid gap-3">
+    <section className="rounded-caja border border-borde bg-white px-5 sm:px-6 py-5 grid gap-3">
       {!abierto ? (
         <div>
           <button
@@ -234,11 +236,11 @@ function Eliminar({ uid }: { uid: string | null }) {
       ) : (
         <div className="grid gap-3">
           <div className="grid gap-2.5 sm:grid-cols-2">
-            <div className="rounded-2xl bg-alerta/60 px-4 py-3 text-base leading-relaxed text-tinta">
+            <div className="rounded-fila bg-alerta/60 px-4 py-3 text-base leading-relaxed text-tinta">
               <p className="m-0 mb-1 font-semibold">Se borra</p>
               Tus conversaciones y lo que recuerdan Clara y el asistente, lo que guardaste en el álbum, tu WhatsApp y los avisos. Se retiran los permisos opcionales y se cierra tu cuenta.
             </div>
-            <div className="rounded-2xl bg-fondo-papel px-4 py-3 text-base leading-relaxed text-tinta">
+            <div className="rounded-fila bg-fondo-papel px-4 py-3 text-base leading-relaxed text-tinta">
               <p className="m-0 mb-1 font-semibold">Se conserva</p>
               El expediente de salud (cuestionario, planes, registros y notas del equipo), bloqueado el plazo que exige la ley; después se elimina.
             </div>

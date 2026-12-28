@@ -21,7 +21,7 @@ export function LegalPage() {
         <Link to="/" aria-label="Atrás, al inicio" className="inline-flex items-center gap-1 min-h-11 mb-6 text-base font-semibold text-verde-profundo">
           <Atras />
         </Link>
-        <p className="m-0 mb-2.5 text-xs sm:text-sm tracking-[0.16em] uppercase text-tinta-tenue">{content.updated}</p>
+        <p className="m-0 mb-2.5 text-base font-semibold text-tinta-tenue">{content.updated}</p>
         <h1 className="font-serif font-normal text-[32px] sm:text-[40px] leading-tight m-0 mb-5">{content.title}</h1>
         <p className="text-base sm:text-lg leading-relaxed text-tinta-suave m-0 mb-10">{content.intro}</p>
 

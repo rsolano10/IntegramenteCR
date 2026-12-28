@@ -65,6 +65,24 @@
   --color-semaforo-verde-texto: #3d6a3d;
   --color-alerta-texto-suave: #6e4436;
 
+  /* Escala reducida (2026-12-28). Las pantallas se pasan a estos tamaños al
+     tocarlas: nota (solo la clínica y sobre fotos), base = 16 px, lectura,
+     tarjeta, seccion, titulo, portada y numero. Cuatro bordes: campo, fila,
+     caja y full. Tres sombras: suave, media y alta. */
+  --text-nota: 14px;
+  --text-lectura: 18px;
+  --text-tarjeta: 20px;
+  --text-seccion: 24px;
+  --text-titulo: 28px;
+  --text-portada: 34px;
+  --text-numero: 44px;
+  --radius-campo: 12px;
+  --radius-fila: 18px;
+  --radius-caja: 26px;
+  --shadow-suave: 0 1px 3px rgba(31, 51, 56, 0.16);
+  --shadow-media: 0 14px 30px -16px rgba(31, 51, 56, 0.5);
+  --shadow-alta: 0 26px 60px -20px rgba(31, 51, 56, 0.6);
+
   --shadow-elevada: 0 24px 60px -40px rgba(31, 51, 56, 0.55);
   --shadow-marco: 0 30px 70px -50px rgba(31, 51, 56, 0.65);
 }

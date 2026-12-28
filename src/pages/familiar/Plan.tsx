@@ -224,7 +224,7 @@ function SemanasAnteriores({ patientId }: { patientId: string }) {
       <span aria-hidden="true" className="absolute right-16 -bottom-12 w-24 h-24 rounded-full bg-verde-serenidad/10" />
       <PilaSemanas />
       <span className="relative min-w-0 flex-1">
-        <span className="block mb-1 text-[14px] tracking-[0.14em] uppercase font-semibold text-aviso-texto">Semanas anteriores</span>
+        <span className="block mb-1 text-base font-semibold text-aviso-texto">Semanas anteriores</span>
         <span className="block font-serif text-[22px] leading-tight">Todo lo hecho, semana a semana</span>
         <span className="block mt-1 text-base text-tinta-suave">
           {n === 1 ? "1 semana guardada" : `${n} semanas guardadas`}, con sus actividades y su resumen.

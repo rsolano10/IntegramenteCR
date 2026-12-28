@@ -38,7 +38,7 @@ export function Revision() {
     return (
       <div>
         <BotonVolver respaldo={isParticipante ? "/app/participante/hoy" : "/app/plan"} className="mb-1" />
-        <p className="m-0 mb-1.5 text-[14px] tracking-[0.14em] uppercase text-tinta-suave">Semana</p>
+        <p className="m-0 mb-1.5 text-base font-semibold text-tinta-suave">Semana</p>
         <h1 className="font-serif font-normal text-[23px] m-0 mb-4.5">Semanas por evaluar</h1>
         {!pending || pending.length === 0 ? (
           <p className="m-0 text-base text-tinta-tenue">No hay semanas pendientes de evaluar por ahora.</p>
@@ -76,7 +76,7 @@ export function Revision() {
   return (
     <div>
       <BotonVolver respaldo={isParticipante ? "/app/participante/hoy" : "/app/plan"} className="mb-1" />
-      <p className="m-0 mb-1.5 text-[14px] tracking-[0.14em] uppercase text-tinta-suave">Revisión semanal</p>
+      <p className="m-0 mb-1.5 text-base font-semibold text-tinta-suave">Revisión semanal</p>
       <h1 className="font-serif font-normal text-[23px] m-0 mb-4.5">Tres preguntas y listo</h1>
       <div className="grid gap-5 mb-5">
         <div>

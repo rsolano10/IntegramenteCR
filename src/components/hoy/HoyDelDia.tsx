@@ -106,6 +106,8 @@ export function EnlaceExtras({ to, claro = false }: { to: string; claro?: boolea
 
 export function CierreDelDia({ pendientes, siguiente, size = "compact", extras, preguntas = false }: { pendientes: number; siguiente: SiguienteDia | null; size?: HoySize; extras?: string; preguntas?: boolean }) {
   const large = size === "large";
+  // Con actividades pendientes no hay cierre: un ícono solo no dice nada.
+  if (pendientes > 0) return null;
   const { titulo, detalle, icono } = cierreDelDia(pendientes, siguiente, large ? "participante" : "familia");
 
   return (
@@ -116,35 +118,24 @@ export function CierreDelDia({ pendientes, siguiente, size = "compact", extras, 
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19.5 14.2A7.5 7.5 0 1 1 9.8 4.5a6 6 0 0 0 9.7 9.7z" />
           </svg>
-        ) : icono === "sol" ? (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" />
-          </svg>
         ) : (
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M6 21V4M6 4h11l-2 4 2 4H6" />
           </svg>
         )}
       </span>
-      {/* El texto (lo de mañana y las actividades extra) aparece recién
-          cuando no queda nada pendiente hoy; antes, solo el ícono. */}
-      {pendientes === 0 && (
-        <>
-          <p className={`m-0 mt-2.5 font-serif text-tinta ${large ? "text-[24px]" : "text-[20px]"}`}>{titulo}</p>
-          <p className={`m-0 mt-1 max-w-[26em] text-tinta-suave ${large ? "text-[18px]" : "text-[15px]"}`}>{detalle}</p>
-          {extras && (
-            <div className="mt-2">
-              <EnlaceExtras to={extras} />
-            </div>
-          )}
-          {/* Las preguntas cortas del día (primero, cómo estuvo de ánimo). */}
-          {preguntas && (
-            <Link to="/app/cuenta/preguntas?tema=dia" className="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-verde-profundo underline underline-offset-4 decoration-verde-serenidad/60">
-              ¿Un minuto más? Contanos cómo están las cosas
-            </Link>
-          )}
-        </>
+      <p className={`m-0 mt-2.5 font-serif text-tinta ${large ? "text-[24px]" : "text-[20px]"}`}>{titulo}</p>
+      <p className={`m-0 mt-1 max-w-[26em] text-tinta-suave ${large ? "text-[18px]" : "text-[15px]"}`}>{detalle}</p>
+      {extras && (
+        <div className="mt-2">
+          <EnlaceExtras to={extras} />
+        </div>
+      )}
+      {/* Las preguntas cortas del día (primero, cómo estuvo de ánimo). */}
+      {preguntas && (
+        <Link to="/app/cuenta/preguntas?tema=dia" className="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-verde-profundo underline underline-offset-4 decoration-verde-serenidad/60">
+          ¿Un minuto más? Contanos cómo están las cosas
+        </Link>
       )}
     </div>
   );

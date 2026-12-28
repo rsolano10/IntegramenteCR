@@ -127,9 +127,9 @@ function SaludoDelDia({ nombre, paciente }: { nombre: string; paciente: string |
         aria-label={fecha}
         title={fecha.charAt(0).toUpperCase() + fecha.slice(1)}
       >
-        <span className="block text-[14px] font-bold uppercase tracking-[0.12em] text-[#e6f0f0]">{parte({ weekday: "short" }).slice(0, 3)}</span>
+        <span className="block text-base leading-tight font-semibold first-letter:uppercase text-[#e6f0f0]">{parte({ weekday: "short" }).slice(0, 3)}</span>
         <span className="block font-serif text-[26px] leading-none my-0.5">{ahora.toLocaleDateString("es-CR", { timeZone: tz, day: "numeric" })}</span>
-        <span className="block text-[14px] font-bold uppercase tracking-[0.12em] text-[#f9e3b6]">{parte({ month: "short" }).slice(0, 3)}</span>
+        <span className="block text-base leading-tight font-semibold first-letter:uppercase text-[#f9e3b6]">{parte({ month: "short" }).slice(0, 3)}</span>
       </div>
       <div className="min-w-0">
         <h1 className="m-0 font-serif font-normal text-[26px] leading-tight text-tinta">

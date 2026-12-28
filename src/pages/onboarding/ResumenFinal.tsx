@@ -162,7 +162,7 @@ export function ResumenFinal() {
       {/* Intereses */}
       {intereses.length > 0 && (
         <section className="mt-8">
-          <h2 className="m-0 mb-3 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">
+          <h2 className="m-0 mb-3 text-base font-semibold text-tinta-suave">
             {esPropia ? "Lo que disfrutás" : "Lo que disfruta"}
           </h2>
           <ul className="list-none m-0 p-0 flex flex-wrap gap-2">
@@ -226,7 +226,7 @@ export function ResumenFinal() {
 
       {/* Oferta */}
       <section className="mt-10 rounded-[32px] border-2 border-verde-serenidad bg-verde-tenue p-6 sm:p-10 text-center">
-        <span className="inline-block mb-3 text-[14px] tracking-[0.14em] uppercase font-bold bg-mostaza-vital text-tinta rounded-full px-3.5 py-1.5">Sin costo</span>
+        <span className="inline-block mb-3 text-base font-bold bg-mostaza-vital text-tinta rounded-full px-3.5 py-1.5">Sin costo</span>
         <h2 className="m-0 mb-2 font-serif font-normal text-[30px] sm:text-[38px] leading-tight">Una semana gratis</h2>
         <p className="m-0 mb-5 text-[16px] leading-relaxed text-tinta-suave max-w-[30em] mx-auto">Sin cobros automáticos. Así funciona:</p>
         {/* La secuencia explícita, con el mismo plazo que la tarjeta

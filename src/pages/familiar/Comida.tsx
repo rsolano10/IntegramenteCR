@@ -75,7 +75,7 @@ function ComidasDeHoy({ patientId, vos, large }: { patientId: string; vos: boole
       {hasta.map((c) => (
         <div key={c} className="grid gap-2 border-t border-borde pt-3 first:border-0 first:pt-0">
           <CuantoComio patientId={patientId} comida={c} vos={vos} large={large} />
-          <button type="button" onClick={() => setFoto(foto === c ? null : c)} className="justify-self-start border-0 bg-transparent p-0 font-sans text-[15px] font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer">
+          <button type="button" onClick={() => setFoto(foto === c ? null : c)} className="min-h-11 justify-self-start border-0 bg-transparent p-0 font-sans text-base font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer">
             {foto === c ? "Cerrar la foto" : "O sacá una foto del plato"}
           </button>
           {foto === c && <FotoPlato patientId={patientId} comida={c} onListo={() => setFoto(null)} />}
@@ -169,7 +169,7 @@ export function Medidas({ patientId, nombre }: { patientId: string; nombre: stri
               <input inputMode="decimal" value={pant} onChange={(e) => setPant(e.target.value)} placeholder="Ej.: 32" className={campo} />
             </label>
           </div>
-          <button type="button" onClick={() => setGuia(!guia)} aria-expanded={guia} className="justify-self-start border-0 bg-transparent p-0 font-sans text-[15px] font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer">
+          <button type="button" onClick={() => setGuia(!guia)} aria-expanded={guia} className="min-h-11 justify-self-start border-0 bg-transparent p-0 font-sans text-base font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer">
             Cómo medir
           </button>
           {guia && (

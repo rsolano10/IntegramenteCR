@@ -151,7 +151,7 @@ export function Reto({ e }: { e: De<"reto"> }) {
               <Icono nombre={cat.icono} className="w-12 h-12 text-tinta" relleno={tema.relleno} />
             </span>
             <span className="min-w-0">
-              <span className={`block tracking-[0.14em] uppercase font-semibold ${t.ceja}`} style={{ color: tema.tinta }}>
+              <span className={`block font-semibold ${t.ceja}`} style={{ color: tema.tinta }}>
                 {participante ? "Nombrá" : "Que nombre"}
               </span>
               <span key={cat.id} className={`ses-sube block font-serif leading-tight text-tinta ${t.grande}`}>{cat.texto}</span>
@@ -200,7 +200,7 @@ export function Reto({ e }: { e: De<"reto"> }) {
 
       {sec.length > 0 && (
         <section className="mt-5 rounded-[28px] bg-white border border-borde px-5 py-5 shadow-elevada">
-          <p className={`m-0 tracking-[0.14em] uppercase font-semibold ${t.ceja}`} style={{ color: tema.tinta }}>
+          <p className={`m-0 font-semibold ${t.ceja}`} style={{ color: tema.tinta }}>
             Uno {e.cada}
           </p>
           <div className="mt-3 flex flex-wrap gap-2 min-h-[44px]" aria-live="polite">

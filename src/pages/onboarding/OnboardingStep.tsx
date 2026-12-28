@@ -548,7 +548,7 @@ export function OnboardingStep() {
         ) : (
           <img src="/marca/isotipo.png" alt="" className="mx-auto mb-6 h-16 w-auto" />
         )}
-        {cat && <p className="m-0 mb-2 text-[14px] tracking-[0.16em] uppercase font-semibold text-tinta-suave">Una muestra</p>}
+        {cat && <p className="m-0 mb-2 text-base font-semibold text-tinta-suave">Una muestra</p>}
         <h1 className="font-serif font-normal text-[28px] sm:text-[38px] leading-[1.16] lg:leading-[1.12] m-0 mb-4">{resolveText(question.title, answers)}</h1>
         <div className="mb-8 grid gap-3">
           {(resolveText(question.body, answers) ?? "")

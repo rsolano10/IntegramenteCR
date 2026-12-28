@@ -65,7 +65,7 @@ export function Consentimiento() {
 
   return (
     <div className="im-in max-w-[680px] mx-auto px-5 py-10 pb-20 sm:px-8">
-      <p className="m-0 mb-2 text-[14px] tracking-[0.16em] uppercase font-semibold text-tinta-suave">Vigente desde el {FECHA_LEGAL}</p>
+      <p className="m-0 mb-2 text-base font-semibold text-tinta-suave">Vigente desde el {FECHA_LEGAL}</p>
       <h1 className="m-0 mb-3 font-serif font-normal text-[30px] sm:text-[36px] leading-tight">
         {actualizacion ? "Actualizamos nuestras condiciones" : "Antes de empezar"}
       </h1>

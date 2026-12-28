@@ -58,7 +58,7 @@ export function ElegirPrograma() {
     <div className="im-in max-w-[980px] mx-auto px-5 pt-6 pb-36 sm:px-8 lg:pt-10">
       <BotonVolver respaldo="/app/hoy" className="mb-2" />
       <div className="text-center max-w-[640px] mx-auto mb-8 lg:mb-10">
-        <p className="m-0 mb-3 text-[14px] sm:text-sm tracking-[0.16em] uppercase text-tinta-suave">Último paso</p>
+        <p className="m-0 mb-3 text-base font-semibold text-tinta-suave">Último paso</p>
         <h1 className="font-serif font-normal text-[28px] sm:text-[38px] leading-[1.14] m-0 mb-4">
           {esPropia ? "¿Cómo querés que te acompañemos?" : `¿Cómo querés acompañar a ${nombre}?`}
         </h1>
@@ -98,7 +98,7 @@ export function ElegirPrograma() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   {esSugerido && (
-                    <span className="inline-block mb-2.5 text-[14px] tracking-[0.12em] uppercase bg-mostaza-vital text-semaforo-amarillo-texto px-2.5 py-1 rounded-full font-bold">
+                    <span className="inline-block mb-2.5 text-base bg-mostaza-vital text-semaforo-amarillo-texto px-2.5 py-1 rounded-full font-bold">
                       Sugerido para {esPropia ? "vos" : nombre}
                     </span>
                   )}
@@ -130,7 +130,7 @@ export function ElegirPrograma() {
               )}
 
               <div>
-                <p className="m-0 mb-2.5 text-[14px] tracking-[0.12em] uppercase text-tinta-suave font-semibold">Incluye</p>
+                <p className="m-0 mb-2.5 text-base text-tinta-suave font-semibold">Incluye</p>
                 <ul className="list-none m-0 p-0 grid gap-2">
                   {p.incluye.map((item) => (
                     <li key={item} className="flex items-start gap-2.5 text-base leading-snug text-tinta">
@@ -150,7 +150,7 @@ export function ElegirPrograma() {
               )}
 
               <div className="mt-auto bg-white/70 border border-borde-suave rounded-2xl p-4">
-                <p className="m-0 mb-2 text-[14px] tracking-[0.12em] uppercase text-tinta-suave font-semibold">Ideal si…</p>
+                <p className="m-0 mb-2 text-base text-tinta-suave font-semibold">Ideal si…</p>
                 <ul className="list-none m-0 p-0 grid gap-1.5">
                   {p.idealSi.map((item) => (
                     <li key={item} className="flex items-start gap-2 text-base leading-snug text-tinta-suave">
@@ -173,7 +173,7 @@ export function ElegirPrograma() {
         <div className="px-3 sm:px-6 pb-5 overflow-x-auto">
           <table className="w-full border-collapse text-base">
             <thead>
-              <tr className="text-left text-[14px] tracking-[0.1em] uppercase text-tinta-suave">
+              <tr className="text-left text-base font-semibold text-tinta-suave">
                 <th className="py-2.5 pr-3 font-semibold"></th>
                 <th className="py-2.5 px-3 font-semibold text-center">Autoguiado</th>
                 <th className="py-2.5 pl-3 font-semibold text-center">Con sesiones</th>

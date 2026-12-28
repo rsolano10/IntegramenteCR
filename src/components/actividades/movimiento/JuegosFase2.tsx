@@ -55,7 +55,7 @@ function useBucle<E extends { vozPendiente: { clave: string; ficha: number } | n
 }
 
 const tarjeta = "grid gap-1.5 rounded-[22px] bg-fondo-papel/95 p-4 shadow-elevada";
-const ceja = "m-0 text-[15px] font-semibold uppercase tracking-[0.14em] text-tinta-suave";
+const ceja = "m-0 text-base font-semibold text-tinta-suave";
 
 function Marco({ conCamara, titulo, onParar, arriba, abajo, terminado, cierre, celebrar, aviso }: { conCamara: boolean; titulo: string; onParar: () => void; arriba?: ReactNode; abajo?: ReactNode; terminado: boolean; cierre: ReactNode; celebrar: number | null; aviso?: ReactNode }) {
   return (

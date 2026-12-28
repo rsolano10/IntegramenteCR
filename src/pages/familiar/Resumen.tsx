@@ -92,7 +92,7 @@ export function Resumen() {
         <img src="/marca/isotipo.png" alt="" aria-hidden="true" className="absolute -right-10 -top-8 w-44 opacity-[0.12] rotate-12 select-none" />
         <img src="/marca/isotipo.png" alt="" aria-hidden="true" className="absolute -left-12 -bottom-12 w-40 opacity-[0.08] -rotate-12 select-none" />
         {r.pct >= 0.3 && <Petalos />}
-        <p className="relative m-0 text-[14px] tracking-[0.16em] uppercase font-semibold text-[#e6f0f0]">
+        <p className="relative m-0 text-base font-semibold text-[#e6f0f0]">
           {enCurso ? "Tu semana hasta hoy" : semana ? `Tu semana · ${semana}` : "Tu semana"}
         </p>
         <AnilloLogro logradas={r.logradas} total={r.total} />
@@ -135,7 +135,7 @@ export function Resumen() {
           <svg aria-hidden="true" width="80" height="80" viewBox="0 0 24 24" className="absolute -right-3 -top-3 text-white/35" fill="currentColor">
             <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" />
           </svg>
-          <p className="relative m-0 text-[14px] tracking-[0.14em] uppercase font-bold text-[#7a5a1f]">{esPropia ? "Lo que más disfrutaste" : "Lo que más disfrutó"}</p>
+          <p className="relative m-0 text-base font-bold text-[#7a5a1f]">{esPropia ? "Lo que más disfrutaste" : "Lo que más disfrutó"}</p>
           <p className="relative m-0 mt-1.5 font-serif text-[24px] sm:text-[26px] leading-snug text-tinta">«{favorita}»</p>
         </section>
       )}
@@ -182,7 +182,7 @@ export function Resumen() {
       {/* ─── Mensaje del equipo ─── */}
       {planMeta?.feedback_mensaje ? (
         <section className="relative rounded-[26px] bg-white border border-borde px-5 py-5 sm:px-6 shadow-[0_18px_40px_-34px_rgba(31,51,56,0.7)]">
-          <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-bold text-verde-profundo">Un mensaje de tu equipo</p>
+          <p className="m-0 text-base font-bold text-verde-profundo">Un mensaje de tu equipo</p>
           <p className="m-0 mt-2.5 font-serif text-[20px] leading-relaxed text-tinta whitespace-pre-line">{planMeta.feedback_mensaje}</p>
           <p className="m-0 mt-4 flex items-center gap-2.5 text-base font-semibold text-tinta-suave">
             <img src="/marca/isotipo.png" alt="" className="w-7 h-auto" />

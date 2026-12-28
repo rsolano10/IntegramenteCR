@@ -170,7 +170,7 @@ function Recorrido({ steps, onFinish, inicio }: { steps: TourStep[]; onFinish: (
 
       <div className={`relative z-20 w-full max-w-[520px] max-h-[calc(100dvh-48px)] overflow-y-auto rounded-3xl bg-white p-5 sm:p-7 shadow-elevada ${buscando ? "invisible" : ""}`}>
         <div aria-live="polite">
-          <p className="m-0 mb-2 text-[14px] font-semibold tracking-[0.12em] uppercase text-tinta-suave">
+          <p className="m-0 mb-2 text-base font-semibold text-tinta-suave">
             Paso {idx + 1} de {steps.length}
           </p>
           <h2 id="tour-titulo" className="font-serif font-normal text-[26px] leading-tight m-0 mb-2.5">

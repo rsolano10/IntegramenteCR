@@ -975,7 +975,7 @@ function MasOpciones({ grande, onGrande, whatsapp, urgencia }: { grande: boolean
             </span>
           </Link>
           <div aria-hidden="true" className="my-1.5 mx-3 h-px bg-borde-suave" />
-          <p className="m-0 px-3 pt-1 pb-1.5 text-[14px] tracking-[0.12em] uppercase font-semibold text-tinta-suave">Tamaño de la letra</p>
+          <p className="m-0 px-3 pt-1 pb-1.5 text-base font-semibold text-tinta-suave">Tamaño de la letra</p>
           {opciones.map((o) => {
             const activo = grande === o.g;
             return (
@@ -1358,7 +1358,7 @@ function BorradorWhatsApp({ inicial, paciente }: { inicial: string; paciente?: s
   const [editando, setEditando] = useState(false);
   return (
     <div className="mt-2 rounded-[20px] border-[1.5px] border-[#25d366]/40 bg-[#f1fbf4] p-3.5">
-      <p className="m-0 mb-2 flex items-center gap-1.5 text-[14px] tracking-[0.08em] uppercase font-semibold text-[#1a7f43]">
+      <p className="m-0 mb-2 flex items-center gap-1.5 text-base font-semibold text-[#1a7f43]">
         <WhatsAppIcon size={14} /> Mensaje para nuestro equipo
       </p>
       {editando ? (

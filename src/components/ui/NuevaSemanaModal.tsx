@@ -59,14 +59,14 @@ function NuevaSemanaApp({
   return (
     <Modal onClose={cerrar}>
       <CampanaIlustracion />
-      <p className="m-0 mb-1 text-[14px] tracking-[0.14em] uppercase text-verde-profundo font-semibold">Semana nueva</p>
-      <h2 className="font-serif font-normal text-[26px] leading-tight m-0 mb-2">La semana de {patientNombre.split(" ")[0]} ya está lista</h2>
+      <p className="m-0 mb-1 text-base text-verde-profundo font-semibold">Semana nueva</p>
+      <h2 data-foco-inicial tabIndex={-1} className="font-serif font-normal text-seccion sm:text-titulo leading-tight m-0 mb-2 text-balance outline-none">La semana de {patientNombre.split(" ")[0]} ya está lista</h2>
       <p className="m-0 mb-5 text-base leading-relaxed text-tinta-suave">
         {texto} ¿Te avisamos en este teléfono? A la hora de cada actividad, con un resumen en la mañana y lo que hay que preparar en la noche.
       </p>
       {resultado === "activos" ? (
         <>
-          <div className="rounded-2xl bg-fila-fria border border-borde-suave p-4 mb-4">
+          <div className="rounded-fila bg-fila-fria border border-borde-suave p-4 mb-4">
             <p className="m-0 text-base font-semibold text-semaforo-verde-texto">✓ Listo</p>
             <p className="m-0 mt-0.5 text-base text-tinta-suave">Te vamos a avisar a la hora de cada actividad, también en las próximas semanas.</p>
           </div>
@@ -74,7 +74,7 @@ function NuevaSemanaApp({
         </>
       ) : resultado === "bloqueados" || resultado === "sin-pedir" ? (
         <>
-          <div className="rounded-2xl bg-campo border border-borde-suave p-4 mb-4">
+          <div className="rounded-fila bg-campo border border-borde-suave p-4 mb-4">
             <p className="m-0 text-base leading-relaxed text-tinta-suave">
               Quedaron apagados. Si cambiás de idea, activalos en Ajustes del teléfono → IntegraMente → Notificaciones.
             </p>
@@ -106,7 +106,7 @@ function NuevaSemanaApp({
 
 function CampanaIlustracion() {
   return (
-    <div aria-hidden="true" className="w-16 h-16 rounded-2xl bg-verde-tenue border border-borde flex items-center justify-center mb-4 text-verde-profundo">
+    <div aria-hidden="true" className="w-16 h-16 rounded-fila bg-verde-tenue border border-borde flex items-center justify-center mb-4 text-verde-profundo">
       <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
         <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z" />
         <path d="M10 19a2 2 0 0 0 4 0" />
@@ -142,15 +142,15 @@ function NuevaSemanaWeb({
   return (
     <Modal onClose={cerrar}>
       <CalendarIllustration />
-      <p className="m-0 mb-1 text-[14px] tracking-[0.14em] uppercase text-verde-profundo font-semibold">Semana nueva</p>
-      <h2 className="font-serif font-normal text-[26px] leading-tight m-0 mb-2">La semana de {patientNombre.split(" ")[0]} ya está lista</h2>
+      <p className="m-0 mb-1 text-base text-verde-profundo font-semibold">Semana nueva</p>
+      <h2 data-foco-inicial tabIndex={-1} className="font-serif font-normal text-seccion sm:text-titulo leading-tight m-0 mb-2 text-balance outline-none">La semana de {patientNombre.split(" ")[0]} ya está lista</h2>
       <p className="m-0 mb-5 text-base leading-relaxed text-tinta-suave">
         {total} {total === 1 ? "actividad" : "actividades"} repartidas en {dias} {dias === 1 ? "día" : "días"}.
-        {conHora > 0 && " ¿Querés recibir un aviso en tu teléfono a la hora de cada una?"}
+        {conHora > 0 && !agregado && " ¿Querés recibir un aviso en tu teléfono a la hora de cada una?"}
       </p>
 
       {agregado ? (
-        <div className="rounded-2xl bg-fila-fria border border-borde-suave p-4 mb-4">
+        <div className="rounded-fila bg-fila-fria border border-borde-suave p-4 mb-4">
           <p className="m-0 text-base font-semibold text-semaforo-verde-texto">✓ Listo</p>
           <p className="m-0 mt-0.5 text-base text-tinta-suave">Las próximas semanas se van a sumar solas a tu calendario.</p>
         </div>
@@ -168,7 +168,7 @@ function NuevaSemanaWeb({
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-borde-suave">
         <p className="m-0 text-base text-tinta-tenue">Podés hacerlo después desde el menú con tu nombre.</p>
-        <div className="flex gap-2">
+        <div className="flex flex-1 items-center justify-between gap-3 sm:flex-none">
           {!agregado && (
             <button
               type="button"
@@ -176,7 +176,7 @@ function NuevaSemanaWeb({
                 marcarCalendarioSuscrito(userId);
                 cerrar();
               }}
-              className="text-base font-semibold text-tinta-tenue underline decoration-dotted cursor-pointer bg-transparent border-none"
+              className="min-h-11 px-1 text-base font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer bg-transparent border-none"
             >
               Ya lo tengo
             </button>

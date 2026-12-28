@@ -64,7 +64,7 @@ export function CarruselMovil({
         ))}
       </ul>
       {hijos.length > 1 && (
-        <div className="md:hidden flex justify-center gap-1.5 mt-3" role="group" aria-label={`Elegir: ${etiqueta}`}>
+        <div className="md:hidden flex justify-center mt-1" role="group" aria-label={`Elegir: ${etiqueta}`}>
           {hijos.map((_, i) => (
             <button
               key={i}
@@ -72,10 +72,10 @@ export function CarruselMovil({
               aria-current={i === activa ? "true" : undefined}
               aria-label={`${i + 1} de ${hijos.length}`}
               onClick={() => irA(i)}
-              className={`relative h-2 rounded-full border-none p-0 cursor-pointer transition-all duration-300 after:absolute after:content-[''] after:-inset-y-[18px] after:-inset-x-[3px] ${
-                i === activa ? "w-8 bg-verde-profundo" : "w-2 bg-borde-campo"
-              }`}
-            />
+              className="group flex h-11 w-11 min-w-0 items-center justify-center border-none bg-transparent p-0 cursor-pointer"
+            >
+              <span className={`h-3 rounded-full transition-all duration-300 ${i === activa ? "w-8 bg-verde-profundo" : "w-3 bg-borde-control group-hover:bg-verde-serenidad"}`} />
+            </button>
           ))}
         </div>
       )}

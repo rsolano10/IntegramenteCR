@@ -392,7 +392,7 @@ const TEXTO_NIVEL: Record<number, string> = { 1: "Movimientos simples, sin apuro
 function TarjetaOrden({ e, modo, sinCamara, onPasar, ocultarTiempo = false, onElegirFamiliar }: { e: EstadoSimon; modo: Modo; sinCamara: boolean; onPasar: () => void; ocultarTiempo?: boolean; onElegirFamiliar?: (conSimon: boolean) => void }) {
   const consultorio = modo === "consultorio";
   const grande = consultorio ? "text-[clamp(28px,3.4vw,44px)]" : sinCamara ? "text-[clamp(26px,3.2vw,38px)]" : "text-[clamp(26px,3.2vw,38px)] bajo:text-[22px]";
-  const ceja = "m-0 text-[15px] font-semibold uppercase tracking-[0.14em] text-tinta-suave";
+  const ceja = "m-0 text-base font-semibold text-tinta-suave";
   const [trampaAyuda, setTrampaAyuda] = useState(false);
   // Sin cámara, en las trampas: a los 3 s, una ayuda chica.
   useEffect(() => {
@@ -580,7 +580,7 @@ function EleccionFamiliar({ e, onElegir, compacta = false }: { e: EstadoSimon; o
   const boton = `${MIN_TOQUE} rounded-2xl border-0 px-4 text-[17px] font-bold cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-mostaza-vital`;
   return (
     <div className={`grid gap-2 ${compacta ? "mt-2 rounded-2xl bg-fondo-papel/95 p-3" : ""}`}>
-      <p className="m-0 text-[15px] font-semibold uppercase tracking-[0.14em] text-tinta-suave">Para quien hace de Simón</p>
+      <p className="m-0 text-base font-semibold text-tinta-suave">Para quien hace de Simón</p>
       <p className="m-0 text-[clamp(22px,2.6vw,32px)] font-bold leading-tight">{consignaMayuscula(e.movimiento)}</p>
       <p className="m-0 text-[15px] leading-snug text-tinta-suave">Elegí cómo lo vas a decir y decilo en voz alta.</p>
       <div className="grid gap-2 sm:grid-cols-2">

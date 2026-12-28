@@ -22,7 +22,7 @@ import { BotonWhatsApp } from "../../components/ui/BotonWhatsApp";
 import { PasswordInput } from "../../components/ui/PasswordInput";
 import { PasswordRequirements } from "../../components/ui/PasswordRequirements";
 import { CalendarSyncActions } from "../../components/ui/CalendarSyncCard";
-import { BarraGuardar, Bloque, Campo, Fila, FilaInterruptor, FORMA_GOTA, Grupo, PaginaAjustes, Seccion } from "../../components/pagina/Ajustes";
+import { BarraGuardar, Bloque, Campo, Fila, FilaInterruptor, FORMA_GOTA, Grupo, PaginaAjustes, Seccion, TextoCompleto } from "../../components/pagina/Ajustes";
 import { claseCampo } from "../../lib/cuenta";
 
 type Authed = Extract<SessionState, { status: "authed" }>;
@@ -154,15 +154,14 @@ function Contenido({ session, myPatient }: { session: Authed; myPatient: MyPatie
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
-            aria-label="Cambiar foto de perfil"
             className={`relative block w-[76px] h-[76px] sm:w-[84px] sm:h-[84px] ${FORMA_GOTA} overflow-hidden border-0 p-0 cursor-pointer disabled:opacity-60 ring-4 ring-white/25`}
           >
             {fotoUrl ? (
               <img src={fotoUrl} alt="" className="w-full h-full object-cover" />
             ) : (
-              <span className="w-full h-full flex items-center justify-center bg-white text-verde-profundo font-serif text-[28px]">{iniciales(nombre) || "·"}</span>
+              <span aria-hidden="true" className="w-full h-full flex items-center justify-center bg-white text-verde-profundo font-serif text-titulo">{iniciales(nombre) || "·"}</span>
             )}
-            <span className="absolute inset-x-0 bottom-0 py-1 bg-tinta/65 text-[13px] font-semibold text-white">{uploading ? "Subiendo…" : "Cambiar"}</span>
+            <span className="absolute inset-x-0 bottom-0 py-1.5 bg-tinta/90 text-nota leading-tight font-semibold text-white">{uploading ? "Subiendo…" : "Cambiar"}<span className="sr-only"> foto de perfil</span></span>
           </button>
         </>
       }
@@ -195,7 +194,7 @@ function Contenido({ session, myPatient }: { session: Authed; myPatient: MyPatie
                 error={phoneError ?? undefined}
               >
                 <div className="flex items-stretch">
-                  <span className="inline-flex items-center px-4 rounded-l-2xl border-[1.5px] border-r-0 border-borde-control bg-campo text-[17px] text-tinta-suave">+506</span>
+                  <span className="inline-flex items-center px-4 rounded-l-2xl border-[1.5px] border-r-0 border-borde-control bg-campo text-lectura text-tinta-suave">+506</span>
                   <input
                     aria-label="Teléfono de WhatsApp"
                     type="tel"
@@ -241,7 +240,7 @@ function Contenido({ session, myPatient }: { session: Authed; myPatient: MyPatie
             <Grupo>
               <Bloque className="grid gap-3">
                 <div>
-                  <p className="m-0 text-[17px] font-semibold text-tinta">Las actividades en tu calendario</p>
+                  <p className="m-0 text-lectura font-semibold text-tinta">Las actividades en tu calendario</p>
                   <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">Agregalo una sola vez: cada semana nueva aparece sola, con un aviso en tu teléfono a la hora de cada actividad.</p>
                 </div>
                 <CalendarSyncActions patientId={myPatient.id} onAdded={() => marcarCalendarioSuscrito(user.id)} />
@@ -388,7 +387,7 @@ function Seguridad({ email, lastSignIn, createdAt, onLogoutAll }: { email: strin
       <Fila titulo="Último ingreso" lado={<span className="text-base text-tinta-suave">{fmt(lastSignIn)}</span>} />
       <Bloque className="grid gap-3">
         <div>
-          <p className="m-0 text-[17px] font-semibold text-tinta">Cerrar sesión en todos los dispositivos</p>
+          <p className="m-0 text-lectura font-semibold text-tinta">Cerrar sesión en todos los dispositivos</p>
           <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">Útil si entraste desde un teléfono o computadora que ya no usás.</p>
         </div>
         {!confirmAll ? (
@@ -396,7 +395,7 @@ function Seguridad({ email, lastSignIn, createdAt, onLogoutAll }: { email: strin
             Cerrar todas las sesiones
           </button>
         ) : (
-          <div className="grid gap-2.5 rounded-2xl bg-alerta border border-alerta-borde px-4 py-3.5">
+          <div className="grid gap-2.5 rounded-fila bg-alerta border border-alerta-borde px-4 py-3.5">
             <p className="m-0 text-base text-alerta-texto">¿Seguro? Vas a tener que volver a entrar en todos lados.</p>
             <div className="flex flex-wrap gap-2.5">
               <button type="button" onClick={onLogoutAll} className="min-h-11 px-5 rounded-full border-0 bg-alerta-texto text-white font-sans text-base font-semibold cursor-pointer">
@@ -488,11 +487,7 @@ function Avisos({ userId, hasPhone, initialWhatsapp, initialRiesgoAuto }: { user
           titulo="Recordatorios por WhatsApp"
           detalle={
             hasPhone ? (
-              <>
-                Un solo mensaje por día, a las 8:00 a.m., con la próxima actividad; y cuando empieza una semana, que ya está lista. Si tenés la app con los avisos activos, te avisa la app y no WhatsApp.
-                {/* El texto exacto del permiso: activar el interruptor es dar el consentimiento. */}
-                <span className="block mt-2 text-tinta-tenue">Al activarlos: {textoWa}</span>
-              </>
+              "Un solo mensaje por día, a las 8:00 a.m., con la próxima actividad; y cuando empieza una semana, que ya está lista. Si tenés la app con los avisos activos, te avisa la app y no WhatsApp."
             ) : (
               "Agregá tu número en «Tus datos» para activarlos."
             )
@@ -512,7 +507,10 @@ function Avisos({ userId, hasPhone, initialWhatsapp, initialRiesgoAuto }: { user
               },
             );
           }}
-        />
+        >
+          {/* El texto exacto del permiso: activar el interruptor es dar el consentimiento. */}
+          {hasPhone && <TextoCompleto de="Recordatorios por WhatsApp" texto={textoWa} />}
+        </FilaInterruptor>
         <FilaInterruptor
           titulo="Avisar automáticamente ante una caída, un cambio repentino o un extravío"
           detalle="Al abrir esa guía en la app, el equipo recibe el aviso sin que tengas que tocar nada más. Siempre podés avisar a mano con el botón."

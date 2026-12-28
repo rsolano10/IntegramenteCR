@@ -115,7 +115,7 @@ function Pregunta({ q, guardadas, patientId, onListo }: { q: Question; guardadas
   return (
     <div className="im-paso max-w-[680px] mx-auto px-5 pt-3 pb-24 sm:px-8 sm:pt-6">
       <BotonVolver respaldo="/app/hoy" />
-      <p className="m-0 mt-5 mb-2 text-[14px] font-semibold uppercase tracking-[0.16em] text-tinta-suave">Una pregunta corta</p>
+      <p className="m-0 mt-5 mb-2 text-base font-semibold text-tinta-suave">Una pregunta corta</p>
       <h1 id="corta-titulo" ref={titulo} tabIndex={-1} className="m-0 mb-2 font-serif font-normal text-[24px] sm:text-[32px] leading-[1.2] text-tinta outline-none">
         {resolveText(q.title, guardadas)}
       </h1>

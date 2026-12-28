@@ -280,7 +280,7 @@ export function LoginSignupCard({
             </label>
 
             {!isRegister && (
-              <Link to="/olvide-password" className="-mt-1.5 justify-self-end text-[14px] font-semibold text-verde-profundo no-underline hover:underline">
+              <Link to="/olvide-password" className="-mt-2 -mb-1 inline-flex min-h-11 items-center justify-self-end text-base font-semibold text-verde-profundo no-underline hover:underline">
                 ¿Olvidaste tu contraseña?
               </Link>
             )}

@@ -309,7 +309,7 @@ export function Cartas({ e }: { e: De<"cartas"> }) {
           <span className="absolute top-3 left-5 font-serif text-[56px] leading-none" style={{ color: tema.fuerte }} aria-hidden="true">
             “
           </span>
-          {carta.etiqueta && <p className={`m-0 mb-3 tracking-[0.14em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>{tx(carta.etiqueta)}</p>}
+          {carta.etiqueta && <p className={`m-0 mb-3 font-semibold text-tinta-tenue ${t.ceja}`}>{tx(carta.etiqueta)}</p>}
           <p className={`m-0 font-serif leading-tight text-tinta ${textoCarta.length > 60 ? (large ? "text-[30px]" : "text-[25px]") : large ? "text-[40px]" : "text-[34px]"}`}>{textoCarta}</p>
           {carta.nota && <p className={`m-0 mt-4 leading-snug text-tinta-suave ${t.chico}`}>{tx(carta.nota)}</p>}
           {carta.final && (
@@ -334,7 +334,7 @@ export function Cartas({ e }: { e: De<"cartas"> }) {
         {(preguntas.length > 0 || !participante) && (
         <section className="mt-4 rounded-[22px] bg-fila-calida border border-borde px-4 py-4">
           {preguntas.length > 0 && (
-          <h2 className={`m-0 mb-2 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>{propias ? "Otra forma de preguntarlo" : participante ? "Pensá" : "Preguntale"}</h2>
+          <h2 className={`m-0 mb-2 font-semibold text-tinta-tenue ${t.ceja}`}>{propias ? "Otra forma de preguntarlo" : participante ? "Pensá" : "Preguntale"}</h2>
           )}
           <ul className="m-0 p-0 list-none grid gap-2">
             {preguntas.map((p) => (

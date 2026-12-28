@@ -8,7 +8,7 @@ import { BotonCerrar } from "../ui/BotonCerrar";
 // otro título (el cierre) funciona como su encabezado: como="h1".
 export function Ceja({ children, como: Etiqueta = "p" }: { children: ReactNode; como?: "p" | "h1" }) {
   const t = useTam();
-  return <Etiqueta className={`m-0 mb-2 tracking-[0.16em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>{children}</Etiqueta>;
+  return <Etiqueta className={`m-0 mb-2 font-semibold text-tinta-tenue ${t.ceja}`}>{children}</Etiqueta>;
 }
 
 // Nivel del título de cada pantalla: h1, salvo las partes que siguen a la

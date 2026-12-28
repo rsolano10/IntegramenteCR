@@ -19,7 +19,7 @@ export function PerfilResumen() {
   return (
     <div className="im-in max-w-[760px] mx-auto px-5 py-10 pb-16 sm:px-8 lg:py-14 lg:pb-20">
       <BotonVolver respaldo="/app/hoy" className="mb-2" />
-      <p className="m-0 mb-2.5 text-[14px] sm:text-sm tracking-[0.16em] uppercase text-tinta-suave">Perfil funcional</p>
+      <p className="m-0 mb-2.5 text-base font-semibold text-tinta-suave">Perfil funcional</p>
       <h1 className="font-serif font-normal text-[28px] sm:text-[36px] leading-[1.15] m-0 mb-3">
         Lo que respondiste sobre {getPatientName(answers)}
       </h1>

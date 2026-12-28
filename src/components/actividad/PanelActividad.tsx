@@ -110,7 +110,7 @@ export function PanelActividad({
   const t = {
     titulo: large ? "text-[28px]" : "text-[26px]",
     cuerpo: large ? "text-[20px]" : "text-[16.5px]",
-    seccion: large ? "text-[15px]" : "text-[14px]",
+    seccion: large ? "text-lectura" : "text-base",
   };
 
   // `desdeTablero`: la sesión no repite la portada (este tablero ya la presentó).
@@ -192,7 +192,7 @@ export function PanelActividad({
       {/* Huesos y articulaciones: cómo moverse (lo contó la familia). */}
       {huesos && !hecha && (
         <section className="rounded-[22px] bg-white border border-borde px-4 py-3.5">
-          <p className={`m-0 mb-1 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${t.seccion}`}>Para cuidar huesos y articulaciones</p>
+          <p className={`m-0 mb-1 font-semibold text-tinta-tenue ${t.seccion}`}>Para cuidar huesos y articulaciones</p>
           <p className={`m-0 leading-relaxed text-tinta ${t.cuerpo}`}>{huesos}</p>
         </section>
       )}
@@ -200,7 +200,7 @@ export function PanelActividad({
       {/* Vista y oído: cómo preparar el lugar (lo contó la familia). */}
       {consejos.length > 0 && !hecha && (
         <section className="rounded-[22px] bg-white border border-borde px-4 py-3.5">
-          <p className={`m-0 mb-1 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${t.seccion}`}>Para que {deVos ? "veas y escuches" : "vea y escuche"} bien</p>
+          <p className={`m-0 mb-1 font-semibold text-tinta-tenue ${t.seccion}`}>Para que {deVos ? "veas y escuches" : "vea y escuche"} bien</p>
           <ul className={`m-0 pl-5 grid gap-1 leading-relaxed text-tinta ${t.cuerpo}`}>
             {consejos.map((c) => (
               <li key={c}>{c}</li>
@@ -218,7 +218,7 @@ export function PanelActividad({
       {/* Lo que contaron al registrarla */}
       {hecha && task.comentario && (
         <section className="rounded-[22px] bg-white border border-borde px-4 py-3.5">
-          <p className={`m-0 mb-1 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${t.seccion}`}>Lo que contaron</p>
+          <p className={`m-0 mb-1 font-semibold text-tinta-tenue ${t.seccion}`}>Lo que contaron</p>
           <p className={`m-0 leading-relaxed text-tinta ${t.cuerpo}`}>«{task.comentario}»</p>
         </section>
       )}
@@ -230,7 +230,7 @@ export function PanelActividad({
       {/* Lo que mandó el equipo */}
       {task.notaClinica && (
         <section className="rounded-[22px] border-[1.5px] border-verde-serenidad bg-verde-tenue px-4 py-3.5">
-          <p className={`m-0 mb-1 tracking-[0.12em] uppercase font-semibold text-verde-profundo ${t.seccion}`}>Mensaje de tu equipo</p>
+          <p className={`m-0 mb-1 font-semibold text-verde-profundo ${t.seccion}`}>Mensaje de tu equipo</p>
           <p className={`m-0 leading-relaxed text-tinta ${t.cuerpo}`}>{task.notaClinica}</p>
         </section>
       )}
@@ -241,7 +241,7 @@ export function PanelActividad({
       {/* Qué tener a mano (antes de cómo va a ser) */}
       {aMano.length > 0 && (
         <section className="rounded-[22px] bg-white border border-borde px-4 py-4">
-          <p className={`m-0 mb-3 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${t.seccion}`}>Para tener a mano</p>
+          <p className={`m-0 mb-3 font-semibold text-tinta-tenue ${t.seccion}`}>Para tener a mano</p>
           <ul className="m-0 p-0 list-none grid grid-cols-1 sm:grid-cols-3 gap-2">
             {aMano.map((it) => (
               <li key={it.texto} className={`flex items-center gap-2.5 rounded-2xl bg-campo px-3 py-2.5 leading-tight text-tinta ${large ? "text-[17px]" : "text-[14.5px]"}`}>
@@ -273,7 +273,7 @@ export function PanelActividad({
       )}
       {pasos.length > 0 && verPasos && (
         <section className="rounded-[22px] bg-white border border-borde px-4 pt-4 pb-2">
-          <p className={`m-0 mb-4 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${t.seccion}`}>Así va a ser</p>
+          <p className={`m-0 mb-4 font-semibold text-tinta-tenue ${t.seccion}`}>Así va a ser</p>
           <ol className="m-0 p-0 list-none">
             {pasos.map((p, i) => {
               const ultimo = i === pasos.length - 1;
@@ -285,7 +285,7 @@ export function PanelActividad({
                     <Icono nombre={p.icono} className="w-8 h-8 text-tinta" relleno={`${tema.to}80`} />
                   </span>
                   <div className="pt-1 min-w-0">
-                    <p className={`m-0 tracking-[0.1em] uppercase font-semibold ${large ? "text-[13px]" : "text-[13px]"}`} style={{ color: tema.ink }}>
+                    <p className={`m-0 font-semibold ${large ? "text-lectura" : "text-base"}`} style={{ color: tema.ink }}>
                       {`Paso ${i + 1}`}
                     </p>
                     <p className={`m-0 font-semibold leading-snug text-tinta ${large ? "text-[20px]" : "text-[16.5px]"}`}>{p.texto}</p>

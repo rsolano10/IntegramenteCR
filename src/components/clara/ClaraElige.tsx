@@ -67,7 +67,7 @@ function ClaraEligeConPermiso({ recursos }: { recursos: MediaResource[] }) {
 
   return (
     <section aria-label="Clara te ayuda a elegir" className="grid gap-3">
-      <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">O contale a Clara qué buscan</p>
+      <p className="m-0 text-base font-semibold text-tinta-suave">O contale a Clara qué buscan</p>
       <div className="rounded-[22px] border border-borde bg-white px-4 py-4 grid gap-3">
         <p className="m-0 flex items-center gap-2.5 text-[16px] leading-snug text-tinta">
           <ClaraAvatar tam={24} />

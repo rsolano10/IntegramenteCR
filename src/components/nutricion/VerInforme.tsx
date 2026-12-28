@@ -24,20 +24,11 @@ export function VerInforme({ path, mime, fecha }: { path: string; mime: string |
       </button>
       {abierto && (
         <Modal size="xl" onClose={() => setAbierto(false)}>
-          <h2 className="m-0 mb-3 font-serif text-[24px] font-normal text-tinta">Informe del {fecha}</h2>
-          {url ? <img src={url} alt={`Informe de composición corporal del ${fecha}`} className="block w-full rounded-2xl" /> : <p className="m-0 text-base text-tinta-suave">{isError ? "No se pudo abrir. Probá de nuevo." : "Abriendo…"}</p>}
+          <h2 className="m-0 mb-3 font-serif text-seccion font-normal text-tinta">Informe del {fecha}</h2>
+          {url ? <img src={url} alt={`Informe de composición corporal del ${fecha}`} className="block w-full rounded-fila" /> : <p className="m-0 text-base text-tinta-suave">{isError ? "No se pudo abrir. Probá de nuevo." : "Abriendo…"}</p>}
           <p className="m-0 mt-3 text-base leading-relaxed text-tinta-suave">Los números de la máquina son una referencia, no un diagnóstico. Cualquier duda, conversala con la nutricionista.</p>
         </Modal>
       )}
     </>
-  );
-}
-
-export function GuiaVacia() {
-  return (
-    <div className="grid gap-2 rounded-[28px] border-[1.5px] border-dashed border-borde-control bg-campo px-5 py-5">
-      <p className="m-0 text-[18px] font-semibold text-tinta">Acá va a estar tu progreso</p>
-      <p className="m-0 text-[17px] leading-relaxed text-tinta-suave">En la consulta, una máquina mide el músculo, la grasa y el agua del cuerpo. La nutricionista sube el informe y acá se ve cómo va cambiando.</p>
-    </div>
   );
 }

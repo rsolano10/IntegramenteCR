@@ -208,7 +208,7 @@ function CarruselProgramas({ nombres, inicial, children }: { nombres: string[]; 
         {flecha(1)}
       </div>
       {/* Puntos: en cuál están */}
-      <div className="flex justify-center gap-2">
+      <div className="flex justify-center">
         {nombres.map((n, i) => (
           <button
             key={n}
@@ -216,8 +216,10 @@ function CarruselProgramas({ nombres, inicial, children }: { nombres: string[]; 
             onClick={() => ir(i)}
             aria-label={`Ver ${n}`}
             aria-current={i === actual}
-            className={`h-2.5 rounded-full border-0 p-0 cursor-pointer transition-all duration-300 ${i === actual ? "w-7 bg-verde-profundo" : "w-2.5 bg-borde hover:bg-verde-serenidad"}`}
-          />
+            className="group flex h-11 w-11 min-w-0 items-center justify-center border-0 bg-transparent p-0 cursor-pointer"
+          >
+            <span className={`h-3 rounded-full transition-all duration-300 ${i === actual ? "w-7 bg-verde-profundo" : "w-3 bg-borde-control group-hover:bg-verde-serenidad"}`} />
+          </button>
         ))}
       </div>
     </div>
@@ -250,11 +252,11 @@ function Cuadro({ programa, esActual, pie }: { programa: Programa; esActual: boo
       </div>
       <div className="px-5 sm:px-6 pt-4 pb-5 grid gap-4 sm:grid-cols-2 sm:gap-6 flex-1 content-start">
         <div className="grid gap-2 content-start">
-          <p className="m-0 text-[14px] tracking-[0.12em] uppercase font-semibold text-tinta-suave">Ideal si…</p>
+          <p className="m-0 text-base font-semibold text-tinta-suave">Ideal si…</p>
           <Lista items={programa.idealSi} />
         </div>
         <div className="grid gap-2 content-start">
-          <p className="m-0 text-[14px] tracking-[0.12em] uppercase font-semibold text-tinta-suave">Incluye</p>
+          <p className="m-0 text-base font-semibold text-tinta-suave">Incluye</p>
           <Lista items={programa.incluye} />
         </div>
       </div>
@@ -292,7 +294,7 @@ function ComoObtenerlo() {
           <img src="/marca/isotipo.png" alt="" className="h-full w-auto" />
         </span>
         <div>
-          <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#e6f0f0]">Con el equipo de IntegraMente</p>
+          <p className="m-0 text-base font-semibold text-[#e6f0f0]">Con el equipo de IntegraMente</p>
           <p className="m-0 font-serif text-[22px] sm:text-[24px] leading-tight text-white">¿Cómo paso al programa con sesiones?</p>
         </div>
       </div>

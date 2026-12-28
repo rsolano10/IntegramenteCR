@@ -106,7 +106,7 @@ export function Extras() {
     <div className="grid gap-6">
       <BotonVolver respaldo="/app/hoy" texto="Volver a Hoy" className="mb-1" />
       <header>
-        <p className="m-0 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">¿Con ganas de más?</p>
+        <p className="m-0 text-base font-semibold text-tinta-suave">¿Con ganas de más?</p>
         <h1 className="m-0 mt-1 font-serif font-normal text-[30px] leading-tight text-tinta">Actividades extra</h1>
         <p className="m-0 mt-1.5 text-[16px] leading-relaxed text-tinta-suave">Ideas para hacer juntos cuando quieran. Son para practicar: no se registran.</p>
       </header>
@@ -115,7 +115,7 @@ export function Extras() {
 
       {idea && (
         <section aria-label="Una idea para hoy">
-          <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">Una idea para hoy</p>
+          <p className="m-0 mb-2.5 text-base font-semibold text-tinta-suave">Una idea para hoy</p>
           <Link
             to={`${RUTA_EXTRAS}/${idea.id}`}
             className="group relative overflow-hidden flex items-center gap-4 rounded-[26px] px-5 py-5 no-underline text-white shadow-[0_18px_40px_-30px_rgba(31,51,56,0.7)]"
@@ -139,7 +139,7 @@ export function Extras() {
 
       {temas.length > 0 && (
         <section aria-label="Elegí un tema">
-          <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave">O elegí un tema</p>
+          <p className="m-0 mb-2.5 text-base font-semibold text-tinta-suave">O elegí un tema</p>
           <ul className="m-0 p-0 list-none grid grid-cols-2 sm:grid-cols-3 gap-3">
             {temas.map(({ m, n }, i) => {
               // Si el último queda solo en su fila, ocupa todo el ancho.

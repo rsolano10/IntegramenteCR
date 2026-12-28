@@ -55,7 +55,7 @@ export function Consent() {
 function SolicitudRechazada({ rechazo, onContinuar }: { rechazo: Rechazo; onContinuar: () => Promise<void> }) {
   return (
     <div className="im-in max-w-[620px] mx-auto px-5 py-12 pb-16 sm:px-8 lg:py-16">
-      <p className="m-0 mb-2.5 text-xs sm:text-sm tracking-[0.16em] uppercase text-tinta-tenue">Sobre tu solicitud</p>
+      <p className="m-0 mb-2.5 text-base font-semibold text-tinta-tenue">Sobre tu solicitud</p>
       <h1 className="font-serif font-normal text-[28px] sm:text-[36px] leading-[1.15] m-0 mb-4">
         Revisamos la información de {rechazo.patient_nombre}
       </h1>

@@ -29,7 +29,7 @@ export function HistorialSemanas() {
       <div className="grid gap-6">
         {[...porMes.entries()].map(([mes, lista]) => (
           <section key={mes} aria-label={mes}>
-            <h2 className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave first-letter:uppercase">{mes}</h2>
+            <h2 className="m-0 mb-2.5 text-base font-semibold text-tinta-suave first-letter:uppercase">{mes}</h2>
             <div className="grid gap-2">
               {lista.map((s) => (
                 <FilaSemana key={s.id} semana={s} />

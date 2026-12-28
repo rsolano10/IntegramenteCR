@@ -27,7 +27,8 @@ export function useFocoAtrapado(ref: RefObject<HTMLElement | null>, activo = tru
       }
     }
 
-    // Si un campo ya pidió el foco (autoFocus), se respeta; si no, el primer
+    // Si un campo ya pidió el foco (autoFocus), se respeta; si no, lo que esté
+    // marcado con data-foco-inicial (el título de un anuncio); si no, el primer
     // control que no sea «Cerrar», y si no hay, la ventana misma.
     if (!panel.contains(document.activeElement)) {
       // En pantallas táctiles nunca un campo de texto: enfocarlo abre el
@@ -36,7 +37,7 @@ export function useFocoAtrapado(ref: RefObject<HTMLElement | null>, activo = tru
       const tactil = window.matchMedia?.("(pointer: coarse)").matches ?? false;
       const esCampo = (el: HTMLElement) => el.tagName === "TEXTAREA" || el.isContentEditable || (el.tagName === "INPUT" && !["button", "submit", "checkbox", "radio", "range", "reset"].includes((el as HTMLInputElement).type));
       const lista = enfocables(panel).filter((el) => !(tactil && esCampo(el)));
-      const primero = lista.find((el) => el.getAttribute("aria-label") !== "Cerrar") ?? lista[0];
+      const primero = panel.querySelector<HTMLElement>("[data-foco-inicial]") ?? lista.find((el) => el.getAttribute("aria-label") !== "Cerrar") ?? lista[0];
       if (primero) primero.focus({ preventScroll: true });
       else {
         if (!panel.hasAttribute("tabindex")) panel.setAttribute("tabindex", "-1");

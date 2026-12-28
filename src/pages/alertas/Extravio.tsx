@@ -21,7 +21,7 @@ export function Extravio() {
         </div>
         <div className="p-5 sm:p-7.5 grid gap-5">
           <div>
-            <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase text-tinta-suave">Si no está en la casa ahora</p>
+            <p className="m-0 mb-2.5 text-base font-semibold text-tinta-suave">Si no está en la casa ahora</p>
             <div className="grid gap-2 text-[17px] leading-relaxed text-tinta-suave">
               <span>
                 Llamá al <strong>9‑1‑1</strong> sin esperar 24 horas: en personas mayores con deterioro cognitivo la búsqueda es urgente.
@@ -31,7 +31,7 @@ export function Extravio() {
             </div>
           </div>
           <div>
-            <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase text-tinta-suave">Para prevenir</p>
+            <p className="m-0 mb-2.5 text-base font-semibold text-tinta-suave">Para prevenir</p>
             <div className="grid gap-2 text-[17px] leading-relaxed text-tinta-suave">
               <span>Identificación con nombre y teléfono en la ropa, el bolso y la billetera.</span>
               <span>Avisá a un vecino de confianza y al pulpero del barrio.</span>

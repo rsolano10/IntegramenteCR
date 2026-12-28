@@ -39,7 +39,7 @@ export function Album() {
       <div className="grid gap-6">
         {[...porMes.entries()].map(([mes, rs]) => (
           <section key={mes} aria-label={mes}>
-            <h2 className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase font-semibold text-tinta-suave first-letter:uppercase">{mes}</h2>
+            <h2 className="m-0 mb-2.5 text-base font-semibold text-tinta-suave first-letter:uppercase">{mes}</h2>
             <ul className="m-0 p-0 list-none grid gap-3">
               {rs.map((r) => (
                 <TarjetaRecuerdo key={r.id} r={r} onBorrar={() => borrar(r)} />

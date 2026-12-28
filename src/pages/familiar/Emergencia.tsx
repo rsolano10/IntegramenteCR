@@ -38,7 +38,7 @@ export function Emergencia({ participante = false }: { participante?: boolean })
   return (
     <div className="im-in">
       <BotonVolver respaldo={participante ? "/app/participante/ayuda" : "/app/hoy"} className="mb-2" />
-      <p className="m-0 mb-2.5 text-[14px] sm:text-sm tracking-[0.16em] uppercase text-tinta-suave">¿Qué está pasando?</p>
+      <p className="m-0 mb-2.5 text-base font-semibold text-tinta-suave">¿Qué está pasando?</p>
       <h1 className="font-serif font-normal text-[26px] sm:text-[34px] leading-[1.16] m-0 mb-3">Contame para orientarte mejor</h1>
       <p className="m-0 mb-7 text-base sm:text-[17px] leading-relaxed text-tinta-suave">
         Elegí lo que más se parece a lo que está pasando. Si es una urgencia médica que no puede esperar, llamá al{" "}
@@ -70,7 +70,7 @@ export function Emergencia({ participante = false }: { participante?: boolean })
       </div>
       {/* Antes vivían en "Contactos de emergencia" del menú de la cuenta —
           ahora están donde se buscan en una urgencia. */}
-      <p className="m-0 mb-3 text-[14px] tracking-[0.14em] uppercase text-tinta-suave">Teléfonos de ayuda</p>
+      <p className="m-0 mb-3 text-base font-semibold text-tinta-suave">Teléfonos de ayuda</p>
       <div className="grid gap-2.5 sm:grid-cols-2">
         {emergencyContacts.map((c) => (
           <a key={c.id} href={`tel:${c.tel}`} className="block bg-white border border-borde rounded-2xl p-4 no-underline hover:border-verde-serenidad">

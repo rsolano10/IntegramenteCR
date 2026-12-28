@@ -86,7 +86,7 @@ export function Portada() {
           <IconoActividad modulo={datos.modulo} lado={large ? 72 : 60} />
           <span className="min-w-0">
             {datos.modulo && (
-              <span className={`block tracking-[0.14em] uppercase font-semibold ${t.ceja}`} style={{ color: tema.tinta }}>
+              <span className={`block font-semibold ${t.ceja}`} style={{ color: tema.tinta }}>
                 {moduloLabelFamilia[datos.modulo]}
               </span>
             )}
@@ -328,7 +328,7 @@ export function Consigna({ e }: { e: De<"consigna"> }) {
             ))}
           </div>
         )}
-        <H className={`m-0 mt-4 mb-2 tracking-[0.16em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>{e.titulo}</H>
+        <H className={`m-0 mt-4 mb-2 font-semibold text-tinta-tenue ${t.ceja}`}>{e.titulo}</H>
         <p className={`m-0 max-w-md font-serif leading-snug text-tinta ${t.grande}`}>{plantilla(e.texto, guion, respuestas)}</p>
         {e.nota && <Nota className="mt-3 max-w-md">{e.nota}</Nota>}
       </div>
@@ -355,7 +355,7 @@ export function Decir({ e }: { e: De<"decir"> }) {
               <Icono nombre={e.icono} className="w-10 h-10 text-tinta" relleno={tema.relleno} />
             </span>
           )}
-          {!participante && <p className={`m-0 mb-2 tracking-[0.16em] uppercase font-semibold ${t.ceja}`} style={{ color: tema.tinta }}>Decile</p>}
+          {!participante && <p className={`m-0 mb-2 font-semibold ${t.ceja}`} style={{ color: tema.tinta }}>Decile</p>}
           <p key={i} className={`ses-sube m-0 font-serif leading-snug text-tinta ${t.grande}`}>
             {participante ? frase : `«${frase}»`}
           </p>
@@ -1191,7 +1191,7 @@ export function Repaso({ e }: { e: De<"repaso"> }) {
                   <Icono nombre={o.icono} className="w-11 h-11 text-tinta" relleno="#fff" />
                 </span>
                 <div>
-                  <p className={`m-0 tracking-[0.14em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>{p.etiqueta}</p>
+                  <p className={`m-0 font-semibold text-tinta-tenue ${t.ceja}`}>{p.etiqueta}</p>
                   <p className={`m-0 font-serif text-tinta leading-tight first-letter:uppercase ${t.grande}`}>{o.dicho ?? o.texto}</p>
                 </div>
               </div>
@@ -1203,7 +1203,7 @@ export function Repaso({ e }: { e: De<"repaso"> }) {
           if (!lista.length) return null;
           return (
             <div key={p.clave}>
-              <p className={`m-0 mb-2 tracking-[0.14em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>{p.etiqueta}</p>
+              <p className={`m-0 mb-2 font-semibold text-tinta-tenue ${t.ceja}`}>{p.etiqueta}</p>
               {tipo === "ordenar" ? (
                 <ol className="m-0 p-0 list-none grid gap-2">
                   {lista.map((o, i) => (
@@ -1347,7 +1347,7 @@ function Dato({ texto }: { texto: string }) {
   const [abierto, setAbierto] = useState(false);
   return abierto ? (
     <div className="ses-sube w-full rounded-[22px] bg-white border border-borde px-4 py-4 text-left">
-      <span className={`block mb-1.5 tracking-[0.14em] uppercase font-semibold text-tinta-tenue ${t.ceja}`}>¿Sabías que…?</span>
+      <span className={`block mb-1.5 font-semibold text-tinta-tenue ${t.ceja}`}>¿Sabías que…?</span>
       <span className={`block leading-relaxed text-tinta ${t.chico}`}>{texto}</span>
     </div>
   ) : (

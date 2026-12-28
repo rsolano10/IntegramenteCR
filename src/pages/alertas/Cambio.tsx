@@ -21,7 +21,7 @@ export function Cambio() {
         </div>
         <div className="p-5 sm:p-7.5 grid gap-5">
           <div>
-            <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase text-tinta-suave">Causas frecuentes y tratables</p>
+            <p className="m-0 mb-2.5 text-base font-semibold text-tinta-suave">Causas frecuentes y tratables</p>
             <div className="grid gap-2 text-[17px] leading-relaxed text-tinta-suave">
               <span>Infección urinaria o respiratoria.</span>
               <span>Deshidratación o estreñimiento.</span>

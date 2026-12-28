@@ -64,13 +64,13 @@ function EjemplosTabla({ ex, large }: { ex: TablaOTarjetas; large: boolean }) {
   const filas = ex.filas.map((f, i) => (colApoyo < 0 ? f : f.map((c, j) => (j === colApoyo ? alternarOpciones(c, invertir[i]) : c))));
   return (
     <div className={`grid gap-2.5 ${large ? "text-[17px]" : "text-base"}`}>
-      <p className={`m-0 tracking-[0.14em] uppercase text-tinta-suave ${large ? "text-[16px]" : "text-[14px]"}`}>{ex.titulo}</p>
+      <p className={`m-0 font-semibold text-tinta-suave ${large ? "text-lectura" : "text-base"}`}>{ex.titulo}</p>
       {ex.intro && <p className="m-0 leading-relaxed text-tinta">{ex.intro}</p>}
       <table className="hidden sm:table w-full border-collapse rounded-2xl overflow-hidden bg-white border border-borde">
         <thead>
           <tr className="text-left">
             {ex.columnas.map((c) => (
-              <th key={c} className="px-4 py-2.5 text-[14px] tracking-[0.06em] uppercase font-semibold text-tinta-suave bg-campo">
+              <th key={c} className="px-4 py-2.5 text-base font-semibold text-tinta-suave bg-campo">
                 {c}
               </th>
             ))}
@@ -93,7 +93,7 @@ function EjemplosTabla({ ex, large }: { ex: TablaOTarjetas; large: boolean }) {
           <div key={i} className="grid gap-1.5 rounded-2xl bg-white border border-borde px-4 py-3">
             {fila.map((celda, j) => (
               <p key={j} className={`m-0 leading-relaxed ${j === 0 ? "font-semibold text-tinta" : "text-tinta-suave"}`}>
-                {j > 0 && ex.columnas[j] && <span className="block text-[14px] tracking-[0.06em] uppercase text-tinta-suave">{ex.columnas[j]}</span>}
+                {j > 0 && ex.columnas[j] && <span className="block text-base font-semibold text-tinta-suave">{ex.columnas[j]}</span>}
                 {celda}
               </p>
             ))}
@@ -119,7 +119,7 @@ function TarjetasUnaPorVez({ ex, large }: { ex: TablaOTarjetas; large: boolean }
   const boton = `min-h-12 px-5 rounded-full font-sans font-semibold cursor-pointer border-[1.5px] disabled:opacity-40 disabled:cursor-default ${large ? "text-[17px]" : "text-base"}`;
   return (
     <div className="grid gap-3">
-      <p className={`m-0 tracking-[0.14em] uppercase text-tinta-suave ${large ? "text-[16px]" : "text-[14px]"}`}>
+      <p className={`m-0 font-semibold text-tinta-suave ${large ? "text-lectura" : "text-base"}`}>
         {ex.titulo} · {i + 1} de {total}
       </p>
       <div className="rounded-[22px] bg-verde-tenue border border-borde-suave px-5 py-6 grid gap-3 text-center" aria-live="polite">
@@ -160,7 +160,7 @@ function Temporizador({ segundos, titulo, large }: { segundos: number[]; titulo:
   const boton = `min-h-12 px-5 rounded-full font-sans font-semibold cursor-pointer border-[1.5px] ${large ? "text-[17px]" : "text-base"}`;
   return (
     <div className="grid gap-3 rounded-2xl bg-white border border-borde p-4">
-      <p className={`m-0 tracking-[0.14em] uppercase text-tinta-suave ${large ? "text-[16px]" : "text-[14px]"}`}>{titulo}</p>
+      <p className={`m-0 font-semibold text-tinta-suave ${large ? "text-lectura" : "text-base"}`}>{titulo}</p>
       <div className="flex flex-wrap gap-2">
         {segundos.map((s) => (
           <button key={s} type="button" onClick={() => setRestante(s)} className={`${boton} bg-white border-verde-serenidad text-verde-profundo`}>
@@ -331,7 +331,7 @@ export function ResourceDetailView({ content, size = "compact" }: { content: Res
 
       {content.ciencia && (content.ciencia.gancho || content.ciencia.evidencia || content.ciencia.cierre) && (
         <div className={`bg-beige-serenidad ${large ? "rounded-2xl px-4 py-3.5" : "rounded-2xl p-4"}`}>
-          <p className={`m-0 mb-1.5 flex items-center gap-2 tracking-[0.08em] uppercase font-bold text-tinta ${large ? "text-[16px]" : "text-[14px]"}`}>
+          <p className={`m-0 mb-1.5 flex items-center gap-2 font-bold text-tinta ${large ? "text-lectura" : "text-base"}`}>
             <LightbulbIcon /> La ciencia detrás de esta actividad
           </p>
           <div className={`grid gap-2 leading-relaxed text-tinta-suave ${large ? "text-[17px]" : "text-base"}`}>
@@ -349,7 +349,7 @@ export function ResourceDetailView({ content, size = "compact" }: { content: Res
 
       {content.materiales && (
         <div className={large ? "text-[18px]" : "text-base"}>
-          <p className={`m-0 mb-1.5 tracking-[0.1em] uppercase text-tinta-suave ${large ? "text-[16px]" : "text-[14px]"}`}>Qué vas a necesitar</p>
+          <p className={`m-0 mb-1.5 font-semibold text-tinta-suave ${large ? "text-lectura" : "text-base"}`}>Qué vas a necesitar</p>
           <p className="m-0 leading-relaxed text-tinta-suave whitespace-pre-line">{content.materiales}</p>
         </div>
       )}
@@ -369,7 +369,7 @@ export function ResourceDetailView({ content, size = "compact" }: { content: Res
 
       {pasos.length > 0 && (
         <>
-          <p className={`m-0 mb-2.5 tracking-[0.14em] uppercase text-tinta-suave ${large ? "text-[16px]" : "text-[14px]"}`}>Cómo realizarla</p>
+          <p className={`m-0 mb-2.5 font-semibold text-tinta-suave ${large ? "text-lectura" : "text-base"}`}>Cómo realizarla</p>
           <div className={`grid gap-2.5 leading-relaxed text-tinta-suave ${large ? "text-[19px]" : "text-[16px]"}`}>
             {pasos.map((p, i) => (
               <span key={p}>
@@ -448,7 +448,7 @@ export function MaterialDeApoyo({ extras, large = false }: { extras: ResourceExt
   if (extras.modo === "interactiva")
     return (
       <section className="grid gap-2.5">
-        <p className={`m-0 tracking-[0.14em] uppercase text-tinta-suave ${large ? "text-[16px]" : "text-[14px]"}`}>Tu actividad</p>
+        <p className={`m-0 font-semibold text-tinta-suave ${large ? "text-lectura" : "text-base"}`}>Tu actividad</p>
         <Suspense fallback={<div className="min-h-[240px] rounded-[26px] bg-white border border-borde" aria-busy="true" />}>
           <ActividadInteractiva extras={extras} size={large ? "large" : "compact"} />
         </Suspense>
@@ -459,7 +459,7 @@ export function MaterialDeApoyo({ extras, large = false }: { extras: ResourceExt
   if (extras.modo === "movimiento")
     return (
       <section className="grid gap-2.5">
-        <p className={`m-0 tracking-[0.14em] uppercase text-tinta-suave ${large ? "text-[16px]" : "text-[14px]"}`}>Tu actividad</p>
+        <p className={`m-0 font-semibold text-tinta-suave ${large ? "text-lectura" : "text-base"}`}>Tu actividad</p>
         <Suspense fallback={<div className="min-h-[240px] rounded-[26px] bg-white border border-borde" aria-busy="true" />}>
           <ActividadMovimiento extras={extras} size={large ? "large" : "compact"} />
         </Suspense>
@@ -468,7 +468,7 @@ export function MaterialDeApoyo({ extras, large = false }: { extras: ResourceExt
   if (extras.modo === "clasificar")
     return (
       <section className="grid gap-2.5">
-        <p className={`m-0 tracking-[0.14em] uppercase text-tinta-suave ${large ? "text-[16px]" : "text-[14px]"}`}>Tu actividad</p>
+        <p className={`m-0 font-semibold text-tinta-suave ${large ? "text-lectura" : "text-base"}`}>Tu actividad</p>
         <ClasificarNumeros extras={extras} size={large ? "large" : "compact"} />
       </section>
     );

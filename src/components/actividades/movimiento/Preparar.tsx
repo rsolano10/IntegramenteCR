@@ -23,7 +23,7 @@ export function Seguridad({ variante, onListo, onVolver }: { variante: "casa" | 
     // las casillas a la derecha) para que todo entre sin bajar.
     <div className="mx-auto grid w-full max-w-xl gap-4 rounded-[26px] bg-fondo-papel p-5 sm:p-7 text-tinta shadow-elevada bajo:max-w-4xl bajo:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] bajo:content-start bajo:gap-x-6 bajo:gap-y-3 bajo:p-5">
       <div className="grid gap-4 bajo:gap-2">
-        <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.16em] text-tinta-tenue">Antes de empezar</p>
+        <p className="m-0 text-base font-semibold text-tinta-tenue">Antes de empezar</p>
         <h2 className="m-0 font-serif text-[28px] font-normal leading-tight bajo:text-[24px]">Siempre en la silla y con calma</h2>
       </div>
       {variante === "casa" ? (

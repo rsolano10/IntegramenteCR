@@ -54,7 +54,7 @@ export function FilaParte({ parte, momento, propia = false, large = false }: { p
 export function MapaPartes({ mapa, propia = false, large = false, titulo = "Así va a ser", hecha }: { mapa: EntradaMapa[]; propia?: boolean; large?: boolean; titulo?: string | null; hecha?: Parte }) {
   return (
     <section className="w-full rounded-[22px] bg-white border border-borde px-4 pt-4 pb-3 text-left">
-      {titulo && <h2 className={`m-0 mb-3 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${large ? "text-[15px]" : "text-[14px]"}`}>{titulo}</h2>}
+      {titulo && <h2 className={`m-0 mb-3 font-semibold text-tinta-tenue ${large ? "text-lectura" : "text-base"}`}>{titulo}</h2>}
       <ol className="m-0 p-0 list-none grid gap-3">
         {mapa.map((x) => {
           const c = COLOR_PARTE[x.parte];

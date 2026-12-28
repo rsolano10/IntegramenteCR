@@ -34,7 +34,7 @@ export function CajaMarca({
         {ilustracion(lado)}
       </span>
       <div className="relative min-w-0">
-        <p className={`m-0 mb-1 tracking-[0.14em] uppercase font-semibold text-[#e6f0f0] ${large ? "text-base" : "text-[14px]"}`}>{etiqueta}</p>
+        <p className={`m-0 mb-1 font-semibold text-[#e6f0f0] ${large ? "text-lectura" : "text-base"}`}>{etiqueta}</p>
         <h2 id={id} className={`m-0 font-serif font-normal leading-tight ${large ? "text-[26px]" : "text-[22px]"}`}>
           {titulo}
         </h2>

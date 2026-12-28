@@ -81,7 +81,7 @@ export function InformeDatosPage() {
 function Seccion({ ceja, titulo, children }: { ceja: string; titulo: ReactNode; children: ReactNode }) {
   return (
     <section className="break-inside-avoid-page">
-      <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-verde-profundo">{ceja}</p>
+      <p className="m-0 text-base font-semibold text-verde-profundo">{ceja}</p>
       <h2 className="m-0 mt-0.5 mb-4 font-serif font-normal text-[23px] leading-tight text-tinta">{titulo}</h2>
       {children}
     </section>
@@ -115,7 +115,7 @@ function Informe({ d }: { d: InformeDatos & { chequeos_cuidador: ChequeoGuardado
         <div aria-hidden="true" className="absolute -right-16 -top-24 w-60 h-60 rounded-full bg-verde-serenidad/45" />
         <div aria-hidden="true" className="absolute right-24 -bottom-36 w-52 h-52 rounded-full bg-mostaza-vital/20" />
         <div className="relative">
-          <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.16em] text-[#e6f0f0]">Tus datos en IntegraMente</p>
+          <p className="m-0 text-base font-semibold text-[#e6f0f0]">Tus datos en IntegraMente</p>
           <h1 className="m-0 mt-1.5 font-serif font-normal text-[30px] sm:text-[36px] leading-tight">{d.cuenta?.nombre ?? "Tu cuenta"}</h1>
           <p className="m-0 mt-2 max-w-[560px] text-base leading-relaxed text-[#e1ecec]">
             Todo lo que guardamos sobre vos y {d.personas_participantes.length === 1 ? "la persona que acompañás" : "las personas que acompañás"}, al {fecha(d.generado_el)}.
@@ -263,7 +263,7 @@ function Persona({ p }: { p: InformeDatos["personas_participantes"][number] }) {
           <div className="grid gap-3">
             {grupos.map((g) => (
               <div key={g.module} className="rounded-[20px] border border-borde px-4 py-3 break-inside-avoid">
-                <p className="m-0 mb-1 text-[14px] font-semibold uppercase tracking-[0.12em] text-verde-profundo">{g.module}</p>
+                <p className="m-0 mb-1 text-base font-semibold text-verde-profundo">{g.module}</p>
                 <dl className="m-0 grid">
                   {g.questions.map((q) => (
                     <div key={q.id} className="grid sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-x-4 gap-y-0.5 py-2 border-t border-borde-suave first:border-t-0">

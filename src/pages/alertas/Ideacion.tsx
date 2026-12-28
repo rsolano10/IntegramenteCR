@@ -11,7 +11,7 @@ export function Ideacion() {
     <div className="min-h-[84vh] bg-alerta flex items-center justify-center px-4 py-10 sm:px-8 sm:py-12">
       <div className="max-w-[680px] bg-white border-2 border-semaforo-rojo rounded-3xl p-6 sm:p-10">
         <BotonVolver respaldo="/app/hoy" className="mb-2" />
-        <p className="m-0 mb-2.5 text-[14px] tracking-[0.16em] uppercase text-alerta-texto">Esto no puede esperar a la próxima sesión</p>
+        <p className="m-0 mb-2.5 text-base text-alerta-texto">Esto no puede esperar a la próxima sesión</p>
         <h1 className="font-serif font-normal text-[28px] sm:text-[38px] leading-[1.16] lg:leading-[1.12] m-0 mb-6.5">
           Buscá ayuda profesional hoy mismo
         </h1>

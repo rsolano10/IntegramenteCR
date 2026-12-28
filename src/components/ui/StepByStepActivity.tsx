@@ -239,7 +239,7 @@ export function StepByStepActivity({
   const titleClass = large ? "font-serif font-normal text-[30px] leading-tight m-0 mb-5" : "font-serif font-normal text-2xl sm:text-[28px] leading-tight m-0 mb-4";
   const bodyClass = large ? "text-[22px] leading-relaxed text-tinta" : "text-[19px] leading-relaxed text-tinta";
   const smallClass = large ? "text-[18px] leading-relaxed" : "text-base leading-relaxed";
-  const eyebrow = `m-0 mb-2 tracking-[0.14em] uppercase text-tinta-suave ${large ? "text-[16px]" : "text-[14px]"}`;
+  const eyebrow = `m-0 mb-2 font-semibold text-tinta-suave ${large ? "text-lectura" : "text-base"}`;
   const bigSize = large ? "lg" : "md";
 
   const siguiente = () => {
@@ -492,7 +492,7 @@ export function StepByStepActivity({
             </span>
           </div>
 
-          <p className={`relative m-0 mt-7 tracking-[0.14em] uppercase font-semibold text-tinta-suave ${large ? "text-[16px]" : "text-[14px]"}`}>{fin.ceja}</p>
+          <p className={`relative m-0 mt-7 font-semibold text-tinta-suave ${large ? "text-lectura" : "text-base"}`}>{fin.ceja}</p>
           <h1 className={`relative m-0 mt-1.5 font-serif font-normal leading-tight text-tinta ${large ? "text-[40px]" : "text-[34px] sm:text-[38px]"}`}>{fin.titulo}</h1>
           <p className={`relative m-0 mt-2 mx-auto max-w-sm font-semibold leading-snug text-verde-profundo [text-wrap:balance] ${large ? "text-[21px]" : "text-[18px]"}`}>«{task.titulo}»</p>
           <p className={`relative m-0 mt-3 mx-auto max-w-sm leading-relaxed text-tinta [text-wrap:balance] ${large ? "text-[21px]" : "text-[18px]"}`}>{fin.texto}</p>
