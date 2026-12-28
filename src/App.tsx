@@ -6,6 +6,7 @@ import { Landing } from "./pages/Landing";
 import { esNativa } from "./lib/plataforma";
 import { SaltarAlContenido } from "./components/ui/SaltarAlContenido";
 import { AvisoApp } from "./components/AvisoApp";
+import { LimiteDeError } from "./components/ui/LimiteDeError";
 
 // El home se carga de inmediato; el resto (la app, el registro, las páginas
 // legales) en archivos separados que se piden recién cuando se visitan.
@@ -81,11 +82,14 @@ function EmailLinkFallback() {
 }
 
 export function App() {
+  const { pathname } = useLocation();
+  const enApp = esNativa || pathname.startsWith("/app");
   return (
     <>
     <SaltarAlContenido />
     <AvisoApp />
     <ScrollToTop />
+    <LimiteDeError ruta={pathname} inicio={enApp ? { texto: "Ir al inicio", href: "/app/login" } : { texto: "Ir al inicio", href: "/" }}>
     <Suspense fallback={<div className="min-h-screen bg-fondo-papel" />}>
     <Routes>
       <Route path="/" element={<EmailLinkFallback />} />
@@ -108,6 +112,7 @@ export function App() {
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     </Suspense>
+    </LimiteDeError>
     </>
   );
 }

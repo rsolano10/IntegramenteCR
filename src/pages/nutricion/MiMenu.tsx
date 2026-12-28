@@ -244,11 +244,10 @@ function Comida({ patientId, dia, momento, opciones, elegida, ahora, yaPaso, ult
               <span className="shrink-0 text-verde-profundo"><Flecha /></span>
               <span className="sr-only">, ver cómo se hace</span>
             </Link>
+            {/* Vacío hasta marcarlo: con un visto gris parecía ya elegido. */}
             {puedeAnotar && !elegida && (
               <button type="button" aria-label={`${comio}: ${o.nombre}`} onClick={() => poner(o.nombre)} className="group/c inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 cursor-pointer">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-borde-control bg-white text-borde-control group-hover/c:border-verde-profundo group-hover/c:text-verde-profundo">
-                  <Visto tam={16} />
-                </span>
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-borde-control bg-white group-hover/c:border-verde-profundo" />
               </button>
             )}
           </li>

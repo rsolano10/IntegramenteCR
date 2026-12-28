@@ -8,6 +8,7 @@ import { CHIP_ESTADO, ETIQUETA_ESTADO } from "../../lib/estadoActividad";
 import { moduloTheme } from "../../lib/modulos";
 import { tieneVideo, tipoDe, tipoFamilia } from "../../lib/mediaResources";
 import { aTenerAMano, guionDe, resumenPasos, type PasoResumen, type Progreso } from "../../lib/sesiones";
+import { guionEnSingular } from "../../lib/sesiones/singular";
 import { cuidadoAplica } from "../../lib/sesiones/cuidados";
 import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
 import { useParaMi } from "../../lib/useParaMi";
@@ -62,7 +63,9 @@ export function PanelActividad({
   const Pueden = deVos ? "Podés" : "Pueden";
   // La familia en celular tiene el menú inferior fijo; el botón va encima.
   const conMenuInferior = !demo && !large && typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches;
-  const guion = guionDe(task.codigo);
+  const guionOriginal = guionDe(task.codigo);
+  // La misma voz que la sesión: a una sola persona se le habla de vos.
+  const guion = guionOriginal && deVos ? guionEnSingular(guionOriginal) : guionOriginal;
   const tema = task.modulo ? moduloTheme[task.modulo] : moduloTheme.bienvenida;
   const hecha = ETIQUETA_ESTADO[task.estado] ?? null;
   const hoyPendiente = !!dia.isToday && (task.estado === "pendiente" || task.estado === "futuro");
@@ -73,7 +76,7 @@ export function PanelActividad({
     : (task.pasos ?? []).map((texto, i, todos) => ({ icono: i === todos.length - 1 ? ("estrella" as const) : ("lista" as const), texto }));
   const aMano = guion ? aTenerAMano(guion) : [];
   // Un solo cuidado clave; en nutrición, solo si le aplica a la persona.
-  const cuidado = guion?.cuidado && (task.modulo !== "nutricion" || cuidadoAplica(guion.cuidado, perfil?.nutricion)) ? guion.cuidado : null;
+  const cuidado = guion?.cuidado && (task.modulo !== "nutricion" || cuidadoAplica(guionOriginal!.cuidado!, perfil?.nutricion)) ? guion.cuidado : null;
   const frase = guion?.frase ?? task.intro ?? task.detalle ?? "";
   // Para qué sirve, en palabras de la familia (sus metas), y cómo preparar
   // el lugar si le cuesta ver u oír.

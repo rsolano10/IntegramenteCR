@@ -115,6 +115,22 @@ function CarruselProgramas({ nombres, inicial, children }: { nombres: string[]; 
   const [actual, setActual] = useState(inicial);
   const actualRef = useRef(inicial);
   actualRef.current = actual;
+  // A veces, al cargar, el navegador corre la pista sin que nadie la toque y
+  // la deja entre dos programas. Hasta que la persona la mueva, manda
+  // `inicial`; y al quedar quieta (sin el dedo encima), siempre se alinea.
+  const movida = useRef(false);
+  const dedo = useRef(false);
+  const quieta = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(quieta.current), []);
+  const alinear = () => {
+    window.clearTimeout(quieta.current);
+    quieta.current = window.setTimeout(() => {
+      const el = pista.current;
+      if (!el || dedo.current) return;
+      const destino = actualRef.current * el.clientWidth;
+      if (Math.abs(el.scrollLeft - destino) > 1) el.scrollTo({ left: destino, behavior: "instant" });
+    }, 180);
+  };
   useEffect(() => {
     const el = pista.current;
     if (!el) return;
@@ -131,6 +147,7 @@ function CarruselProgramas({ nombres, inicial, children }: { nombres: string[]; 
     const el = pista.current;
     if (!el) return;
     const k = Math.max(0, Math.min(nombres.length - 1, i));
+    movida.current = true;
     el.scrollTo({ left: k * el.clientWidth, behavior: "smooth" });
   };
   // Flechas a los costados del cuadro, centradas en su alto; la que no
@@ -161,7 +178,23 @@ function CarruselProgramas({ nombres, inicial, children }: { nombres: string[]; 
           ref={pista}
           onScroll={(e) => {
             const el = e.currentTarget;
-            setActual(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
+            if (movida.current) setActual(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
+            alinear();
+          }}
+          onTouchStart={() => {
+            movida.current = true;
+            dedo.current = true;
+          }}
+          onTouchEnd={() => {
+            dedo.current = false;
+            alinear();
+          }}
+          onTouchCancel={() => {
+            dedo.current = false;
+            alinear();
+          }}
+          onWheel={() => {
+            movida.current = true;
           }}
           className="flex overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >

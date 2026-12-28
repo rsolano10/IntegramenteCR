@@ -2,6 +2,7 @@
 // Se carga aparte (lazy, ver App.tsx) para que el home público no descargue
 // la aplicación completa — en celular, con datos móviles, abre bastante más rápido.
 import { AvisoSinConexion } from "./components/ui/AvisoSinConexion";
+import { LimiteDeError } from "./components/ui/LimiteDeError";
 import { AvisoBreve } from "./components/ui/AvisoBreve";
 import { reprogramarAvisos } from "./lib/avisosLocales";
 import { useEffect, useLayoutEffect, type ReactNode } from "react";
@@ -317,6 +318,7 @@ export default function AppLayout() {
       <AvisoSinConexion />
       <AvisoBreve />
       <RouteGuard>
+      <LimiteDeError ruta={pathname} inicio={{ texto: "Ir al inicio", href: "/app/login" }}>
       <Routes>
         <Route index element={<Navigate to="/app/login" replace />} />
         <Route path="login" element={<Login />} />
@@ -462,6 +464,7 @@ export default function AppLayout() {
 
         <Route path="*" element={<Navigate to="/app/login" replace />} />
       </Routes>
+      </LimiteDeError>
       </RouteGuard>
     </div>
   );
