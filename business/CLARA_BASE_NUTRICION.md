@@ -1,5 +1,7 @@
 # Clara · Base de conocimiento de alimentación e hidratación
 
+> Reemplazada por `CLARA_BASE_CONSULTAS.md` (preguntas de Silvia Obregón, versión 0.5). No subir: las dos juntas se contradicen en cantidades y horarios.
+
 Para cargar en el agente Clara (ElevenLabs) junto a `CLARA_BASE_ACTIVIDADES.md`.
 Escrita a partir de la evaluación de nutrición del 23 de diciembre de 2026.
 Pendiente de revisión por la nutricionista del programa antes de subirla.
