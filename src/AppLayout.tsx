@@ -67,6 +67,7 @@ import { MiCuenta } from "./pages/cuenta/MiCuenta";
 import { PerfilPersona } from "./pages/cuenta/PerfilPersona";
 import { ComoEstas } from "./pages/cuenta/ComoEstas";
 import { InformeDatosPage } from "./pages/InformeDatos";
+import { ErrorDeCarga } from "./components/ui/ErrorDeCarga";
 import { faltaAceptar, useMisConsentimientos } from "./lib/consentimientos";
 import { Biblioteca } from "./pages/profesional/Biblioteca";
 import { Paciente } from "./pages/profesional/Paciente";
@@ -134,7 +135,7 @@ function RouteGuard({ children }: { children: ReactNode }) {
   }, [rolAvisos]);
   // Consentimientos de la versión vigente (Ley 8968): sin ellos no se entra
   // a nada más. Ver src/lib/consentimientos.ts.
-  const { data: consentimientos, isPending: consentLoading } = useMisConsentimientos(session.status === "authed");
+  const { data: consentimientos, isPending: consentLoading, refetch: recargarConsentimientos } = useMisConsentimientos(session.status === "authed");
   const currentUserId = session.status === "authed" ? session.session.user.id : null;
   const lastUserId = useAppStore((s) => s.lastUserId);
   const resetOnboardingForNewAccount = useAppStore((s) => s.resetOnboardingForNewAccount);
@@ -192,7 +193,15 @@ function RouteGuard({ children }: { children: ReactNode }) {
   // roles: al subir VERSION_LEGAL, cada cuenta vuelve a pasar por acá.
   {
     if (consentLoading) return <div className="min-h-[40vh]" />;
-    const falta = faltaAceptar(role, consentimientos ?? []);
+    // No cargaron: no es lo mismo que «faltan». Se dice y se reintenta.
+    if (!consentimientos) {
+      return (
+        <div className="max-w-[680px] mx-auto px-5 py-10 sm:px-8">
+          <ErrorDeCarga onReintentar={() => void recargarConsentimientos()} />
+        </div>
+      );
+    }
+    const falta = faltaAceptar(role, consentimientos);
     const enConsentimiento = pathname === "/app/consentimiento";
     if (falta && !enConsentimiento) {
       const destino = pathname === "/app/login" ? new URLSearchParams(search).get("next") : pathname + search;

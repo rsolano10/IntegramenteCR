@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "./supabase";
 import { useSession } from "./useSession";
 import { VERSION_LEGAL } from "./versionLegal";
+import { conDecisiones } from "./permisosGuardados";
 
 // Consentimientos (Ley 8968). Cada decisión queda en public.consentimientos
 // con la versión y el texto exacto que se mostró: es la prueba. Cambiar un
@@ -216,7 +217,13 @@ export function useRegistrarConsentimientos() {
       });
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: async (_, { decisiones }) => {
+      // El servidor ya lo guardó: se anota de una vez, sin esperar a releerlo.
+      // Con conexión lenta, RouteGuard veía los permisos viejos y devolvía a
+      // la misma pantalla con las casillas vacías. Sin nada cargado todavía
+      // no se inventa la lista: la trae la consulta.
+      await qc.cancelQueries({ queryKey: ["mis-consentimientos"] });
+      qc.setQueriesData<ConsentimientoGuardado[]>({ queryKey: ["mis-consentimientos"] }, (previos) => previos && conDecisiones(previos, decisiones));
       qc.invalidateQueries({ queryKey: ["mis-consentimientos"] });
       qc.invalidateQueries({ queryKey: ["clara-session"] });
     },

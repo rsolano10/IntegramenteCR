@@ -52,7 +52,11 @@ export function Consentimiento() {
     if (!rol) return;
     const decisiones: Partial<Record<TipoConsentimiento, boolean>> = {};
     for (const d of defs) decisiones[d.tipo] = !!marcas[d.tipo];
-    await registrar.mutateAsync({ rol, decisiones });
+    try {
+      await registrar.mutateAsync({ rol, decisiones });
+    } catch {
+      return; // el aviso sale de registrar.isError; las casillas quedan como estaban
+    }
     const next = params.get("next");
     navigate(next && next.startsWith("/app/") ? next : "/app/login", { replace: true });
   }
