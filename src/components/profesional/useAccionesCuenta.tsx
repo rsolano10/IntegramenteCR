@@ -8,7 +8,7 @@ import { waLink } from "../../lib/whatsapp";
 import type { RowMenuItem } from "../ui/RowMenu";
 import { HistorialModal } from "./CuentaSeguimiento";
 
-const PAGABLE: EstadoCuenta[] = ["en_demo", "demo_finalizada", "inactiva", "activa"];
+export const PAGABLE: EstadoCuenta[] = ["en_demo", "demo_finalizada", "inactiva", "activa"];
 
 // Acciones de la cuenta: la principal va como botón en la tarjeta, el resto
 // en el menú ⋯ de la tarjeta.

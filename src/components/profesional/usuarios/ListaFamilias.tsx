@@ -11,6 +11,7 @@ import { Pagination } from "../../ui/Pagination";
 import { RowMenu } from "../../ui/RowMenu";
 import { AlDia, Avatar, BotonPaso, CuentaCelda, EjesChips, FamiliaAvatares, SemanaCelda } from "./piezas";
 import { useFamiliaAcciones } from "./useFamiliaAcciones";
+import { BarraGrupo } from "./grupo/BarraGrupo";
 import { textoEdad } from "../../../lib/edad";
 
 // Familias de la clínica: vistas rápidas con conteo (lo urgente primero),
@@ -58,6 +59,9 @@ export function ListaFamilias({
   const [orden, setOrden] = useState<Orden>("urgente");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  // Familias marcadas para una acción de grupo. Se mantienen al cambiar de
+  // vista, de página o de búsqueda: se puede ir juntando.
+  const [marcadas, setMarcadas] = useState<ReadonlySet<string>>(new Set());
 
   // Cada familia con su siguiente paso.
   const filas = useMemo(() => (patients ?? []).map((p) => ({ p, f: cuentas.get(p.id), paso: siguientePaso(p, cuentas.get(p.id)) })), [patients, cuentas]);
@@ -82,6 +86,22 @@ export function ListaFamilias({
   const pageCount = Math.max(1, Math.ceil(lista.length / pageSize));
   const pagina = Math.min(page, pageCount);
   const visibles = lista.slice((pagina - 1) * pageSize, pagina * pageSize);
+
+  const elegidas = useMemo(() => filas.filter((x) => marcadas.has(x.p.id)), [filas, marcadas]);
+  const marcadasAca = lista.filter((x) => marcadas.has(x.p.id)).length;
+  const todasMarcadas = lista.length > 0 && marcadasAca === lista.length;
+  const marcar = (ids: string[], si: boolean) =>
+    setMarcadas((s) => {
+      const n = new Set(s);
+      ids.forEach((id) => (si ? n.add(id) : n.delete(id)));
+      return n;
+    });
+  // El área que se toca es más grande que la casilla.
+  const casilla = (p: PatientRow) => (
+    <label className="-m-2.5 w-11 h-11 shrink-0 inline-flex items-center justify-center cursor-pointer">
+      <input type="checkbox" checked={marcadas.has(p.id)} onChange={(e) => marcar([p.id], e.target.checked)} aria-label={`Elegir a ${p.nombre}`} className="w-5 h-5 accent-verde-profundo cursor-pointer" />
+    </label>
+  );
 
   const meta = (p: PatientRow) => `${textoEdad(p.edad)} · ${modalidad[p.modalidad] ?? p.modalidad}`;
 
@@ -139,8 +159,22 @@ export function ListaFamilias({
 
       {!isLoading && visibles.length > 0 && (
         <section aria-label="Familias" className="bg-white border border-borde rounded-[20px] overflow-hidden">
+          {/* Elegir varias: toda la vista, no solo la página */}
+          <label className="flex items-center gap-3 lg:gap-4 px-4 lg:px-5 min-h-12 border-b border-borde-suave text-[14px] font-semibold text-tinta cursor-pointer">
+            <input
+              type="checkbox"
+              checked={todasMarcadas}
+              ref={(el) => {
+                if (el) el.indeterminate = marcadasAca > 0 && !todasMarcadas;
+              }}
+              onChange={() => marcar(lista.map((x) => x.p.id), !todasMarcadas)}
+              className="w-5 h-5 lg:mx-0.5 accent-verde-profundo cursor-pointer"
+            />
+            {lista.length === 1 ? "Elegir la familia de esta vista" : `Elegir las ${lista.length} familias de esta vista`}
+          </label>
           {/* Encabezado de la tabla (escritorio) */}
-          <div className="hidden lg:grid grid-cols-[minmax(0,2.6fr)_minmax(0,1.7fr)_minmax(0,1.3fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)_44px] gap-4 px-5 py-3 bg-[#fbf9f1] border-b border-borde-suave text-[12.5px] font-bold text-tinta-suave">
+          <div className="hidden lg:grid grid-cols-[24px_minmax(0,2.4fr)_minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)_44px] gap-4 px-5 py-3 bg-[#fbf9f1] border-b border-borde-suave text-[12.5px] font-bold text-tinta-suave">
+            <span />
             <span>Paciente</span>
             <span>Siguiente paso</span>
             <span>Última semana</span>
@@ -153,7 +187,8 @@ export function ListaFamilias({
             {visibles.map(({ p, f, paso }) => (
               <li key={p.id} className="border-b border-borde-suave last:border-b-0">
                 {/* Escritorio: una fila */}
-                <div className="hidden lg:grid grid-cols-[minmax(0,2.6fr)_minmax(0,1.7fr)_minmax(0,1.3fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)_44px] gap-4 items-center px-5 py-3.5 hover:bg-[#fcfbf6]">
+                <div className="hidden lg:grid grid-cols-[24px_minmax(0,2.4fr)_minmax(0,2fr)_minmax(0,1.3fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.3fr)_44px] gap-4 items-center px-5 py-3.5 hover:bg-[#fcfbf6]">
+                  {casilla(p)}
                   <button type="button" onClick={() => fam.abrir(p.id)} className="flex items-center gap-3 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer font-sans group">
                     <Avatar id={p.id} nombre={p.nombre} />
                     <span className="min-w-0">
@@ -180,7 +215,8 @@ export function ListaFamilias({
 
                 {/* Celular y tableta: una tarjeta */}
                 <div className="lg:hidden p-4 grid gap-3">
-                  <div className="flex items-start gap-3">
+                  <div className="flex items-center gap-3">
+                    {casilla(p)}
                     <button type="button" onClick={() => fam.abrir(p.id)} className="flex flex-1 items-center gap-3 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer font-sans">
                       <Avatar id={p.id} nombre={p.nombre} size={42} />
                       <span className="min-w-0">
@@ -228,6 +264,10 @@ export function ListaFamilias({
           setPage(1);
         }}
       />
+
+      {/* Lugar para que la barra no tape la última fila. */}
+      {elegidas.length > 0 && <div aria-hidden="true" className="h-32 lg:h-20" />}
+      <BarraGrupo elegidas={elegidas} prueba={fam.prueba} onQuitar={() => setMarcadas(new Set())} onChanged={onChanged} />
 
       {fam.elementos}
     </>

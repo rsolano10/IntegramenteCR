@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { mensajePrimeraSemana, mensajeSemana, tareasParaPublicar } from "../../../lib/publicarSemana";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../../lib/supabase";
 import { callAdminAccounts } from "../../../lib/adminAccounts";
@@ -116,11 +117,7 @@ export function PlanificadorTab({
   const days = useMemo(() => weekDays(publishDate), [publishDate.getTime()]); // eslint-disable-line react-hooks/exhaustive-deps
   const [drafts, setDrafts] = useState<DraftTask[]>([]);
   const [editor, setEditor] = useState<EditorState>(null);
-  const [mensaje, setMensaje] = useState(
-    isFirstAssignment
-      ? `¡Hola! Ya revisamos con cuidado el perfil de ${nombre} y armamos su programa personalizado. Esta semana empezamos suave, con actividades pensadas para sus gustos. Cualquier duda, escribinos por WhatsApp. Estamos para acompañarles.`
-      : `¡Hola! Ya está lista la semana de ${nombre}, con actividades pensadas para sus gustos. Cualquier duda, escribinos por WhatsApp.`,
-  );
+  const [mensaje, setMensaje] = useState(isFirstAssignment ? mensajePrimeraSemana(nombre) : mensajeSemana(nombre));
   // Mensaje sugerido con IA (mensaje-semana). Se pide solo mientras la
   // clínica no lo haya editado a mano; «Sugerir otro» lo pide de nuevo.
   const [editado, setEditado] = useState(false);
@@ -400,26 +397,7 @@ export function PlanificadorTab({
       return;
     }
     setSaving(true);
-    const payload = draftsInWeek.map(conNivel).map((t) => {
-      const task: Record<string, unknown> = {
-        dia: t.dia,
-        is_today: t.dia === days[0].dia,
-        hora: t.hora || null,
-        titulo: t.titulo,
-        tipo: t.tipo,
-        duracion: t.duracion || null,
-        detalle: t.detalle || null,
-        precaucion: t.precaucion || null,
-      };
-      if (t.pasos.trim()) task.pasos = t.pasos.split("\n").map((p) => p.trim()).filter(Boolean);
-      if (t.porQue.trim()) task.por_que = t.porQue.trim();
-      if (t.notaClinica.trim()) task.nota_clinica = t.notaClinica.trim();
-      if (t.mediaResourceId) task.media_resource_id = t.mediaResourceId;
-      if (t.indicacionIndividual?.trim()) task.indicacion_individual = t.indicacionIndividual.trim();
-      if (t.dobleTarea) task.doble_tarea = true;
-      if (t.nivelInteractivo) task.nivel_interactivo = t.nivelInteractivo;
-      return task;
-    });
+    const payload = tareasParaPublicar(draftsInWeek.map(conNivel), days);
 
     // Semana existente → se suma a ese plan. Semana nueva → plan nuevo; en
     // la primera asignación el mensaje también es la tarjeta de bienvenida.
