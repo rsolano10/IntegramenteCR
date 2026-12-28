@@ -45,10 +45,10 @@ export function CuidadosPersonaCard({ patientId, nombre, answers }: { patientId:
   const sinMedicamentos = answers.manejo_medicamentos && answers.manejo_medicamentos !== "no_toma" && answers.medicamentos_riesgo_caida === undefined;
 
   return (
-    <section aria-labelledby="cuidados-persona" className="mb-5 rounded-3xl border border-borde bg-white px-5 py-4 grid gap-4">
-      <h2 id="cuidados-persona" className="m-0 text-[15.5px] font-semibold text-tinta">
+    <section aria-labelledby="cuidados-persona" className="grid gap-4">
+      <h3 id="cuidados-persona" className="m-0 text-base font-bold text-tinta">
         Vida diaria, seguridad y metas de {primer}
-      </h2>
+      </h3>
 
       {/* Terapia ocupacional: sigue haciéndolo sin ayuda, pero distinto. */}
       {cambios && (

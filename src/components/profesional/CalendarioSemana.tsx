@@ -55,7 +55,7 @@ export function CalendarioSemana({
               const { contenido, vacia } = celda(c.key, fila);
               return (
                 <div key={c.key} role="cell" className={`group relative border-l border-t border-borde-suave p-1 ${fila === null ? "min-h-[52px] bg-campo/50" : "min-h-[48px]"}`}>
-                  <div className="grid gap-1">{contenido}</div>
+                  <div className="grid grid-cols-[minmax(0,1fr)] gap-1">{contenido}</div>
                   <button
                     type="button"
                     onClick={() => onAgregar(c.key, fila)}

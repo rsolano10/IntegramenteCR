@@ -80,6 +80,8 @@ export interface PestanaCaja<T extends string> {
   n?: number;
   /** Número destacado (mostaza) o punto si no hay número. */
   aviso?: boolean;
+  /** Una línea antes: separa un grupo de pestañas del anterior. */
+  separa?: boolean;
 }
 
 // Pestañas: subrayado verde, dentro del encabezado de la caja.
@@ -113,7 +115,7 @@ export function CajaPestanas<T extends string>({ pestanas, activa, onCambiar, et
           role="tab"
           aria-selected={activa === t.id}
           onClick={() => onCambiar(t.id)}
-          className={`shrink-0 pb-3 pt-1 border-0 border-b-[3px] bg-transparent font-sans text-[15px] cursor-pointer inline-flex items-center gap-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo ${
+          className={`${t.separa ? "relative ml-1 before:content-[''] before:absolute before:-left-4 sm:before:-left-5 before:top-1.5 before:h-5 before:w-px before:bg-borde-campo " : ""}shrink-0 pb-3 pt-1 border-0 border-b-[3px] bg-transparent font-sans text-[15px] cursor-pointer inline-flex items-center gap-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo ${
             activa === t.id ? "border-verde-profundo font-extrabold text-tinta" : "border-transparent font-semibold text-tinta-suave hover:text-tinta"
           }`}
         >

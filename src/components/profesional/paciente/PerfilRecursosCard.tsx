@@ -75,8 +75,8 @@ export function PerfilRecursosCard({ patientId }: { patientId: string }) {
   const derivadas = perfil.etapas.map((e) => nivelCognitivoLabel[e]).join(" o ");
 
   return (
-    <details className="mb-5 rounded-3xl border border-borde bg-white px-5 py-4">
-      <summary className="cursor-pointer text-[15.5px] font-semibold text-tinta">
+    <details className="border-t border-borde-suave pt-3">
+      <summary className="cursor-pointer min-h-11 py-2 text-base font-bold text-tinta">
         Perfil para recursos
         <span className="ml-2 font-normal text-[13.5px] text-tinta-tenue">
           {derivadas} · {perfil.ruta ? `recursos de ruta ${RUTA[perfil.ruta] ?? perfil.ruta}` : "ruta sin definir"} · {supervision ? supervisionLabel[supervision as Supervision] : "falta saber cuánta supervisión necesita"}

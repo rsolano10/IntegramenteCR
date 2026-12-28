@@ -1,13 +1,14 @@
 import { useHistorialJuegos } from "../../../lib/useHistorialJuegos";
 import { useCatalogo } from "../../../lib/plantillas";
-import { SugerenciasNivel } from "./SugerenciasNivel";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { loQueSigue } from "../../../lib/loQueSigue";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../../lib/supabase";
 import { useSession } from "../../../lib/useSession";
 import { addDays, formatHora, weekDays } from "../../../lib/planWeek";
 import { Button } from "../../ui/Button";
 import { SemanaDetalle } from "./SemanaTab";
+import { nivelLabel } from "../../../lib/actividades/contrato";
 import { estadoMeta, moodMeta, weekStats, type PlanSummary, type TaskRow } from "../../../lib/seguimiento";
 
 interface Panorama {
@@ -48,6 +49,17 @@ function rango(plan: PlanSummary) {
   const f = (d: Date) => d.toLocaleDateString("es-CR", { day: "numeric", month: "short" });
   return `${f(days[0].date)} – ${f(days[days.length - 1].date)}`;
 }
+
+// «20 al 26 de diciembre», para las frases.
+function rangoLargo(plan: PlanSummary) {
+  const days = weekDays(new Date(plan.publish_at));
+  const a = days[0].date;
+  const b = days[days.length - 1].date;
+  const mes = (d: Date) => d.toLocaleDateString("es-CR", { month: "long" });
+  return mes(a) === mes(b) ? `${a.getDate()} al ${b.getDate()} de ${mes(b)}` : `${a.getDate()} de ${mes(a)} al ${b.getDate()} de ${mes(b)}`;
+}
+
+const porcentaje = (s: ReturnType<typeof weekStats>) => (s.total ? Math.round(((s.realizado + s.parcial) / s.total) * 100) : 0);
 
 function haceCuanto(iso: string) {
   const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -107,7 +119,8 @@ export function SeguimientoTab({
     [plans, tasks, now],
   );
   const enCurso = semanas.find((s) => s.fase === "en_curso");
-  const proxima = [...semanas].reverse().find((s) => s.fase === "proxima");
+  const proximas = [...semanas].reverse().filter((s) => s.fase === "proxima");
+  const proxima = proximas[0];
   const ultimaCompleta = semanas.find((s) => s.fase === "completada");
   const completadas = semanas.filter((s) => s.fase !== "proxima");
 
@@ -125,31 +138,193 @@ export function SeguimientoTab({
     );
   }
 
-  return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] items-start">
-      <div className="grid gap-6 min-w-0">
-        <SugerenciasNivel sugerencias={sugerencias} titulo={(id) => catalogo?.find((r) => r.id === id)?.titulo ?? "Juego"} onIrAPlanificar={onPlanNext} />
-        <PanoramaIA patientId={patientId} />
+  const sigue = loQueSigue({
+    ultima: ultimaCompleta ? { rango: rangoLargo(ultimaCompleta.plan), revisada: !!ultimaCompleta.plan.reviewed_at } : null,
+    enCursoHasta: enCurso ? weekDays(new Date(enCurso.plan.publish_at)).at(-1)!.date.toLocaleDateString("es-CR", { day: "numeric", month: "long" }) : null,
+    proximaPublicada: !!proxima,
+  });
+  const anteriores = semanas.filter((s) => s.fase === "completada" && s !== ultimaCompleta);
+  const sinRevisar = anteriores.filter((s) => !s.plan.reviewed_at).length;
+  const pcts = completadas.filter((s) => s.fase === "completada").slice(0, 4).map((s) => porcentaje(s.stats));
+  const [min, max] = [Math.min(...pcts), Math.max(...pcts)];
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <TarjetaSemanaActual semana={enCurso} proxima={proxima} onPlanNext={onPlanNext} />
-          <TarjetaUltimaCompleta semana={ultimaCompleta} />
+  // En el celular, una sola columna en este orden: revisar, el caso, más, notas.
+  return (
+    <div className="grid gap-5 min-w-0">
+      <section
+        aria-label="Lo que sigue"
+        className={`rounded-fila border px-5 py-3.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 ${
+          sigue.urgente ? "bg-alerta border-alerta-borde" : sigue.paso === "nada" ? "bg-verde-tenue border-borde" : "bg-aviso border-riesgo-borde"
+        }`}
+      >
+        <div className="min-w-0">
+          <p className={`m-0 text-base font-bold ${sigue.urgente ? "text-alerta-texto" : "text-tinta"}`}>{sigue.titulo}</p>
+          <p className="m-0 text-base text-tinta-suave">{sigue.detalle}</p>
+        </div>
+        {sigue.paso === "armar" && (
+          <Button dense onClick={onPlanNext}>
+            Armar la semana
+          </Button>
+        )}
+      </section>
+
+      <div className="grid gap-5 items-start xl:grid-cols-[minmax(0,1fr)_330px]">
+        <div className="contents xl:grid xl:gap-5 xl:min-w-0">
+          <SemanaPorRevisar semana={ultimaCompleta} patientId={patientId} patientNombre={patientNombre} />
+          <section aria-labelledby="ver-mas" className="order-3 xl:order-none min-w-0 rounded-caja border border-borde bg-white px-5 pt-5 pb-1 sm:px-7">
+            <h2 id="ver-mas" className="m-0 mb-3 font-serif font-normal text-seccion text-tinta">
+              Para ver más
+            </h2>
+            {enCurso && (
+              <Pliegue
+                titulo="Semana en curso"
+                resumen={`${rangoLargo(enCurso.plan)}: ${enCurso.stats.total - enCurso.stats.abiertas} de ${enCurso.stats.total} registradas`}
+                abiertoAlInicio={!ultimaCompleta}
+              >
+                <div className="grid gap-4">
+                  <BarraEstados stats={enCurso.stats} />
+                  <LoQueViene tareas={enCurso.tasks} />
+                  <SemanaDetalle plan={enCurso.plan} tasks={enCurso.tasks} patientId={patientId} patientNombre={patientNombre} enCurso />
+                </div>
+              </Pliegue>
+            )}
+            {proximas.map((s) => (
+              <Pliegue key={s.plan.id} titulo="Próxima semana" resumen={`${rangoLargo(s.plan)}: publicada, con ${s.stats.total} ${s.stats.total === 1 ? "actividad" : "actividades"}`}>
+                <ListaTareas tareas={s.tasks} />
+              </Pliegue>
+            ))}
+            {completadas.length >= 2 && (
+              <Pliegue
+                titulo="Cómo viene en el tiempo"
+                resumen={pcts.length < 2 ? "Actividades por semana" : min === max ? `${min} % de actividades hechas en las últimas ${pcts.length} semanas` : `Entre ${min} y ${max} % de actividades hechas en las últimas ${pcts.length} semanas`}
+              >
+                <Evolucion semanas={[...completadas].reverse()} />
+              </Pliegue>
+            )}
+            {anteriores.length > 0 && (
+              <Pliegue
+                titulo="Semanas anteriores"
+                resumen={`${anteriores.length} ${anteriores.length === 1 ? "semana" : "semanas"}, ${sinRevisar ? `${sinRevisar} sin revisar` : "con todo su detalle"}`}
+              >
+                <Historial semanas={anteriores} patientId={patientId} patientNombre={patientNombre} />
+              </Pliegue>
+            )}
+          </section>
         </div>
 
-        {completadas.length >= 2 && <Evolucion semanas={[...completadas].reverse()} />}
-
-        <Historial semanas={semanas} patientId={patientId} patientNombre={patientNombre} destacadaId={ultimaCompleta?.plan.id} />
+        <div className="contents xl:grid xl:gap-5 xl:min-w-0">
+          <PanoramaIA
+            patientId={patientId}
+            juegos={sugerencias.map((s) => `${catalogo?.find((r) => r.id === s.resourceId)?.titulo ?? "Un juego"}: ${s.direccion === "subir" ? "subir" : "bajar"} a nivel ${nivelLabel[s.nivel].toLowerCase()}`)}
+            onPlanificar={onPlanNext}
+          />
+          <NotasClinicas patientId={patientId} planActualId={(enCurso ?? ultimaCompleta)?.plan.id ?? null} semanas={semanas.map((s) => s.plan)} />
+        </div>
       </div>
+    </div>
+  );
+}
 
-      <aside className="xl:sticky xl:top-24 grid gap-4">
-        <NotasClinicas patientId={patientId} planActualId={(enCurso ?? ultimaCompleta)?.plan.id ?? null} semanas={semanas.map((s) => s.plan)} />
-      </aside>
+// La semana que terminó: lo primero que hay que mirar.
+function SemanaPorRevisar({ semana, patientId, patientNombre }: { semana?: SemanaInfo; patientId: string; patientNombre: string }) {
+  if (!semana)
+    return (
+      <section className="order-1 xl:order-none rounded-caja border border-borde bg-white p-5 sm:p-7">
+        <h2 className="m-0 font-serif font-normal text-seccion text-tinta">Todavía no terminó ninguna semana</h2>
+        <p className="m-0 mt-1 text-base text-tinta-suave">Cuando termine la primera, acá vas a ver cómo salió y a responderle a la familia.</p>
+      </section>
+    );
+  const s = semana.stats;
+  const hechas = s.realizado + s.parcial;
+  const partes = [
+    s.realizado && `${s.realizado} ${s.realizado === 1 ? "hecha" : "hechas"}`,
+    s.parcial && `${s.parcial} en parte`,
+    s.no && `${s.no} que no se ${s.no === 1 ? "hizo" : "hicieron"}`,
+    s.abiertas && `${s.abiertas} sin registrar`,
+  ].filter(Boolean);
+  return (
+    <section aria-labelledby="semana-por-revisar" className="order-1 xl:order-none min-w-0 rounded-caja border border-borde bg-white p-5 sm:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div>
+          <p className="m-0 text-base font-semibold text-tinta-suave">Semana del {rangoLargo(semana.plan)}</p>
+          <h2 id="semana-por-revisar" className="m-0 font-serif font-normal text-seccion text-tinta">
+            {hechas > 0 ? `Hizo ${hechas} de ${s.total} actividades` : s.total === s.abiertas ? "No quedaron registros" : "No se hicieron las actividades"}
+          </h2>
+        </div>
+        <span className={`text-nota font-semibold rounded-full px-3 py-1 ${semana.plan.reviewed_at ? "bg-[#e3efe6] text-[#22663f]" : "bg-aviso text-aviso-texto"}`}>
+          {semana.plan.reviewed_at ? "Revisada" : "Falta tu revisión"}
+        </span>
+      </div>
+      <div className="mt-4 mb-2">
+        <BarraEstados stats={s} />
+      </div>
+      <p className="m-0 mb-5 text-base text-tinta-suave">{partes.join(", ")}.</p>
+      <SemanaDetalle plan={semana.plan} tasks={semana.tasks} patientId={patientId} patientNombre={patientNombre} />
+    </section>
+  );
+}
+
+function Pliegue({ titulo, resumen, abiertoAlInicio = false, children }: { titulo: string; resumen: string; abiertoAlInicio?: boolean; children: ReactNode }) {
+  const [abierto, setAbierto] = useState(abiertoAlInicio);
+  const id = useId();
+  return (
+    <div className="border-t border-borde-suave">
+      <h3 className="m-0">
+        <button type="button" aria-expanded={abierto} aria-controls={id} onClick={() => setAbierto((v) => !v)} className="w-full min-h-16 py-3 border-0 bg-transparent font-sans text-left flex items-center gap-3 cursor-pointer">
+          <span className="flex-1 min-w-0">
+            <span className="block text-lectura font-bold text-tinta">{titulo}</span>
+            <span className="block text-base font-normal text-tinta-suave">{resumen}</span>
+          </span>
+          <Flecha abierta={abierto} />
+        </button>
+      </h3>
+      {abierto && (
+        <div id={id} className="pb-6">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Flecha({ abierta }: { abierta: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`w-5 h-5 shrink-0 text-tinta-suave motion-safe:transition-transform ${abierta ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 9l7 7 7-7" />
+    </svg>
+  );
+}
+
+function ListaTareas({ tareas }: { tareas: TaskRow[] }) {
+  return (
+    <ul className="m-0 p-0 list-none">
+      {tareas.map((t) => (
+        <li key={t.id} className="flex flex-wrap gap-x-3 border-t border-borde-suave py-2 text-base text-tinta">
+          <span className="w-[150px] shrink-0 text-tinta-suave">
+            {t.dia}
+            {t.hora ? ` ${formatHora(t.hora)}` : ""}
+          </span>
+          <span className="flex-1 min-w-[180px]">{t.titulo}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function LoQueViene({ tareas }: { tareas: TaskRow[] }) {
+  const siguientes = tareas.filter((t) => t.estado === "pendiente" || t.estado === "futuro").slice(0, 3);
+  if (!siguientes.length) return null;
+  return (
+    <div>
+      <p className="m-0 mb-1 text-base font-bold text-tinta">Lo que viene</p>
+      <ListaTareas tareas={siguientes} />
     </div>
   );
 }
 
 // ─── Panorama con IA ────────────────────────────────────────────────────
-function PanoramaIA({ patientId }: { patientId: string }) {
+function PanoramaIA({ patientId, juegos, onPlanificar }: { patientId: string; juegos: string[]; onPlanificar: () => void }) {
+  const [completo, setCompleto] = useState(false);
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
@@ -190,113 +365,78 @@ function PanoramaIA({ patientId }: { patientId: string }) {
   const positivos = p?.tendencias.filter((t) => t.tipo === "positivo") ?? [];
   const atencion = p?.tendencias.filter((t) => t.tipo === "atencion") ?? [];
 
+  const enlace = "min-h-11 border-0 bg-transparent p-0 text-base font-semibold text-verde-profundo underline underline-offset-4 cursor-pointer disabled:opacity-60";
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-verde-profundo text-white">
-      <div aria-hidden="true" className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-verde-serenidad/20" />
-      <div aria-hidden="true" className="absolute right-20 -bottom-28 w-56 h-56 rounded-full bg-mostaza-vital/15" />
-      <div className="relative p-5 sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1 text-[12px] font-semibold tracking-wide">
-              <span aria-hidden="true">✦</span> Panorama del caso · IA
-            </span>
-            {guardado && (
-              <span className="text-[12.5px] text-[#e6f0f0]">
-                {guardado.semanas_incluidas} {guardado.semanas_incluidas === 1 ? "semana analizada" : "semanas analizadas"} · actualizado{" "}
-                {haceCuanto(guardado.generado_at)}
-              </span>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => actualizar(true)}
-            disabled={refreshing}
-            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white bg-black/20 hover:bg-black/30 rounded-full px-3 py-1.5 cursor-pointer border-none disabled:opacity-60"
-          >
-            <span aria-hidden="true" className={refreshing ? "inline-block motion-safe:animate-spin" : ""}>↻</span>
-            {refreshing ? "Analizando…" : "Actualizar"}
-          </button>
+    <section aria-labelledby="caso-breve" className="order-2 xl:order-none min-w-0 rounded-caja border border-borde bg-white p-5 sm:p-6">
+      <h2 id="caso-breve" className="m-0 text-tarjeta font-bold text-tinta">
+        El caso en breve
+      </h2>
+      <p className="m-0 mt-0.5 text-nota leading-snug text-tinta-suave">
+        {guardado
+          ? `${guardado.fuente === "llm" ? "Resumen con IA" : "Resumen automático"} de ${guardado.semanas_incluidas} ${guardado.semanas_incluidas === 1 ? "semana" : "semanas"}, ${haceCuanto(guardado.generado_at)}. Verificalo antes de decidir.`
+          : "Resumen con IA. Verificalo antes de decidir."}
+      </p>
+
+      {!p && (isPending || refreshing) && (
+        <div className="grid gap-2.5 py-4" role="status" aria-label="Preparando el resumen">
+          {[92, 80, 65].map((w) => (
+            <span key={w} className="h-3.5 rounded-full bg-seccion-fria motion-safe:animate-pulse" style={{ width: `${w}%` }} />
+          ))}
         </div>
+      )}
+      {!p && !isPending && !refreshing && (
+        <p className="m-0 mt-3 text-base text-tinta-suave">{error ? "No pudimos preparar el resumen ahora. Probá con Actualizar." : "Todavía no hay resumen."}</p>
+      )}
 
-        {!p && (isPending || refreshing) && (
-          <div className="grid gap-2.5 py-2" aria-label="Generando el panorama">
-            {[92, 80, 65].map((w) => (
-              <span key={w} className="h-3.5 rounded-full bg-white/15 motion-safe:animate-pulse" style={{ width: `${w}%` }} />
-            ))}
-          </div>
+      {p && (
+        <>
+          <p className="m-0 mt-3 text-base leading-relaxed text-tinta">{p.resumen}</p>
+          <Puntos titulo="Para observar" items={atencion.map((t) => t.texto)} />
+        </>
+      )}
+      <Puntos titulo="Para la próxima semana" items={[...(p?.sugerencias ?? []), ...juegos]} />
+      {juegos.length > 0 && (
+        <button type="button" onClick={onPlanificar} className={enlace}>
+          Ajustar los niveles en Planificar
+        </button>
+      )}
+      {p && completo && (
+        <>
+          <Puntos titulo="Va bien" items={positivos.map((t) => t.texto)} />
+          <Puntos titulo="Lo que dice la familia" items={p.voz_familia.map((v) => `«${v.texto}» (${v.semana})`)} />
+          <Puntos titulo="Falta información" items={p.datos_faltantes} />
+          <p className="m-0 mt-4 text-nota leading-snug text-tinta-suave">Sale de los registros, las evaluaciones, los mensajes de la familia y las notas del equipo.</p>
+        </>
+      )}
+      <div className="flex flex-wrap items-center gap-x-5 mt-1">
+        {p && positivos.length + p.voz_familia.length + p.datos_faltantes.length > 0 && (
+          <button type="button" aria-expanded={completo} onClick={() => setCompleto((v) => !v)} className={enlace}>
+            {completo ? "Ver menos" : "Ver el resumen completo"}
+          </button>
         )}
-        {!p && !isPending && !refreshing && (
-          <p className="m-0 text-[15px] text-[#e6f0f0]">{error ? "No pudimos generar el panorama ahora. Probá con Actualizar." : "Todavía no hay panorama."}</p>
-        )}
-
-        {p && (
-          <>
-            <p className="m-0 font-serif text-[19px] sm:text-[21px] leading-[1.45] text-white">{p.resumen}</p>
-
-            {(positivos.length > 0 || atencion.length > 0 || p.sugerencias.length > 0) && (
-              <div className="grid gap-3 sm:grid-cols-3 mt-5">
-                <Columna titulo="Va bien" icono="↗" items={positivos.map((t) => t.texto)} />
-                <Columna titulo="Para observar" icono="!" items={atencion.map((t) => t.texto)} tono="atencion" />
-                <Columna titulo="Antes de asignar" icono="→" items={p.sugerencias} />
-              </div>
-            )}
-
-            {p.voz_familia.length > 0 && (
-              <div className="mt-5">
-                <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase text-[#e6f0f0] font-semibold">Lo que dice la familia</p>
-                {/* Se desplaza con las flechas: recibe el foco y tiene nombre (WCAG 2.1.1). */}
-                <div tabIndex={0} role="region" aria-label="Lo que dice la familia" className="flex gap-3 overflow-x-auto pb-1 -mx-1 px-1 snap-x rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                  {p.voz_familia.map((v, i) => (
-                    <figure key={i} className="m-0 snap-start shrink-0 w-[260px] rounded-2xl bg-white text-tinta p-4">
-                      <blockquote className="m-0 text-[14px] leading-relaxed">“{v.texto}”</blockquote>
-                      <figcaption className="mt-2 text-[14px] text-tinta-tenue">{v.semana}</figcaption>
-                    </figure>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {p.datos_faltantes.length > 0 && (
-              <p className="m-0 mt-4 text-[13px] text-[#e6f0f0]">
-                <strong className="text-white">Falta información:</strong> {p.datos_faltantes.join(" · ")}
-              </p>
-            )}
-            <p className="m-0 mt-4 text-[14px] text-white">
-              {guardado?.fuente === "llm" ? "Generado con IA" : "Resumen automático"} a partir de los registros, evaluaciones, mensajes de la familia y tus notas. Es
-              un apoyo: verificá antes de decidir.
-            </p>
-          </>
-        )}
+        <button type="button" onClick={() => actualizar(true)} disabled={refreshing} className={enlace}>
+          {refreshing ? "Analizando…" : "Actualizar"}
+        </button>
       </div>
     </section>
   );
 }
 
-function Columna({ titulo, icono, items, tono }: { titulo: string; icono: string; items: string[]; tono?: "atencion" }) {
+function Puntos({ titulo, items }: { titulo: string; items: string[] }) {
+  if (!items.length) return null;
   return (
-    <div className="rounded-2xl bg-black/15 p-3.5">
-      <p className="m-0 mb-2 flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.08em]">
-        <span aria-hidden="true" className={`w-5 h-5 rounded-full inline-flex items-center justify-center text-[14px] ${tono === "atencion" ? "bg-mostaza-vital text-tinta" : "bg-white/20"}`}>
-          {icono}
-        </span>
-        {titulo}
-      </p>
-      {items.length === 0 ? (
-        <p className="m-0 text-[13px] text-white">—</p>
-      ) : (
-        <ul className="m-0 pl-0 list-none grid gap-1.5">
-          {items.map((t, i) => (
-            <li key={i} className="text-[13.5px] leading-snug text-white">
-              {t}
-            </li>
-          ))}
-        </ul>
-      )}
+    <div className="mt-3.5">
+      <h3 className="m-0 mb-1 text-base font-bold text-tinta">{titulo}</h3>
+      <ul className="m-0 pl-5 list-disc grid gap-1 text-base leading-snug text-tinta">
+        {items.map((t, i) => (
+          <li key={i}>{t}</li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-// ─── Las dos semanas que importan ahora ─────────────────────────────────
+// ─── Barra de una semana ─────────────────────────────────
 type SemanaInfo = { plan: PlanSummary; tasks: TaskRow[]; fase: Fase; stats: ReturnType<typeof weekStats> };
 
 function BarraEstados({ stats, alto = "h-2.5" }: { stats: ReturnType<typeof weekStats>; alto?: string }) {
@@ -315,131 +455,15 @@ function BarraEstados({ stats, alto = "h-2.5" }: { stats: ReturnType<typeof week
   );
 }
 
-function TarjetaSemanaActual({ semana, proxima, onPlanNext }: { semana?: SemanaInfo; proxima?: SemanaInfo; onPlanNext: () => void }) {
-  if (!semana) {
-    return (
-      <section className="rounded-3xl border-[1.5px] border-dashed border-borde-campo bg-campo/60 p-5 flex flex-col justify-between gap-4">
-        <div>
-          <p className="m-0 text-[14px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Semana en curso</p>
-          <p className="m-0 mt-1.5 font-serif text-[20px] text-tinta">{proxima ? `Próxima: ${rango(proxima.plan)}` : "Sin semana en curso"}</p>
-          <p className="m-0 mt-1 text-[13.5px] text-tinta-suave">
-            {proxima ? `${proxima.stats.total} actividades ya publicadas para la familia.` : "La familia no tiene actividades asignadas en este momento."}
-          </p>
-        </div>
-        {!proxima && (
-          <Button variant="ink" dense onClick={onPlanNext} className="self-start">
-            Armar la próxima semana
-          </Button>
-        )}
-      </section>
-    );
-  }
-  const s = semana.stats;
-  const registradas = s.realizado + s.parcial + s.no;
-  const siguientes = semana.tasks.filter((t) => t.estado === "pendiente" || t.estado === "futuro").slice(0, 3);
-  return (
-    <section className="rounded-3xl border-[1.5px] border-verde-serenidad bg-white p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="m-0 flex items-center gap-2 text-[14px] tracking-[0.14em] uppercase text-verde-profundo font-semibold">
-            <span className="w-2 h-2 rounded-full bg-verde-serenidad motion-safe:animate-pulse" aria-hidden="true" /> En curso
-          </p>
-          <p className="m-0 mt-1.5 font-serif text-[20px] text-tinta">{rango(semana.plan)}</p>
-        </div>
-        <p className="m-0 text-right">
-          <span className="font-serif text-[26px] text-tinta">{registradas}</span>
-          <span className="text-[14px] text-tinta-tenue">/{s.total}</span>
-          <span className="block text-[14px] text-tinta-tenue">registradas</span>
-        </p>
-      </div>
-      <div className="mt-3">
-        <BarraEstados stats={s} />
-      </div>
-      {siguientes.length > 0 && (
-        <div className="mt-4">
-          <p className="m-0 mb-1.5 text-[12px] font-semibold text-tinta-suave">Lo que viene</p>
-          <ul className="m-0 p-0 list-none grid gap-1">
-            {siguientes.map((t) => (
-              <li key={t.id} className="text-[13.5px] text-tinta flex gap-2">
-                <span className="text-tinta-tenue w-[104px] shrink-0 whitespace-nowrap">
-                  {t.dia.slice(0, 3)}
-                  {t.hora ? ` · ${formatHora(t.hora)}` : ""}
-                </span>
-                <span className="truncate">{t.titulo}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {proxima ? (
-        <p className="m-0 mt-4 text-[12.5px] text-tinta-tenue">✓ Próxima semana ya publicada ({rango(proxima.plan)}).</p>
-      ) : (
-        <button type="button" onClick={onPlanNext} className="mt-4 text-[13px] font-semibold text-verde-profundo underline decoration-dotted cursor-pointer bg-transparent border-none p-0">
-          Armar la próxima semana →
-        </button>
-      )}
-    </section>
-  );
-}
-
-function TarjetaUltimaCompleta({ semana }: { semana?: SemanaInfo }) {
-  if (!semana) {
-    return (
-      <section className="rounded-3xl border border-borde bg-white p-5">
-        <p className="m-0 text-[14px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Última semana completada</p>
-        <p className="m-0 mt-2 text-[14px] text-tinta-suave">Todavía no terminó ninguna semana.</p>
-      </section>
-    );
-  }
-  const s = semana.stats;
-  const pct = s.total ? Math.round(((s.realizado + s.parcial) / s.total) * 100) : 0;
-  const mood = semana.plan.week_mood ? moodMeta[semana.plan.week_mood] : null;
-  return (
-    <section className="rounded-3xl border border-borde bg-white p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="m-0 text-[14px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Última semana completada</p>
-          <p className="m-0 mt-1.5 font-serif text-[20px] text-tinta">{rango(semana.plan)}</p>
-        </div>
-        <p className="m-0 text-right">
-          <span className="font-serif text-[26px] text-tinta">{pct}%</span>
-          <span className="block text-[14px] text-tinta-tenue">hechas o en parte</span>
-        </p>
-      </div>
-      <div className="mt-3">
-        <BarraEstados stats={s} />
-      </div>
-      <div className="flex flex-wrap gap-1.5 mt-3.5">
-        {mood && <span className={`text-[12px] font-semibold rounded-full px-2.5 py-1 ${mood.tone}`}>{mood.icon} Ánimo {mood.short.toLowerCase()}</span>}
-        <span className={`text-[12px] font-semibold rounded-full px-2.5 py-1 ${semana.plan.family_reviewed_at ? "bg-fila-fria text-verde-profundo" : "bg-campo text-tinta-tenue"}`}>
-          {semana.plan.family_reviewed_at ? "✓ Evaluada por la familia" : "Sin evaluación de la familia"}
-        </span>
-        <span className={`text-[12px] font-semibold rounded-full px-2.5 py-1 ${semana.plan.reviewed_at ? "bg-fila-fria text-verde-profundo" : "bg-aviso text-aviso-texto"}`}>
-          {semana.plan.reviewed_at ? "✓ Revisada" : "Falta tu revisión"}
-        </span>
-      </div>
-      {semana.plan.review_preocupacion && (
-        <p className="m-0 mt-3 text-[13.5px] leading-relaxed text-riesgo-texto bg-riesgo border border-riesgo-borde rounded-xl px-3 py-2">
-          <strong>Les preocupó:</strong> “{semana.plan.review_preocupacion}”
-        </p>
-      )}
-    </section>
-  );
-}
-
 // ─── Evolución semana a semana ──────────────────────────────────────────
 function Evolucion({ semanas }: { semanas: SemanaInfo[] }) {
   const [hover, setHover] = useState<number | null>(null);
   const ultimas = semanas.slice(-12);
   const max = Math.max(...ultimas.map((s) => s.stats.total), 1);
   return (
-    <section className="rounded-3xl border border-borde bg-white p-5 sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-3 mb-4">
-        <div>
-          <p className="m-0 text-[14px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Evolución</p>
-          <p className="m-0 mt-1 font-serif text-[20px] text-tinta">Actividades por semana</p>
-        </div>
-        <div className="flex flex-wrap gap-3 text-[12px] text-tinta-suave" aria-hidden="true">
+    <div>
+      <div className="mb-8">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-nota text-tinta-suave" aria-hidden="true">
           {(["realizado", "parcial", "no", "pendiente"] as const).map((k) => (
             <span key={k} className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm" style={{ background: estadoMeta[k].color }} />
@@ -507,28 +531,19 @@ function Evolucion({ semanas }: { semanas: SemanaInfo[] }) {
           ))}
         </div>
       </div>
-      <p className="m-0 mt-3 text-[12px] text-tinta-tenue">↗ → ↘ = ánimo según la familia. Pasá el cursor por una semana para ver el detalle.</p>
-    </section>
+      <p className="m-0 mt-3 text-nota text-tinta-suave">↗ → ↘ = ánimo según la familia. Pasá el cursor por una semana, o tocala, para ver el detalle.</p>
+    </div>
   );
 }
 
 // ─── Historial ──────────────────────────────────────────────────────────
-function Historial({ semanas, patientId, patientNombre, destacadaId }: { semanas: SemanaInfo[]; patientId: string; patientNombre: string; destacadaId?: string }) {
-  const [abierta, setAbierta] = useState<string | null>(destacadaId ?? null);
-  const faseLabel: Record<Fase, { t: string; c: string }> = {
-    proxima: { t: "Próxima", c: "bg-verde-tenue text-verde-profundo border border-borde-suave" },
-    en_curso: { t: "En curso", c: "bg-fila-fria text-verde-profundo" },
-    completada: { t: "Completada", c: "bg-campo text-tinta-tenue" },
-  };
+function Historial({ semanas, patientId, patientNombre }: { semanas: SemanaInfo[]; patientId: string; patientNombre: string }) {
+  const [abierta, setAbierta] = useState<string | null>(null);
   return (
-    <section className="rounded-3xl border border-borde bg-white overflow-hidden">
-      <div className="px-5 sm:px-6 pt-5 pb-3">
-        <p className="m-0 text-[14px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Historial</p>
-        <p className="m-0 mt-1 font-serif text-[20px] text-tinta">Todas las semanas</p>
-      </div>
+    <div>
       {semanas.map((s) => {
         const open = abierta === s.plan.id;
-        const pct = s.stats.total ? Math.round(((s.stats.realizado + s.stats.parcial) / s.stats.total) * 100) : 0;
+        const pct = porcentaje(s.stats);
         const mood = s.plan.week_mood ? moodMeta[s.plan.week_mood] : null;
         return (
           <div key={s.plan.id} className="border-t border-borde-suave">
@@ -536,47 +551,34 @@ function Historial({ semanas, patientId, patientNombre, destacadaId }: { semanas
               type="button"
               onClick={() => setAbierta(open ? null : s.plan.id)}
               aria-expanded={open}
-              className="w-full grid grid-cols-[1fr_auto] sm:grid-cols-[150px_1fr_auto] items-center gap-3 sm:gap-5 px-5 sm:px-6 py-3.5 text-left bg-transparent border-none cursor-pointer font-sans hover:bg-campo"
+              className="w-full grid grid-cols-[1fr_auto] sm:grid-cols-[minmax(0,1fr)_260px_auto] items-center gap-3 sm:gap-5 min-h-14 py-3 text-left bg-transparent border-none cursor-pointer font-sans rounded-campo"
             >
               <span>
-                <span className="block text-[14.5px] font-semibold text-tinta">{rango(s.plan)}</span>
-                <span className={`inline-block mt-1 text-[14px] font-semibold rounded-full px-2 py-0.5 ${faseLabel[s.fase].c}`}>{faseLabel[s.fase].t}</span>
+                <span className="block text-base font-semibold text-tinta">{rangoLargo(s.plan)}</span>
+                {!s.plan.reviewed_at && <span className="text-nota font-semibold text-aviso-texto">Sin revisar</span>}
               </span>
               <span className="hidden sm:flex items-center gap-3 min-w-0">
                 <span className="flex-1 max-w-[220px]">
                   <BarraEstados stats={s.stats} alto="h-2" />
                 </span>
-                <span className="text-[12.5px] text-tinta-suave w-10">{s.fase === "proxima" ? "—" : `${pct}%`}</span>
-                <span className="flex gap-1.5 text-[12px]">
+                <span className="text-nota text-tinta w-11">{`${pct} %`}</span>
+                <span className="flex gap-1.5 text-nota">
                   {mood && <span title={mood.label}>{mood.icon}</span>}
                   {s.plan.review_preocupacion && <span title="La familia reportó una preocupación" className="text-riesgo-texto font-bold">!</span>}
                   {s.plan.reviewed_at && <span title="Revisada" className="text-[#22663f]">✓</span>}
                 </span>
               </span>
-              <span aria-hidden="true" className={`text-tinta-tenue transition-transform ${open ? "rotate-180" : ""}`}>
-                ⌄
-              </span>
+              <Flecha abierta={open} />
             </button>
             {open && (
-              <div className="px-5 sm:px-6 pb-5">
-                {s.fase === "proxima" ? (
-                  <div className="grid gap-1.5">
-                    {s.tasks.map((t) => (
-                      <p key={t.id} className="m-0 text-[14px] text-tinta">
-                        <span className="text-tinta-tenue">{t.dia}{t.hora ? ` · ${formatHora(t.hora)}` : ""} — </span>
-                        {t.titulo}
-                      </p>
-                    ))}
-                  </div>
-                ) : (
-                  <SemanaDetalle plan={s.plan} tasks={s.tasks} patientId={patientId} patientNombre={patientNombre} />
-                )}
+              <div className="pt-1 pb-5">
+                <SemanaDetalle plan={s.plan} tasks={s.tasks} patientId={patientId} patientNombre={patientNombre} />
               </div>
             )}
           </div>
         );
       })}
-    </section>
+    </div>
   );
 }
 
@@ -588,6 +590,7 @@ function NotasClinicas({ patientId, planActualId, semanas }: { patientId: string
   const [texto, setTexto] = useState("");
   const [asociar, setAsociar] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [escribiendo, setEscribiendo] = useState(false);
 
   const { data: notas } = useQuery({
     queryKey: ["notas-clinicas", patientId],
@@ -612,6 +615,7 @@ function NotasClinicas({ patientId, planActualId, semanas }: { patientId: string
     setSaving(false);
     if (error) return;
     setTexto("");
+    setEscribiendo(false);
     queryClient.invalidateQueries({ queryKey: ["notas-clinicas", patientId] });
   }
 
@@ -621,48 +625,62 @@ function NotasClinicas({ patientId, planActualId, semanas }: { patientId: string
   }
 
   return (
-    <section className="rounded-3xl border border-borde bg-white p-5">
-      <p className="m-0 text-[14px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Notas de la clínica</p>
-      <p className="m-0 mt-1 mb-3 text-[13px] text-tinta-tenue">Solo las ve el equipo. También alimentan el panorama con IA.</p>
-      <textarea aria-label="Nueva nota de la clínica"
-        value={texto}
-        onChange={(e) => setTexto(e.target.value)}
-        rows={3}
-        placeholder="Ej.: Llamé a la familia, el cansancio del jueves coincidió con una mala noche…"
-        className="w-full rounded-xl border-[1.5px] border-borde-control bg-campo px-3 py-2.5 font-sans text-[13.5px] leading-relaxed text-tinta resize-y focus:border-verde-profundo"
-      />
-      <div className="flex items-center justify-between gap-2 mt-2">
-        {planActualId ? (
-          <label className="flex items-center gap-1.5 text-[12.5px] text-tinta-suave cursor-pointer">
-            <input type="checkbox" checked={asociar} onChange={(e) => setAsociar(e.target.checked)} />
-            Sobre esta semana
-          </label>
-        ) : (
-          <span />
-        )}
-        <Button variant="ink" size="sm" onClick={guardar} disabled={saving || !texto.trim()}>
-          {saving ? "Guardando…" : "Guardar nota"}
-        </Button>
-      </div>
-      <div className="grid gap-2.5 mt-4 max-h-[60vh] overflow-y-auto pr-1">
-        {(notas ?? []).length === 0 && <p className="m-0 text-[13px] text-tinta-tenue">Todavía no hay notas.</p>}
-        {(notas ?? []).map((n) => (
-          <div key={n.id} className="rounded-xl bg-campo border border-borde-suave px-3.5 py-2.5">
-            <p className="m-0 text-[13.5px] leading-relaxed text-tinta whitespace-pre-wrap">{n.texto}</p>
-            <div className="flex items-center justify-between gap-2 mt-1.5">
-              <span className="text-[14px] text-tinta-tenue">
-                {new Date(n.created_at).toLocaleDateString("es-CR", { day: "numeric", month: "short" })}
-                {n.plan_id && semanaDe.get(n.plan_id) ? ` · semana ${semanaDe.get(n.plan_id)}` : ""}
-              </span>
-              {n.autor_id === myId && (
-                <button type="button" onClick={() => borrar(n.id)} className="text-[14px] text-tinta-tenue underline decoration-dotted cursor-pointer bg-transparent border-none">
-                  Borrar
-                </button>
-              )}
-            </div>
+    <section aria-labelledby="notas-equipo" className="order-4 xl:order-none min-w-0 rounded-caja border border-borde bg-white p-5 sm:p-6">
+      <h2 id="notas-equipo" className="m-0 text-tarjeta font-bold text-tinta">
+        Notas del equipo
+      </h2>
+      <p className="m-0 mt-0.5 mb-3 text-nota leading-snug text-tinta-suave">La familia no las ve. También alimentan el resumen con IA.</p>
+      {escribiendo ? (
+        <div className="grid gap-2 mb-4">
+          <textarea
+            aria-label="Nueva nota del equipo"
+            autoFocus
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            rows={4}
+            placeholder="Ej.: Llamé a la familia, el cansancio del jueves coincidió con una mala noche…"
+            className="w-full rounded-campo border border-borde-control bg-white px-3.5 py-3 font-sans text-base leading-relaxed text-tinta resize-y focus:border-verde-profundo"
+          />
+          {planActualId && (
+            <label className="flex items-center gap-2 min-h-11 text-base text-tinta cursor-pointer">
+              <input type="checkbox" checked={asociar} onChange={(e) => setAsociar(e.target.checked)} />
+              Sobre esta semana
+            </label>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button dense onClick={guardar} disabled={saving || !texto.trim()}>
+              {saving ? "Guardando…" : "Guardar nota"}
+            </Button>
+            <Button variant="secondary" dense onClick={() => setEscribiendo(false)}>
+              Cancelar
+            </Button>
           </div>
-        ))}
-      </div>
+        </div>
+      ) : (
+        <Button variant="secondary" dense onClick={() => setEscribiendo(true)}>
+          Agregar una nota
+        </Button>
+      )}
+      {(notas ?? []).length > 0 && (
+        <ul tabIndex={0} aria-label="Notas guardadas" className="m-0 mt-3 p-0 list-none max-h-[60vh] overflow-y-auto">
+          {(notas ?? []).map((n) => (
+            <li key={n.id} className="border-t border-borde-suave py-3">
+              <p className="m-0 text-base leading-relaxed text-tinta whitespace-pre-wrap">{n.texto}</p>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-nota text-tinta-suave">
+                  {new Date(n.created_at).toLocaleDateString("es-CR", { day: "numeric", month: "short" })}
+                  {n.plan_id && semanaDe.get(n.plan_id) ? ` · semana ${semanaDe.get(n.plan_id)}` : ""}
+                </span>
+                {n.autor_id === myId && (
+                  <button type="button" onClick={() => borrar(n.id)} className="min-h-11 px-1 text-nota text-tinta-suave underline underline-offset-4 cursor-pointer bg-transparent border-none">
+                    Borrar
+                  </button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

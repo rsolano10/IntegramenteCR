@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { mensajePrimeraSemana, mensajeSemana, tareasParaPublicar } from "../../../lib/publicarSemana";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../../lib/supabase";
@@ -28,8 +28,6 @@ import { IconoInteractivo } from "../NivelInteractivo";
 
 import type { PlanSummary } from "./SemanaTab";
 import { DesdePlantilla, type CargaPlantilla } from "./DesdePlantilla";
-import { useChequeosClinica } from "../../../lib/useChequeoCuidador";
-import { resumenChequeo } from "../../../lib/chequeoCuidador";
 import { usePendientesClinicos } from "../../../lib/valoracionesClinicas";
 import type { CambioVisible } from "../../../lib/plantillas";
 import { PanelRevision } from "../../revision/PanelRevision";
@@ -51,6 +49,25 @@ interface ExistingTask {
 }
 
 type Target = { kind: "plan"; plan: PlanSummary } | { kind: "nueva"; date: Date };
+
+// Los tres pasos: se puede ir a cualquiera, en cualquier orden.
+type Paso = 1 | 2 | 3;
+const PASOS: { n: Paso; titulo: string; corto: string }[] = [
+  { n: 1, titulo: "Qué semana", corto: "Semana" },
+  { n: 2, titulo: "Actividades", corto: "Actividades" },
+  { n: 3, titulo: "Mensaje y publicar", corto: "Mensaje" },
+];
+
+// Cómo ver la semana: se recuerda en este equipo.
+type Vista = "dia" | "calendario";
+const CLAVE_VISTA = "planificador-vista";
+function vistaGuardada(): Vista {
+  try {
+    return localStorage.getItem(CLAVE_VISTA) === "calendario" ? "calendario" : "dia";
+  } catch {
+    return "dia";
+  }
+}
 
 type EditorState = { mode: "new"; dia: string; hora: string } | { mode: "edit"; task: DraftTask } | null;
 
@@ -128,6 +145,28 @@ export function PlanificadorTab({
   const [error, setError] = useState("");
   const [quitando, setQuitando] = useState<string | null>(null);
   const [aprobando, setAprobando] = useState(false);
+  const [paso, setPaso] = useState<Paso>(1);
+  const [inicio, setInicio] = useState<"ia" | "plantilla" | null>(null);
+  const [otraFecha, setOtraFecha] = useState(false);
+  const [vista, setVista] = useState<Vista>(vistaGuardada);
+  const cuerpoRef = useRef<HTMLElement>(null);
+  function irA(p: Paso) {
+    setPaso(p);
+    setError("");
+    // El paso nuevo se lee desde su título, no desde donde quedó la pantalla.
+    window.requestAnimationFrame(() => {
+      cuerpoRef.current?.scrollIntoView({ block: "start" });
+      cuerpoRef.current?.querySelector<HTMLElement>("[data-paso]")?.focus({ preventScroll: true });
+    });
+  }
+  function cambiarVista(v: Vista) {
+    setVista(v);
+    try {
+      localStorage.setItem(CLAVE_VISTA, v);
+    } catch {
+      // sin almacenamiento: vale para esta visita
+    }
+  }
 
   // Semana en borrador (desde una plantilla, con o sin IA): se guarda en
   // semanas_borrador para no perderla al salir, con el diff de la IA.
@@ -146,6 +185,8 @@ export function PlanificadorTab({
     borradorRestaurado.current = true;
     setDrafts(borradorGuardado.tareas ?? []);
     setBorrador({ cambios: borradorGuardado.cambios ?? [], aviso: borradorGuardado.aviso, plantillaId: borradorGuardado.plantilla_id, iaId: borradorGuardado.ia_id });
+    // Lo que estaba a medias se retoma donde quedó: en las actividades.
+    if ((borradorGuardado.tareas ?? []).length > 0) setPaso(2);
   }, [borradorGuardado]);
   useEffect(() => {
     if (!borrador) return;
@@ -206,8 +247,10 @@ export function PlanificadorTab({
     if (drafts.length > 0 && !window.confirm("Esto reemplaza las actividades nuevas que ya pusiste en el borrador. ¿Seguimos?")) return;
     setDrafts(c.drafts.map(conNivel));
     setBorrador({ cambios: c.cambios, aviso: c.aviso, plantillaId: c.plantillaId, iaId: c.iaId });
+    irA(2);
   }
   async function descartarBorrador() {
+    if (!window.confirm("Se borran las actividades nuevas que todavía no publicaste. ¿Seguimos?")) return;
     setDrafts([]);
     setBorrador(null);
     await supabase.from("semanas_borrador").delete().eq("patient_id", patientId);
@@ -240,6 +283,8 @@ export function PlanificadorTab({
   const existentes = useMemo(() => (planId ? (existing ?? []) : []), [planId, existing]);
 
   function elegir(t: Target) {
+    if (draftsInWeek.length > 0 && !window.confirm("Al cambiar de semana se borran las actividades nuevas que todavía no publicaste. ¿Seguimos?")) return;
+    setOtraFecha(false);
     setTarget(t);
     setDrafts([]);
     setError("");
@@ -388,7 +433,7 @@ export function PlanificadorTab({
       return;
     }
     if (draftsInWeek.length === 0) {
-      setError("Agregá al menos una actividad al calendario.");
+      setError("Agregá al menos una actividad.");
       return;
     }
     const conMensaje = target.kind === "nueva" || avisar;
@@ -466,8 +511,84 @@ export function PlanificadorTab({
   const activa =
     target.kind === "plan" ? target.plan.id : sinSemanaHoy && toDateInputValue(target.date) === toDateInputValue(hoy0) ? "hoy" : "nueva";
 
-  // Las plantillas van de domingo (0) a sábado (6).
   const nombreDia = (i: number) => DIAS[i] ?? `Día ${i + 1}`;
+  const total = existentes.length + draftsInWeek.length;
+  const n = (k: number, uno: string, varios: string) => `${k} ${k === 1 ? uno : varios}`;
+  const publicada = target.kind === "plan";
+  const hayRevision = !!borrador || (itemsRev ?? []).length > 0 || (!!estadoRev && estadoRev.estado !== "sin_revisar");
+  const textoPublicar = saving ? "Publicando…" : isFirstAssignment ? "Aprobar y publicar plan" : publicada ? "Agregar a esta semana" : "Publicar semana";
+  const agregarHoy = () => {
+    const hoyDia = days.find((d) => toDateInputValue(d.date) === toDateInputValue(new Date()))?.dia;
+    setEditor({ mode: "new", dia: hoyDia ?? days[0].dia, hora: "" });
+  };
+
+  // Las mismas tarjetas en las dos vistas de la semana.
+  const tarjetaSugerida = (i: ItemRevision) => (
+    <span key={i.id} className="block rounded-lg border-[1.5px] border-dashed border-[#c99a45] bg-mostaza-vital/20 px-2 py-1.5 text-nota leading-tight text-[#6e521c]">
+      <span className="block font-bold">Sugerencia</span>
+      <span className="font-semibold">+ {i.cambio?.op === "agregar" ? i.cambio.hacia.titulo : ""}</span>
+    </span>
+  );
+  const tarjetaPublicada = (t: ExistingTask) => {
+    const editable = t.estado === "pendiente" || t.estado === "futuro";
+    return (
+      <div key={t.id} className="relative rounded-lg bg-beige-serenidad border border-borde px-2 py-1.5 pr-7 text-nota leading-tight text-tinta-suave">
+        {t.hora && <span className="block text-nota text-tinta-tenue">{formatHora(t.hora)}</span>}
+        {t.media_resource_id && interactivos.has(t.media_resource_id) && <IconoInteractivo className="mr-1 -mt-0.5 text-verde-profundo" />}
+        {t.titulo}
+        {!editable && <span className="block text-nota text-[#22663f] mt-0.5">✓ registrada</span>}
+        {editable && (
+          <button
+            type="button"
+            onClick={() => quitar(t.id)}
+            disabled={quitando === t.id}
+            aria-label={`Quitar ${t.titulo}`}
+            title="Quitar del plan"
+            className="absolute top-0.5 right-0.5 w-7 h-7 rounded-full text-tinta-tenue hover:bg-white hover:text-alerta-texto cursor-pointer border-none bg-transparent text-[13px] leading-none disabled:opacity-50"
+          >
+            ×
+          </button>
+        )}
+      </div>
+    );
+  };
+  const tarjetaNueva = (t: DraftTask, clara: boolean) => {
+    const juego = !!t.mediaResourceId && interactivos.has(t.mediaResourceId);
+    const m = marcasRev.get(claveAct(DIAS.indexOf(t.dia), t.hora, t.mediaResourceId));
+    const d = m?.cambio ? describirCambio(m.cambio) : null;
+    return (
+      <div key={t.key} className={`relative rounded-lg overflow-visible ${m?.sug ? "bg-[#8a6a2a] text-white outline-[1.5px] outline-dashed outline-[#c99a45] outline-offset-1" : clara ? "bg-seccion-fria text-tinta" : "bg-verde-profundo text-white"}`}>
+        {m && m.sug + m.com > 0 && (
+          <span title={d ? `Sugerencia: ${d.despues}` : "Comentarios"} className="absolute -top-1.5 -right-1.5 z-[1] min-w-[18px] h-[18px] px-1 rounded-full bg-mostaza-vital text-tinta text-nota font-bold inline-flex items-center justify-center">
+            {m.sug + m.com}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => setEditor({ mode: "edit", task: t })}
+          className={`w-full min-h-11 text-left rounded-lg cursor-pointer border-none bg-transparent font-sans text-inherit ${clara ? "px-2 py-2 text-base leading-snug break-words" : "px-2 py-1.5 text-nota leading-tight"}`}
+        >
+          {t.hora && <span className="block text-nota">{formatHora(t.hora)}</span>}
+          <span className="font-semibold">{t.titulo}</span>
+          {d && <span className="block text-nota font-semibold text-mostaza-vital">→ {d.despues}</span>}
+          {!juego && t.modulo && <span className="block text-nota break-words hyphens-auto">{moduloLabel[t.modulo]}</span>}
+        </button>
+        {juego && t.nivelInteractivo && (
+          <button
+            type="button"
+            onClick={() => cambiarNivelDraft(t.key, NIVELES[(NIVELES.indexOf(t.nivelInteractivo!) + 1) % NIVELES.length])}
+            title="Tocá para cambiar el nivel"
+            aria-label={`Nivel ${nivelLabel[t.nivelInteractivo]}. Tocá para cambiarlo`}
+            className={`w-full min-h-8 flex items-center gap-1 px-2 py-1 border-0 border-t text-inherit text-nota font-semibold cursor-pointer font-sans ${clara && !m?.sug ? "border-white bg-white/50 hover:bg-white" : "border-white/20 bg-black/10 hover:bg-black/20"}`}
+          >
+            <IconoInteractivo /> {nivelLabel[t.nivelInteractivo]}
+            <span aria-hidden="true" className="ml-auto opacity-75">↻</span>
+          </button>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="grid gap-5">
       {!aprobada && (
@@ -484,59 +605,217 @@ export function PlanificadorTab({
         </section>
       )}
 
-      <CuidadorCargado patientId={patientId} />
+      <section ref={cuerpoRef} aria-label="Armar la semana" className="scroll-mt-24 min-w-0 rounded-caja border border-borde bg-white">
+        <nav aria-label="Pasos para armar la semana" className="flex gap-2 sm:gap-4 px-4 pt-3 sm:px-7">
+          {PASOS.map((p) => (
+            <button
+              key={p.n}
+              type="button"
+              aria-current={paso === p.n ? "step" : undefined}
+              onClick={() => irA(p.n)}
+              className={`flex-auto sm:flex-1 min-h-13 border-0 border-b-4 bg-transparent px-0 text-left font-sans text-[15px] sm:text-base whitespace-nowrap cursor-pointer ${
+                paso === p.n ? "border-verde-profundo font-bold text-tinta" : "border-borde font-semibold text-tinta-suave hover:text-tinta"
+              }`}
+            >
+              {p.n}. <span className="sm:hidden">{p.corto}</span>
+              <span className="hidden sm:inline">{p.titulo}</span>
+            </button>
+          ))}
+        </nav>
 
-      <DesdePlantilla patientId={patientId} days={days} onCargar={cargarPlantilla} />
-
-      <SugerenciasNivel
-        sugerencias={historialJuegos.sugerencias.filter((sg) => preferidos[sg.resourceId] !== sg.nivel && juegoPorId.has(sg.resourceId))}
-        titulo={(id) => juegoPorId.get(id)?.titulo ?? "Juego"}
-        onAplicar={aplicarSugerencia}
-      />
-
-      <AjustesDeNivel patientId={patientId} />
-
-      {(borrador || (itemsRev ?? []).length > 0 || (estadoRev && estadoRev.estado !== "sin_revisar")) && (
-        <section className="rounded-3xl bg-white border-[1.5px] border-verde-serenidad p-5 sm:p-6 grid gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* 1 · Qué semana y cómo empezar */}
+        {paso === 1 && (
+          <div className="grid gap-7 px-4 py-6 sm:px-7">
+            {sinSemanaHoy && (
+              <p className="m-0 rounded-fila bg-alerta border border-alerta-borde px-4 py-3 text-base leading-relaxed text-alerta-texto">
+                <strong>{nombre} no tiene semana en curso:</strong> hoy no tiene actividades. Conviene publicar desde hoy.
+              </p>
+            )}
             <div>
-              <p className="m-0 text-[12px] tracking-[0.14em] uppercase font-semibold text-verde-profundo">Borrador · sin publicar</p>
-              <h3 className="m-0 mt-0.5 text-[17px] font-bold">
-                {borrador?.iaId
-                  ? borrador.cambios.length
-                    ? `La IA propuso ${borrador.cambios.length} ${borrador.cambios.length === 1 ? "cambio" : "cambios"}`
-                    : "La IA no propuso cambios"
-                  : borrador?.plantillaId
-                    ? "Copiado de la plantilla"
-                    : "Semana en preparación"}
-              </h3>
+              <TituloPaso>{isFirstAssignment ? "Su primera semana" : "¿Qué semana vas a armar?"}</TituloPaso>
+              {opciones.length > 1 ? (
+                <div role="group" aria-label="Semana" className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {opciones.map((o) => (
+                    <Opcion key={o.key} titulo={o.label} detalle={o.detalle} nota={o.target.kind === "plan" ? "Ya publicada: podés agregar o quitar." : "Todavía sin publicar."} elegida={activa === o.key} onClick={() => activa !== o.key && elegir(o.target)} />
+                  ))}
+                </div>
+              ) : (
+                <p className="m-0 mt-1 text-lectura text-tinta">{formatWeekRange(days)}</p>
+              )}
+              <p className="m-0 mt-3 text-base text-tinta-suave">
+                {visibleDesde ? `La familia la ve desde el ${fechaLarga(visibleDesde)}.` : publicada ? "La familia ya la está viendo." : "La familia la ve apenas la publiqués."}
+                {days.length < 7 && ` Cubre de ${days[0].dia.toLowerCase()} a ${days[days.length - 1].dia.toLowerCase()} (los planes van de domingo a domingo).`}
+              </p>
+              {target.kind === "nueva" &&
+                (otraFecha ? (
+                  <label className="mt-2 grid gap-1.5 justify-items-start text-base font-semibold text-tinta">
+                    Se publica el
+                    <input
+                      type="date"
+                      value={toDateInputValue(target.date)}
+                      min={toDateInputValue(new Date())}
+                      onChange={(e) => e.target.value && setTarget({ kind: "nueva", date: fromDateInputValue(e.target.value) })}
+                      className="min-h-12 px-3 rounded-campo border border-borde-control bg-white font-sans text-base text-tinta"
+                    />
+                  </label>
+                ) : (
+                  <Enlace onClick={() => setOtraFecha(true)}>Publicarla otro día</Enlace>
+                ))}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <EstadoRevisionChip estado={estadoRev} />
-              <Button
-                dense
-                variant="secondary"
-                onClick={async () => {
-                  await asegurarBorrador();
-                  setPedirRevision(true);
-                }}
-              >
-                Pedir revisión
-              </Button>
-              {borrador && (
-                <button type="button" onClick={descartarBorrador} className="min-h-9 px-3 bg-transparent border-0 text-[13.5px] text-alerta-texto cursor-pointer">
-                  Descartar borrador
-                </button>
+            <div>
+              <h3 className="m-0 font-serif font-normal text-seccion text-tinta">¿Cómo querés empezar?</h3>
+              <div className="mt-3 grid gap-3 lg:grid-cols-3">
+                <Opcion titulo="Plantilla adaptada con IA" detalle={`Elegís una plantilla y la IA la ajusta a ${nombre}.`} elegida={inicio === "ia"} onClick={() => setInicio("ia")} />
+                <Opcion titulo="Plantilla tal cual" detalle="Se copia completa y después la cambiás a tu gusto." elegida={inicio === "plantilla"} onClick={() => setInicio("plantilla")} />
+                <Opcion
+                  titulo={draftsInWeek.length > 0 ? "Seguir con el borrador" : "Una por una"}
+                  detalle={draftsInWeek.length > 0 ? `Ya tiene ${n(draftsInWeek.length, "actividad nueva", "actividades nuevas")}.` : "Agregás vos cada actividad, el día y la hora."}
+                  onClick={() => irA(2)}
+                />
+              </div>
+              {inicio && (
+                <div className="mt-3">
+                  <DesdePlantilla patientId={patientId} days={days} conIA={inicio === "ia"} onCargar={cargarPlantilla} />
+                </div>
               )}
             </div>
           </div>
-          {borrador?.aviso && <p className="m-0 rounded-2xl bg-aviso/70 px-4 py-2.5 text-[14px] text-aviso-texto">{borrador.aviso}</p>}
-          {avisoRev && <p className="m-0 rounded-2xl bg-verde-tenue px-4 py-2.5 text-[14px] text-verde-profundo">{avisoRev}</p>}
-          <PanelRevision
-            objeto="borrador"
-            objetoId={patientId}
-            modo="duena"
-            onAceptar={aceptarSugerencia}
+        )}
+
+        {/* 2 · Las actividades */}
+        {paso === 2 && (
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 py-6">
+            <div className="grid gap-5 px-4 sm:px-7">
+              <SugerenciasNivel
+                sugerencias={historialJuegos.sugerencias.filter((sg) => preferidos[sg.resourceId] !== sg.nivel && juegoPorId.has(sg.resourceId))}
+                titulo={(id) => juegoPorId.get(id)?.titulo ?? "Juego"}
+                onAplicar={aplicarSugerencia}
+              />
+              <AjustesDeNivel patientId={patientId} />
+              <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+                <div className="min-w-0">
+                  <TituloPaso>Semana del {formatWeekRange(days).replace(" – ", " al ")}</TituloPaso>
+                  <p className="m-0 text-base text-tinta-suave">
+                    {publicada ? "Semana publicada: podés agregar o quitar actividades." : borrador?.plantillaId ? "Viene de una plantilla. Tocá una actividad para cambiarla." : "Tocá una actividad para cambiarla."}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <div role="group" aria-label="Cómo ver la semana" className="inline-flex rounded-full border border-borde-control bg-white p-0.5">
+                    {(["dia", "calendario"] as const).map((v) => (
+                      <button
+                        key={v}
+                        type="button"
+                        aria-pressed={vista === v}
+                        onClick={() => cambiarVista(v)}
+                        className={`min-h-11 px-4 rounded-full border-0 font-sans text-base font-semibold cursor-pointer ${vista === v ? "bg-verde-profundo text-white" : "bg-transparent text-tinta-suave hover:text-tinta"}`}
+                      >
+                        {v === "dia" ? "Por día" : "Calendario"}
+                      </button>
+                    ))}
+                  </div>
+                  <Button dense variant="secondary" onClick={agregarHoy}>
+                    Agregar actividad
+                  </Button>
+                </div>
+              </div>
+              {borrador?.aviso && <p className="m-0 rounded-fila bg-aviso px-4 py-3 text-base text-aviso-texto">{borrador.aviso}</p>}
+              {avisoRev && <p role="status" className="m-0 rounded-fila bg-verde-tenue px-4 py-3 text-base text-verde-profundo">{avisoRev}</p>}
+              {choques.length > 0 && (
+                <p className="m-0 text-base text-alerta-texto">
+                  <strong>Dos actividades a la misma hora:</strong> {choques.join(" · ")}.
+                </p>
+              )}
+            </div>
+
+            {vista === "dia" ? (
+              <div className="px-4 sm:px-7">
+                <ul
+                  style={{ "--dias": days.length } as CSSProperties}
+                  className="m-0 p-0 list-none grid gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] xl:grid-cols-[repeat(var(--dias),minmax(0,1fr))]"
+                >
+                  {days.map((d) => {
+                    const hoy = toDateInputValue(d.date) === toDateInputValue(new Date());
+                    const items = [
+                      ...existentes.filter((t) => t.dia === d.dia).map((t) => ({ hora: t.hora, tarjeta: tarjetaPublicada(t) })),
+                      ...draftsInWeek.filter((t) => t.dia === d.dia).map((t) => ({ hora: t.hora, tarjeta: tarjetaNueva(t, true) })),
+                      ...agregadosEn(itemsRev, DIAS.indexOf(d.dia), () => true).map((i) => ({ hora: i.cambio?.op === "agregar" ? i.cambio.a.hora : "", tarjeta: tarjetaSugerida(i) })),
+                    ].sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99"));
+                    return (
+                      <li key={d.dia} className="min-w-0 flex flex-col gap-2">
+                        <h4 className={`m-0 text-base font-bold ${hoy ? "text-verde-profundo" : "text-tinta"}`}>
+                          {d.dia} <span className="font-medium text-nota text-tinta-suave">{d.date.toLocaleDateString("es-CR", { day: "numeric", month: "short" })}{hoy && ", hoy"}</span>
+                        </h4>
+                        {items.map((x) => x.tarjeta)}
+                        <button
+                          type="button"
+                          onClick={() => setEditor({ mode: "new", dia: d.dia, hora: "" })}
+                          aria-label={`Agregar actividad el ${d.dia.toLowerCase()}`}
+                          className="min-h-11 rounded-campo border-[1.5px] border-dashed border-borde-control bg-transparent font-sans text-base font-semibold text-verde-profundo cursor-pointer hover:bg-verde-tenue"
+                        >
+                          + Agregar
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : (
+              <div className="border-y border-borde-suave">
+                <CalendarioSemana
+                  columnas={days.map((d) => {
+                    const hoy = toDateInputValue(d.date) === toDateInputValue(new Date());
+                    return {
+                      key: d.dia,
+                      titulo: `${d.dia}${hoy ? " · hoy" : ""}`,
+                      detalle: d.date.toLocaleDateString("es-CR", { day: "numeric", month: "short" }),
+                      resaltado: hoy,
+                      cantidad: countByDia.get(d.dia) ?? 0,
+                    };
+                  })}
+                  onAgregar={(dia, hour) => setEditor({ mode: "new", dia, hora: hour === null ? "" : `${String(hour).padStart(2, "0")}:00` })}
+                  celda={(dia, hour) => {
+                    const items = cellItems(dia, hour);
+                    const sugeridas = agregadosEn(itemsRev, DIAS.indexOf(dia), (h) => enFila(h, hour));
+                    return {
+                      vacia: items.existing.length + items.drafts.length + sugeridas.length === 0,
+                      contenido: (
+                        <>
+                          {sugeridas.map(tarjetaSugerida)}
+                          {items.existing.map(tarjetaPublicada)}
+                          {items.drafts.map((t) => tarjetaNueva(t, false))}
+                        </>
+                      ),
+                    };
+                  }}
+                />
+              </div>
+            )}
+
+            <div className="grid gap-5 px-4 sm:px-7">
+              {existentes.length > 0 && (
+                <p className="m-0 flex flex-wrap gap-x-5 gap-y-1 text-nota text-tinta-suave">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className={`w-3 h-3 rounded ${vista === "dia" ? "bg-seccion-fria border border-verde-serenidad" : "bg-verde-profundo"}`} /> Nueva, sin publicar
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-3 h-3 rounded bg-beige-serenidad border border-borde" /> Ya publicada
+                  </span>
+                </p>
+              )}
+              {hayRevision && (
+                // Con algo por decidir se muestra abierto.
+                <details key={abiertasRev > 0 ? "abierto" : "cerrado"} open={abiertasRev > 0} className="border-t border-borde-suave pt-2">
+                  <summary className="min-h-11 py-2 cursor-pointer text-base font-bold text-tinta">
+                    {borrador?.iaId ? (borrador.cambios.length ? `Cambios de la IA (${borrador.cambios.length}) y opiniones del equipo` : "La IA no propuso cambios. Opiniones del equipo") : "Opiniones del equipo"}
+                    {abiertasRev > 0 && <span className="ml-2 rounded-full bg-aviso px-2.5 py-0.5 text-nota font-semibold text-aviso-texto">{n(abiertasRev, "sin decidir", "sin decidir")}</span>}
+                  </summary>
+                  <div className="grid gap-4 pt-2">
+                    <EstadoRevisionChip estado={estadoRev} />
+                    <PanelRevision
+                      objeto="borrador"
+                      objetoId={patientId}
+                      modo="duena"
+                      onAceptar={aceptarSugerencia}
             arriba={
               borrador && borrador.cambios.length > 0 ? (
                 <div className="grid gap-2">
@@ -570,276 +849,75 @@ export function PlanificadorTab({
                 </div>
               ) : undefined
             }
-          />
-          <p className="m-0 text-[13px] text-tinta-tenue">Revisá y ajustá en el calendario. Nada llega a la familia hasta que publiques.</p>
-        </section>
-      )}
-
-      {/* Semana */}
-      <section className="bg-white border border-borde rounded-3xl p-5 sm:p-6 grid gap-4">
-        {sinSemanaHoy && (
-          <p className="m-0 rounded-2xl bg-alerta border border-alerta-borde px-4 py-3 text-[14px] leading-relaxed text-alerta-texto">
-            <strong>{patientNombre.split(" ")[0]} no tiene semana en curso:</strong> hoy no tiene actividades. Conviene publicar desde hoy.
-          </p>
-        )}
-        {opciones.length > 1 && (
-          <div role="tablist" aria-label="Semana" className="flex flex-wrap gap-2">
-            {opciones.map((o) => (
-              <button
-                key={o.key}
-                type="button"
-                role="tab"
-                aria-selected={activa === o.key}
-                onClick={() => elegir(o.target)}
-                className={`text-left rounded-2xl border-[1.5px] px-4 py-2.5 cursor-pointer font-sans ${
-                  activa === o.key ? "border-verde-serenidad bg-verde-tenue" : "border-borde bg-white hover:border-verde-serenidad"
-                }`}
-              >
-                <span className="block text-[13.5px] font-semibold text-tinta">{o.label}</span>
-                <span className="block text-[12px] text-tinta-tenue">{o.detalle}</span>
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="m-0 mb-1 text-[12px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">
-              {isFirstAssignment ? "Primera semana" : target.kind === "plan" ? "Semana publicada: agregá o quitá actividades" : "Semana nueva"}
-            </p>
-            <h3 className="font-serif font-normal text-[24px] m-0">{formatWeekRange(days)}</h3>
-            <p className="m-0 mt-1 text-[13.5px] text-tinta-tenue">
-              {visibleDesde ? `La familia la ve desde el ${fechaLarga(visibleDesde)}.` : target.kind === "plan" ? "La familia ya la está viendo." : "La familia la ve apenas la publiqués."}
-              {days.length < 7 && ` Cubre de ${days[0].dia.toLowerCase()} a ${days[days.length - 1].dia.toLowerCase()} (los planes van de domingo a domingo).`}
-            </p>
-          </div>
-          {target.kind === "nueva" && (
-            <label className="grid gap-1.5 text-[13px] font-semibold text-tinta-suave">
-              Se publica el
-              <input
-                type="date"
-                value={toDateInputValue(target.date)}
-                min={toDateInputValue(new Date())}
-                onChange={(e) => e.target.value && setTarget({ kind: "nueva", date: fromDateInputValue(e.target.value) })}
-                className="min-h-11 px-3 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[14.5px] text-tinta"
-              />
-            </label>
-          )}
-        </div>
-      </section>
-
-      {/* Calendario */}
-      <section className="bg-white border border-borde rounded-3xl overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-borde-suave">
-          <p className="m-0 text-[14px] text-tinta-suave">
-            {existentes.length > 0 && (
-              <>
-                <strong className="text-tinta">{existentes.length}</strong> publicadas ·{" "}
-              </>
-            )}
-            <strong className="text-tinta">{draftsInWeek.length}</strong> nuevas ·{" "}
-            <strong className="text-tinta">{days.length - diasVacios.length}</strong> de {days.length} días con actividades
-          </p>
-          <div className="flex flex-wrap items-center gap-4 text-[12.5px] text-tinta-tenue">
-            {/* Agregar, visible (en el calendario el «+» aparece al pasar el
-                mouse por una celda, y en tablet no hay mouse). */}
-            <button
-              type="button"
-              onClick={() => {
-                const hoyDia = days.find((d) => toDateInputValue(d.date) === toDateInputValue(new Date()))?.dia;
-                setEditor({ mode: "new", dia: hoyDia ?? days[0].dia, hora: "" });
-              }}
-              className="inline-flex items-center gap-1.5 min-h-10 px-4 rounded-full border-0 bg-verde-profundo text-white text-[14px] font-semibold cursor-pointer hover:bg-tinta"
-            >
-              + Agregar actividad
-            </button>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-verde-serenidad" /> En este plan
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-beige-serenidad border border-borde" /> Ya publicada
-            </span>
-          </div>
-        </div>
-
-        {existentes.length === 0 && draftsInWeek.length === 0 && (
-          <p className="m-0 px-5 sm:px-6 py-3 bg-fila-fria border-b border-borde-suave text-[14px] text-tinta">
-            Semana vacía: elegí una plantilla arriba, usá <strong>+ Agregar actividad</strong> o tocá una celda del calendario.
-          </p>
-        )}
-        <CalendarioSemana
-          columnas={days.map((d) => {
-            const hoy = toDateInputValue(d.date) === toDateInputValue(new Date());
-            return {
-              key: d.dia,
-              titulo: `${d.dia}${hoy ? " · hoy" : ""}`,
-              detalle: d.date.toLocaleDateString("es-CR", { day: "numeric", month: "short" }),
-              resaltado: hoy,
-              cantidad: countByDia.get(d.dia) ?? 0,
-            };
-          })}
-          onAgregar={(dia, hour) => setEditor({ mode: "new", dia, hora: hour === null ? "" : `${String(hour).padStart(2, "0")}:00` })}
-          celda={(dia, hour) => {
-            const items = cellItems(dia, hour);
-            const fantasmas = agregadosEn(itemsRev, DIAS.indexOf(dia), (h) => enFila(h, hour));
-            return {
-              vacia: items.existing.length + items.drafts.length + fantasmas.length === 0,
-              contenido: (
-                <>
-                  {fantasmas.map((i) => (
-                    <span key={i.id} className="rounded-lg border-[1.5px] border-dashed border-[#c99a45] bg-mostaza-vital/20 px-2 py-1.5 text-[12px] leading-tight text-[#6e521c]">
-                      <span className="block text-[14px] font-bold uppercase tracking-wide">Sugerencia</span>
-                      <span className="font-semibold">+ {i.cambio?.op === "agregar" ? i.cambio.hacia.titulo : ""}</span>
-                    </span>
-                  ))}
-                  {items.existing.map((t) => {
-                    const editable = t.estado === "pendiente" || t.estado === "futuro";
-                    return (
-                      <div key={t.id} className="relative rounded-lg bg-beige-serenidad border border-borde px-2 py-1.5 pr-6 text-[12px] leading-tight text-tinta-suave">
-                        {t.hora && <span className="block text-[14px] text-tinta-tenue">{formatHora(t.hora)}</span>}
-                        {t.media_resource_id && interactivos.has(t.media_resource_id) && <IconoInteractivo className="mr-1 -mt-0.5 text-verde-profundo" />}
-                        {t.titulo}
-                        {!editable && <span className="block text-[14px] text-[#22663f] mt-0.5">✓ registrada</span>}
-                        {editable && (
-                          <button
-                            type="button"
-                            onClick={() => quitar(t.id)}
-                            disabled={quitando === t.id}
-                            aria-label={`Quitar ${t.titulo}`}
-                            title="Quitar del plan"
-                            className="absolute top-1 right-1 w-5 h-5 rounded-full text-tinta-tenue hover:bg-white hover:text-alerta-texto cursor-pointer border-none bg-transparent text-[13px] leading-none disabled:opacity-50"
-                          >
-                            ×
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                  {items.drafts.map((t) => {
-                    const juego = !!t.mediaResourceId && interactivos.has(t.mediaResourceId);
-                    const m = marcasRev.get(claveAct(DIAS.indexOf(t.dia), t.hora, t.mediaResourceId));
-                    const d = m?.cambio ? describirCambio(m.cambio) : null;
-                    return (
-                      <div key={t.key} className={`relative rounded-lg overflow-visible ${m?.sug ? "bg-[#8a6a2a] text-white outline-[1.5px] outline-dashed outline-[#c99a45] outline-offset-1" : "bg-verde-profundo text-white"}`}>
-                        {m && m.sug + m.com > 0 && (
-                          <span title={d ? `Sugerencia: ${d.despues}` : "Comentarios"} className="absolute -top-1.5 -right-1.5 z-[1] min-w-[18px] h-[18px] px-1 rounded-full bg-mostaza-vital text-tinta text-[14px] font-bold inline-flex items-center justify-center">
-                            {m.sug + m.com}
-                          </span>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => setEditor({ mode: "edit", task: t })}
-                          className="w-full text-left px-2 py-1.5 text-[12px] leading-tight cursor-pointer border-none bg-transparent text-white hover:bg-verde-profundo font-sans"
-                        >
-                          {t.hora && <span className="block text-[14px] opacity-80">{formatHora(t.hora)}</span>}
-                          <span className="font-semibold">{t.titulo}</span>
-                          {d && <span className="block text-[14px] font-semibold text-mostaza-vital">→ {d.despues}</span>}
-                          {!juego && t.modulo && <span className="block text-[14px] opacity-80">{moduloLabel[t.modulo]}</span>}
-                        </button>
-                        {juego && t.nivelInteractivo && (
-                          <button
-                            type="button"
-                            onClick={() => cambiarNivelDraft(t.key, NIVELES[(NIVELES.indexOf(t.nivelInteractivo!) + 1) % NIVELES.length])}
-                            title="Tocá para cambiar el nivel"
-                            aria-label={`Nivel ${nivelLabel[t.nivelInteractivo]}. Tocá para cambiarlo`}
-                            className="w-full flex items-center gap-1 px-2 py-1 border-0 border-t border-white/20 bg-black/10 text-white text-[14px] font-semibold cursor-pointer hover:bg-black/20 font-sans"
-                          >
-                            <IconoInteractivo /> {nivelLabel[t.nivelInteractivo]}
-                            <span aria-hidden="true" className="ml-auto opacity-75">↻</span>
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </>
-              ),
-            };
-          }}
-        />
-
-        {(diasVacios.length > 0 || choques.length > 0) && (
-          <div className="px-5 sm:px-6 py-4 border-t border-borde-suave grid gap-1.5 bg-campo/60">
-            {diasVacios.length > 0 && (
-              <p className="m-0 text-[13.5px] text-aviso-texto">
-                <strong>Faltan actividades:</strong> {diasVacios.map((d) => d.dia).join(", ")}.
-              </p>
-            )}
-            {choques.length > 0 && (
-              <p className="m-0 text-[13.5px] text-alerta-texto">
-                <strong>Dos actividades a la misma hora:</strong> {choques.join(" · ")}.
-              </p>
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* Mensaje + publicar */}
-      <section className="bg-white border border-borde rounded-3xl p-5 sm:p-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-        <div className="grid gap-2">
-          {target.kind === "plan" ? (
-            <label className="flex items-center gap-2 text-[14px] font-semibold text-tinta cursor-pointer">
-              <input type="checkbox" checked={avisar} onChange={(e) => setAvisar(e.target.checked)} />
-              Avisar a la familia de los cambios
-            </label>
-          ) : (
-            <label htmlFor="mensaje-familia" className="text-[14px] font-semibold text-tinta">
-              Mensaje para la familia
-            </label>
-          )}
-          {(target.kind === "nueva" || avisar) && (
-          <textarea
-            id="mensaje-familia"
-            value={mensaje}
-            onChange={(e) => {
-              setMensaje(e.target.value);
-              setEditado(true);
-            }}
-            rows={4}
-            className="w-full rounded-2xl border-[1.5px] border-verde-serenidad bg-verde-tenue px-4 py-3 font-sans text-[14.5px] leading-relaxed text-tinta resize-y"
-          />
-          )}
-          {target.kind === "nueva" && (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className={`m-0 text-[12.5px] leading-snug ${ia.estado === "sin_ia" || ia.estado === "error" ? "text-tinta-tenue" : "text-verde-profundo"}`}>
-                {ia.estado === "cargando"
-                  ? "✦ Redactando con IA…"
-                  : ia.estado === "ok"
-                    ? "✦ Sugerido con IA a partir de esta semana y de cómo les fue. Revisalo antes de publicar."
-                    : ia.estado === "sin_ia" || ia.estado === "error"
-                      ? ia.nota
-                      : draftsInWeek.length === 0
-                        ? "Al agregar actividades, la IA propone un mensaje personalizado."
-                        : ""}
-              </p>
-              <button
-                type="button"
-                onClick={() => sugerirMensaje(true)}
-                disabled={ia.estado === "cargando" || draftsInWeek.length === 0}
-                className="min-h-9 px-3.5 rounded-full border-[1.5px] border-verde-profundo bg-white text-[13px] font-semibold text-verde-profundo cursor-pointer hover:bg-verde-tenue disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                ✦ {ia.estado === "ok" ? "Sugerir otro" : "Sugerir con IA"}
-              </button>
+                    />
+                  </div>
+                </details>
+              )}
             </div>
-          )}
-          {(target.kind === "nueva" || avisar) && (
-          <div className="flex flex-wrap gap-2">
-            {[...(target.kind === "nueva" && isFirstAssignment ? ["Bienvenida en la app"] : []), "Correo", "WhatsApp"].map((c) => (
-              <span key={c} className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-verde-profundo bg-fila-fria rounded-full px-2.5 py-1">
-                ✓ {c}
-              </span>
-            ))}
           </div>
-          )}
-          {!hasFamiliar && (
-            <label className="flex items-start gap-2.5 mt-2 bg-fila-fria rounded-2xl p-3.5 cursor-pointer">
-              <input type="checkbox" checked={vistaCompleta} onChange={(e) => setVistaCompleta(e.target.checked)} className="mt-1" />
-              <span className="text-[13.5px] leading-relaxed text-tinta">
-                <strong>{patientNombre} no tiene familiar vinculado.</strong> Darle vista completa (ve todo lo que vería un familiar, no solo
-                "Hoy").
-              </span>
-            </label>
-          )}
-        </div>
-        <div className="grid gap-2.5">
+        )}
+
+        {/* 3 · Mensaje y publicar */}
+        {paso === 3 && (
+          <div className="grid gap-x-10 gap-y-7 px-4 py-6 sm:px-7 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+            <div className="grid gap-3">
+              <TituloPaso>Mensaje para la familia</TituloPaso>
+              {publicada && (
+                <label className="flex items-center gap-2.5 min-h-11 text-base font-semibold text-tinta cursor-pointer">
+                  <input type="checkbox" checked={avisar} onChange={(e) => setAvisar(e.target.checked)} />
+                  Avisar a la familia de los cambios
+                </label>
+              )}
+              {(target.kind === "nueva" || avisar) && (
+                <>
+                  <p className="m-0 -mt-2 text-base text-tinta-suave">Lo reciben por {isFirstAssignment && target.kind === "nueva" ? "la app (como bienvenida), " : ""}correo y WhatsApp cuando publicás.</p>
+                  <textarea
+                    id="mensaje-familia"
+                    aria-label="Mensaje para la familia"
+                    value={mensaje}
+                    onChange={(e) => {
+                      setMensaje(e.target.value);
+                      setEditado(true);
+                    }}
+                    rows={6}
+                    className="w-full rounded-campo border border-borde-control bg-white px-4 py-3 font-sans text-base leading-relaxed text-tinta resize-y"
+                  />
+                </>
+              )}
+              {target.kind === "nueva" && (
+                <div>
+                  <p role="status" className="m-0 text-nota leading-snug text-tinta-suave">
+                    {ia.estado === "cargando"
+                      ? "Redactando con IA…"
+                      : ia.estado === "ok"
+                        ? "Sugerido con IA a partir de esta semana y de cómo les fue. Revisalo antes de publicar."
+                        : ia.estado === "sin_ia" || ia.estado === "error"
+                          ? ia.nota
+                          : draftsInWeek.length === 0
+                            ? "Al agregar actividades, la IA propone un mensaje personalizado."
+                            : ""}
+                  </p>
+                  <Enlace onClick={() => sugerirMensaje(true)} disabled={ia.estado === "cargando" || draftsInWeek.length === 0}>
+                    {ia.estado === "ok" ? "Sugerir otro con IA" : "Sugerir con IA"}
+                  </Enlace>
+                </div>
+              )}
+              {!hasFamiliar && (
+                <label className="flex items-start gap-3 bg-fila-fria rounded-fila p-4 cursor-pointer">
+                  <input type="checkbox" checked={vistaCompleta} onChange={(e) => setVistaCompleta(e.target.checked)} className="mt-1" />
+                  <span className="text-base leading-relaxed text-tinta">
+                    <strong>{patientNombre} no tiene familiar vinculado.</strong> Darle vista completa (ve todo lo que vería un familiar, no solo «Hoy»).
+                  </span>
+                </label>
+              )}
+            </div>
+            <div className="grid gap-3">
+              <h3 className="m-0 font-serif font-normal text-seccion text-tinta">Antes de publicar</h3>
+              <ul className="m-0 p-0 list-none">
+                <Control bien={draftsInWeek.length > 0}>{draftsInWeek.length > 0 ? n(draftsInWeek.length, "actividad nueva", "actividades nuevas") : "Todavía no agregaste actividades"}</Control>
+                {diasVacios.length < 7 && <Control bien={diasVacios.length === 0}>{diasVacios.length === 0 ? "Todos los días tienen algo" : `Sin actividades: ${diasVacios.map((d) => d.dia.toLowerCase()).join(", ")}`}</Control>}
+                <Control bien={choques.length === 0}>{choques.length === 0 ? "Ninguna a la misma hora" : `A la misma hora: ${choques.join(", ")}`}</Control>
+              </ul>
           {(estadoRev?.tareas.length || estadoPlantilla?.estado === "revisada" || abiertasRev > 0) ? (
             <div className="rounded-2xl bg-campo border border-borde-suave px-3.5 py-3 grid gap-1.5 text-[13px]">
               <p className="m-0 text-[14px] font-semibold uppercase tracking-[0.12em] text-tinta-tenue">Revisión</p>
@@ -856,15 +934,56 @@ export function PlanificadorTab({
               <p className="m-0 text-[12px] text-tinta-tenue">Podés publicar igual.</p>
             </div>
           ) : null}
-          {error && <p className="m-0 text-[14px] text-alerta-texto">{error}</p>}
-          <Button variant="ink" fullWidth onClick={publish} disabled={saving || !aprobada || draftsInWeek.length === 0}>
-            {saving ? "Publicando…" : isFirstAssignment ? "Aprobar y publicar plan" : target.kind === "plan" ? "Agregar a esta semana" : "Publicar semana"}
-          </Button>
-          <p className="m-0 text-[12.5px] leading-relaxed text-tinta-tenue text-center">
-            {visibleDesde ? `La familia lo ve desde el ${fechaLarga(visibleDesde)}.` : "La familia lo ve de inmediato."}
-          </p>
-        </div>
+              <Enlace
+                onClick={async () => {
+                  await asegurarBorrador();
+                  setPedirRevision(true);
+                }}
+              >
+                Pedir revisión al equipo
+              </Enlace>
+              {avisoRev && <p role="status" className="m-0 text-base text-verde-profundo">{avisoRev}</p>}
+            </div>
+          </div>
+        )}
       </section>
+
+      {/* Siempre a la vista desde el paso 2 (en el 1 taparía las opciones): cómo va la semana y el paso que sigue. */}
+      <div className={`${paso === 1 ? "" : "sticky z-10 bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-4 "}rounded-fila border border-borde-campo bg-white shadow-media px-4 py-3 sm:px-6 flex flex-wrap items-center gap-x-5 gap-y-2`}>
+        <div className="flex-1 basis-[200px] min-w-0">
+          <p className="m-0 text-base font-bold text-tinta">{total === 0 ? "Semana sin actividades" : `${n(total, "actividad", "actividades")} en ${days.length - diasVacios.length} de ${days.length} días`}</p>
+          <p className={`m-0 text-nota text-tinta-suave ${paso === 2 ? "hidden sm:block" : ""}`}>
+            {draftsInWeek.length === 0
+              ? publicada
+                ? "Sin cambios por publicar."
+                : "Nada llega a la familia hasta que publiques."
+              : `${existentes.length > 0 ? `${n(draftsInWeek.length, "nueva", "nuevas")}. ` : ""}${borrador ? "Borrador guardado. " : ""}La familia todavía no ${existentes.length > 0 ? (draftsInWeek.length === 1 ? "la ve" : "las ve") : "la ve"}.`}
+          </p>
+          {error && <p role="alert" className="m-0 mt-1 text-base text-alerta-texto">{error}</p>}
+        </div>
+        {paso === 2 && draftsInWeek.length > 0 && (
+          <span className="hidden sm:block">
+            <Enlace onClick={descartarBorrador}>Descartar borrador</Enlace>
+          </span>
+        )}
+        {paso === 1 && <Button dense onClick={() => irA(2)}>Seguir a actividades</Button>}
+        {paso === 2 && (
+          <Button dense onClick={() => irA(3)} aria-label="Seguir: mensaje y publicar">
+            Seguir<span className="hidden sm:inline">: mensaje y publicar</span>
+          </Button>
+        )}
+        {paso === 3 && (
+          <Button dense onClick={publish} disabled={saving || !aprobada || draftsInWeek.length === 0}>
+            {textoPublicar}
+          </Button>
+        )}
+      </div>
+      {/* En el teléfono va debajo, para que la barra fija quede en un renglón. */}
+      {paso === 2 && draftsInWeek.length > 0 && (
+        <div className="sm:hidden text-center">
+          <Enlace onClick={descartarBorrador}>Descartar borrador</Enlace>
+        </div>
+      )}
 
       {pedirRevision && (
         <NuevaTareaModal
@@ -904,19 +1023,46 @@ export function PlanificadorTab({
   );
 }
 
-// «¿Cómo estás vos?» con carga alta este mes: pedir una semana más liviana.
-function CuidadorCargado({ patientId }: { patientId: string }) {
-  const { data } = useChequeosClinica();
-  const c = (data ?? []).find((x) => x.patient_id === patientId && x.carga === "alta");
-  if (!c) return null;
-  const resumen = resumenChequeo(c.respuestas);
+function TituloPaso({ children }: { children: ReactNode }) {
   return (
-    <section role="note" className="rounded-3xl border-[1.5px] border-mostaza-vital bg-fila-calida p-5 sm:p-6">
-      <p className="m-0 text-[16px] font-bold text-tinta">{c.cuidador ? `${c.cuidador.split(" ")[0]} está` : "Quien cuida está"} con mucha carga este mes</p>
-      <p className="m-0 mt-1 text-[14px] leading-relaxed text-tinta-suave">
-        {resumen ? `Contó: ${resumen}. ` : ""}Conviene una semana más liviana: menos actividades por día y más de las que se hacen sin ayuda. Si usás la IA con una plantilla, ya lo tiene en cuenta.
-      </p>
-    </section>
+    <h3 data-paso tabIndex={-1} className="m-0 font-serif font-normal text-seccion text-tinta outline-none">
+      {children}
+    </h3>
+  );
+}
+
+function Enlace({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} className="justify-self-start min-h-11 border-0 bg-transparent p-0 text-left font-sans text-base font-semibold text-verde-profundo underline underline-offset-4 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+      {children}
+    </button>
+  );
+}
+
+function Opcion({ titulo, detalle, nota, elegida, onClick }: { titulo: string; detalle: string; nota?: string; elegida?: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={elegida}
+      onClick={onClick}
+      className={`flex flex-col justify-start text-left rounded-fila px-4 py-3.5 font-sans cursor-pointer ${elegida ? "border-2 border-verde-profundo bg-verde-tenue" : "border border-borde-control bg-white hover:border-verde-profundo"}`}
+    >
+      <span className="text-lectura font-bold text-tinta">{titulo}</span>
+      <span className="text-base leading-snug text-tinta">{detalle}</span>
+      {nota && <span className="mt-0.5 text-nota text-tinta-suave">{nota}</span>}
+    </button>
+  );
+}
+
+// Un punto de «Antes de publicar»: avisa, no bloquea.
+function Control({ bien, children }: { bien: boolean; children: ReactNode }) {
+  return (
+    <li className="flex items-start gap-2.5 border-t border-borde-suave py-2.5 text-base leading-snug text-tinta">
+      <svg viewBox="0 0 24 24" className={`w-5 h-5 mt-0.5 shrink-0 ${bien ? "text-semaforo-verde-texto" : "text-aviso-texto"}`} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={bien ? "Bien" : "Para revisar"}>
+        <path d={bien ? "M5 12.5l4.5 4.5L19 7.5" : "M12 5v9M12 18.5v.1"} />
+      </svg>
+      <span>{children}</span>
+    </li>
   );
 }
 
@@ -927,8 +1073,8 @@ function AjustesDeNivel({ patientId }: { patientId: string }) {
   const textos = (data ?? []).find((p) => p.patient_id === patientId)?.motivos.filter((m) => m.tipo === "nivel").map((m) => m.texto) ?? [];
   if (textos.length === 0) return null;
   return (
-    <section role="note" className="rounded-3xl border border-borde bg-white p-5 sm:p-6">
-      <p className="m-0 text-[16px] font-bold text-tinta">Según cómo le resultaron</p>
+    <section role="note" className="rounded-fila bg-campo px-4 py-3">
+      <p className="m-0 text-base font-bold text-tinta">Según cómo le resultaron</p>
       {textos.map((t) => (
         <p key={t} className="m-0 mt-1 text-[14px] leading-relaxed text-tinta-suave">
           {t} Si no es un juego con niveles, cambiala por una más sencilla o con más apoyo (o más retadora).

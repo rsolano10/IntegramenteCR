@@ -26,9 +26,8 @@ import { MovimientoTab } from "../../components/profesional/paciente/MovimientoT
 import { Avatar } from "../../components/profesional/usuarios/piezas";
 import { AlertasRiesgoBanner } from "../../components/profesional/AlertasRiesgoBanner";
 import { PedidosAyudaPaciente } from "../../components/profesional/PedidosAyudaPaciente";
-import { PerfilRecursosCard } from "../../components/profesional/paciente/PerfilRecursosCard";
 import { NutricionTab } from "../../components/profesional/paciente/NutricionTab";
-import { CuidadosPersonaCard } from "../../components/profesional/paciente/CuidadosPersonaCard";
+import { ContextoPersona } from "../../components/profesional/paciente/ContextoPersona";
 import { ReferidoPor } from "../../components/profesional/ReferidoPor";
 import { ResumenModal } from "../../components/resumen/ResumenModal";
 import { NuevaTareaModal } from "../../components/profesional/tareas/NuevaTareaModal";
@@ -124,7 +123,7 @@ export function Paciente() {
   }
 
   const asistentePendiente = !!pendientesAsistente?.some((p) => p.patient_id === patient.id);
-  const tabs: { id: Tab; label: string; dot?: boolean }[] = pendiente
+  const tabs: { id: Tab; label: string; dot?: boolean; separa?: boolean }[] = pendiente
     ? [
         { id: "evaluacion", label: "Evaluación inicial", dot: true },
         { id: "planificar", label: "Armar primer plan" },
@@ -134,7 +133,8 @@ export function Paciente() {
     : [
         { id: "semana", label: "Seguimiento", dot: patient.needs_review },
         { id: "planificar", label: "Planificar", dot: patient.needs_assignment },
-        { id: "asistente", label: "Asistente", dot: asistentePendiente },
+        // El trabajo de cada semana, separado de lo que se consulta.
+        { id: "asistente", label: "Asistente", dot: asistentePendiente, separa: true },
         { id: "evaluacion", label: "Valoración y perfil" },
         { id: "movimiento", label: "Movimiento" },
         { id: "nutricion", label: "Nutrición" },
@@ -177,23 +177,22 @@ export function Paciente() {
       <PedidosAyudaPaciente patientId={patient.id} />
 
       <Caja
-        eyebrow="Paciente"
         inicio={<Avatar id={patient.id} nombre={patient.nombre} size={56} />}
         titulo={patient.nombre}
         descripcion={[
           textoEdad(patient.edad),
           // Con cuenta propia no hace falta un familiar: la persona es el paciente.
           familiar ? `Familiar: ${familiar.nombre}` : patient.links.some((l) => l.relation === "participante") ? "Con cuenta propia" : "Sin cuenta vinculada",
-          rol ? `Respondió ${respondenteLabel[rol] ?? rol}` : null,
-          pendiente && !extra?.programa_elegido_en ? "Programa sin elegir" : `Programa ${tier?.nombre ?? patient.modalidad}`,
-          `Registrado el ${new Date(patient.created_at).toLocaleDateString("es-CR", { day: "numeric", month: "long" })}`,
+          // El programa y el registro están en Cuentas (menú «Programa y registro»).
+          pendiente && !extra?.programa_elegido_en ? "Programa sin elegir" : null,
         ]
           .filter(Boolean)
           .join(" · ")}
         acciones={
           <>
             <ContactoWhatsApp patientId={patient.id} patientNombre={patient.nombre} />
-            {attention && (
+            {/* En Seguimiento lo dice «Lo que sigue». */}
+            {attention && tab !== "semana" && (pendiente || attention === "sinSemana") && (
               <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold ${attentionMeta[attention].bg} ${attentionMeta[attention].text}`}>
                 <span className={`w-1.5 h-1.5 rounded-full ${attentionMeta[attention].dot}`} />
                 {attentionMeta[attention].label}
@@ -204,12 +203,12 @@ export function Paciente() {
               items={[
                 { label: "Resumen para el médico", onClick: () => setVentana("resumen") },
                 { label: "Pedir revisión al equipo", onClick: () => setVentana("tarea") },
-                { label: "Programa y referido", onClick: () => setTab("cuentas") },
+                { label: "Programa y registro", onClick: () => setTab("cuentas") },
               ]}
             />
           </>
         }
-        pie={<CajaPestanas etiqueta="Secciones del paciente" activa={tab} onCambiar={setTab} pestanas={tabs.map((t) => ({ id: t.id, label: t.label, aviso: t.dot }))} />}
+        pie={<CajaPestanas etiqueta="Secciones del paciente" activa={tab} onCambiar={setTab} pestanas={tabs.map((t) => ({ id: t.id, label: t.label, aviso: t.dot, separa: t.separa }))} />}
       >
         {statusMsg ? <CajaAviso texto={statusMsg.text} error={statusMsg.error} onCerrar={() => setStatusMsg(null)} /> : undefined}
       </Caja>
@@ -270,8 +269,7 @@ export function Paciente() {
             <div className="bg-white border border-borde rounded-3xl p-8 text-center text-tinta-tenue">Cargando…</div>
           ) : (
           <>
-          <CuidadosPersonaCard patientId={patient.id} nombre={patient.nombre} answers={answers ?? null} />
-          <PerfilRecursosCard patientId={patient.id} />
+          <ContextoPersona patientId={patient.id} nombre={patient.nombre} answers={answers ?? null} />
           <PlanificadorTab
             key={patient.id}
             patientId={patient.id}
@@ -295,7 +293,7 @@ export function Paciente() {
       {tab === "nutricion" && <NutricionTab patientId={patient.id} patientNombre={patient.nombre} answers={answers ?? null} onAviso={(m, e) => changed(m, e)} />}
       {tab === "cuentas" && (
         <>
-          <Caja nivel={2} eyebrow="Programa" titulo="Programa y referido" descripcion="El programa lo elige la familia; la clínica lo puede ajustar.">
+          <Caja nivel={2} eyebrow="Programa" titulo="Programa y referido" descripcion={`El programa lo elige la familia; la clínica lo puede ajustar. Registro: ${new Date(patient.created_at).toLocaleDateString("es-CR", { day: "numeric", month: "long", year: "numeric" })}${rol ? `, respondió ${respondenteLabel[rol] ?? rol}` : ""}.`}>
             <CajaCuerpo className="flex flex-wrap items-center gap-3">
               <ProgramaSelector
                 patientId={patient.id}

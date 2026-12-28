@@ -14,55 +14,92 @@ import { estadoMeta, moodMeta, weekStats, type PlanSummary, type TaskRow } from 
 
 export type { PlanSummary, TaskRow };
 
-// Una semana en detalle: actividad por actividad, la evaluación de la
-// familia y la revisión de la clínica. Se usa para la semana destacada y
-// dentro de cada fila del historial.
+// Una semana en detalle, en el orden en que se revisa: qué contó la familia,
+// lo que no salió como estaba, el resto por día (a un toque) y la revisión.
+// Se usa para la semana que hay que revisar y en cada fila de las anteriores.
 export function SemanaDetalle({
   plan,
   tasks,
   patientId,
   patientNombre,
-  compact = false,
+  enCurso = false,
 }: {
   plan: PlanSummary;
   tasks: TaskRow[];
   patientId: string;
   patientNombre: string;
-  compact?: boolean;
+  // Todavía no terminó: responder queda a un toque, sin proponerlo.
+  enCurso?: boolean;
 }) {
+  const [todas, setTodas] = useState(false);
   const days = weekDays(new Date(plan.publish_at));
   const byDia = new Map<string, TaskRow[]>();
   for (const t of tasks) byDia.set(t.dia, [...(byDia.get(t.dia) ?? []), t]);
   const orden = [...new Set(days.map((d) => d.dia))];
-  const extra = [...byDia.keys()].filter((d) => !orden.includes(d)).sort((a, b) => DIAS.indexOf(a) - DIAS.indexOf(b));
+  const dias = [...orden, ...[...byDia.keys()].filter((d) => !orden.includes(d)).sort((a, b) => DIAS.indexOf(a) - DIAS.indexOf(b))];
+  const stats = weekStats(tasks);
+  const paraMirar = dias.flatMap((d) => byDia.get(d) ?? []).filter(necesitaMirada);
 
   return (
-    <div className={`grid gap-5 ${compact ? "" : "lg:grid-cols-[minmax(0,1fr)_320px] items-start"}`}>
-      <div className="grid gap-3 min-w-0">
-        {[...orden, ...extra].map((dia) => {
-          const list = byDia.get(dia);
-          if (!list) return null;
-          const fecha = days.find((d) => d.dia === dia)?.date;
-          return (
-            <div key={dia}>
-              <p className="m-0 mb-1.5 text-[12.5px] font-semibold text-tinta-suave">
-                {dia}
-                {fecha && <span className="font-normal text-tinta-tenue"> · {fecha.toLocaleDateString("es-CR", { day: "numeric", month: "short" })}</span>}
-                <span className="font-normal text-tinta-tenue"> · {resumenDia(list)}</span>
-              </p>
-              <DiaActividades list={list} />
+    <div className="grid gap-5 min-w-0">
+      <EvaluacionFamilia plan={plan} stats={stats} />
+
+      {paraMirar.length > 0 && (
+        <div>
+          <h3 className="m-0 mb-1 text-lectura font-bold text-tinta">Para mirar</h3>
+          <ul className="m-0 p-0 list-none">
+            {paraMirar.map((t) => (
+              <FilaTarea key={t.id} t={t} conDia />
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {tasks.length > 0 ? (
+        <div>
+          <button
+            type="button"
+            onClick={() => setTodas((v) => !v)}
+            aria-expanded={todas}
+            className="min-h-11 border-0 bg-transparent p-0 text-base font-semibold text-verde-profundo underline underline-offset-4 cursor-pointer"
+          >
+            {todas ? "Ver menos" : tasks.length === 1 ? "Ver la actividad" : `Ver las ${tasks.length} actividades por día`}
+          </button>
+          {todas && (
+            <div className="grid gap-4 mt-2">
+              {dias.map((dia) => {
+                const list = byDia.get(dia);
+                if (!list) return null;
+                const fecha = days.find((d) => d.dia === dia)?.date;
+                return (
+                  <div key={dia}>
+                    <p className="m-0 text-nota text-tinta-suave">
+                      <strong className="text-base text-tinta">{dia}</strong>
+                      {fecha && ` ${fecha.toLocaleDateString("es-CR", { day: "numeric", month: "short" })}`} · {resumenDia(list)}
+                    </p>
+                    <ul className="m-0 p-0 list-none">
+                      {list.map((t) => (
+                        <FilaTarea key={t.id} t={t} />
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
-        {tasks.length === 0 && <p className="m-0 text-[14px] text-tinta-tenue">Sin actividades.</p>}
-      </div>
-      <div className="grid gap-3">
-        <EvaluacionFamilia plan={plan} stats={weekStats(tasks)} />
-        <RevisionClinica plan={plan} stats={weekStats(tasks)} patientId={patientId} patientNombre={patientNombre} />
-      </div>
+          )}
+        </div>
+      ) : (
+        <p className="m-0 text-base text-tinta-suave">Sin actividades.</p>
+      )}
+
+      <RevisionClinica plan={plan} stats={stats} patientId={patientId} patientNombre={patientNombre} plegada={enCurso} />
     </div>
   );
 }
+
+// Lo que conviene mirar antes de responder: no se hizo o quedó a medias, dejó
+// un comentario, resultó difícil o no podía conversar mientras se movía.
+const necesitaMirada = (t: TaskRow) => t.estado === "no" || t.estado === "parcial" || !!t.comentario || t.dificultad_percibida === "dificil" || t.esfuerzo_percibido === "no_podia";
 
 // «2 hechas · 5 sin registrar»: el día de un vistazo.
 function resumenDia(list: TaskRow[]): string {
@@ -77,111 +114,60 @@ function resumenDia(list: TaskRow[]): string {
   return partes.join(" · ") || "sin actividades";
 }
 
-// Lo registrado (o con comentario) a la vista; lo que no se registró, en
-// una línea plegada (antes era una tarjeta por actividad: 49 «Sin registrar»).
-function DiaActividades({ list }: { list: TaskRow[] }) {
-  const sinRegistro = list.filter((t) => (t.estado === "pendiente" || t.estado === "futuro") && !t.comentario);
-  const visibles = list.filter((t) => !sinRegistro.includes(t));
-  return (
-    <div className="grid gap-1.5">
-      {visibles.map((t) => (
-        <TarjetaTarea key={t.id} t={t} />
-      ))}
-      {sinRegistro.length > 0 && (
-        <details className="group rounded-xl border border-dashed border-borde-suave px-3.5 py-2">
-          <summary className="cursor-pointer text-[13.5px] text-tinta-suave marker:text-tinta-tenue">
-            {sinRegistro.length} {sinRegistro.length === 1 ? "actividad" : "actividades"} {sinRegistro[0].estado === "futuro" ? "por venir" : "sin registrar"}:{" "}
-            <span className="text-tinta-tenue">{sinRegistro.map((t) => t.titulo).join(", ")}</span>
-          </summary>
-          <div className="grid gap-1.5 mt-2">
-            {sinRegistro.map((t) => (
-              <TarjetaTarea key={t.id} t={t} />
-            ))}
-          </div>
-        </details>
-      )}
-    </div>
-  );
-}
-
 const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
-function TarjetaTarea({ t }: { t: TaskRow }) {
+function FilaTarea({ t, conDia = false }: { t: TaskRow; conDia?: boolean }) {
+  const notas = [
+    t.dificultad_percibida && `Le resultó ${dificultadLabel[t.dificultad_percibida].toLowerCase()}`,
+    textoAyuda(t.ayuda_recibida) && capital(textoAyuda(t.ayuda_recibida)!),
+    textoEsfuerzo(t.esfuerzo_percibido) && capital(textoEsfuerzo(t.esfuerzo_percibido)!),
+  ].filter(Boolean);
   return (
-    <div className="rounded-xl bg-campo border border-borde-suave px-3.5 py-2.5">
-      <div className="flex items-start justify-between gap-3">
-        <p className="m-0 text-[14.5px] text-tinta">
+    <li className="flex items-start gap-3 border-t border-borde-suave py-2.5">
+      <div className="min-w-0 flex-1">
+        <p className="m-0 text-base leading-snug text-tinta">
+          {conDia && <span className="text-tinta-suave">{t.dia} · </span>}
           {t.titulo}
-          {t.hora && <span className="text-[12.5px] text-tinta-tenue"> · {formatHora(t.hora)}</span>}
+          {!conDia && t.hora && <span className="text-tinta-suave"> · {formatHora(t.hora)}</span>}
         </p>
-        <span className="shrink-0 flex flex-wrap justify-end gap-1">
-          {t.dificultad_percibida && (
-            <span className="text-[14px] font-semibold rounded-full px-2 py-0.5 bg-white border border-borde text-tinta-suave" title="Cómo le resultó el juego, según la familia">
-              Le resultó {dificultadLabel[t.dificultad_percibida].toLowerCase()}
-            </span>
-          )}
-          {textoAyuda(t.ayuda_recibida) && (
-            <span className="text-[14px] font-semibold rounded-full px-2 py-0.5 bg-white border border-borde text-tinta-suave" title="Cuánta ayuda necesitó, según la familia">
-              {capital(textoAyuda(t.ayuda_recibida)!)}
-            </span>
-          )}
-          {textoEsfuerzo(t.esfuerzo_percibido) && (
-            <span
-              className={`text-[14px] font-semibold rounded-full px-2 py-0.5 ${t.esfuerzo_percibido === "no_podia" ? "bg-aviso text-aviso-texto" : "bg-white border border-borde text-tinta-suave"}`}
-              title="Esfuerzo durante el ejercicio, según quien registra"
-            >
-              {capital(textoEsfuerzo(t.esfuerzo_percibido)!)}
-            </span>
-          )}
-          <span className={`text-[14px] font-semibold rounded-full px-2 py-0.5 ${estadoMeta[t.estado].chip}`}>{estadoMeta[t.estado].label}</span>
-        </span>
+        {notas.length > 0 && <p className="m-0 text-nota text-tinta-suave">{notas.join(" · ")}</p>}
+        {t.comentario && (
+          <p className="m-0 mt-0.5 text-base leading-snug text-aviso-texto">
+            <strong>{t.modulo === "vida_diaria" ? "Lo que contaron:" : "Ayuda que necesitó:"}</strong> {t.comentario}
+          </p>
+        )}
       </div>
-      {t.comentario && (
-        <p className="m-0 mt-1.5 text-[13px] leading-relaxed text-aviso-texto">
-          <strong>{t.modulo === "vida_diaria" ? "Lo que contaron:" : "Ayuda que necesitó:"}</strong> {t.comentario}
-        </p>
-      )}
-    </div>
+      <span className={`shrink-0 text-nota font-semibold rounded-full px-2.5 py-0.5 ${estadoMeta[t.estado].chip}`}>{estadoMeta[t.estado].label}</span>
+    </li>
   );
 }
 
 export function EvaluacionFamilia({ plan, stats }: { plan: PlanSummary; stats: ReturnType<typeof weekStats> }) {
   const mood = plan.week_mood ? moodMeta[plan.week_mood] : null;
+  if (!plan.family_reviewed_at)
+    return (
+      <p className="m-0 text-base leading-relaxed text-tinta-suave">
+        {/* Misma regla que la familia: puede evaluar cuando registró todo o
+            cuando la semana terminó. */}
+        {stats.total > 0 && stats.abiertas === 0
+          ? "Ya registraron todo; tienen la evaluación disponible pero todavía no la enviaron."
+          : semanaTerminada(plan.publish_at)
+            ? "La semana terminó y la familia todavía no la evaluó (ya la tiene disponible)."
+            : `La familia la puede evaluar cuando registre ${stats.abiertas === 1 ? "la actividad que falta" : `las ${stats.abiertas} actividades que faltan`} o cuando termine la semana.`}
+      </p>
+    );
   return (
-    <section className="rounded-2xl bg-white border-[1.5px] border-verde-serenidad p-4">
-      <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase text-verde-profundo font-semibold">Evaluación de la familia</p>
-      {plan.family_reviewed_at ? (
-        <div className="grid gap-2">
-          {mood && (
-            <div className={`flex items-center gap-2.5 rounded-xl px-3 py-2 ${mood.tone}`}>
-              <span aria-hidden="true" className="text-[18px] leading-none">{mood.icon}</span>
-              <span className="text-[13.5px] font-semibold">Ánimo: {mood.label.toLowerCase()}</span>
-            </div>
-          )}
-          <Quote label="Lo que más le gustó" text={plan.review_favorita} empty="No lo indicaron." />
-          <Quote label="Algo que les preocupó" text={plan.review_preocupacion} empty="Nada en particular." highlight={!!plan.review_preocupacion} />
-        </div>
-      ) : (
-        <p className="m-0 text-[13.5px] leading-relaxed text-tinta-suave">
-          {/* Misma regla que la familia: puede evaluar cuando registró todo o
-              cuando la semana terminó. */}
-          {stats.total > 0 && stats.abiertas === 0
-            ? "Ya registraron todo; tienen la evaluación disponible pero todavía no la enviaron."
-            : semanaTerminada(plan.publish_at)
-              ? "La semana terminó y la familia todavía no la evaluó (ya la tiene disponible)."
-              : `La familia la puede evaluar cuando registre ${stats.abiertas === 1 ? "la actividad que falta" : `las ${stats.abiertas} actividades que faltan`} o cuando termine la semana.`}
+    <div className="grid gap-2">
+      <h3 className="m-0 text-lectura font-bold text-tinta">Lo que contó la familia</h3>
+      {plan.review_preocupacion && (
+        <p className="m-0 rounded-campo border border-riesgo-borde bg-riesgo px-4 py-3 text-base leading-relaxed text-riesgo-texto">
+          <strong>Les preocupó:</strong> «{plan.review_preocupacion}»
         </p>
       )}
-    </section>
-  );
-}
-
-function Quote({ label, text, empty, highlight = false }: { label: string; text: string | null; empty: string; highlight?: boolean }) {
-  return (
-    <div className={`rounded-xl px-3 py-2 border ${highlight ? "bg-riesgo border-riesgo-borde" : "bg-campo border-borde-suave"}`}>
-      <p className={`m-0 text-[14px] uppercase tracking-[0.08em] ${highlight ? "text-riesgo-texto" : "text-tinta-tenue"}`}>{label}</p>
-      <p className={`m-0 mt-0.5 text-[14px] leading-relaxed ${text ? (highlight ? "text-riesgo-texto font-semibold" : "text-tinta") : "text-tinta-tenue italic"}`}>
-        {text ? `“${text}”` : empty}
+      <p className="m-0 text-base leading-relaxed text-tinta">
+        {mood && `Ánimo: ${mood.label.toLowerCase()}. `}
+        {plan.review_favorita ? `Lo que más le gustó: «${plan.review_favorita}». ` : "No indicaron qué le gustó más. "}
+        {!plan.review_preocupacion && "Nada les preocupó en particular."}
       </p>
     </div>
   );
@@ -192,12 +178,15 @@ function RevisionClinica({
   stats,
   patientId,
   patientNombre,
+  plegada,
 }: {
   plan: PlanSummary;
   stats: ReturnType<typeof weekStats>;
   patientId: string;
   patientNombre: string;
+  plegada: boolean;
 }) {
+  const [abierta, setAbierta] = useState(!plegada);
   const queryClient = useQueryClient();
   const [feedback, setFeedback] = useState("");
   const [saving, setSaving] = useState(false);
@@ -236,35 +225,44 @@ function RevisionClinica({
     queryClient.invalidateQueries({ queryKey: ["patients"] });
   }
 
+  if (!abierta && !plan.reviewed_at)
+    return (
+      <div>
+        <button type="button" onClick={() => setAbierta(true)} className="min-h-11 border-0 bg-transparent p-0 text-base font-semibold text-verde-profundo cursor-pointer underline underline-offset-4">
+          Responder antes de que termine
+        </button>
+        <DelEquipo planId={plan.id} />
+      </div>
+    );
   return (
-    <section className="rounded-2xl bg-white border border-borde p-4">
-      <p className="m-0 mb-2.5 text-[14px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Tu revisión</p>
+    <div className="border-t border-borde pt-4">
+      <h3 className="m-0 mb-1 text-lectura font-bold text-tinta">Tu respuesta a la familia</h3>
       {plan.reviewed_at ? (
         <div className="grid gap-2">
-          <p className="m-0 text-[14px] font-semibold text-[#22663f]">
+          <p className="m-0 text-base font-semibold text-[#22663f]">
             ✓ Revisada el {new Date(plan.reviewed_at).toLocaleDateString("es-CR", { day: "numeric", month: "long" })}
           </p>
-          {plan.feedback_mensaje && <p className="m-0 text-[13.5px] leading-relaxed text-tinta-suave bg-campo rounded-xl p-3">{plan.feedback_mensaje}</p>}
+          {plan.feedback_mensaje && <p className="m-0 text-base leading-relaxed text-tinta bg-campo rounded-campo p-4">{plan.feedback_mensaje}</p>}
         </div>
       ) : (
         <div className="grid gap-2.5">
+          <p className="m-0 text-base text-tinta-suave">La lee en el resumen de la semana. Podés dejarla vacía.</p>
           <textarea
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
             rows={4}
             aria-label="Mensaje para la familia"
-            className="w-full rounded-xl border-[1.5px] border-borde-control bg-campo px-3 py-2.5 font-sans text-[13.5px] leading-relaxed text-tinta resize-y focus:border-verde-profundo"
+            className="w-full rounded-campo border border-borde-control bg-white px-4 py-3 font-sans text-base leading-relaxed text-tinta resize-y focus:border-verde-profundo"
           />
-          <p className="m-0 -mt-1 text-[12px] text-tinta-tenue">La familia lo ve en el resumen de la semana. Podés dejarlo vacío.</p>
-          {error && <p className="m-0 text-[13px] text-alerta-texto">{error}</p>}
-          <Button variant="ink" dense onClick={markReviewed} disabled={saving}>
+          {error && <p role="alert" className="m-0 text-base text-alerta-texto">{error}</p>}
+          <Button dense onClick={markReviewed} disabled={saving} className="justify-self-start">
             {saving ? "Guardando…" : "Marcar como revisada"}
           </Button>
         </div>
       )}
       {/* Pedirle a alguien del equipo clínico que mire esta semana. */}
-      <button type="button" onClick={() => setPedir(true)} className="mt-3 border-0 bg-transparent p-0 text-[13px] font-semibold text-verde-profundo cursor-pointer underline decoration-dotted">
-        Pedir revisión de esta semana al equipo
+      <button type="button" onClick={() => setPedir(true)} className="mt-1 min-h-11 border-0 bg-transparent p-0 text-base font-semibold text-verde-profundo cursor-pointer underline underline-offset-4">
+        Pedir opinión al equipo sobre esta semana
       </button>
       {pedido && <p className="m-0 mt-1.5 text-[12.5px] text-[#22663f]">{pedido}</p>}
       <DelEquipo planId={plan.id} />
@@ -278,7 +276,7 @@ function RevisionClinica({
           }}
         />
       )}
-    </section>
+    </div>
   );
 }
 

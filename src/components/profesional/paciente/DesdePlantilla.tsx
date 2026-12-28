@@ -30,7 +30,7 @@ function intereses(a: Answers | null): string[] {
 // copia la plantilla tal cual; con IA pide ajustes leves a
 // personalizar-semana, que solo puede elegir entre los candidatos
 // calculados acá con las reglas de seguridad del paciente.
-export function DesdePlantilla({ patientId, days, onCargar }: { patientId: string; days: { dia: string }[]; onCargar: (c: CargaPlantilla) => void }) {
+export function DesdePlantilla({ patientId, days, conIA, onCargar }: { patientId: string; days: { dia: string }[]; conIA: boolean; onCargar: (c: CargaPlantilla) => void }) {
   const { data: plantillas } = usePlantillas();
   const { data: catalogo } = useCatalogo();
   const { data: perfil } = usePerfilRecursos(patientId);
@@ -52,8 +52,6 @@ export function DesdePlantilla({ patientId, days, onCargar }: { patientId: strin
   });
   const { data: chequeos } = useChequeosClinica();
   const [plantillaId, setPlantillaId] = useState("");
-  // Apagado por defecto: la plantilla se carga tal cual salvo que la clínica pida ajustarla.
-  const [conIA, setConIA] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
   const activas = (plantillas ?? []).filter((p) => !p.archivada && p.tareas.length > 0);
@@ -101,16 +99,16 @@ export function DesdePlantilla({ patientId, days, onCargar }: { patientId: strin
     onCargar({ drafts, cambios: visibles, aviso: [aviso, ...extras].filter(Boolean).join(" ") || null, plantillaId: plantilla.id, iaId });
   }
 
-  if ((plantillas ?? []).length === 0) return null;
+  if (plantillas && activas.length === 0) return <p className="m-0 text-base text-tinta-suave">Todavía no hay plantillas. Se crean en Plantillas, en el menú.</p>;
   return (
-    <section className="bg-white border border-borde rounded-3xl p-5 sm:p-6 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+    <div className="rounded-fila bg-campo border border-borde-suave p-4 sm:p-5 grid gap-3">
       <div className="grid gap-2">
-        <label className="grid gap-1.5 text-[14px] font-semibold text-tinta">
-          Partir de una plantilla
+        <label className="grid gap-1.5 text-base font-semibold text-tinta">
+          Plantilla
           <select
             value={plantillaId}
             onChange={(e) => setPlantillaId(e.target.value)}
-            className="min-h-11 px-3 rounded-xl border-[1.5px] border-borde-campo bg-white font-sans text-[14.5px] text-tinta"
+            className="w-full min-h-12 px-3 rounded-campo border border-borde-control bg-white font-sans text-base font-normal text-tinta"
           >
             <option value="">Elegí una plantilla…</option>
             {activas.map((p) => (
@@ -121,18 +119,17 @@ export function DesdePlantilla({ patientId, days, onCargar }: { patientId: strin
             ))}
           </select>
         </label>
-        <label className="flex items-start gap-2 text-[13.5px] text-tinta-suave cursor-pointer">
-          <input type="checkbox" checked={conIA} onChange={(e) => setConIA(e.target.checked)} className="mt-0.5" />
-          <span>
-            Ajustar a esta persona con IA: cambia como máximo el {cfg?.max_cambios_ia_pct ?? 30}% de la semana, solo con recursos del catálogo de la misma área y
-            permitidos para su perfil. Queda en borrador para que lo revises.
-          </span>
-        </label>
-        {error && <p className="m-0 text-[13.5px] text-alerta-texto">{error}</p>}
+        {conIA && (
+          <p className="m-0 text-base leading-snug text-tinta-suave">
+            La IA cambia como máximo el {cfg?.max_cambios_ia_pct ?? 30} % de la semana, con recursos de la misma área y permitidos para su perfil. Ves cada cambio antes
+            de publicar.
+          </p>
+        )}
+        {error && <p role="alert" className="m-0 text-base text-alerta-texto">{error}</p>}
       </div>
-      <Button dense onClick={cargar} disabled={!plantilla || !catalogo || cargando}>
-        {cargando ? (conIA ? "Personalizando…" : "Cargando…") : "Cargar en el borrador"}
+      <Button dense onClick={cargar} disabled={!plantilla || !catalogo || cargando} className="justify-self-start">
+        {cargando ? (conIA ? "Personalizando…" : "Cargando…") : "Usar esta plantilla"}
       </Button>
-    </section>
+    </div>
   );
 }
