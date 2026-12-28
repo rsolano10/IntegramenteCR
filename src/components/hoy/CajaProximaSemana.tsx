@@ -25,7 +25,7 @@ export function CajaMarca({
   return (
     <section
       className="relative overflow-hidden rounded-[26px] px-5 py-5 sm:px-6 text-white flex items-center gap-4.5"
-      style={{ backgroundImage: "linear-gradient(140deg, #4f7d83 0%, #3f6a70 55%, #2f5459 100%)" }}
+      style={{ backgroundImage: "var(--caja-marca)" }}
       aria-labelledby={id}
     >
       <span aria-hidden="true" className="absolute -right-10 -top-12 w-40 h-40 rounded-full bg-white/[0.07]" />

@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { PlanTask } from "../../lib/mockData";
 import { partesDelDia, textoRegistradas } from "../../lib/hoyDelDia";
@@ -8,7 +7,8 @@ import { cierreDelDia, mensajeDelDia } from "../../lib/textosDelDia";
 import type { SiguienteDia } from "../../lib/siguienteDia";
 import { CajaAvance } from "../ui/CajaAvance";
 import { CajaDiaLibre } from "./CajaProximaSemana";
-import { TarjetaActividad, Visto } from "../actividad/TarjetaActividad";
+import { TarjetaActividad } from "../actividad/TarjetaActividad";
+import { Linea, type Parada } from "./Linea";
 
 // Pantalla "Hoy" (familia y participante). Pocas actividades por día (no más
 // de 8): el avance arriba, lo ya hecho en una línea, la próxima destacada y
@@ -45,7 +45,7 @@ export function LineaDelDia({ tasks, size = "compact", rutaActividad }: { tasks:
   const paraMi = useParaMi();
   const { registradas, proxima, despues } = partesDelDia(tasks);
   const juntas = registradas.length > 3 && !!proxima;
-  const paradas: { clave: string; tipo: "hecha" | "ahora" | "sigue"; cuerpo: ReactNode }[] = [
+  const paradas: Parada[] = [
     ...(juntas
       ? [
           {
@@ -78,37 +78,7 @@ export function LineaDelDia({ tasks, size = "compact", rutaActividad }: { tasks:
     ...despues.map((t) => ({ clave: t.id, tipo: "sigue" as const, cuerpo: <TarjetaActividad task={t} large={large} suelta={false} enLinea to={rutaActividad(t.id)} /> })),
   ];
 
-  // Una sola línea vertical: verde hasta donde va el día, arena lo que falta.
-  return (
-    <ol aria-label="Las actividades de hoy, en orden" className="list-none m-0 p-0">
-      {paradas.map((x, i) => {
-        const alto = x.tipo === "hecha" ? (large ? 26 : 22) : x.tipo === "ahora" ? (large ? 58 : 50) : large ? 42 : 38; // centro del punto
-        return (
-          <li key={x.clave} className={`relative ${large ? "pl-10" : "pl-9"} ${i === paradas.length - 1 ? "" : x.tipo === "ahora" ? "pb-4" : "pb-2"} ${x.tipo === "ahora" && i > 0 ? "pt-2" : ""}`}>
-            {i > 0 && <span aria-hidden="true" className={`absolute left-[12.5px] top-0 w-[3px] ${x.tipo === "sigue" ? "bg-borde-campo" : "bg-verde-serenidad"}`} style={{ height: alto }} />}
-            {i < paradas.length - 1 && <span aria-hidden="true" className={`absolute left-[12.5px] bottom-0 w-[3px] ${x.tipo === "hecha" ? "bg-verde-serenidad" : "bg-borde-campo"}`} style={{ top: alto }} />}
-            <Punto tipo={x.tipo} centro={alto} />
-            {x.cuerpo}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
-function Punto({ tipo, centro }: { tipo: "hecha" | "ahora" | "sigue"; centro: number }) {
-  const lado = tipo === "sigue" ? 16 : 28;
-  return (
-    <span
-      aria-hidden="true"
-      className={`absolute z-[1] flex items-center justify-center rounded-full ${
-        tipo === "hecha" ? "bg-verde-profundo text-white" : tipo === "ahora" ? "bg-mostaza-vital border-[3px] border-verde-profundo" : "bg-fondo-papel border-[3px] border-[#b9b291]"
-      }`}
-      style={{ width: lado, height: lado, left: 14 - lado / 2, top: centro - lado / 2 }}
-    >
-      {tipo === "hecha" && <Visto />}
-    </span>
-  );
+  return <Linea paradas={paradas} label="Las actividades de hoy, en orden" large={large} />;
 }
 
 // Lo ya contado, en una línea tranquila.

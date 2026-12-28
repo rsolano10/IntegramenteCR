@@ -91,7 +91,12 @@
    amarillo de la marca. Cambian solo los colores que eran verdes y los
    fondos; los rojos y avisos de riesgo quedan igual. El blanco sobre mostaza
    no se lee (1,5:1): los botones van en ocre oscuro (6,8:1). */
+:root {
+  /* La caja de avance (Hoy, Mi semana, Mi menú). */
+  --caja-marca: linear-gradient(140deg, #4f7d83 0%, #3f6a70 55%, #2f5459 100%);
+}
 :root[data-area="nutricion"] {
+  --caja-marca: linear-gradient(140deg, #8f6424 0%, #7a5418 55%, #5f400f 100%);
   --color-verde-profundo: #7a5418;
   --color-verde-serenidad: #b98a3a;
   --color-verde-tenue: #fdf6e3;
@@ -792,5 +797,35 @@ video::cue {
   from {
     opacity: 0;
     transform: translateY(-6px);
+  }
+}
+
+/* Brote, la mascota de la racha de Nutrición: respira y, al anotar, salta. */
+@keyframes brote-respira {
+  50% {
+    transform: scale(1.025, 0.975);
+  }
+}
+@keyframes brote-salta {
+  0%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: scale(1.12, 0.86);
+  }
+  45% {
+    transform: translateY(-22px) scale(0.94, 1.08);
+  }
+  75% {
+    transform: scale(1.08, 0.92);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brote-respira {
+    animation: brote-respira 3.6s ease-in-out infinite;
+  }
+  .brote-salta {
+    animation: brote-salta 700ms ease-out 2;
   }
 }

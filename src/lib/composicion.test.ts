@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { CLAVES_IA } from "../../supabase/functions/_shared/composicion";
-import { METRICAS, cambio, fraseCambio, leerNumero, revisar, type Valores } from "./composicion";
+import { METRICAS, cambio, fraseCambio, leerNumero, nivelEnRango, revisar, type Valores } from "./composicion";
 
 // El informe de ejemplo de la máquina de la clínica.
 const EJEMPLO: Valores = {
@@ -44,4 +44,14 @@ describe("cambios sin mentir", () => {
     assert.equal(cambio("peso", 70, 67, "subir").lectura, "atencion");
     assert.equal(cambio("peso", 70, 67, "mantener").lectura, "atencion");
   });
+});
+
+it("el nivel sale del rango del informe y se ubica en la barra", () => {
+  assert.deepEqual(nivelEnRango(70.4, [48.5, 65.6])?.nivel, "alto");
+  assert.deepEqual(nivelEnRango(27.39, [24.1, 29.5])?.nivel, "estandar");
+  assert.deepEqual(nivelEnRango(20, [24.1, 29.5])?.nivel, "bajo");
+  assert.equal(Math.round(nivelEnRango(15, [10, 20])!.lugar), 50);
+  assert.equal(nivelEnRango(200, [10, 20])!.lugar, 96);
+  assert.equal(nivelEnRango(15, undefined), null);
+  assert.equal(nivelEnRango(undefined, [10, 20]), null);
 });

@@ -10,7 +10,7 @@ const sector = (cx: number, cy: number, r: number, desde: number, hasta: number)
 // La parte que se comió, de 0 a 100 (null: sin anotar).
 export function PlatoPorcion({ valor, tam = 48 }: { valor: number | null; tam?: number }) {
   return (
-    <svg width={tam} height={tam} viewBox="0 0 48 48" aria-hidden="true" className="block">
+    <svg width={tam} height={tam} viewBox="0 0 48 48" aria-hidden="true" className="block h-auto max-w-full">
       {valor == null ? (
         <circle cx="24" cy="24" r="20" fill="none" stroke="var(--color-borde-control)" strokeWidth="1.8" strokeDasharray="3 4" />
       ) : (

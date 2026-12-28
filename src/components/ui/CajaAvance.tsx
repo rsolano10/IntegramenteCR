@@ -43,6 +43,7 @@ export function CajaAvance({
   detalle,
   antetitulo,
   large = false,
+  resumen,
   children,
 }: {
   hechas: number;
@@ -51,14 +52,16 @@ export function CajaAvance({
   detalle: string;
   antetitulo?: string;
   large?: boolean;
+  /** Lo que lee el lector de pantalla del anillo, si no son actividades. */
+  resumen?: string;
   /** Un enlace discreto debajo del detalle (p. ej. «Ver el resumen»). */
   children?: React.ReactNode;
 }) {
   return (
     <section
       className="relative overflow-hidden rounded-[26px] px-5 py-5 max-[374px]:px-4 max-[374px]:py-3.5 sm:px-6 text-white flex items-center gap-4.5"
-      style={{ backgroundImage: "linear-gradient(140deg, #4f7d83 0%, #3f6a70 55%, #2f5459 100%)" }}
-      aria-label={actividadesHechas(hechas, total)}
+      style={{ backgroundImage: "var(--caja-marca)" }}
+      aria-label={resumen ?? actividadesHechas(hechas, total)}
     >
       <span aria-hidden="true" className="absolute -right-10 -top-12 w-40 h-40 rounded-full bg-white/[0.07]" />
       <span aria-hidden="true" className="absolute right-10 -bottom-14 w-28 h-28 rounded-full bg-mostaza-vital/15" />

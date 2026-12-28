@@ -151,3 +151,13 @@ export function fraseCambio(c: Cambio): string {
   if (c.lectura === "atencion") return `${base}. Vale la pena conversarlo con la nutricionista.`;
   return `${base}.`;
 }
+
+// ─── Bajo, Estándar o Alto, según el rango que imprime el informe ───
+// `lugar` es dónde cae en una barra de tres partes iguales (0 a 100).
+export type Nivel = "bajo" | "estandar" | "alto";
+export function nivelEnRango(v: number | undefined, rango: [number, number] | undefined): { nivel: Nivel; lugar: number } | null {
+  if (v == null || !rango || !(rango[1] > rango[0])) return null;
+  const [min, max] = rango;
+  const crudo = 100 / 3 + ((v - min) / (max - min)) * (100 / 3);
+  return { nivel: v < min ? "bajo" : v > max ? "alto" : "estandar", lugar: Math.max(4, Math.min(96, crudo)) };
+}
