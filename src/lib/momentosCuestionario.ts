@@ -36,7 +36,7 @@ const INICIO = [
   "movilidad_dentro_casa", "levantarse_silla", "equilibrio_de_pie", "control_postural_sentado", "movilidad_extremidades", "caidas_ultimos_6_meses", "consecuencias_caida", "valoracion_posterior_caida",
   "sintomas_durante_movimiento", "intensidad_sintomas_movimiento", "zonas_limitacion_fisica", "restriccion_profesional_ejercicio", "movimientos_restringidos", "restriccion_texto_usuario", "disposicion_movimiento",
   // Comer sin riesgo
-  "indicaciones_alimentarias", "otra_indicacion_alimentaria", "dificultades_alimentacion", "valoracion_deglucion",
+  "indicaciones_alimentarias", "otra_indicacion_alimentaria", "alergias_alimentarias", "alergias_alimentarias_otra", "dificultades_alimentacion", "valoracion_deglucion",
 ];
 
 // En el orden en que se preguntan: primero lo que más pesa para el equipo.
