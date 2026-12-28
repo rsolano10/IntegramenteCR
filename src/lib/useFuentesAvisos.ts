@@ -10,6 +10,7 @@ import { useSession } from "./useSession";
 import { useParaMiEstado } from "./useParaMi";
 import { useMisChequeos } from "./useChequeoCuidador";
 import { useAreaNutricion } from "./useNutricionArea";
+import { useInscritaEn, usePreguntasDeHoy } from "./usePreguntasCortas";
 import { useDiaMenu } from "./useDiaMenu";
 import { sumarDias } from "./menuNutricion";
 import { hoyLocal } from "./nutricion";
@@ -50,15 +51,8 @@ export function useFuentesAvisos(patient: MyPatient | null | undefined): Fuentes
   const chequeoMes = cuida && chequeosListos && tocaChequeo(chequeos?.[0]?.created_at) ? mesDe(new Date()) : null;
 
   // La revisión de los 6 meses del cuestionario.
-  const { data: revisadoEn } = useQuery({
-    queryKey: ["cuestionario-revisado", pid],
-    enabled: !!pid && session.status === "authed" && session.profile.role === "familiar",
-    queryFn: async () => {
-      const { data, error } = await supabase.from("onboarding_answers").select("revisado_en").eq("patient_id", pid!).maybeSingle();
-      if (error) throw error;
-      return (data?.revisado_en as string | null) ?? null;
-    },
-  });
+  const revisadoEn = useInscritaEn(pid);
+  const cuantasCortas = usePreguntasDeHoy(patient, revisadoEn);
 
   // El menú de hoy o de ayer completo, sin evaluar.
   const { data: area } = useAreaNutricion(pid);
@@ -68,8 +62,9 @@ export function useFuentesAvisos(patient: MyPatient | null | undefined): Fuentes
 
   return {
     paraMi,
+    preguntas: cuantasCortas > 0 ? { cuantas: cuantasCortas, fecha: hoy } : null,
     diasDeComida,
-    cuestionarioRevisadoEn: revisadoEn ?? null,
+    cuestionarioRevisadoEn: revisadoEn,
     porEvaluar: porEvaluar ?? [],
     mensajes: mensajes ?? [],
     semanaActual: actual ? { id: actual.id, publishAt: actual.publish_at } : null,

@@ -896,7 +896,7 @@ export function Landing() {
             <h2 className="font-serif font-normal text-[30px] sm:text-[36px] lg:text-[46px] leading-[1.12] m-0 mb-3 text-white">Cuidar la mente es cuidar la vida.</h2>
             <p className="m-0 mb-2 font-serif italic text-[20px] lg:text-[24px] text-mostaza-vital">Preservá lo que te hace ser vos.</p>
             <p className="m-0 text-[17px] lg:text-lg leading-relaxed text-[#dce9e9] max-w-[34em] mx-auto lg:mx-0">
-              Empezá con un cuestionario de 15 a 20 minutos.
+              Empezá con un cuestionario de unos 10 minutos.
             </p>
           </div>
           <Link

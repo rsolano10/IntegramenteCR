@@ -6,6 +6,7 @@ import { AvisoPedidoAyuda } from "../../components/familiar/AvisoPedidoAyuda";
 import { AvisoEvaluarSemana, AvisoSemanaEnRevision } from "../../components/familiar/AvisoEvaluarSemana";
 import { Cargando } from "../../components/ui/Cargando";
 import { ErrorDeCarga } from "../../components/ui/ErrorDeCarga";
+import { useInscritaEn, usePreguntasDeHoy } from "../../lib/usePreguntasCortas";
 import { estaRegistrada } from "../../lib/estadoActividad";
 import { semanaTerminada } from "../../lib/planWeek";
 import { AvisoReferidor } from "../../components/familiar/AvisoReferidor";
@@ -25,6 +26,8 @@ export function Hoy() {
   // Actividades extra (fuera del plan): el enlace aparece solo si hay alguna.
   const { data: sugeridas } = useActividadesSugeridas();
   const extras = sugeridas && sugeridas.length > 0 ? RUTA_EXTRAS : undefined;
+
+  const preguntas = usePreguntasDeHoy(myPatient, useInscritaEn(myPatient?.id));
 
   if (estado === "cargando") return <Cargando />;
   if (estado === "error") return <ErrorDeCarga onReintentar={reintentar} />;
@@ -62,7 +65,7 @@ export function Hoy() {
             <LineaDelDia tasks={tasks} rutaActividad={rutaActividad} />
           </div>
           <AvisoReferidor />
-          {!weekComplete && <CierreDelDia pendientes={tasks.filter((t) => !estaRegistrada(t)).length} siguiente={siguienteDia(days ?? [])} extras={extras} />}
+          {!weekComplete && <CierreDelDia pendientes={tasks.filter((t) => !estaRegistrada(t)).length} siguiente={siguienteDia(days ?? [])} extras={extras} preguntas={preguntas > 0} />}
         </>
       )}
 

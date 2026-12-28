@@ -1,3 +1,4 @@
+import { alternarOpcion } from "./opcionesMultiples";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { makeAuditEntry, type AuditEntry } from "./rules";
@@ -341,22 +342,8 @@ export const useAppStore = create<AppState>()(
   toggleMultiAnswer: (id, value, exclusive, maxSelect) =>
     set((s) => {
       const current = s.onboarding2[id];
-      const list = Array.isArray(current) ? current.slice() : [];
-      const at = list.indexOf(value);
-      let next: string[];
-      if (at >= 0) {
-        next = list.filter((v) => v !== value);
-      } else if (exclusive?.includes(value)) {
-        next = [value];
-      } else {
-        const rest = list.filter((v) => !exclusive?.includes(v));
-        // Selection caps (EMO-01 "máx. 2", RUT-06/INT-03 "hasta 3", etc.) —
-        // once at the limit, picking a new (non-exclusive) option is a
-        // no-op instead of bumping the oldest choice out; the person has to
-        // deselect one first, which matches how the UI disables the rest.
-        if (maxSelect && rest.length >= maxSelect) return {};
-        next = [...rest, value];
-      }
+      const list = Array.isArray(current) ? current : [];
+      const next = alternarOpcion(list, value, exclusive, maxSelect);
       return { onboarding2: { ...s.onboarding2, [id]: next } };
     }),
   setAnswerList: (id, list) => set((s) => ({ onboarding2: { ...s.onboarding2, [id]: list } })),

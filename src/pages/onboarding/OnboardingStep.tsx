@@ -16,6 +16,8 @@ import { normalizeCrPhone } from "../../lib/phone";
 import { Button } from "../../components/ui/Button";
 import { IconoCategoria } from "../../components/onboarding/IconoCategoria";
 import { agregandoFamiliar, elegirPacienteActivo, terminarNuevoFamiliar } from "../../lib/pacienteActivo";
+import { preguntasDeInicio, respondida } from "../../lib/momentosCuestionario";
+import { OpcionTarjeta } from "../../components/onboarding/OpcionTarjeta";
 import { categoriaDe, mensajeDeAnimo } from "../../lib/categoriasCuestionario";
 import { Atras } from "../../components/ui/Atras";
 
@@ -28,7 +30,7 @@ function hasAnswer(value: string | string[] | undefined): boolean {
 // (time, autosave, pausing) instead of a running item counter.
 function AntesDeEmpezar() {
   const puntos = [
-    { icono: "◷", titulo: "De 15 a 20 minutos", detalle: "Respondés a tu ritmo. Casi todas se contestan tocando una opción." },
+    { icono: "◷", titulo: "Unos 10 minutos", detalle: "Solo lo necesario para empezar. Lo demás lo preguntamos de a poco, en los días siguientes." },
     { icono: "✓", titulo: "Se guarda solo", detalle: "Tocá «Guardar y seguir después» cuando quieras: al volver, seguís donde te quedaste." },
     { icono: "♡", titulo: "Sin respuestas incorrectas", detalle: "Lo que importa es cómo es su día a día, no cómo debería ser." },
   ];
@@ -44,72 +46,6 @@ function AntesDeEmpezar() {
         </div>
       ))}
     </div>
-  );
-}
-
-// Categorías cuyo intro ya se mostró en esta sesión: volver atrás a la
-// primera pregunta de un bloque no repite la pantalla de presentación.
-const CLAVE_INTROS = "im-intros-vistas";
-function introsVistas(): Set<string> {
-  try {
-    return new Set(JSON.parse(sessionStorage.getItem(CLAVE_INTROS) ?? "[]"));
-  } catch {
-    return new Set();
-  }
-}
-function marcarIntroVista(modulo: string) {
-  try {
-    const s = introsVistas();
-    s.add(modulo);
-    sessionStorage.setItem(CLAVE_INTROS, JSON.stringify([...s]));
-  } catch {
-    // sin sessionStorage: el intro puede repetirse, nada más
-  }
-}
-
-// Tarjeta grande y tocable para una opción (simple o múltiple).
-function OpcionTarjeta({
-  activa,
-  multiple,
-  compacta,
-  disabled,
-  onClick,
-  children,
-}: {
-  activa: boolean;
-  multiple: boolean;
-  compacta?: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      role={multiple ? "checkbox" : "radio"}
-      aria-checked={activa}
-      disabled={disabled}
-      onClick={onClick}
-      className={`group w-full text-left flex items-center gap-4 ${compacta ? "min-h-[54px] px-4 py-2.5 rounded-[16px]" : "min-h-[64px] px-5 py-4 rounded-[20px]"} border-2 font-sans text-[16.5px] leading-snug cursor-pointer transition-[border-color,background-color,box-shadow] duration-200 disabled:opacity-45 disabled:cursor-default ${
-        activa
-          ? "im-pop border-verde-serenidad bg-verde-tenue text-tinta font-semibold shadow-[0_10px_24px_-16px_rgba(63,106,112,.7)]"
-          : "border-borde bg-white text-tinta hover:border-verde-serenidad hover:shadow-[0_8px_20px_-16px_rgba(31,51,56,.5)]"
-      }`}
-    >
-      <span
-        aria-hidden="true"
-        className={`shrink-0 w-7 h-7 flex items-center justify-center border-2 transition-colors ${multiple ? "rounded-lg" : "rounded-full"} ${
-          activa ? "bg-verde-profundo border-verde-profundo text-white" : "border-borde-campo bg-white group-hover:border-verde-serenidad"
-        }`}
-      >
-        {activa && (
-          <svg className="im-check w-4 h-4" viewBox="0 0 24 24" fill="none">
-            <path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        )}
-      </span>
-      <span className="min-w-0">{children}</span>
-    </button>
   );
 }
 
@@ -178,27 +114,6 @@ function ProgresoCuestionario({ modulo, modulos, idxModulo, fraccionModulo, guar
   );
 }
 
-// Pantalla breve al empezar una categoría: ícono, nombre, qué se va a
-// conversar y, desde la segunda, un mensaje de ánimo.
-function IntroCategoria({ modulo, idxModulo, total, onSeguir }: { modulo: string; idxModulo: number; total: number; onSeguir: () => void }) {
-  const cat = categoriaDe(modulo);
-  const animo = mensajeDeAnimo(idxModulo, total);
-  return (
-    <div className="im-paso max-w-[560px] mx-auto px-5 py-14 pb-20 sm:px-8 text-center">
-      {animo && <p className="m-0 mb-8 inline-flex items-center gap-2 rounded-full bg-fila-calida border border-mostaza-vital px-4 py-2 text-base font-semibold text-tinta">{animo}</p>}
-      <span className="mx-auto mb-6 w-24 h-24 rounded-[28px] flex items-center justify-center shadow-[0_20px_40px_-20px_rgba(31,51,56,.6)]" style={{ background: cat.color, color: cat.tinta }}>
-        <IconoCategoria icono={cat.icono} className="w-12 h-12" />
-      </span>
-      <p className="m-0 mb-2 text-[14px] tracking-[0.16em] uppercase font-semibold text-tinta-suave">
-        Parte {idxModulo + 1} de {total}
-      </p>
-      <h1 className="m-0 mb-3 font-serif font-normal text-[30px] sm:text-[38px] leading-tight">{cat.titulo ?? modulo}</h1>
-      {cat.linea && <p className="m-0 mb-10 text-[17px] leading-relaxed text-tinta-suave">{cat.linea}</p>}
-      <Button onClick={onSeguir}>Continuar</Button>
-    </div>
-  );
-}
-
 // Alcance del programa en la bienvenida del cuestionario. Los
 // consentimientos (cada uno por separado y con prueba guardada) ya se
 // dieron antes de llegar acá: RouteGuard → /app/consentimiento.
@@ -261,7 +176,9 @@ export function OnboardingStep() {
   const myPatient = nuevoFamiliar ? null : myPatientActual;
   const queryClient = useQueryClient();
 
-  const applicable = applicableQuestions(answers);
+  // Al inscribirse, solo lo esencial (momentosCuestionario.ts). Al editar una
+  // respuesta desde el perfil, cualquiera.
+  const applicable = perfilEditModule || perfilEditQuestionId ? applicableQuestions(answers) : preguntasDeInicio(answers);
   // Algunas preguntas se responden juntas (pantallasCuestionario.ts). La
   // pantalla se identifica por la primera, aunque el paso guardado sea otra
   // del grupo. Al tocar «Editar» en una respuesta, se abre solo esa.
@@ -306,12 +223,8 @@ export function OnboardingStep() {
       break;
     }
   }
-  // Intro de categoría solo si se entra a una categoría nueva y la pantalla
-  // anterior no fue ya una de transición del propio cuestionario.
-  const entraACategoria =
-    !!question && question.type !== "info" && !!modulo && modulo !== moduloAnterior && applicable[idx - 1]?.type !== "info" && !editando && !assistedPatientId;
-  const [introCerrada, setIntroCerrada] = useState<string | null>(null);
-  const mostrarIntro = entraACategoria && !categoriaDe(modulo).sinIntro && introCerrada !== stepId && !introsVistas().has(modulo!);
+  // La primera pregunta de cada parte lleva arriba su frase.
+  const abreParte = !!question && question.type !== "info" && !!modulo && modulo !== moduloAnterior && !editando;
 
   // Guardado automático en el servidor (onboarding_borradores): retoma en
   // otro dispositivo o si el navegador borró los datos.
@@ -398,7 +311,12 @@ export function OnboardingStep() {
   // avanza (un toque sin querer no registra una respuesta del plan).
 
   useEffect(() => {
-    if (!question) navigate(withAssisted(`/app/perfil/${questions[0].id}`), { replace: true });
+    if (!question) {
+      // El paso guardado ya no está en el cuestionario: seguir en la primera
+      // sin responder.
+      const sigue = applicable.find((q) => q.type !== "info" && !respondida(q, answers) && !(q.type === "text" && campoEsOpcional(q.id)));
+      navigate(withAssisted(`/app/perfil/${Object.keys(answers).length > 0 && sigue ? sigue.id : questions[0].id}`), { replace: true });
+    }
     else setText(typeof answers[question.id] === "string" ? (answers[question.id] as string) : "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepId]);
@@ -619,28 +537,10 @@ export function OnboardingStep() {
   // El diagnóstico: debajo de las opciones, cómo se lo explicaron.
   const detalle = grupo?.id === "diagnostico" ? pantalla!.preguntas.find((q) => q.type === "text") : undefined;
 
-  if (mostrarIntro && modulo) {
-    return (
-      <IntroCategoria
-        key={`intro-${stepId}`}
-        modulo={modulo}
-        idxModulo={idxModulo}
-        total={modulos.length}
-        onSeguir={() => {
-          marcarIntroVista(modulo);
-          setIntroCerrada(stepId ?? null);
-        }}
-      />
-    );
-  }
-
   if (question.type === "info") {
-    const cat = idx > 0 && modulo ? categoriaDe(modulo) : null;
-    if (cat && modulo) marcarIntroVista(modulo);
-    const animo = cat ? mensajeDeAnimo(idxModulo, modulos.length) : null;
+    const cat = idx > 0 ? categoriaDe(moduloAnterior) : null;
     return (
       <div key={stepId} className="im-paso max-w-[620px] mx-auto px-5 py-14 pb-20 sm:px-8 text-center">
-        {animo && <p className="m-0 mb-7 inline-flex rounded-full bg-fila-calida border border-mostaza-vital px-4 py-2 text-base font-semibold text-tinta">{animo}</p>}
         {cat ? (
           <span className="mx-auto mb-6 w-20 h-20 rounded-[24px] flex items-center justify-center shadow-[0_18px_36px_-20px_rgba(31,51,56,.6)]" style={{ background: cat.color, color: cat.tinta }}>
             <IconoCategoria icono={cat.icono} className="w-10 h-10" />
@@ -648,11 +548,7 @@ export function OnboardingStep() {
         ) : (
           <img src="/marca/isotipo.png" alt="" className="mx-auto mb-6 h-16 w-auto" />
         )}
-        {cat && (
-          <p className="m-0 mb-2 text-[14px] tracking-[0.16em] uppercase font-semibold text-tinta-suave">
-            Parte {idxModulo + 1} de {modulos.length} · {modulo}
-          </p>
-        )}
+        {cat && <p className="m-0 mb-2 text-[14px] tracking-[0.16em] uppercase font-semibold text-tinta-suave">Una muestra</p>}
         <h1 className="font-serif font-normal text-[28px] sm:text-[38px] leading-[1.16] lg:leading-[1.12] m-0 mb-4">{resolveText(question.title, answers)}</h1>
         <div className="mb-8 grid gap-3">
           {(resolveText(question.body, answers) ?? "")
@@ -695,6 +591,13 @@ export function OnboardingStep() {
             guardado={<EstadoGuardado estado={guardaBorrador ? guardado : "al-final"} onReintentar={() => setIntento((n) => n + 1)} />}
           />
         )
+      )}
+
+      {abreParte && modulo && (
+        <p className="m-0 mb-6 rounded-2xl bg-fila-calida border border-borde-suave px-4 py-3 text-base leading-relaxed text-tinta">
+          {idxModulo > 0 && mensajeDeAnimo(idxModulo, modulos.length) && <strong className="font-semibold">{mensajeDeAnimo(idxModulo, modulos.length)} </strong>}
+          {categoriaDe(modulo).linea}
+        </p>
       )}
 
       <h1 id="pregunta-titulo" className="font-serif font-normal text-[24px] sm:text-[32px] leading-[1.2] lg:leading-[1.14] m-0 mb-2">

@@ -7,11 +7,13 @@ import { useMyPatient, type MyPatient } from "../../lib/useMyPatient";
 import { useParaMi } from "../../lib/useParaMi";
 import { useAppStore } from "../../lib/store";
 import { planTiers } from "../../lib/mockData";
-import { describeAnswer, groupAnswerableByModule, resolveText, type Answers } from "../../lib/onboardingSchema";
+import { describeAnswer, resolveText, type Answers } from "../../lib/onboardingSchema";
+import { respuestasPorTema, respondida } from "../../lib/momentosCuestionario";
 import { AcompanantesContenido } from "../../components/familiar/SumarAcompanante";
 import { BarraGuardar, Bloque, Campo, Fila, Grupo, PaginaAjustes, Seccion } from "../../components/pagina/Ajustes";
 import { claseCampo } from "../../lib/cuenta";
 import { tocaRevisarCuestionario } from "../../lib/avisosCuenta";
+import { todasLasPendientes } from "../../lib/preguntasCortas";
 import { FiguraPersona } from "../../components/pagina/Figuras";
 
 // «Perfil de Rosa»: todo lo de la persona que acompaña la familia, en una
@@ -172,7 +174,8 @@ function LoQueContaron({ persona, paraMi }: { persona: MyPatient; paraMi: boolea
   });
   const toca = persona.estado_cuenta === "activa" && tocaRevisarCuestionario(revisadoEn);
   const medidas = medidasCasa(answers?.seguridad_casa);
-  const grupos = answers ? groupAnswerableByModule(answers) : [];
+  const pendientes = answers && Object.keys(answers).length > 0 ? todasLasPendientes(answers).length : 0;
+  const grupos = answers ? respuestasPorTema(answers) : [];
 
   function editar(questionId: string) {
     if (answers) hydrateOnboarding(answers);
@@ -189,6 +192,15 @@ function LoQueContaron({ persona, paraMi }: { persona: MyPatient; paraMi: boolea
       ) : (
         <>
         {medidas.length > 0 && <CasaSegura medidas={medidas} />}
+        {pendientes > 0 && (
+          <Grupo className="mb-1">
+            <Fila
+              titulo="Lo que falta contar"
+              detalle={pendientes === 1 ? "Queda 1 pregunta corta, para cuando quieras." : `Quedan ${pendientes} preguntas cortas, para cuando quieras.`}
+              to="/app/cuenta/preguntas?todas=1"
+            />
+          </Grupo>
+        )}
         {toca && <RevisionSeisMeses patientId={persona.id} primer={primer} paraMi={paraMi} />}
         <Grupo>
           {grupos.map((g) => (
@@ -196,7 +208,7 @@ function LoQueContaron({ persona, paraMi }: { persona: MyPatient; paraMi: boolea
               <summary className="flex min-h-[68px] cursor-pointer list-none items-center gap-4 px-5 sm:px-6 py-4 [&::-webkit-details-marker]:hidden hover:bg-verde-tenue">
                 <span className="min-w-0 flex-1">
                   <span className="block text-[17px] font-semibold leading-snug text-tinta">{capitalizar(g.module)}</span>
-                  <span className="block text-base text-tinta-suave">{g.questions.length === 1 ? "1 respuesta" : `${g.questions.length} respuestas`}</span>
+                  <span className="block text-base text-tinta-suave">{cuantas(g.questions.filter((q) => respondida(q, answers!)).length, g.questions.length)}</span>
                 </span>
                 <span aria-hidden className="shrink-0 text-xl text-tinta-suave transition-transform group-open:rotate-90">›</span>
               </summary>
@@ -212,7 +224,7 @@ function LoQueContaron({ persona, paraMi }: { persona: MyPatient; paraMi: boolea
                       onClick={() => editar(q.id)}
                       className="shrink-0 min-h-11 px-3 -mr-2 border-0 bg-transparent font-sans text-base font-semibold text-verde-profundo cursor-pointer rounded-xl hover:bg-verde-tenue"
                     >
-                      Editar
+                      {answers && respondida(q, answers) ? "Editar" : "Responder"}
                     </button>
                   </div>
                 ))}
@@ -284,6 +296,11 @@ function RevisionSeisMeses({ patientId, primer, paraMi }: { patientId: string; p
       )}
     </div>
   );
+}
+
+function cuantas(respondidas: number, total: number): string {
+  const r = respondidas === 1 ? "1 respuesta" : `${respondidas} respuestas`;
+  return respondidas === total ? r : `${r} de ${total}`;
 }
 
 function capitalizar(t: string): string {

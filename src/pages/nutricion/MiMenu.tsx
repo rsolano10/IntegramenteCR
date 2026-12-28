@@ -11,6 +11,7 @@ import { useDiaMenu } from "../../lib/useDiaMenu";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { hoyLocal, useMenusSemana } from "../../lib/useNutricion";
 import { useElecciones, useElegirComida, type Eleccion } from "../../lib/useNutricionArea";
+import { useFaltaTema } from "../../lib/usePreguntasCortas";
 import { useParaMi } from "../../lib/useParaMi";
 import { useCuidados } from "../../lib/useCuidados";
 
@@ -39,6 +40,7 @@ export function MiMenu({ participante = false }: { participante?: boolean }) {
   const setDia = (d: string) => setParams(d === hoy ? {} : { dia: d }, { replace: true });
   const { data: menus, isError } = useMenusSemana(paciente?.id);
   const diaMenu = useDiaMenu(paciente?.id);
+  const faltanGustos = useFaltaTema(paciente, "comida");
   const aprobados = useMemo(() => (menus ?? []).filter((m) => m.estado === "aprobado"), [menus]);
   if (!paciente) return null;
 
@@ -77,6 +79,12 @@ export function MiMenu({ participante = false }: { participante?: boolean }) {
       </section>
 
       <Accesos patientId={paciente.id} participante={participante} />
+      {/* Sus comidas y quién cocina: se pregunta acá, donde se usa. */}
+      {!participante && faltanGustos && (
+        <Link to="/app/cuenta/preguntas?tema=comida" className="inline-flex min-h-11 items-center justify-center text-center text-base font-semibold text-verde-profundo underline underline-offset-4 decoration-verde-serenidad/60">
+          {vos ? "Contanos tus gustos de comida para armar mejor el menú" : "Contanos sus gustos de comida para armar mejor el menú"}
+        </Link>
+      )}
     </div>
   );
 }

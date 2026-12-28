@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useAppStore } from "../../lib/store";
-import { describeAnswer, groupAnswerableByModule, resolveText } from "../../lib/onboardingSchema";
+import { describeAnswer, resolveText } from "../../lib/onboardingSchema";
+import { respuestasPorTema } from "../../lib/momentosCuestionario";
 import { getPatientName } from "../../lib/patient";
 import { BotonVolver } from "../../components/ui/BotonVolver";
 
@@ -8,7 +9,7 @@ export function PerfilResumen() {
   const navigate = useNavigate();
   const answers = useAppStore((s) => s.onboarding2);
   const startQuestionEdit = useAppStore((s) => s.startQuestionEdit);
-  const groups = groupAnswerableByModule(answers);
+  const groups = respuestasPorTema(answers);
 
   function editQuestion(questionId: string) {
     startQuestionEdit(questionId);

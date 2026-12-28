@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
-import { describeAnswer, groupAnswerableByModule, resolveText, type Answers } from "../../../lib/onboardingSchema";
+import { describeAnswer, questions, resolveText, type Answers } from "../../../lib/onboardingSchema";
+import { respuestasPorTema } from "../../../lib/momentosCuestionario";
+import { sinEvaluar } from "../../../lib/sinEvaluar";
+import { todasLasPendientes } from "../../../lib/preguntasCortas";
 import { computeActiveAlerts } from "../../../lib/alertsEngine";
 import { buildFinalSummary, buildResumenClinico } from "../../../lib/finalSummary";
 import { Button } from "../../ui/Button";
@@ -53,6 +56,7 @@ export function EvaluacionTab({
           <>
             <ResumenPerfil answers={answers!} />
             <AlertasActivas answers={answers!} />
+            <SinEvaluar answers={answers!} />
             <Cuestionario answers={answers!} />
           </>
         )}
@@ -143,8 +147,46 @@ function AlertasActivas({ answers }: { answers: Answers }) {
   );
 }
 
+// Lo que todavía no se sabe: sin respuesta o «No lo sé». No es una buena
+// noticia ni una mala, por eso va aparte del semáforo.
+function SinEvaluar({ answers }: { answers: Answers }) {
+  const ejes = sinEvaluar(answers);
+  const pendientes = todasLasPendientes(answers).length;
+  if (ejes.length === 0 && pendientes === 0) return null;
+  const titulo = (id: string) => resolveText(questions.find((q) => q.id === id)?.title, answers) ?? id;
+  return (
+    <section className="bg-white border border-borde rounded-3xl p-5 sm:p-6">
+      <p className="m-0 mb-2 text-[12px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Sin evaluar todavía</p>
+      {ejes.length > 0 && (
+        <>
+          <p className="m-0 mb-3 text-[14.5px] leading-relaxed text-tinta-suave">Sin respuesta o «No lo sé». Preguntalo antes de subir el nivel.</p>
+          <dl className="m-0 grid gap-3">
+            {ejes.map((e) => (
+              <div key={e.eje}>
+                <dt className="text-[14px] font-bold text-tinta">{e.nombre}</dt>
+                <dd className="m-0">
+                  <ul className="m-0 mt-1 pl-4 text-[14px] leading-relaxed text-tinta-suave">
+                    {e.claves.map((k) => (
+                      <li key={k}>{titulo(k)}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+      {pendientes > 0 && (
+        <p className="m-0 mt-3 text-[14px] leading-relaxed text-tinta-suave">
+          La familia tiene {pendientes === 1 ? "1 pregunta corta" : `${pendientes} preguntas cortas`} por responder. La app se las ofrece de a tres por día.
+        </p>
+      )}
+    </section>
+  );
+}
+
 function Cuestionario({ answers }: { answers: Answers }) {
-  const groups = useMemo(() => groupAnswerableByModule(answers), [answers]);
+  const groups = useMemo(() => respuestasPorTema(answers), [answers]);
   const [open, setOpen] = useState<Set<string>>(() => new Set(groups.slice(0, 1).map((g) => g.module)));
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();

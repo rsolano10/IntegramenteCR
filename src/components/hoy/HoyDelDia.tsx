@@ -109,7 +109,7 @@ export function EnlaceExtras({ to, claro = false }: { to: string; claro?: boolea
   );
 }
 
-export function CierreDelDia({ pendientes, siguiente, size = "compact", extras }: { pendientes: number; siguiente: SiguienteDia | null; size?: HoySize; extras?: string }) {
+export function CierreDelDia({ pendientes, siguiente, size = "compact", extras, preguntas = false }: { pendientes: number; siguiente: SiguienteDia | null; size?: HoySize; extras?: string; preguntas?: boolean }) {
   const large = size === "large";
   const { titulo, detalle, icono } = cierreDelDia(pendientes, siguiente, large ? "participante" : "familia");
 
@@ -142,6 +142,12 @@ export function CierreDelDia({ pendientes, siguiente, size = "compact", extras }
             <div className="mt-2">
               <EnlaceExtras to={extras} />
             </div>
+          )}
+          {/* Las preguntas cortas del día (primero, cómo estuvo de ánimo). */}
+          {preguntas && (
+            <Link to="/app/cuenta/preguntas?tema=dia" className="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-verde-profundo underline underline-offset-4 decoration-verde-serenidad/60">
+              ¿Un minuto más? Contanos cómo están las cosas
+            </Link>
           )}
         </>
       )}

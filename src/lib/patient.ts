@@ -5,6 +5,7 @@
 import { notasMusculoesqueleticas } from "./musculoesqueletico";
 import { questions, resolveOptions, type Answers } from "./onboardingSchema";
 import { computeProfiles } from "./clinicalEngine";
+import { sinEvaluar } from "./sinEvaluar";
 import { computeActiveAlerts } from "./alertsEngine";
 import { riesgoCaida } from "./riesgoCaida";
 import { notasSentidos, sentidosDe } from "./sentidos";
@@ -115,6 +116,9 @@ export function getPlanRestrictions(a: Answers): PlanRestriction[] {
 
   for (const texto of notasMusculoesqueleticas(a.antecedentes_medicos)) items.push({ texto, color: "amarillo" });
   for (const texto of notasSentidos(sentidosDe(a.vista_oido, a.antecedentes_medicos))) items.push({ texto, color: "amarillo" });
+
+  const faltan = sinEvaluar(a);
+  if (faltan.length > 0) items.push({ texto: `Sin evaluar todavía: ${faltan.map((f) => f.nombre.toLowerCase()).join(", ")}. Empezar con la opción más prudente.`, color: "amarillo" });
 
   if (items.length === 0) {
     items.push({ texto: "Sin restricciones críticas activas esta semana.", color: "verde" });

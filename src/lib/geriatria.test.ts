@@ -25,7 +25,7 @@ test("riesgo de caída: una caída sola es moderado; con sedantes o 5+ medicamen
 
 test("riesgo de caída: el motor físico respeta la ruta mínima", () => {
   // Sin el medicamento, verde; con miedo a caerse + sedante, rojo.
-  assert.equal(computeProfiles({ movilidad_dentro_casa: "sin_ayuda" }).fisico, "verde");
+  assert.equal(computeProfiles({ movilidad_dentro_casa: "sin_ayuda", levantarse_silla: "sin_manos", equilibrio_de_pie: "pies_juntos_ojos_cerrados", caidas_ultimos_6_meses: "no" }).fisico, "verde");
   assert.equal(computeProfiles({ medicamentos_riesgo_caida: ["azucar"] }).fisico, "amarillo");
   assert.equal(computeProfiles({ disposicion_movimiento: "temor_caerse", medicamentos_riesgo_caida: ["animo"] }).fisico, "rojo");
 });

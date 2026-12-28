@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Modal } from "../ui/Modal";
 import { Icono } from "../sesion/Icono";
 import { MisionSemana } from "../sesion/ResumenSesion";
@@ -11,6 +11,8 @@ import { aTenerAMano, guionDe, resumenPasos, type PasoResumen, type Progreso } f
 import { guionEnSingular } from "../../lib/sesiones/singular";
 import { cuidadoAplica } from "../../lib/sesiones/cuidados";
 import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
+import { useMyPatient } from "../../lib/useMyPatient";
+import { useFaltaTema } from "../../lib/usePreguntasCortas";
 import { useParaMi } from "../../lib/useParaMi";
 import { metaDeActividad } from "../../lib/metas";
 import { cuidadoHuesos } from "../../lib/musculoesqueletico";
@@ -59,6 +61,10 @@ export function PanelActividad({
   // Una sola persona (participante o cuenta «para mí»): «podés», no «pueden».
   const paraMi = useParaMi();
   const deVos = large || paraMi;
+  // Cómo está la casa se pregunta acá, donde importa: al moverse por ella.
+  const { data: persona } = useMyPatient();
+  const faltaCasa = useFaltaTema(demo ? null : persona, "casa");
+  const preguntarCasa = faltaCasa && !large && (task.modulo === "vida_diaria" || task.modulo === "movimiento" || task.modulo === "gerontogimnasia");
   const pueden = deVos ? "podés" : "pueden";
   const Pueden = deVos ? "Podés" : "Pueden";
   // La familia en celular tiene el menú inferior fijo; el botón va encima.
@@ -185,6 +191,12 @@ export function PanelActividad({
             ))}
           </ul>
         </section>
+      )}
+
+      {preguntarCasa && (
+        <Link to="/app/cuenta/preguntas?tema=casa" className="inline-flex min-h-11 items-center text-base font-semibold text-verde-profundo underline underline-offset-4 decoration-verde-serenidad/60">
+          Una pregunta corta sobre la seguridad de la casa
+        </Link>
       )}
 
       {/* Lo que contaron al registrarla */}

@@ -144,6 +144,18 @@ export const vozPropia: Record<string, VozPropia> = {
     title: "¿Qué te gustaría seguir pudiendo hacer?",
     options: { aseo: "Bañarme y vestirme sin ayuda" },
   },
+  situaciones_actuales: {
+    title: "¿Te pasa algo de esto en este momento?",
+    options: {
+      come_menos: "Como menos, o bajé de peso sin proponérmelo",
+      toma_poco_liquido: "Tomo pocos líquidos",
+      medicamentos: "Olvido o repito medicamentos",
+      duerme_mal: "Duermo mal",
+      conducta: "Cambios en mi manera de reaccionar o de comportarme",
+      orina: "Se me escapa la orina o no llego a tiempo al baño",
+      conduce: "Manejo carro o moto",
+    },
+  },
   cambio_agudo_reportado: {
     title: "En los últimos meses, ¿has tenido un cambio repentino en tu memoria, orientación, ánimo o manera de desenvolverte?",
   },
@@ -402,12 +414,6 @@ export const vozPropia: Record<string, VozPropia> = {
   },
   seguridad_casa: {
     title: "¿Hay algo de esto en tu casa?",
-  },
-  transicion_avdi: {
-    body: "Ahora queremos conocer cómo te desenvolvés en algunas actividades cotidianas. Si nunca hiciste una actividad por costumbre o por cómo se organizaba tu familia, podés indicarlo. Eso no significa que tengas una dificultad.",
-  },
-  transicion_avdb: {
-    body: "Para elegir actividades cómodas y realistas, necesitamos saber si necesitás apoyo en algunos cuidados personales.",
   },
   avdb_bano_aseo: { title: "¿Qué apoyo necesitás para bañarte y hacer tu aseo personal?", options: avdb },
   avdb_vestido: { title: "¿Qué apoyo necesitás para elegir tu ropa y vestirte?", options: avdb },

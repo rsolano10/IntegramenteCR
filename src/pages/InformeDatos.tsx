@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { BotonVolver } from "../components/ui/BotonVolver";
 import { Logo } from "../components/ui/Logo";
 import { CONSENTIMIENTOS } from "../lib/consentimientos";
-import { describeAnswer, groupAnswerableByModule, resolveText } from "../lib/onboardingSchema";
+import { describeAnswer, resolveText } from "../lib/onboardingSchema";
+import { respuestasPorTema } from "../lib/momentosCuestionario";
 import { moodMeta } from "../lib/seguimiento";
 import { planTiers } from "../lib/mockData";
 import { puedeImprimir } from "../lib/plataforma";
@@ -241,7 +242,7 @@ function Informe({ d }: { d: InformeDatos & { chequeos_cuidador: ChequeoGuardado
 
 function Persona({ p }: { p: InformeDatos["personas_participantes"][number] }) {
   const primer = p.nombre.split(" ")[0];
-  const grupos = p.cuestionario ? groupAnswerableByModule(p.cuestionario) : [];
+  const grupos = p.cuestionario ? respuestasPorTema(p.cuestionario) : [];
   const programa = planTiers.find((t) => t.id === p.modalidad)?.nombre ?? p.modalidad;
   return (
     <>

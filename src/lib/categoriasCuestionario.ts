@@ -1,7 +1,8 @@
-// Presentación del cuestionario por categorías (Fase 2.1). Solo
-// presentación: ícono, color y una línea de qué se va a conversar en cada
-// módulo de onboardingSchema.ts. No cambia preguntas, orden ni opciones
-// (la batería puntúa de forma determinista).
+// Presentación del cuestionario por partes: ícono, color y una frase que va
+// arriba de la primera pregunta de cada parte (ya no hay pantallas de
+// presentación). Las frases valen igual para quien responde por sí mismo.
+
+
 
 export interface CategoriaCuestionario {
   icono: "persona" | "corazon" | "estetoscopio" | "cerebro" | "luna" | "brujula" | "casa" | "mano" | "equilibrio" | "manzana" | "reloj" | "estrella";
@@ -9,24 +10,21 @@ export interface CategoriaCuestionario {
   tinta: string; // color del ícono sobre ese fondo
   linea: string;
   titulo?: string; // título más claro que el nombre corto del módulo
-  // Sin pantalla de presentación: la parte abre directo con su primera
-  // pregunta (la de Diagnóstico ya es una pregunta Sí / No / No lo sé).
-  sinIntro?: boolean;
 }
 
 export const categorias: Record<string, CategoriaCuestionario> = {
-  "Conozcamos a la persona": { icono: "persona", color: "#6a969c", tinta: "#ffffff", linea: "Quién es y cómo es su día a día." },
-  "Salud general": { icono: "corazon", color: "#e8b5a1", tinta: "#1f3338", linea: "Antecedentes de salud y cambios recientes." },
-  Diagnóstico: { icono: "estetoscopio", color: "#3f6a70", tinta: "#ffffff", titulo: "Diagnóstico y seguimiento", linea: "Si ya hay un diagnóstico, desde cuándo y quién da seguimiento.", sinIntro: true },
-  "Cognición y comunicación": { icono: "cerebro", color: "#6a969c", tinta: "#ffffff", linea: "Memoria, atención y comunicación en lo cotidiano." },
-  "Ánimo y descanso": { icono: "luna", color: "#ebe6ce", tinta: "#3f6a70", linea: "Cómo se ha sentido y cómo descansa." },
-  "Cambios en la conducta": { icono: "brujula", color: "#f4d096", tinta: "#1f3338", linea: "Cambios de conducta que hayan notado." },
-  "Actividades cotidianas": { icono: "casa", color: "#3f6a70", tinta: "#ffffff", linea: "Tareas de la casa, compras y organización." },
-  "Cuidado personal": { icono: "mano", color: "#e8b5a1", tinta: "#1f3338", linea: "Baño, vestido y alimentación." },
-  "Movimiento y seguridad": { icono: "equilibrio", color: "#f4d096", tinta: "#1f3338", linea: "Equilibrio, caídas y movilidad." },
-  "Alimentación e hidratación": { icono: "manzana", color: "#ebe6ce", tinta: "#3f6a70", linea: "Qué come, cuánto bebe y cómo." },
-  "Rutina y vida social": { icono: "reloj", color: "#6a969c", tinta: "#ffffff", linea: "Su rutina y su compañía." },
-  "Gustos e intereses": { icono: "estrella", color: "#f4d096", tinta: "#1f3338", linea: "Lo que disfruta, para elegir sus actividades." },
+  "Conozcamos a la persona": { icono: "persona", color: "#6a969c", tinta: "#ffffff", linea: "Primero, lo básico para armar el plan." },
+  "Salud general": { icono: "corazon", color: "#e8b5a1", tinta: "#1f3338", linea: "Para que las actividades sean seguras." },
+  Diagnóstico: { icono: "estetoscopio", color: "#3f6a70", tinta: "#ffffff", titulo: "Diagnóstico y seguimiento", linea: "Si no hay un diagnóstico, también está bien." },
+  "Cognición y comunicación": { icono: "cerebro", color: "#6a969c", tinta: "#ffffff", linea: "No hay respuestas buenas ni malas: con esto elegimos el nivel." },
+  "Ánimo y descanso": { icono: "luna", color: "#ebe6ce", tinta: "#3f6a70", linea: "El ánimo y el descanso también cuentan." },
+  "Cambios en la conducta": { icono: "brujula", color: "#f4d096", tinta: "#1f3338", linea: "Algunas condiciones cambian la manera de reaccionar. Saberlo evita actividades que generen malestar." },
+  "Actividades cotidianas": { icono: "casa", color: "#3f6a70", tinta: "#ffffff", linea: "Si alguna nunca estuvo a su cargo, también hay una opción para eso. No significa que haya una dificultad." },
+  "Cuidado personal": { icono: "mano", color: "#e8b5a1", tinta: "#1f3338", linea: "Para elegir actividades cómodas y realistas." },
+  "Movimiento y seguridad": { icono: "equilibrio", color: "#f4d096", tinta: "#1f3338", linea: "Para elegir ejercicios que se puedan hacer con seguridad." },
+  "Alimentación e hidratación": { icono: "manzana", color: "#ebe6ce", tinta: "#3f6a70", linea: "Solo lo que hay que cuidar al comer. No cambiamos dietas indicadas por profesionales." },
+  "Rutina y vida social": { icono: "reloj", color: "#6a969c", tinta: "#ffffff", linea: "Cómo es un día común." },
+  "Gustos e intereses": { icono: "estrella", color: "#f4d096", tinta: "#1f3338", linea: "Empezamos por lo más importante: lo que da gusto hacer." },
 };
 
 const respaldo: CategoriaCuestionario = { icono: "persona", color: "#6a969c", tinta: "#ffffff", linea: "" };

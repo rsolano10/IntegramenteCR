@@ -67,6 +67,7 @@ import { AcompanantesPagina, AuditoriaPagina, CalendarioPagina, ContactoPagina, 
 import { MiCuenta } from "./pages/cuenta/MiCuenta";
 import { PerfilPersona } from "./pages/cuenta/PerfilPersona";
 import { ComoEstas } from "./pages/cuenta/ComoEstas";
+import { PreguntasCortas } from "./pages/cuenta/PreguntasCortas";
 import { InformeDatosPage } from "./pages/InformeDatos";
 import { ErrorDeCarga } from "./components/ui/ErrorDeCarga";
 import { faltaAceptar, useMisConsentimientos } from "./lib/consentimientos";
@@ -337,6 +338,7 @@ export default function AppLayout() {
         <Route path="cuenta/calendario" element={<CalendarioPagina />} />
         <Route path="cuenta/auditoria" element={<AuditoriaPagina />} />
         <Route path="cuenta/como-estas" element={<ComoEstas />} />
+        <Route path="cuenta/preguntas" element={<PreguntasCortas />} />
         <Route path="contacto" element={<ContactoPagina />} />
         <Route path="perfil/resumen" element={<PerfilResumen />} />
         <Route path="perfil/final" element={<ResumenFinal />} />

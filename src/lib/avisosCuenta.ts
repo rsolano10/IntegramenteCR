@@ -22,6 +22,9 @@ import { rangoSemana, semanaTerminada } from "./planWeek";
 //   Evaluar el día de comida   Nutrición activa y menú del día    no          una vez por día
 //                              completo (hoy o ayer), sin
 //                              anotar cuánto comió
+//   Preguntas cortas           hasta tres por día de lo que no    sí (✕)      cada día que quede alguna
+//                              se preguntó al inscribirse,
+//                              desde el día siguiente
 //   Revisión de los 6 meses    cuestionario sin revisar hace   no          una vez por vencimiento
 //                              6 meses; se va al editarlo o
 //                              confirmar que sigue igual
@@ -31,7 +34,7 @@ import { rangoSemana, semanaTerminada } from "./planWeek";
 // no vistos: cada aviso tiene un `id` y una `version`; al abrir la campana
 // se marcan vistos (id + version) y una versión nueva vuelve a contar.
 
-export type TipoAviso = "demo_fin" | "demo_ultimo" | "demo" | "evaluar" | "pausa" | "mensaje" | "semana_nueva" | "telefono" | "revision" | "cuidador" | "cuestionario" | "dia_comida";
+export type TipoAviso = "demo_fin" | "demo_ultimo" | "demo" | "evaluar" | "pausa" | "mensaje" | "semana_nueva" | "telefono" | "revision" | "cuidador" | "cuestionario" | "dia_comida" | "preguntas";
 
 export interface AvisoCuenta {
   id: string;
@@ -65,6 +68,8 @@ export interface FuentesAvisos {
   cuestionarioRevisadoEn?: string | null;
   /** Días con el menú completo y sin evaluar (hoy y ayer), con Nutrición activa. */
   diasDeComida?: { fecha: string; hoy: boolean }[];
+  /** Preguntas cortas de hoy: cuántas y el día (AAAA-MM-DD). */
+  preguntas?: { cuantas: number; fecha: string } | null;
   /** La cuenta es de la propia persona: se le habla de vos. */
   paraMi?: boolean;
 }
@@ -99,7 +104,7 @@ function diasRestantes(fin: string | null, ahora: number): number {
 // Los avisos que corresponden ahora, ya ordenados por prioridad.
 export function avisosDe(patient: MyPatient | null | undefined, fuentes: FuentesAvisos = {}, ahora = Date.now()): AvisoCuenta[] {
   if (!patient) return [];
-  const { porEvaluar = [], mensajes = [], semanaActual = null, telefono = null, chequeoMes = null, cuestionarioRevisadoEn = null, diasDeComida = [], paraMi = false } = fuentes;
+  const { porEvaluar = [], mensajes = [], semanaActual = null, telefono = null, chequeoMes = null, cuestionarioRevisadoEn = null, diasDeComida = [], preguntas = null, paraMi = false } = fuentes;
   const pid = patient.id;
   const lista: AvisoCuenta[] = [];
 
@@ -214,6 +219,18 @@ export function avisosDe(patient: MyPatient | null | undefined, fuentes: Fuentes
     });
   }
 
+  if (preguntas && preguntas.cuantas > 0) {
+    const n = preguntas.cuantas;
+    lista.push({
+      id: `preguntas:${pid}`,
+      version: preguntas.fecha,
+      tipo: "preguntas",
+      titulo: n === 1 ? "Una pregunta corta" : `${n} preguntas cortas`,
+      detalle: `Lo que no te preguntamos al inscribirte${paraMi ? "" : ` a ${patient.nombre.split(" ")[0]}`}. Toma menos de un minuto y ayuda a ajustar el plan.`,
+      claveQuitar: `im-preguntas-quitado:${pid}:${preguntas.fecha}`,
+    });
+  }
+
   if (patient.estado_cuenta === "activa" && tocaRevisarCuestionario(cuestionarioRevisadoEn, ahora)) {
     lista.push({
       id: `cuestionario:${pid}`,
@@ -239,7 +256,7 @@ export function avisosDe(patient: MyPatient | null | undefined, fuentes: Fuentes
   }
 
   // Lo que vence primero, después lo que pide una acción, al final lo informativo.
-  const PRIORIDAD: Record<TipoAviso, number> = { demo_fin: 0, demo_ultimo: 1, evaluar: 2, dia_comida: 3, pausa: 4, mensaje: 5, semana_nueva: 6, demo: 7, cuidador: 8, cuestionario: 9, telefono: 10, revision: 11 };
+  const PRIORIDAD: Record<TipoAviso, number> = { demo_fin: 0, demo_ultimo: 1, evaluar: 2, dia_comida: 3, pausa: 4, mensaje: 5, semana_nueva: 6, demo: 7, cuidador: 8, preguntas: 9, cuestionario: 10, telefono: 11, revision: 12 };
   return lista.sort((a, b) => PRIORIDAD[a.tipo] - PRIORIDAD[b.tipo]);
 }
 

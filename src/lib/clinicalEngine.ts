@@ -21,6 +21,7 @@ import type { Answers } from "./onboardingSchema";
 import type { Semaforo } from "./mockData";
 import { rutaMinimaPorRiesgo } from "./riesgoCaida";
 import { revisionCognitiva } from "./confusores";
+import { clavesSinRespuesta, type EjeClinico } from "./sinEvaluar";
 
 export type Tier = Semaforo; // "verde" | "amarillo" | "rojo"
 
@@ -144,13 +145,23 @@ function nutricional(a: Answers): Tier {
   return "verde";
 }
 
-export function computeProfiles(a: Answers): Profiles {
+// El color según lo que se contestó, sin mirar lo que falta. Para lo que no
+// debe moverse por una respuesta vacía (la sugerencia de programa).
+export function perfilesPorRespuestas(a: Answers): Profiles {
   return {
     cognitivo: cognitivo(a),
     fisico: fisico(a),
     funcional: funcional(a),
     nutricional: nutricional(a),
   };
+}
+
+// Con la prudencia: si falta una respuesta clave o es «No lo sé», el eje no
+// puede ser verde (sinEvaluar.ts).
+export function computeProfiles(a: Answers): Profiles {
+  const p = perfilesPorRespuestas(a);
+  for (const eje of Object.keys(p) as EjeClinico[]) if (p[eje] === "verde" && clavesSinRespuesta(a, eje).length > 0) p[eje] = "amarillo";
+  return p;
 }
 
 // §11.1 — dos variables internas, deliberadamente SIN semáforo (nunca se

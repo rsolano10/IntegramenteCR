@@ -1,4 +1,4 @@
-import { computeProfiles } from "./clinicalEngine";
+import { perfilesPorRespuestas } from "./clinicalEngine";
 import { computeActiveAlerts } from "./alertsEngine";
 import type { Answers } from "./onboardingSchema";
 import type { ProgramaId } from "./programasData";
@@ -11,7 +11,7 @@ export type { Programa, ProgramaId } from "./programasData";
 // se expresa en lenguaje cotidiano — la regla de no mostrar semáforos a la
 // familia sigue en pie.
 export function programaSugerido(a: Answers): { id: ProgramaId; motivo: string } {
-  const perfiles = computeProfiles(a);
+  const perfiles = perfilesPorRespuestas(a);
   const ejesAtencion = Object.values(perfiles).filter((t) => t !== "verde").length;
   const alertas = computeActiveAlerts(a).length;
   if (alertas > 0 || ejesAtencion > 0) {

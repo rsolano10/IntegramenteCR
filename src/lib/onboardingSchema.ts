@@ -2,13 +2,14 @@
 // One question per screen, adaptive: `applicable` skips a question when its
 // condition isn't met, `options`/`title`/`body` can depend on prior answers.
 
-import { voiceGroup, nombreConTratamiento, participanteEsRespondente, referenciaPosesiva } from "./respondentVoice";
+import { nombreConTratamiento, participanteEsRespondente } from "./respondentVoice";
 import { vozPropia } from "./vozPropia";
 import { MEDICAMENTOS_RIESGO } from "./riesgoCaida";
 import { OPCIONES_VISTA_OIDO } from "./sentidos";
 import { METAS } from "./metas";
+import { textoMuestra } from "./muestraActividad";
 import { ACTIVIDADES_CON_CAMBIO, TIPOS_CAMBIO } from "./desempeno";
-import { OPCIONES_CASA, medidasCasa } from "./casaSegura";
+import { OPCIONES_CASA } from "./casaSegura";
 import { OPCIONES_ALCOHOL, OPCIONES_CONDUCE, OPCIONES_ORINA } from "./saludDiaria";
 import { OPCIONES_MUSCULOESQUELETICAS, conMusculoesqueletico } from "./musculoesqueletico";
 
@@ -95,6 +96,8 @@ function avdiAyudaDirectaCount(a: Answers): number {
   return avdiKeys.filter((k) => ["ayuda_directa", "otra_persona"].includes(a[k] as string)).length;
 }
 
+const marco = (a: Answers, situacion: string) => Array.isArray(a.situaciones_actuales) && a.situaciones_actuales.includes(situacion);
+
 // §8.3: aparece únicamente si existe síndrome demencial, se reportaron
 // cambios de ánimo/conducta tras un evento de salud (SG-03A), hay
 // irritabilidad marcada (EMO-01) o la conducta es la preocupación
@@ -106,7 +109,7 @@ function condConductualAplicable(a: Answers): boolean {
     (a.cambios_posteriores_evento.includes("animo_conducta") || a.cambios_posteriores_evento.includes("varias_areas"));
   const irritabilidadMarcada = Array.isArray(a.estado_emocional_actual) && a.estado_emocional_actual.includes("irritable");
   const preocupacionConducta = a.preocupacion_principal === "conducta";
-  return demencia || eventosConducta || irritabilidadMarcada || preocupacionConducta;
+  return demencia || eventosConducta || irritabilidadMarcada || preocupacionConducta || marco(a, "conducta");
 }
 
 // §8.5: aparece si hay demencia moderada/avanzada, ayuda directa en 2+ AVDI,
@@ -133,104 +136,6 @@ function zonasLimitacionAplicable(a: Answers): boolean {
     Array.isArray(a.consecuencias_caida) && (a.consecuencias_caida.includes("fractura") || a.consecuencias_caida.includes("dolor_continua"));
   const cirugiaReciente = Array.isArray(a.eventos_salud_ultimo_anio) && a.eventos_salud_ultimo_anio.includes("cirugia");
   return musculoesqueletico || dolorMovimiento || caidaConLesion || cirugiaReciente;
-}
-
-// Una sola pantalla de transición por bloque: el agradecimiento por lo que
-// se contó en el bloque anterior (si hay algo específico que decir) va como
-// primer párrafo de la presentación del bloque que sigue.
-function conAcuse(acuse: string | null, intro: (a: Answers) => string, a: Answers): string {
-  return acuse ? `${acuse}\n\n${intro(a)}` : intro(a);
-}
-
-function acuseSaludGeneral(a: Answers): string | null {
-  if (a.estado_diagnostico_cognitivo === "no_se") return null;
-  const propia = participanteEsRespondente(a);
-  if (a.diagnostico_cognitivo_informado === "demencia") {
-    return propia
-      ? "Gracias. Ya comprendemos mejor tu situación actual y algunos de los apoyos que pueden servirte."
-      : `Gracias. Ya comprendemos mejor la condición actual de ${nombreConTratamiento(a)} y algunos de los apoyos que puede necesitar.`;
-  }
-  if (a.estado_diagnostico_cognitivo === "no" && ["leves", "evidentes", "interfieren"].includes(a.cambio_cognitivo_sin_diagnostico as string)) {
-    return "Gracias. Los cambios que nos compartiste nos ayudarán a adaptar las actividades. IntegraMente en Casa no realiza diagnósticos, pero sí puede ofrecer recomendaciones acordes con lo que nos contaste.";
-  }
-  if (a.motivo_sin_diagnostico === "prevenir") {
-    return propia
-      ? "Gracias. Tomaremos en cuenta que tu objetivo es mantener una vida activa y cuidar tu salud cerebral."
-      : `Gracias. Tomaremos en cuenta que el objetivo de ${nombreConTratamiento(a)} es mantener una vida activa y cuidar su salud cerebral.`;
-  }
-  return "Gracias por lo que nos contaste sobre la salud general.";
-}
-
-function acuseCognicion(_a: Answers): string {
-  return "Gracias. Ya sabemos mejor qué tipo de instrucciones resultan más útiles y en qué actividades cotidianas hace falta apoyo.";
-}
-
-function acuseMovimiento(a: Answers): string {
-  const propia = participanteEsRespondente(a);
-  const alertaGrave =
-    (Array.isArray(a.consecuencias_caida) &&
-      a.consecuencias_caida.some((v) => ["fractura", "golpe_cabeza", "dolor_continua", "mayor_dificultad_caminar"].includes(v))) ||
-    ["esfuerzo_pequeno", "presentes_ahora"].includes(a.intensidad_sintomas_movimiento as string) ||
-    (Array.isArray(a.sintomas_durante_movimiento) && a.sintomas_durante_movimiento.includes("dolor_pecho"));
-  if (alertaGrave) {
-    return "Antes de incluir algunos ejercicios, vamos a tomar en cuenta la situación de salud que nos indicaste. Mientras se consulta con un profesional, el plan evitará actividades que puedan representar un riesgo.";
-  }
-  const tieneRestricciones =
-    a.restriccion_profesional_ejercicio === "si" ||
-    (Array.isArray(a.zonas_limitacion_fisica) && a.zonas_limitacion_fisica.some((z) => z !== "ninguna")) ||
-    (Array.isArray(a.movimientos_restringidos) && a.movimientos_restringidos.length > 0);
-  if (tieneRestricciones) {
-    return "Gracias. Tomaremos en cuenta las molestias y restricciones que nos indicaste. Solo vamos a elegir actividades compatibles con esa información y vamos a señalar cuándo conviene contar con compañía.";
-  }
-  return propia
-    ? "Gracias. Con lo que nos contaste vamos a adaptar la posición, la duración y la dificultad de tus ejercicios."
-    : "Gracias. Con lo que nos contaste vamos a adaptar la posición, la duración y la dificultad de sus ejercicios.";
-}
-
-// Las medidas para la casa quedan en el perfil de la persona.
-function acuseCasa(a: Answers): string | null {
-  if (medidasCasa(a.seguridad_casa).length === 0) return null;
-  return participanteEsRespondente(a) ? "En tu perfil vas a encontrar ideas para que tu casa sea más segura." : "En su perfil vas a encontrar ideas para que la casa sea más segura.";
-}
-
-function acuseAlimentacion(a: Answers): string {
-  const propia = participanteEsRespondente(a);
-  const alertaGrave =
-    a.cambio_apetito === "disminuido_importante" ||
-    ["si_evidente"].includes(a.perdida_peso_no_intencional as string) ||
-    (Array.isArray(a.dificultades_alimentacion) &&
-      a.dificultades_alimentacion.some((v) => ["tose", "atraganta", "alimento_no_pasa", "voz_cambia"].includes(v)) &&
-      a.valoracion_deglucion !== "si_indicaciones");
-  if (alertaGrave) {
-    return "Antes de definir algunas recomendaciones, vamos a tomar en cuenta lo que nos indicaste sobre la alimentación. Mientras se consulta con un profesional, el plan evitará sugerencias que puedan representar un riesgo.";
-  }
-  const tieneRestricciones =
-    Array.isArray(a.indicaciones_alimentarias) && a.indicaciones_alimentarias.some((v) => v !== "no_sigue" && v !== "no_se");
-  if (tieneRestricciones) {
-    return propia
-      ? "Gracias. Las recomendaciones van a respetar siempre lo que indicaron tus profesionales de salud."
-      : "Gracias. Las recomendaciones van a respetar siempre lo que indicaron sus profesionales de salud.";
-  }
-  const necesitaApoyo =
-    ["recordatorios", "ayuda_fisica_parcial", "otra_alimenta"].includes(a.apoyo_durante_alimentacion as string) ||
-    ["salta_comidas", "come_poco_rechaza", "necesita_recordatorio"].includes(a.regularidad_alimentacion as string);
-  if (necesitaApoyo) {
-    return "Gracias. Vamos a compartir recomendaciones también con quien acompaña durante las comidas.";
-  }
-  return "Gracias por lo que nos contaste sobre la alimentación.";
-}
-
-function acuseRutina(a: Answers): string | null {
-  const bajaConexion =
-    a.percepcion_compania === "solo_aislado" || ["casi_nunca", "acompanado_poco_contacto"].includes(a.frecuencia_contacto_social as string);
-  if (bajaConexion) {
-    return "Gracias por compartirnos esto. Vamos a buscar formas realistas de sumar un poco más de compañía y contacto, sin forzar cambios grandes de una vez.";
-  }
-  const pocoEstructurada = ["poco_estructurada", "cambia_mucho", "sin_actividades_definidas", "depende_otro"].includes(a.estructura_rutina_diaria as string);
-  if (pocoEstructurada) {
-    return "Gracias. Vamos a proponer 1 o 2 momentos fijos para las actividades, sin saturar la rutina.";
-  }
-  return null;
 }
 
 export const questions: Question[] = [
@@ -262,22 +167,6 @@ export const questions: Question[] = [
   },
 
   // §6 Etapa 2 — Conocer a la persona.
-  {
-    id: "transicion_conocer_persona",
-    type: "info",
-    title: (a) => (voiceGroup(a) === "propia_persona" ? "Queremos conocerte" : "Conozcamos a la persona"),
-    body: (a) => {
-      const group = voiceGroup(a);
-      if (group === "propia_persona") {
-        return "Queremos conocerte un poco mejor. Con esta información podremos preparar actividades y recomendaciones más cercanas a tu realidad.";
-      }
-      if (group === "profesional") {
-        return "Queremos conocer un poco mejor a su paciente. La información permitirá adaptar el contenido a sus características y necesidades actuales.";
-      }
-      return "Queremos conocer un poco mejor a tu familiar. Con esta información podremos preparar actividades y recomendaciones que se ajusten a su vida cotidiana.";
-    },
-    cta: "Continuar",
-  },
   {
     id: "nombre_participante",
     module: "Conozcamos a la persona",
@@ -418,25 +307,133 @@ export const questions: Question[] = [
     ],
   },
 
+  // Gustos, historia y metas: al principio, para empezar por la persona.
+  {
+    id: "intereses_actuales",
+    module: "Gustos e intereses",
+    type: "multi",
+    title: (a) => `¿Qué actividades disfruta actualmente ${nombreConTratamiento(a)}?`,
+    exclusive: ["poco_interes", "no_se"],
+    options: [
+      { value: "musica", label: "Escuchar música" },
+      { value: "fotos_recuerdos", label: "Ver fotografías o recordar momentos" },
+      { value: "conversar", label: "Conversar y compartir" },
+      { value: "leer", label: "Leer" },
+      { value: "escribir", label: "Escribir" },
+      { value: "cocinar", label: "Cocinar" },
+      { value: "jardineria", label: "Jardinería" },
+      { value: "caminar", label: "Caminar" },
+      { value: "bailar", label: "Bailar" },
+      { value: "pintar_manualidades", label: "Pintar, dibujar o manualidades" },
+      { value: "juegos_mesa", label: "Juegos de mesa, cartas o pasatiempos" },
+      { value: "deportes_ver", label: "Ver deportes" },
+      { value: "religioso_espiritual", label: "Actividades religiosas o espirituales" },
+      { value: "cuidar_animales", label: "Cuidar animales" },
+      { value: "television_peliculas", label: "Ver televisión o películas" },
+      { value: "otra", label: "Otra actividad" },
+      { value: "poco_interes", label: "Actualmente muestra poco interés" },
+      { value: "no_se", label: "No lo sé" },
+    ],
+  },
+  {
+    id: "otro_interes_actual",
+    module: "Gustos e intereses",
+    type: "text",
+    title: "Contanos cuál es esa otra actividad.",
+    applicable: (a) => Array.isArray(a.intereses_actuales) && a.intereses_actuales.includes("otra"),
+  },
+  {
+    id: "metas_funcionales",
+    module: "Gustos e intereses",
+    type: "multi",
+    title: (a) => `¿Qué le gustaría a ${nombreConTratamiento(a)} seguir pudiendo hacer?`,
+    subtitle: "Elegí hasta 3. El equipo arma las actividades pensando en eso.",
+    maxSelect: 3,
+    options: [...METAS.map((m) => ({ value: m.value, label: m.label })), { value: "otra", label: "Otra cosa" }],
+  },
+  {
+    id: "metas_funcionales_otra",
+    module: "Gustos e intereses",
+    type: "text",
+    title: "¿Qué otra cosa?",
+    example: "Ej.: ir a la finca, cuidar a los nietos, tejer.",
+    applicable: (a) => Array.isArray(a.metas_funcionales) && a.metas_funcionales.includes("otra"),
+  },
+  {
+    id: "existen_intereses_previos",
+    module: "Gustos e intereses",
+    type: "single",
+    title: (a) => `¿Hay alguna actividad que ${nombreConTratamiento(a)} disfrutaba mucho antes, aunque actualmente la realice menos o haya dejado de hacer?`,
+    options: [
+      { value: "si", label: "Sí" },
+      { value: "no", label: "No" },
+      { value: "no_se", label: "No lo sé" },
+    ],
+  },
+  {
+    id: "intereses_previos_texto",
+    module: "Gustos e intereses",
+    type: "text",
+    title: "¿Cuál o cuáles?",
+    example: "Ej.: trabajar en el jardín, coser, enseñar, cocinar, bailar, viajar, jugar fútbol, cuidar animales.",
+    applicable: (a) => a.existen_intereses_previos === "si",
+  },
+  {
+    id: "temas_historia_significativa",
+    module: "Gustos e intereses",
+    type: "multi",
+    title: (a) => `¿Qué ha sido especialmente importante para ${nombreConTratamiento(a)} a lo largo de su vida?`,
+    example: "Elegí hasta 3 opciones.",
+    maxSelect: 3,
+    options: [
+      { value: "familia", label: "Su familia" },
+      { value: "trabajo", label: "Su trabajo u ocupación" },
+      { value: "amistades", label: "Sus amistades" },
+      { value: "comunidad", label: "Su comunidad" },
+      { value: "campo_naturaleza", label: "La vida en el campo o la naturaleza" },
+      { value: "religion_espiritualidad", label: "La religión o espiritualidad" },
+      { value: "musica", label: "La música" },
+      { value: "cocina", label: "La cocina" },
+      { value: "deporte", label: "El deporte" },
+      { value: "viajes", label: "Los viajes" },
+      { value: "estudio_aprendizaje", label: "El estudio o aprendizaje" },
+      { value: "cuidar_ayudar", label: "Cuidar y ayudar a otras personas" },
+      { value: "otro", label: "Otro aspecto" },
+      { value: "no_se", label: "No lo sé" },
+    ],
+  },
+  {
+    id: "otro_tema_biografico",
+    module: "Gustos e intereses",
+    type: "text",
+    title: "¿Cuál otro aspecto ha sido importante?",
+    applicable: (a) => Array.isArray(a.temas_historia_significativa) && a.temas_historia_significativa.includes("otro"),
+  },
+  {
+    id: "disponibilidad_acompanante",
+    module: "Gustos e intereses",
+    type: "single",
+    title: (a) => `Para algunas actividades, ¿hay alguien que pueda acompañar a ${nombreConTratamiento(a)}?`,
+    options: [
+      { value: "diario", label: "Sí, todos o casi todos los días" },
+      { value: "varias_semana", label: "Sí, varias veces por semana" },
+      { value: "ocasional", label: "Sí, pero solo ocasionalmente" },
+      { value: "sin_acompanante", label: "No cuenta con una persona disponible" },
+      { value: "no_se", label: "No lo sé" },
+    ],
+  },
+  {
+    // A mitad de camino, una muestra de lo que viene.
+    id: "muestra_actividad",
+    type: "info",
+    title: (a) => (participanteEsRespondente(a) ? "Una actividad así puede ser para vos" : `Una actividad así puede ser para ${nombreConTratamiento(a)}`),
+    body: (a) => textoMuestra(a, participanteEsRespondente(a)),
+    cta: "Continuar",
+  },
+
   // §6 Etapa 3 — Transición hacia los bloques clínicos.
 
   // §7 Bloque 1 — Salud general, antecedentes médicos y cambios cognitivos.
-  {
-    id: "transicion_salud_general",
-    type: "info",
-    title: (a) => (participanteEsRespondente(a) ? "Tu salud general" : "Su salud general"),
-    body: (a) => {
-      const group = voiceGroup(a);
-      if (group === "propia_persona") {
-        return "Ahora queremos conocer un poco sobre tu salud general y saber si has notado cambios en tu memoria o en tu manera de desenvolverte. Esta información nos ayudará a seleccionar recomendaciones adecuadas y seguras para vos.";
-      }
-      if (group === "profesional") {
-        return `Ahora queremos conocer algunos antecedentes de salud de ${nombreConTratamiento(a)} y su situación cognitiva actual. Esta información permitirá adaptar el plan a sus necesidades y condiciones de seguridad.`;
-      }
-      return `Ahora queremos conocer un poco sobre la salud general de ${nombreConTratamiento(a)} y saber si han observado cambios en su memoria o en su manera de desenvolverse. Esta información nos ayudará a seleccionar recomendaciones adecuadas y seguras para ${referenciaPosesiva(a)}.`;
-    },
-    cta: "Continuar",
-  },
   {
     id: "salud_general_percibida",
     module: "Salud general",
@@ -531,6 +528,29 @@ export const questions: Question[] = [
     ],
   },
   {
+    // Una lista corta que abre el detalle solo de lo que se marca
+    // (DETALLE_SITUACION en momentosCuestionario.ts). No marcar algo no es un
+    // «no»: lo demás se pregunta en la primera semana.
+    id: "situaciones_actuales",
+    module: "Salud general",
+    type: "multi",
+    title: (a) => `¿Pasa algo de esto con ${nombreConTratamiento(a)} en este momento?`,
+    subtitle: "Marcá lo que aplique. Solo te preguntamos más sobre lo que marques.",
+    exclusive: ["ninguna", "no_se"],
+    options: [
+      { value: "come_menos", label: "Come menos, o bajó de peso sin proponérselo" },
+      { value: "toma_poco_liquido", label: "Toma pocos líquidos" },
+      { value: "medicamentos", label: "Olvida o repite medicamentos" },
+      { value: "duerme_mal", label: "Duerme mal" },
+      { value: "animo_bajo", label: "Tristeza, preocupación o pocas ganas de hacer cosas" },
+      { value: "conducta", label: "Cambios en su manera de reaccionar o de comportarse" },
+      { value: "orina", label: "Se le escapa la orina o no llega a tiempo al baño" },
+      { value: "conduce", label: "Maneja carro o moto" },
+      { value: "ninguna", label: "Nada de esto" },
+      { value: "no_se", label: "No lo sé" },
+    ],
+  },
+  {
     id: "manejo_medicamentos",
     module: "Salud general",
     type: "single",
@@ -549,7 +569,7 @@ export const questions: Question[] = [
     module: "Salud general",
     type: "single",
     title: "En los últimos meses, ¿ha olvidado dosis, repetido medicamentos o cometido algún error al tomarlos?",
-    applicable: (a) => ["recordatorios", "prepara_supervisa", "administra"].includes(a.manejo_medicamentos as string),
+    applicable: (a) => ["recordatorios", "prepara_supervisa", "administra"].includes(a.manejo_medicamentos as string) || marco(a, "medicamentos"),
     options: [
       { value: "no", label: "No" },
       { value: "una_vez", label: "Ocurrió una vez" },
@@ -1002,16 +1022,6 @@ export const questions: Question[] = [
 
   // §8.1 Cognición y comunicación.
   {
-    id: "transicion_cognicion",
-    type: "info",
-    title: "Memoria, atención y comunicación",
-    body: (a) => conAcuse(acuseSaludGeneral(a), ((a) =>
-      participanteEsRespondente(a)
-        ? "Ahora queremos conocer cómo te desenvolvés en actividades que requieren recordar, concentrarte, comunicarte u organizarte. No hay respuestas correctas o incorrectas. Lo importante es comprender qué te resulta fácil y en qué momentos podrías beneficiarte de apoyo."
-        : `Ahora queremos conocer cómo se desenvuelve ${nombreConTratamiento(a)} en actividades que requieren recordar, concentrarse, comunicarse u organizarse. No hay respuestas correctas o incorrectas. Queremos comprender sus fortalezas y los apoyos que pueden resultarle útiles.`), a),
-    cta: "Continuar",
-  },
-  {
     id: "memoria_reciente_funcional",
     module: "Cognición y comunicación",
     type: "single",
@@ -1106,16 +1116,6 @@ export const questions: Question[] = [
 
   // §8.2 Estado emocional, conducta y sueño.
   {
-    id: "transicion_emocional",
-    type: "info",
-    title: "Ánimo y descanso",
-    body: (a) =>
-      participanteEsRespondente(a)
-        ? "El estado de ánimo y el descanso también pueden influir en la memoria, la energía y las ganas de participar. Queremos conocer cómo te has sentido últimamente."
-        : `El estado de ánimo y el descanso también pueden influir en la memoria, la energía y las ganas de participar. Queremos conocer cómo se ha sentido ${nombreConTratamiento(a)} últimamente.`,
-    cta: "Continuar",
-  },
-  {
     id: "estado_emocional_actual",
     module: "Ánimo y descanso",
     type: "multi",
@@ -1179,14 +1179,6 @@ export const questions: Question[] = [
 
   // §8.3 Cambios conductuales — bloque condicional (§8.3, ver condConductualAplicable).
   {
-    id: "transicion_conductual",
-    type: "info",
-    title: "Cambios en la conducta",
-    body: "Algunas condiciones pueden producir cambios en la manera de reaccionar o comportarse. Conocerlos nos ayudará a evitar actividades que generen malestar y a ofrecer estrategias más adecuadas.",
-    cta: "Continuar",
-    applicable: condConductualAplicable,
-  },
-  {
     id: "cambios_conductuales",
     module: "Cambios en la conducta",
     type: "multi",
@@ -1246,14 +1238,6 @@ export const questions: Question[] = [
   },
 
   // §8.4 Actividades instrumentales de la vida diaria (AVDI).
-  {
-    id: "transicion_avdi",
-    type: "info",
-    title: "Actividades cotidianas",
-    body: (a) =>
-      `Ahora queremos conocer cómo se desenvuelve ${nombreConTratamiento(a)} en algunas actividades cotidianas. Si nunca ha realizado una actividad por costumbre o por la forma en que se organizaba su familia, podés indicarlo. Esto no significa que tenga una dificultad.`,
-    cta: "Continuar",
-  },
   {
     id: "avdi_finanzas",
     module: "Actividades cotidianas",
@@ -1356,14 +1340,6 @@ export const questions: Question[] = [
 
   // §8.5 Actividades básicas de la vida diaria (AVDB) — bloque condicional.
   {
-    id: "transicion_avdb",
-    type: "info",
-    title: "Cuidado personal",
-    body: (a) => `Para seleccionar actividades cómodas y realistas, necesitamos conocer si ${nombreConTratamiento(a)} requiere apoyo en algunos cuidados personales.`,
-    cta: "Continuar",
-    applicable: avdbAplicable,
-  },
-  {
     id: "avdb_bano_aseo",
     module: "Cuidado personal",
     type: "single",
@@ -1416,16 +1392,6 @@ export const questions: Question[] = [
 
 
   // §9 Bloque 3 — Movimiento, ejercicio y seguridad física.
-  {
-    id: "transicion_movimiento",
-    type: "info",
-    title: "Movimiento y seguridad",
-    body: (a) => conAcuse(acuseCognicion(a), ((a) =>
-      participanteEsRespondente(a)
-        ? "Ahora queremos conocer cómo te movés y qué actividades físicas realizás. Esto nos ayudará a seleccionar ejercicios cómodos, útiles y seguros para vos."
-        : `Ahora queremos conocer cómo se mueve ${nombreConTratamiento(a)} y qué actividades físicas realiza. Esto nos ayudará a seleccionar ejercicios adecuados a sus capacidades y condiciones de seguridad.`), a),
-    cta: "Continuar",
-  },
   {
     id: "movilidad_dentro_casa",
     module: "Movimiento y seguridad",
@@ -1750,18 +1716,6 @@ export const questions: Question[] = [
 
   // §10 Bloque 4 — Alimentación, hidratación y condiciones nutricionales.
   {
-    id: "transicion_nutricion",
-    type: "info",
-    title: "Alimentación e hidratación",
-    body: (a) => conAcuse([acuseMovimiento(a), acuseCasa(a)].filter(Boolean).join(" "), ((a) => {
-      const intro = participanteEsRespondente(a)
-        ? "Ahora queremos conocer un poco sobre tu alimentación e hidratación. Esta información nos ayudará a ofrecerte recomendaciones generales que se ajusten mejor a tus hábitos y condiciones de salud."
-        : `Ahora queremos conocer un poco sobre la alimentación e hidratación de ${nombreConTratamiento(a)}. Esta información nos ayudará a ofrecer recomendaciones generales que se ajusten mejor a sus hábitos, necesidades y condiciones de salud.`;
-      return `${intro} IntegraMente en Casa no sustituye una valoración nutricional ni modifica dietas indicadas por profesionales.`;
-    }), a),
-    cta: "Continuar",
-  },
-  {
     id: "regularidad_alimentacion",
     module: "Alimentación e hidratación",
     type: "single",
@@ -1794,7 +1748,7 @@ export const questions: Question[] = [
     module: "Alimentación e hidratación",
     type: "single",
     title: "¿Ha perdido peso recientemente sin proponérselo?",
-    applicable: (a) => a.cambio_apetito === "disminuido_importante" || a.regularidad_alimentacion === "come_poco_rechaza",
+    applicable: (a) => a.cambio_apetito === "disminuido_importante" || a.regularidad_alimentacion === "come_poco_rechaza" || marco(a, "come_menos"),
     options: [
       { value: "no", label: "No" },
       { value: "si_poco", label: "Sí, un poco" },
@@ -1999,16 +1953,6 @@ export const questions: Question[] = [
 
   // §11 Bloque 5 — Vida social, estimulación y rutina.
   {
-    id: "transicion_rutina",
-    type: "info",
-    title: "Rutina y vida social",
-    body: (a) => conAcuse(acuseAlimentacion(a), ((a) =>
-      participanteEsRespondente(a)
-        ? "Ahora queremos conocer cómo es tu rutina, con qué frecuencia compartís con otras personas y qué actividades realizás durante la semana. Una vida activa y significativa puede incluir muchas cosas: conversar, ayudar en casa, aprender, salir, escuchar música o participar en la comunidad."
-        : `Ahora queremos conocer cómo es la rutina de ${nombreConTratamiento(a)}, con qué frecuencia comparte con otras personas y qué actividades realiza durante la semana. Esto nos ayudará a preparar un plan que se ajuste a su realidad y no únicamente a sus dificultades.`), a),
-    cta: "Continuar",
-  },
-  {
     id: "frecuencia_contacto_social",
     module: "Rutina y vida social",
     type: "single",
@@ -2194,130 +2138,6 @@ export const questions: Question[] = [
   // (ResumenFinal.tsx), no como preguntas del array: necesitan invocar el
   // generador de resumen y no encajan en el motor genérico de una
   // pregunta por pantalla.
-  {
-    id: "transicion_intereses",
-    type: "info",
-    title: "Gustos e intereses",
-    body: (a) => conAcuse(acuseRutina(a), ((a) =>
-      participanteEsRespondente(a)
-        ? "Para terminar, queremos conocer un poco sobre las cosas que disfrutás y que han sido importantes en tu vida. Esto nos ayudará a preparar actividades que realmente tengan sentido para vos."
-        : `Ya casi terminamos. Queremos conocer un poco sobre las cosas que disfruta ${nombreConTratamiento(a)} y que han sido importantes en su vida. Esto nos ayudará a preparar actividades cercanas a sus gustos y experiencias.`), a),
-    cta: "Continuar",
-  },
-  {
-    id: "metas_funcionales",
-    module: "Gustos e intereses",
-    type: "multi",
-    title: (a) => `¿Qué le gustaría a ${nombreConTratamiento(a)} seguir pudiendo hacer?`,
-    subtitle: "Elegí hasta 3. El equipo arma las actividades pensando en eso.",
-    maxSelect: 3,
-    options: [...METAS.map((m) => ({ value: m.value, label: m.label })), { value: "otra", label: "Otra cosa" }],
-  },
-  {
-    id: "metas_funcionales_otra",
-    module: "Gustos e intereses",
-    type: "text",
-    title: "¿Qué otra cosa?",
-    example: "Ej.: ir a la finca, cuidar a los nietos, tejer.",
-    applicable: (a) => Array.isArray(a.metas_funcionales) && a.metas_funcionales.includes("otra"),
-  },
-  {
-    id: "intereses_actuales",
-    module: "Gustos e intereses",
-    type: "multi",
-    title: (a) => `¿Qué actividades disfruta actualmente ${nombreConTratamiento(a)}?`,
-    exclusive: ["poco_interes", "no_se"],
-    options: [
-      { value: "musica", label: "Escuchar música" },
-      { value: "fotos_recuerdos", label: "Ver fotografías o recordar momentos" },
-      { value: "conversar", label: "Conversar y compartir" },
-      { value: "leer", label: "Leer" },
-      { value: "escribir", label: "Escribir" },
-      { value: "cocinar", label: "Cocinar" },
-      { value: "jardineria", label: "Jardinería" },
-      { value: "caminar", label: "Caminar" },
-      { value: "bailar", label: "Bailar" },
-      { value: "pintar_manualidades", label: "Pintar, dibujar o manualidades" },
-      { value: "juegos_mesa", label: "Juegos de mesa, cartas o pasatiempos" },
-      { value: "deportes_ver", label: "Ver deportes" },
-      { value: "religioso_espiritual", label: "Actividades religiosas o espirituales" },
-      { value: "cuidar_animales", label: "Cuidar animales" },
-      { value: "television_peliculas", label: "Ver televisión o películas" },
-      { value: "otra", label: "Otra actividad" },
-      { value: "poco_interes", label: "Actualmente muestra poco interés" },
-      { value: "no_se", label: "No lo sé" },
-    ],
-  },
-  {
-    id: "otro_interes_actual",
-    module: "Gustos e intereses",
-    type: "text",
-    title: "Contanos cuál es esa otra actividad.",
-    applicable: (a) => Array.isArray(a.intereses_actuales) && a.intereses_actuales.includes("otra"),
-  },
-  {
-    id: "existen_intereses_previos",
-    module: "Gustos e intereses",
-    type: "single",
-    title: (a) => `¿Hay alguna actividad que ${nombreConTratamiento(a)} disfrutaba mucho antes, aunque actualmente la realice menos o haya dejado de hacer?`,
-    options: [
-      { value: "si", label: "Sí" },
-      { value: "no", label: "No" },
-      { value: "no_se", label: "No lo sé" },
-    ],
-  },
-  {
-    id: "intereses_previos_texto",
-    module: "Gustos e intereses",
-    type: "text",
-    title: "¿Cuál o cuáles?",
-    example: "Ej.: trabajar en el jardín, coser, enseñar, cocinar, bailar, viajar, jugar fútbol, cuidar animales.",
-    applicable: (a) => a.existen_intereses_previos === "si",
-  },
-  {
-    id: "temas_historia_significativa",
-    module: "Gustos e intereses",
-    type: "multi",
-    title: (a) => `¿Qué ha sido especialmente importante para ${nombreConTratamiento(a)} a lo largo de su vida?`,
-    example: "Elegí hasta 3 opciones.",
-    maxSelect: 3,
-    options: [
-      { value: "familia", label: "Su familia" },
-      { value: "trabajo", label: "Su trabajo u ocupación" },
-      { value: "amistades", label: "Sus amistades" },
-      { value: "comunidad", label: "Su comunidad" },
-      { value: "campo_naturaleza", label: "La vida en el campo o la naturaleza" },
-      { value: "religion_espiritualidad", label: "La religión o espiritualidad" },
-      { value: "musica", label: "La música" },
-      { value: "cocina", label: "La cocina" },
-      { value: "deporte", label: "El deporte" },
-      { value: "viajes", label: "Los viajes" },
-      { value: "estudio_aprendizaje", label: "El estudio o aprendizaje" },
-      { value: "cuidar_ayudar", label: "Cuidar y ayudar a otras personas" },
-      { value: "otro", label: "Otro aspecto" },
-      { value: "no_se", label: "No lo sé" },
-    ],
-  },
-  {
-    id: "otro_tema_biografico",
-    module: "Gustos e intereses",
-    type: "text",
-    title: "¿Cuál otro aspecto ha sido importante?",
-    applicable: (a) => Array.isArray(a.temas_historia_significativa) && a.temas_historia_significativa.includes("otro"),
-  },
-  {
-    id: "disponibilidad_acompanante",
-    module: "Gustos e intereses",
-    type: "single",
-    title: (a) => `Para algunas actividades, ¿hay alguien que pueda acompañar a ${nombreConTratamiento(a)}?`,
-    options: [
-      { value: "diario", label: "Sí, todos o casi todos los días" },
-      { value: "varias_semana", label: "Sí, varias veces por semana" },
-      { value: "ocasional", label: "Sí, pero solo ocasionalmente" },
-      { value: "sin_acompanante", label: "No cuenta con una persona disponible" },
-      { value: "no_se", label: "No lo sé" },
-    ],
-  },
 ];
 
 // Voz propia (vozPropia.ts): si la persona responde por sí misma, cada
@@ -2363,17 +2183,17 @@ export function resolveOptions(q: Question, a: Answers): Option[] {
 export function describeAnswer(q: Question, a: Answers): string {
   const value = a[q.id];
   if (q.type === "text") {
-    return typeof value === "string" && value.trim() ? value.trim() : "Sin responder";
+    return typeof value === "string" && value.trim() ? value.trim() : "Todavía sin responder";
   }
   const opts = resolveOptions(q, a);
   if (Array.isArray(value)) {
     const labels = value.map((v) => opts.find((o) => o.value === v)?.label).filter((x): x is string => !!x);
-    return labels.length ? labels.join(" · ") : "Sin responder";
+    return labels.length ? labels.join(" · ") : "Todavía sin responder";
   }
   if (typeof value === "string" && value) {
     return opts.find((o) => o.value === value)?.label ?? value;
   }
-  return "Sin responder";
+  return "Todavía sin responder";
 }
 
 // Every answerable (non-"info") question that currently applies, grouped by

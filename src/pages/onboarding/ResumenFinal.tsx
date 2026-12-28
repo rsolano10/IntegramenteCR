@@ -199,6 +199,9 @@ export function ResumenFinal() {
           </span>
           <p className="m-0 text-base leading-snug text-tinta">Nuestro equipo profesional revisa {esPropia ? "tus" : "sus"} respuestas y prepara el plan.</p>
         </div>
+        <p className="m-0 mt-4 text-base leading-relaxed text-tinta-suave">
+          Lo que no te preguntamos hoy, como el sueño, el ánimo o la casa, te lo vamos a preguntar de a poco: hasta tres preguntas cortas por día, en la campana de avisos. Siempre podés dejarlas para después.
+        </p>
         <details className="group mt-4">
           <summary className="list-none [&::-webkit-details-marker]:hidden inline-flex items-center gap-1.5 min-h-11 cursor-pointer text-base font-semibold text-verde-profundo">
             Leer el resumen

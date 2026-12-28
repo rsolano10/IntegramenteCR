@@ -23,6 +23,7 @@ const RUTAS: [RegExp, string][] = [
   [/^\/app\/cambiar-password/, "Cambiar la contraseña"],
   [/^\/app\/(consent|consentimiento)/, "Consentimientos"],
   [/^\/app\/cuenta\/persona/, "Perfil"],
+  [/^\/app\/cuenta\/preguntas/, "Preguntas cortas"],
   [/^\/app\/cuenta\/programa/, "Mi programa"],
   [/^\/app\/cuenta\/acompanantes/, "Quiénes acompañan"],
   [/^\/app\/cuenta\/calendario/, "Calendario del teléfono"],

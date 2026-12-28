@@ -1,6 +1,7 @@
 import type { Answers } from "./onboardingSchema";
 import { CLAVES_CONFUSORES, revisionCognitiva, textoRevision } from "./confusores";
 import type { Eje } from "./revisiones";
+import { clavesSinRespuesta } from "./sinEvaluar";
 import { MEDICAMENTOS_SEDANTES, POLIFARMACIA } from "./riesgoCaida";
 
 // El expediente de un eje: lo que necesita quien valora un eje (por ejemplo,
@@ -283,6 +284,10 @@ export function explicarEje(a: Answers, eje: Eje): Motivo[] {
     regla(m, "amarillo", incluye(a, "indicaciones_alimentarias", ["diabetes", "baja_sal", "colesterol", "sin_gluten", "textura_modificada", "otra"]), ["indicaciones_alimentarias"]);
     regla(m, "amarillo", incluye(a, "dificultades_alimentacion", ["masticar"]), ["dificultades_alimentacion"]);
     regla(m, "amarillo", es(a, "variedad_alimentaria", ["variedad_limitada", "siempre_lo_mismo"]), ["variedad_alimentaria"]);
+  }
+  if (eje !== "etapa") {
+    const faltan = clavesSinRespuesta(a, eje);
+    regla(m, "amarillo", faltan.length > 0, faltan, "Sin respuesta o «No lo sé»: por prudencia no puede ser verde hasta saberlo.");
   }
   return m;
 }
