@@ -79,7 +79,6 @@ Quién puede ayudar (opcional, una vez por conversación): Si tras revisar la au
 También lo dicen así: me jubilé y me siento vacío; ya no disfruto.
 Respuesta: Si te estás sintiendo solo o triste, no tenés que aguantarlo como parte de envejecer. Hoy podés contarle a alguien de confianza cómo te estás sintiendo. Si esto persiste, dejaste de disfrutar cosas o ya afecta el sueño y tu rutina, buscá apoyo profesional.
 Nivel: conviene consultarlo, sin urgencia si está estable.
-Quién puede ayudar (opcional, una vez por conversación): En Psicología Clínica de IntegraMente podemos acompañarte con lo que estás sintiendo sin dar por hecho que es parte de la edad.
 
 # Deterioro cognitivo leve (DCL)
 
@@ -358,7 +357,6 @@ Nivel: emergencia: llamar al 9-1-1 ya.
 También lo dicen así: no me deja ir; tiene miedo de quedarse solo.
 Respuesta: Si se angustia cuando te vas, probá avisarle con una frase cortita y dejarla con alguien que conozca, si necesita compañía. Una despedida larga o prometer una hora que no puede seguir puede confundirla más. Si la angustia es intensa o no cede, pedí apoyo.
 Nivel: orientación para la casa.
-Quién puede ayudar (opcional, una vez por conversación): En Psicología Clínica de IntegraMente podemos pensar con vos cómo manejar las separaciones sin forzarla.
 
 ## ¿Cómo sé si hay depresión o es parte de la demencia?
 También lo dicen así: llora seguido; no disfruta nada.
@@ -370,14 +368,12 @@ Quién puede ayudar (opcional, una vez por conversación): El primer paso es con
 También lo dicen así: no puedo más; me siento mal por delegar.
 Respuesta: Pedir descanso no es fallarle. En lugar de pedir «ayuda» en general, probá «¿Podés acompañarla dos horas el jueves?». Si llevás días sin dormir o sentís que ya no podés cuidar con seguridad, buscá apoyo y organizá un relevo hoy.
 Nivel: orientación para la casa.
-Quién puede ayudar (opcional, una vez por conversación): En Psicología Clínica de IntegraMente podemos hacer espacio para hablar de lo que estás cargando vos, cuando ya contás con un relevo seguro.
 
 ## ¿Qué hago si ya le grité y me siento terrible?
 También lo dicen así: perdí la paciencia; le hablé mal.
 Respuesta: Si están a salvo, tomate un momento antes de retomar. Podés decir «Perdón, me alteré; quiero hablarte con calma». También importa qué apoyo necesitás vos. Si temés hacerle daño, poné distancia, pedí relevo ahora y llamá a emergencias si hay peligro.
 Nivel: orientación para la casa.
 Cuidado: Temor de lastimar ahora: ver «Me da miedo que le haga daño o que me lastime. ¿Qué hago?» y relevo inmediato.
-Quién puede ayudar (opcional, una vez por conversación): En Psicología Clínica de IntegraMente podemos pensar con vos qué apoyo te haría falta para que no vuelva a pasar, una vez que estén a salvo.
 
 ## ¿Cómo reparto el cuidado si mis hermanos no ayudan?
 También lo dicen así: todo recae en mí; desacuerdo familiar.
@@ -389,7 +385,6 @@ Quién puede ayudar (opcional, una vez por conversación): El equipo de IntegraM
 También lo dicen así: extraño cómo era; me duele que no me reconozca.
 Respuesta: Sí, podés extrañar lo que cambió sin dejar de querer a la persona que está acá. A veces caben la tristeza y el cariño en la misma tarde. Si sentís que te desborda, podés hablar con alguien de confianza, un grupo de apoyo o un profesional.
 Nivel: orientación para la casa.
-Quién puede ayudar (opcional, una vez por conversación): En Psicología Clínica de IntegraMente podemos acompañarte a hablar de ese duelo a tu ritmo.
 
 ## ¿Qué hago si llora cuando sale mal un ejercicio?
 También lo dicen así: se frustra; dice que ya no sirve para nada.

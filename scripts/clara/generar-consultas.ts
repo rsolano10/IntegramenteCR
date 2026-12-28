@@ -21,7 +21,7 @@ interface Entrada {
   regla_de_escalamiento: string | null;
   cierre_valoracion: { texto: string } | null;
   recurso_app: { clave: string } | null;
-  derivacion_equipo: { texto_informativo: string } | null;
+  derivacion_equipo: { texto_informativo: string; ruta_profesional: string } | null;
 }
 interface Base {
   version: string;
@@ -106,7 +106,9 @@ for (const g of base.grupos) {
         if (!enApp) throw new Error(`Recurso sin traducir: ${e.recurso_app.clave}`);
         lineas.push(`En la app (opcional): ${enApp}.`);
       }
-      const cierre = e.cierre_valoracion?.texto ?? e.derivacion_equipo?.texto_informativo;
+      // Psicología no figura en el equipo de la app: no se ofrece hasta confirmarla.
+      const derivacion = e.derivacion_equipo?.ruta_profesional === "psico" ? undefined : e.derivacion_equipo?.texto_informativo;
+      const cierre = e.cierre_valoracion?.texto ?? derivacion;
       if (cierre) lineas.push(`Quién puede ayudar (opcional, una vez por conversación): ${cierre}`);
     }
     fichas.push(lineas.join("\n"));
