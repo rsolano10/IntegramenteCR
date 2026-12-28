@@ -1,37 +1,21 @@
 import { Link } from "react-router-dom";
 import type { PlanTask } from "../../lib/mockData";
-import { minutosDe, ordenarDelDia } from "../../lib/hoyDelDia";
+import { partesDelDia, textoRegistradas } from "../../lib/hoyDelDia";
+import { useParaMi } from "../../lib/useParaMi";
 import { contarHechas, estaRegistrada } from "../../lib/estadoActividad";
 import { cierreDelDia, mensajeDelDia } from "../../lib/textosDelDia";
 import type { SiguienteDia } from "../../lib/siguienteDia";
 import { CajaAvance } from "../ui/CajaAvance";
 import { CajaDiaLibre } from "./CajaProximaSemana";
-import { TarjetaActividad } from "../actividad/TarjetaActividad";
+import { FilaRegistrada, TarjetaActividad, Visto } from "../actividad/TarjetaActividad";
 
 // Pantalla "Hoy" (familia y participante). Pocas actividades por día (no más
-// de 8): en vez de una lista plana, el día se cuenta como una línea de
-// tiempo por momento del día, con el avance arriba y la próxima destacada.
+// de 8): el avance arriba, lo ya hecho en una línea, la próxima destacada y
+// lo que sigue.
 // `size="large"` es la escala de la vista del participante (letra y toques
 // más grandes, menos texto).
 
 export type HoySize = "compact" | "large";
-
-
-export type Momento = "manana" | "tarde" | "noche" | "sin_hora";
-const MOMENTOS: { id: Momento; label: string }[] = [
-  { id: "manana", label: "Mañana" },
-  { id: "tarde", label: "Tarde" },
-  { id: "noche", label: "Noche" },
-  { id: "sin_hora", label: "En cualquier momento" },
-];
-
-function momentoDe(t: PlanTask): Momento {
-  const min = t.hora ? minutosDe(t.hora) : null;
-  if (min === null) return "sin_hora";
-  if (min < 12 * 60) return "manana";
-  if (min < 18 * 60) return "tarde";
-  return "noche";
-}
 
 
 // ─── Avance del día ───
@@ -50,45 +34,56 @@ export function ResumenDelDia({ tasks, quien, size = "compact" }: { tasks: PlanT
   return <CajaAvance hechas={hechas} total={tasks.length} titulo={titulo} detalle={detalle} large={size === "large"} />;
 }
 
-// ─── Línea de tiempo del día ───
+// ─── Las actividades del día ───
 
+// La próxima, siempre a la vista: lo ya registrado va arriba en una línea
+// (con dos o más, juntas en una sola que se abre), después la próxima
+// destacada y, abajo, lo que sigue. Con todo registrado, una línea por cada una.
 export function LineaDelDia({ tasks, size = "compact", rutaActividad }: { tasks: PlanTask[]; size?: HoySize; rutaActividad: (id: string) => string }) {
   const large = size === "large";
-  const ordenadas = ordenarDelDia(tasks);
-  const proximaId = ordenadas.find((t) => !estaRegistrada(t))?.id;
-  const grupos = MOMENTOS.map((m) => ({ ...m, tareas: ordenadas.filter((t) => momentoDe(t) === m.id) })).filter((g) => g.tareas.length > 0);
-  // Con todo en un solo momento del día, el rótulo no aporta.
-  const conRotulos = grupos.length > 1 || grupos[0]?.id === "sin_hora";
+  const paraMi = useParaMi();
+  const { registradas, proxima, despues } = partesDelDia(tasks);
+  const filas = (suelta: boolean) =>
+    registradas.map((t) => (
+      <li key={t.id}>
+        <FilaRegistrada task={t} large={large} suelta={suelta} to={rutaActividad(t.id)} />
+      </li>
+    ));
 
   return (
-    <div className="grid gap-5">
-      {grupos.map((g) => (
-        <section key={g.id} aria-label={g.label}>
-          {conRotulos && (
-            <p className={`m-0 mb-2.5 flex items-center gap-2.5 font-semibold text-tinta-suave ${large ? "text-[18px]" : "text-[14px] tracking-[0.12em] uppercase"}`}>
-              <span aria-hidden="true" className="w-2 h-2 rounded-full bg-mostaza-vital" />
-              {g.label}
-            </p>
-          )}
-          <ol className={`list-none m-0 p-0 relative grid ${large ? "gap-3" : "gap-2.5"} ${conRotulos ? "pl-5 sm:pl-6" : ""}`}>
-            {/* Línea que une las actividades del momento del día. */}
-            {conRotulos && <span aria-hidden="true" className="absolute left-[3px] top-1 bottom-1 w-[2px] rounded-full bg-borde" />}
-            {g.tareas.map((t) => (
-              <li key={t.id} className="relative">
-                {conRotulos && (
-                  <span
-                    aria-hidden="true"
-                    className={`absolute -left-5 sm:-left-6 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full ring-4 ring-fondo-papel ${
-                      estaRegistrada(t) ? "bg-verde-serenidad" : t.id === proximaId ? "bg-mostaza-vital" : "bg-borde-campo"
-                    }`}
-                  />
-                )}
-                <TarjetaActividad task={t} large={large} proxima={t.id === proximaId} to={rutaActividad(t.id)} />
+    <div className={`grid grid-cols-[minmax(0,1fr)] max-[374px]:gap-3 ${large ? "gap-3.5" : "gap-4"}`}>
+      {registradas.length > 1 && proxima ? (
+        <details className="group/hechas rounded-[18px] border border-borde bg-white overflow-hidden">
+          <summary
+            className={`list-none [&::-webkit-details-marker]:hidden flex items-center gap-3 px-3.5 py-2 cursor-pointer hover:bg-campo focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-verde-profundo ${large ? "min-h-15" : "min-h-13"}`}
+          >
+            <span aria-hidden="true" className={`shrink-0 rounded-full flex items-center justify-center bg-seccion-fria text-semaforo-verde-texto ${large ? "w-8 h-8" : "w-7 h-7"}`}>
+              <Visto />
+            </span>
+            <span className={`min-w-0 flex-1 font-medium leading-snug text-tinta-suave ${large ? "text-[18px]" : "text-[16px]"}`}>{textoRegistradas(registradas, large || paraMi)}</span>
+            <span className={`shrink-0 font-semibold text-verde-profundo ${large ? "text-[17px]" : "text-[15px]"}`}>
+              <span className="group-open/hechas:hidden">Ver</span>
+              <span className="hidden group-open/hechas:inline">Cerrar</span>
+            </span>
+          </summary>
+          <ul className="list-none m-0 p-0 border-t border-borde-suave">{filas(false)}</ul>
+        </details>
+      ) : (
+        registradas.length > 0 && <ul className="list-none m-0 p-0 grid gap-2">{filas(true)}</ul>
+      )}
+      {proxima && <TarjetaActividad task={proxima} large={large} proxima to={rutaActividad(proxima.id)} />}
+      {despues.length > 0 && (
+        <section aria-label="Después">
+          <p className={`m-0 mb-2 font-semibold text-tinta-suave ${large ? "text-[18px]" : "text-[16px]"}`}>Después</p>
+          <ul className="list-none m-0 p-0 grid gap-2">
+            {despues.map((t) => (
+              <li key={t.id}>
+                <TarjetaActividad task={t} large={large} to={rutaActividad(t.id)} />
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
-      ))}
+      )}
     </div>
   );
 }

@@ -23,7 +23,7 @@ export function Logo({ size = "md", compacto = false }: { size?: "sm" | "md"; co
 // el logo: con «en casa», el botón de la cuenta se salía de la pantalla.
 export function LogoEnCasa() {
   return (
-    <span className="inline-flex items-end gap-1.5 h-8" aria-label="IntegraMente en casa">
+    <span className="inline-flex items-end gap-1.5 h-8" role="img" aria-label="IntegraMente en casa">
       <img src="/marca/isotipo.png" alt="" className="h-full w-auto" />
       <img src="/marca/logotipo.png" alt="" className="h-[88%] w-auto" />
       <span className="max-[374px]:hidden pb-[3px] font-sans text-base font-semibold leading-none text-verde-profundo whitespace-nowrap">en casa</span>

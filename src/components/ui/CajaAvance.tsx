@@ -10,7 +10,7 @@ export function AnilloAvance({ hechas, total, lado, claro = true }: { hechas: nu
   const frac = total ? Math.min(1, hechas / total) : 0;
   const chico = lado < 60;
   return (
-    <div className="relative shrink-0" style={{ width: lado, height: lado }} aria-hidden="true">
+    <div className={`relative shrink-0 ${chico ? "" : "max-[374px]:!w-18 max-[374px]:!h-18"}`} style={{ width: lado, height: lado }} aria-hidden="true">
       <svg viewBox="0 0 64 64" className="w-full h-full -rotate-90">
         <circle cx="32" cy="32" r={r} fill="none" stroke={claro ? "rgba(255,255,255,0.22)" : "#ebe6ce"} strokeWidth="7" />
         <circle
@@ -27,9 +27,9 @@ export function AnilloAvance({ hechas, total, lado, claro = true }: { hechas: nu
         />
       </svg>
       {!chico && (
-        <span className={`absolute inset-0 flex flex-col items-center justify-center font-serif leading-none ${claro ? "text-white" : "text-tinta"} ${lado >= 100 ? "text-[30px]" : "text-[26px]"}`}>
+        <span className={`absolute inset-0 flex flex-col items-center justify-center font-serif leading-none ${claro ? "text-white" : "text-tinta"} ${lado >= 100 ? "text-[30px]" : "text-[26px]"} max-[374px]:text-[22px]`}>
           {hechas}
-          <span className={`font-sans font-semibold mt-0.5 ${claro ? "text-white/80" : "text-tinta-suave"} ${lado >= 100 ? "text-base" : "text-base"}`}>de {total}</span>
+          <span className={`font-sans font-semibold mt-0.5 ${claro ? "text-white/80" : "text-tinta-suave"} text-base max-[374px]:text-[14px]`}>de {total}</span>
         </span>
       )}
     </div>
@@ -56,7 +56,7 @@ export function CajaAvance({
 }) {
   return (
     <section
-      className="relative overflow-hidden rounded-[26px] px-5 py-5 sm:px-6 text-white flex items-center gap-4.5"
+      className="relative overflow-hidden rounded-[26px] px-5 py-5 max-[374px]:px-4 max-[374px]:py-3.5 sm:px-6 text-white flex items-center gap-4.5"
       style={{ backgroundImage: "linear-gradient(140deg, #4f7d83 0%, #3f6a70 55%, #2f5459 100%)" }}
       aria-label={actividadesHechas(hechas, total)}
     >
@@ -65,8 +65,8 @@ export function CajaAvance({
       <AnilloAvance hechas={hechas} total={total} lado={large ? 104 : 88} />
       <div className="relative min-w-0">
         {antetitulo && <p className="m-0 mb-1 text-[14px] tracking-[0.14em] uppercase font-semibold text-[#e6f0f0]">{antetitulo}</p>}
-        <p className={`m-0 font-serif leading-tight ${large ? "text-[26px]" : "text-[22px]"}`}>{titulo}</p>
-        <p className={`m-0 mt-1 text-white/85 ${large ? "text-[18px]" : "text-base"}`}>{detalle}</p>
+        <p className={`m-0 font-serif leading-tight ${large ? "text-[26px] max-[374px]:text-[23px]" : "text-[22px]"}`}>{titulo}</p>
+        <p className={`m-0 mt-1 text-white/85 ${large ? "text-[18px] max-[374px]:text-[17px]" : "text-base"}`}>{detalle}</p>
         {children}
       </div>
     </section>

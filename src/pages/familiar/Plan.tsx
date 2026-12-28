@@ -14,10 +14,11 @@ import { CajaAvance } from "../../components/ui/CajaAvance";
 import { TarjetaActividad } from "../../components/actividad/TarjetaActividad";
 import { GrupoRepetida } from "../../components/actividad/GrupoRepetida";
 import { agruparRepetidas } from "../../lib/agruparRepetidas";
-import { estaRegistrada } from "../../lib/estadoActividad";
+import { LineaDelDia } from "../../components/hoy/HoyDelDia";
+import { cuentaDelDia, partesDeLaSemana } from "../../lib/hoyDelDia";
 import { AvisoEvaluarSemana } from "../../components/familiar/AvisoEvaluarSemana";
-import { contarHechas } from "../../lib/estadoActividad";
-import { rangoSemana, semanaTerminada } from "../../lib/planWeek";
+import { contarHechas, estaHecha } from "../../lib/estadoActividad";
+import { hoyEnCostaRica, rangoSemana, semanaTerminada } from "../../lib/planWeek";
 
 export function Plan() {
   const { days: plan, planMeta, estado, reintentar, paciente: myPatient } = usePlanActual();
@@ -63,9 +64,8 @@ export function Plan() {
   );
 }
 
-// La semana como línea de tiempo: encabezado con el avance, y cada día con
-// su fecha "de calendario" a la izquierda — hoy resaltado, días pasados más
-// tenues — y sus actividades a la derecha.
+// La semana: el avance, hoy abierto (igual que en la pantalla Hoy) y los
+// demás días en una fila cada uno, los que ya pasaron arriba.
 function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: string | null; planId: string | null }) {
   // Abrir Mi semana quita el aviso «Ya está lista la semana nueva».
   useEffect(() => {
@@ -73,9 +73,10 @@ function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: s
   }, [planId]);
   // El aviso «Para mañana» del teléfono abre la semana en ese día (#dia-…).
   const { hash } = useLocation();
+  const abierto = hash.startsWith("#dia-") ? decodeURIComponent(hash.slice(5)) : null;
   useEffect(() => {
-    if (hash.startsWith("#dia-")) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: "start" });
-  }, [hash]);
+    if (abierto) document.getElementById(`dia-${abierto}`)?.scrollIntoView({ block: "start" });
+  }, [abierto]);
   const fechas = new Map((publishAt ? weekDays(new Date(publishAt)) : []).map((d) => [d.dia, d.date]));
   const todas = plan.flatMap((d) => d.tasks);
   const hechas = contarHechas(todas);
@@ -85,6 +86,7 @@ function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: s
   const dias = plan
     .filter((d) => d.tasks.length > 0)
     .sort((a, b) => (fechas.get(a.dia)?.getTime() ?? 0) - (fechas.get(b.dia)?.getTime() ?? 0));
+  const { pasados, hoy: deHoy, siguen } = partesDeLaSemana(dias, fechas, hoyEnCostaRica());
   const rango = publishAt ? rangoSemana(publishAt) : "Tu plan";
 
   return (
@@ -109,72 +111,60 @@ function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: s
         </CajaAvance>
       </div>
 
-      {/* Celular: los días de la semana en una tira, para saltar a uno. */}
-      {dias.length > 2 && (
-        <nav aria-label="Días de la semana" className="sm:hidden -mx-5 px-5 mb-5 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {dias.map((day) => {
-            const fecha = fechas.get(day.dia);
-            const listo = day.tasks.every(estaRegistrada);
-            return (
-              <button
-                key={day.dia}
-                type="button"
-                onClick={() => document.getElementById(`dia-${day.dia}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                className={`relative shrink-0 w-[52px] rounded-2xl py-2 text-center border cursor-pointer ${
-                  day.isToday ? "bg-verde-profundo border-verde-profundo text-white" : "bg-white border-borde text-tinta"
-                }`}
-              >
-                {/* Lo que lee el lector de pantalla: el día completo (la abreviatura es solo visual). */}
-                <span className="sr-only">{`${day.dia}${fecha ? ` ${fecha.getDate()}` : ""}${day.isToday ? ", hoy" : ""}${listo ? ", todo registrado" : ""}`}</span>
-                <span aria-hidden="true" className={`block text-[14px] font-semibold uppercase tracking-wide ${day.isToday ? "text-[#e6f0f0]" : "text-tinta-suave"}`}>{day.dia.slice(0, 3)}</span>
-                <span aria-hidden="true" className="block font-serif text-[21px] leading-tight">{fecha ? fecha.getDate() : "·"}</span>
-                <span aria-hidden="true" className={`mx-auto mt-1 block w-1.5 h-1.5 rounded-full ${listo ? (day.isToday ? "bg-mostaza-vital" : "bg-semaforo-verde-claro") : "bg-transparent"}`} />
-              </button>
-            );
-          })}
-        </nav>
-      )}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+        {pasados.length > 0 && <Dias titulo="Lo que ya pasó" dias={pasados} fechas={fechas} paso abierto={abierto} />}
+        {deHoy && (
+          <section id={`dia-${deHoy.dia}`} className="scroll-mt-24">
+            <h2 className="m-0 mb-3 flex items-center gap-2 text-[18px] font-bold text-verde-profundo">
+              {diaConNumero(deHoy.dia, fechas)}
+              <span className="rounded-full bg-verde-profundo px-3 py-0.5 text-[15px] text-white">Hoy</span>
+            </h2>
+            <LineaDelDia tasks={deHoy.tasks} rutaActividad={rutaActividad} />
+          </section>
+        )}
+        {siguen.length > 0 && <Dias titulo={deHoy || pasados.length > 0 ? "Los días que siguen" : "Los días de la semana"} dias={siguen} fechas={fechas} abierto={abierto} />}
+      </div>
+    </section>
+  );
+}
 
-      <ol className="list-none m-0 p-0 grid gap-6">
-        {dias.map((day, i) => {
-          const fecha = fechas.get(day.dia);
-          return (
-            <li key={day.dia} id={`dia-${day.dia}`} className="scroll-mt-24 grid gap-2.5 sm:grid-cols-[64px_1fr] sm:gap-4">
-              {/* Celular: el día como encabezado, así las tarjetas usan todo el ancho. */}
-              <p className={`sm:hidden m-0 flex items-center gap-2 text-base font-semibold ${day.isToday ? "text-verde-profundo" : "text-tinta-suave"}`}>
-                <span className="first-letter:uppercase">
-                  {day.dia}
-                  {fecha ? ` ${fecha.getDate()}` : ""}
-                </span>
-                {day.isToday && <span className="rounded-full bg-verde-profundo px-2.5 py-0.5 text-[14px] font-bold uppercase tracking-wider text-white">Hoy</span>}
-              </p>
-              <div className="hidden sm:flex flex-col items-center">
-                <div
-                  className={`w-[52px] sm:w-[60px] rounded-2xl text-center py-2 ${
-                    day.isToday ? "bg-verde-profundo text-white shadow-elevada" : "bg-white border border-borde text-tinta"
-                  }`}
-                >
-                  <span className={`block text-[14px] font-semibold uppercase tracking-wide ${day.isToday ? "text-[#e6f0f0]" : "text-tinta-suave"}`}>
-                    {day.dia.slice(0, 3)}
-                  </span>
-                  <span className="block font-serif text-[22px] leading-tight">{fecha ? fecha.getDate() : "·"}</span>
-                </div>
-                {day.isToday && <span className="mt-1.5 text-[14px] font-bold uppercase tracking-wider text-verde-profundo">Hoy</span>}
-                {i < dias.length - 1 && <span aria-hidden="true" className="flex-1 w-px bg-borde mt-2" />}
-              </div>
-              <div className="grid gap-2.5 min-w-0">
-                {agruparRepetidas(day.tasks).map((g) =>
+const rutaActividad = (id: string) => `/app/plan/actividad/${id}`;
+const diaConNumero = (dia: string, fechas: Map<string, Date>) => {
+  const n = fechas.get(dia)?.getDate();
+  return n ? `${dia} ${n}` : dia;
+};
+
+// Los demás días, una fila cada uno con su cuenta; se abren con un toque.
+function Dias({ titulo, dias, fechas, paso = false, abierto }: { titulo: string; dias: PlanDay[]; fechas: Map<string, Date>; paso?: boolean; abierto: string | null }) {
+  return (
+    <section aria-label={titulo}>
+      <h2 className="m-0 mb-2.5 text-[16px] font-semibold text-tinta-suave">{titulo}</h2>
+      <ul className="list-none m-0 p-0 rounded-[22px] border border-borde bg-white overflow-hidden divide-y divide-borde-suave">
+        {dias.map((d) => (
+          <li key={d.dia} id={`dia-${d.dia}`} className="scroll-mt-24">
+            <details className="group/dia" open={abierto === d.dia || undefined}>
+              <summary className="list-none [&::-webkit-details-marker]:hidden flex items-center gap-2.5 min-h-14.5 px-4 py-2 cursor-pointer hover:bg-campo focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-verde-profundo">
+                <span className="flex-1 text-[17px] font-semibold text-tinta">{diaConNumero(d.dia, fechas)}</span>
+                <span className={`text-[16px] ${paso && d.tasks.every(estaHecha) ? "font-semibold text-semaforo-verde-texto" : "text-tinta-suave"}`}>{cuentaDelDia(d.tasks, paso)}</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0 text-tinta-suave transition-transform motion-reduce:transition-none group-open/dia:rotate-180">
+                  <path d="M5 9l7 7 7-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </summary>
+              <div className="pb-2.5">
+                {agruparRepetidas(d.tasks).map((g) =>
                   g.length > 1 ? (
-                    <GrupoRepetida key={g[0]!.id} tasks={g} ruta={(id) => `/app/plan/actividad/${id}`} />
+                    <div key={g[0]!.id} className="px-3 py-1.5">
+                      <GrupoRepetida tasks={g} ruta={rutaActividad} />
+                    </div>
                   ) : (
-                    <TarjetaActividad key={g[0]!.id} task={g[0]!} to={`/app/plan/actividad/${g[0]!.id}`} />
+                    <TarjetaActividad key={g[0]!.id} task={g[0]!} suelta={false} to={rutaActividad(g[0]!.id)} />
                   ),
                 )}
               </div>
-            </li>
-          );
-        })}
-      </ol>
+            </details>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

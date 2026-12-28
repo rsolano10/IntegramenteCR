@@ -12,6 +12,7 @@ export function IconoActividad({
   apagado = false,
   redondez,
   juego = false,
+  className = "",
 }: {
   modulo: ResourceModulo | null | undefined;
   // Un juego en pantalla (extras.modo «interactiva»): su propia imagen de
@@ -22,6 +23,7 @@ export function IconoActividad({
   // Ya registrada: un poco más tenue, sin perder la imagen.
   apagado?: boolean;
   redondez?: number;
+  className?: string;
 }) {
   return (
     <img
@@ -31,7 +33,7 @@ export function IconoActividad({
       width={lado}
       height={lado}
       draggable={false}
-      className={`shrink-0 select-none shadow-[0_8px_18px_-12px_rgba(31,51,56,0.55)] ${apagado ? "saturate-[0.6] opacity-80" : ""}`}
+      className={`shrink-0 select-none shadow-[0_8px_18px_-12px_rgba(31,51,56,0.55)] ${apagado ? "saturate-[0.6] opacity-80" : ""} ${className}`}
       style={{ width: lado, height: lado, borderRadius: redondez ?? Math.round(lado * 0.28) }}
     />
   );

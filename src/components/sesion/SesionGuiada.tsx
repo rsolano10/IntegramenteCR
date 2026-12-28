@@ -65,7 +65,8 @@ function SesionGuiadaInterna({
   onTerminar: (p: Progreso, reg?: RegistroSesion) => Promise<void> | void;
   registro?: boolean;
   rutaEmergencia?: string;
-  // Escena con que abre (-1: la portada). Para revisar una escena suelta.
+  // Escena con que abre: -1, la portada; 0, directo a Alistarse (el tablero
+  // ya mostró las tres partes y el cuidado). También para revisar una suelta.
   inicio?: number;
   // Sin cuenta (el ejemplo del home) no hay Clara: necesita la sesión.
   conClara?: boolean;
@@ -228,7 +229,8 @@ function SesionGuiadaInterna({
       onProgreso?.(armarProgreso(respuestas, mk));
     },
     siguiente: () => setIdx((i) => Math.min(i + 1, escenas.length - 1)),
-    anterior: idx >= 0 ? () => setIdx((i) => i - 1) : null,
+    // Desde el tablero no hay portada a la que volver.
+    anterior: idx > Math.min(inicio, 0) ? () => setIdx((i) => i - 1) : null,
     // Siempre hay ayuda: como mínimo, Clara.
     abrirAyuda: () => setPanel("ayuda"),
     abrirParar: () => setPanel("parar"),

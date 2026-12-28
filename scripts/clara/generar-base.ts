@@ -134,7 +134,7 @@ Total: ${recursos.length} actividades en ${porModulo.size} categorías.
 ## Cómo funcionan las actividades en la app
 
 - Cada semana el equipo arma un plan con actividades por día y hora. Se ven en **Hoy** y en **Mi semana**.
-- Al tocar una actividad se abre su pantalla: de qué se trata, «La ciencia de esta actividad», «Para tener a mano», «Así va a ser» (los pasos) y el botón **Empezar**.
+- Al tocar una actividad se abre su pantalla: de qué se trata, un cuidado si hace falta, «Así va a ser» (las tres partes: Alistarse, Manos a la obra y Cómo nos fue) y el botón **Empezar**. «Para tener a mano» aparece ahí cuando la actividad es para otro día; la del día lo muestra adentro, en Alistarse.
 - **Empezar** abre la **sesión guiada**: una idea por pantalla, con **Siguiente**, **Atrás**, **Escuchar** (lee la pantalla en voz alta) y **Ayuda** (pistas, consejos de la actividad, cómo adaptarla y Clara).
 - En los ejercicios físicos hay un botón **Parar** arriba: muestra las señales para detenerse y permite terminar por hoy.
 - Al final, la app pregunta si pudieron hacer la actividad (**Sí / En parte / No**) y si fue fácil seguir los pasos. Eso es el registro que ve el equipo. Un «No» no es un fracaso: queda registrado sin penalizar.

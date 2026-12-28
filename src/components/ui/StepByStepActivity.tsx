@@ -155,6 +155,9 @@ export function StepByStepActivity({
               }
             : undefined
         }
+        // El tablero ya presentó la actividad: directo a Alistarse. Quien
+        // llega por un aviso ve antes la portada, con el cuidado.
+        inicio={desdeTablero ? 0 : -1}
         size={size}
         participante={large}
         singular={paraMi}

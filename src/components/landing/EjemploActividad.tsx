@@ -81,6 +81,7 @@ export default function EjemploActividad({ codigo, onClose }: { codigo: string; 
           guion={guion}
           datos={datosDeTarea(task)}
           etapas={[]}
+          inicio={0}
           registro={false}
           conClara={false}
           onSalir={() => setFase("tablero")}

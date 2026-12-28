@@ -7,7 +7,10 @@ import { IconoActividad } from "./IconoActividad";
 import { CHIP_ESTADO, ETIQUETA_ESTADO } from "../../lib/estadoActividad";
 import { moduloTheme } from "../../lib/modulos";
 import { tieneVideo, tipoDe, tipoFamilia } from "../../lib/mediaResources";
-import { aTenerAMano, guionDe, resumenPasos, type PasoResumen, type Progreso } from "../../lib/sesiones";
+import { aTenerAMano, conNombre, escenasVisibles, guionDe, mapaDe, sinRegistro, type PasoResumen, type Progreso } from "../../lib/sesiones";
+import { guionDeJuego } from "../../lib/sesiones/juego";
+import { esInteractivo } from "../../lib/clasificarNumeros";
+import { MapaPartes } from "../sesion/Partes";
 import { guionEnSingular } from "../../lib/sesiones/singular";
 import { cuidadoAplica } from "../../lib/sesiones/cuidados";
 import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
@@ -21,10 +24,9 @@ import type { PlanDay, PlanTask } from "../../lib/mockData";
 import { cuandoEsElDia, diaConFecha } from "../../lib/planWeek";
 
 // La pantalla de una actividad antes de empezar: responde solo qué es,
-// cuánto dura y qué preparar (más el mensaje del equipo y un cuidado clave),
-// y «Empezar». Cómo va a ser queda plegado en una línea; la ciencia se
-// cuenta al final de la sesión, como premio. La sesión arranca directo,
-// sin otra portada.
+// cuánto dura y cómo va a ser (las tres partes), más el mensaje del equipo y
+// un cuidado clave, y «Empezar», que entra directo a Alistarse, sin otra
+// portada. La ciencia se cuenta al final de la sesión, como premio.
 // Registrar se hace solo dentro de la actividad.
 // Una actividad ya registrada se puede repetir: se elige si el nuevo
 // registro reemplaza al anterior o si se hace sin registrar.
@@ -76,11 +78,27 @@ export function PanelActividad({
   const hecha = ETIQUETA_ESTADO[task.estado] ?? null;
   const hoyPendiente = !!dia.isToday && (task.estado === "pendiente" || task.estado === "futuro");
   const cuando = cuandoEsElDia(dia.dia, publishAt);
-  // Sin guion (los juegos): sus pasos, tal como están en la ficha.
-  const pasos: PasoResumen[] = guion
-    ? resumenPasos(guion, task.mediaKind === "video" && !!(task.storagePath || task.externalUrl))
+  // Las tres partes, las mismas que cuenta la sesión: al tocar «Empezar» se
+  // entra directo a Alistarse. Los juegos del pueblo tienen el mismo mapa.
+  const guionSesion = guionOriginal ?? (esInteractivo(task.extras) && task.extras?.modo === "interactiva" ? guionDeJuego(task) : null);
+  const conVideo = task.mediaKind === "video" && !!(task.storagePath || task.externalUrl);
+  const mapaCompleto = guionSesion
+    ? conNombre(
+        mapaDe(
+          deVos ? guionEnSingular(guionSesion) : guionSesion,
+          escenasVisibles(guionSesion, task.progreso?.respuestas ?? {}, { dobleTarea: !!task.dobleTarea, nutricion: perfil?.nutricion ?? null }).filter((e) => e.tipo !== "video" || conVideo),
+        ),
+        deVos ? null : persona?.nombre,
+      )
+    : null;
+  const mapa = mapaCompleto && (hoyPendiente || hecha) ? mapaCompleto : mapaCompleto && sinRegistro(mapaCompleto);
+  // Sin sesión guiada (los juegos con cámara): sus pasos, tal como están en la ficha.
+  const pasos: PasoResumen[] = guionSesion
+    ? []
     : (task.pasos ?? []).map((texto, i, todos) => ({ icono: i === todos.length - 1 ? ("estrella" as const) : ("lista" as const), texto }));
-  const aMano = guion ? aTenerAMano(guion) : [];
+  // Lo de hoy se alista adentro, al empezar. Si es para otro día, la lista se
+  // ve acá, para tenerlo listo con tiempo.
+  const aMano = guion && !demo && !practica && !hecha && cuando.tiempo === "futuro" ? aTenerAMano(guion) : [];
   // Un solo cuidado clave; en nutrición, solo si le aplica a la persona.
   const cuidado = guion?.cuidado && (task.modulo !== "nutricion" || cuidadoAplica(guionOriginal!.cuidado!, perfil?.nutricion)) ? guion.cuidado : null;
   const frase = guion?.frase ?? task.intro ?? task.detalle ?? "";
@@ -90,7 +108,7 @@ export function PanelActividad({
   const huesos = cuidadoHuesos(perfil?.antecedentes, task.modulo, deVos);
   const consejos = perfil ? consejosSentidos(sentidosDe(perfil.vistaOido, perfil.antecedentes), deVos) : [];
   const t = {
-    titulo: large ? "text-[32px]" : "text-[28px]",
+    titulo: large ? "text-[28px]" : "text-[26px]",
     cuerpo: large ? "text-[20px]" : "text-[16.5px]",
     seccion: large ? "text-[15px]" : "text-[14px]",
   };
@@ -121,7 +139,7 @@ export function PanelActividad({
     <div className="grid gap-4">
       {/* Qué es */}
       <section
-        className="relative overflow-hidden rounded-[28px] px-5 pt-5 pb-6 shadow-[0_18px_40px_-28px_rgba(31,51,56,0.6)]"
+        className="relative overflow-hidden rounded-[28px] px-5 py-5 shadow-[0_18px_40px_-28px_rgba(31,51,56,0.6)]"
         style={{ background: `radial-gradient(130% 120% at 0% 0%, #fff 0%, ${tema.from} 55%, ${tema.to} 140%)` }}
       >
         {hecha && (
@@ -135,12 +153,11 @@ export function PanelActividad({
           </span>
         )}
         {/* La imagen de la categoría: la misma que en Hoy y Mi semana. */}
-        <span className="mb-4 sm:mb-0 sm:float-left sm:mr-5 block w-fit">
-          <IconoActividad modulo={task.modulo} juego={task.extras?.modo === "interactiva"} lado={large ? 112 : 96} />
-        </span>
-        <h1 className={`m-0 font-serif font-normal leading-tight text-tinta ${t.titulo}`}>{task.titulo}</h1>
-        {guion?.invitacion && <p className={`m-0 mt-2 max-w-xl font-serif italic leading-snug text-tinta ${large ? "text-[24px]" : "text-[20px]"}`}>«{guion.invitacion}»</p>}
-        {frase && <p className={`m-0 mt-2 max-w-xl leading-relaxed text-tinta/80 ${t.cuerpo}`}>{frase}</p>}
+        <div className={`flex items-center gap-3.5 ${hecha ? "pt-9 sm:pt-0 sm:pr-28" : ""}`}>
+          <IconoActividad modulo={task.modulo} juego={task.extras?.modo === "interactiva"} lado={large ? 84 : 76} />
+          <h1 className={`m-0 min-w-0 font-serif font-normal leading-tight text-tinta [overflow-wrap:anywhere] ${t.titulo}`}>{task.titulo}</h1>
+        </div>
+        {frase && <p className={`m-0 mt-3 max-w-xl leading-relaxed text-tinta/80 ${t.cuerpo}`}>{frase}</p>}
         <span className="mt-3 flex flex-wrap gap-2">
           <span className={`inline-flex items-center rounded-full bg-white/70 px-3 py-1 font-semibold text-tinta ${large ? "text-[17px]" : "text-[14px]"}`}>{tipoFamilia[tipoDe(task.tipo)]}</span>
           {task.duracion && (
@@ -159,7 +176,6 @@ export function PanelActividad({
             {meta.para}
           </p>
         )}
-        <span className="block clear-both" aria-hidden="true" />
       </section>
 
       {/* El cuidado clave (seguridad): justo debajo del título, antes de
@@ -237,11 +253,11 @@ export function PanelActividad({
         </section>
       )}
 
+      {mapa && <MapaPartes mapa={mapa} propia={deVos} large={large} />}
 
-      {/* Cómo va a ser: plegado en una línea; al abrirlo, la línea de tiempo.
-          Solo donde el guion no escribió su mapa (el resumen automático es
-          más grueso) o no hay guion (los juegos). */}
-      {!guion?.mapa && pasos.length > 0 && !verPasos && (
+      {/* Sin sesión guiada (los juegos con cámara): sus pasos, plegados en
+          una línea. */}
+      {pasos.length > 0 && !verPasos && (
         <button
           type="button"
           onClick={() => setVerPasos(true)}
@@ -255,7 +271,7 @@ export function PanelActividad({
           <span className="shrink-0 font-semibold text-verde-profundo">Ver los pasos</span>
         </button>
       )}
-      {!guion?.mapa && pasos.length > 0 && verPasos && (
+      {pasos.length > 0 && verPasos && (
         <section className="rounded-[22px] bg-white border border-borde px-4 pt-4 pb-2">
           <p className={`m-0 mb-4 tracking-[0.12em] uppercase font-semibold text-tinta-tenue ${t.seccion}`}>Así va a ser</p>
           <ol className="m-0 p-0 list-none">
@@ -270,7 +286,7 @@ export function PanelActividad({
                   </span>
                   <div className="pt-1 min-w-0">
                     <p className={`m-0 tracking-[0.1em] uppercase font-semibold ${large ? "text-[13px]" : "text-[13px]"}`} style={{ color: tema.ink }}>
-                      {ultimo && guion ? "Al final" : `Paso ${i + 1}`}
+                      {`Paso ${i + 1}`}
                     </p>
                     <p className={`m-0 font-semibold leading-snug text-tinta ${large ? "text-[20px]" : "text-[16.5px]"}`}>{p.texto}</p>
                     {/* Al participante, solo el título del paso: la descripción
