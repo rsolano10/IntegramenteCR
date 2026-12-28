@@ -76,8 +76,9 @@ export const destinos: Record<Destino, { label: string; ruta?: string; ventana?:
 const reglas: { destino: Destino; patron: RegExp }[] = [
   // Que Clara nombre al equipo no abre WhatsApp: lleva a Contactanos. El
   // botón de WhatsApp sale solo cuando ella deriva (derivar_whatsapp).
-  // No cuenta «recordatorios por WhatsApp», que están en Mi cuenta.
-  { destino: "contacto", patron: /(?<!recordatorios por )whatsapp|8346[\s-]?4703|escrib(í|i|ir)le al equipo|contact(á|a|ar)(te)? (con|al) (el |nuestro )?equipo|habl(á|a|ar) con (el |nuestro )?equipo|\bcontactanos\b/i },
+  // No cuenta «recordatorios por WhatsApp», que están en Mi cuenta, ni «el
+  // equipo tratante / de salud / médico», que no es el de IntegraMente.
+  { destino: "contacto", patron: /(?<!recordatorios por )whatsapp|8346[\s-]?4703|escrib(í|i|ir)le al equipo|contact(á|a|ar)(te)? (con|al) (el |nuestro )?equipo(?! (tratante|de salud|m[eé]dico))|habl(á|a|ar) con (el |nuestro )?equipo(?! (tratante|de salud|m[eé]dico))|\bcontactanos\b/i },
   { destino: "activar", patron: /activar (mi|tu|el) programa|activ(á|a) tu programa/i },
   { destino: "evaluar", patron: /evaluar la semana/i },
   { destino: "semana", patron: /mi semana|actividades sugeridas/i },
