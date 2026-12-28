@@ -556,6 +556,8 @@ ${perfil}`;
       const [a, b] = await Promise.all([leer(), leer()]);
       if (!a.es_etiqueta || !b.es_etiqueta) return json({ estado: "error", aviso: "No encontré la tabla nutricional en la foto. Buscá el cuadro con los números, casi siempre atrás del paquete." });
       const { valores, dudas, producto } = unirLecturas(a, b);
+      // Borrosa: las dos lecturas pueden adivinar el mismo número.
+      if (a.nitida === false || b.nitida === false) return json({ estado: "error", aviso: "La foto salió borrosa. Acercate un poco, esperá a que enfoque y probá de nuevo." });
       // Con el sodio en duda no se dice nada: se pide otra foto.
       if (dudas.includes("sodio_mg") || !Object.keys(valores.datos).length) return json({ estado: "error", aviso: "No pude leer bien los números. Acercate más, con buena luz y sin reflejos." });
       const { data: fila, error } = await admin.from("etiquetas_leidas").insert({ patient_id: p.patientId, producto, valores, leida_por: user.id }).select("id, patient_id, producto, valores, corregida, created_at").single();

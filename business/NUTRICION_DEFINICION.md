@@ -184,13 +184,24 @@ Decide tu.
 
 **Funcionando:** las indicaciones del cuestionario llegan a la IA aunque nadie las haya confirmado, y la nutricionista las confirma o descarta en la pestaña Nutrición. La presión alta se muestra como dato y no marca nada sola. Se pregunta a qué es la alergia. Con alergia, dieta renal, líquidos restringidos o dificultad para tragar sin confirmar, la IA no propone comidas.
 
-**Construido y oculto:** leer una etiqueta y comparar dos. Se muestra cuando la medición llegue a 38 de 40.
+**Funcionando también:** leer una etiqueta y comparar dos, para quienes tienen Nutrición activa.
 
-**Medición:** solo se pudieron leer 3 etiquetas, las 3 bien (una revisada a ojo, porque el dato de referencia estaba mal). La llave de Gemini está en el plan gratuito, con 20 pedidos por día para toda la app, y cada etiqueta usa 2. Hace falta pasarla al plan pago para medir y para usar la función.
+**Medición (40 fotos, comparadas a ojo cuando no coincidían con la referencia):**
+
+| Resultado | Fotos |
+|---|---|
+| Sodio exacto | 36 |
+| Pide otra foto por borrosa | 3 |
+| No es una tabla nutricional, y lo avisa | 1 |
+| Sodio equivocado mostrado a la familia | 0 |
+
+Sin el control de nitidez, el sodio salía exacto en 38 de 40, pero en una foto borrosa la IA adivinó 88 mg las dos veces. Por eso ahora pide otra foto, aunque a veces lo haga con una que sí se podía leer.
+
+**Falta comprobar:** que la nutricionista esté de acuerdo con el color en esas 40, fotos sacadas en un supermercado, y que una persona mayor de 65 lo logre sola.
 
 **Falta decidir:** quién responde a una presión alta anotada en casa (pregunta 6).
 
-**Los 40 productos de la primera medición** (pregunta 7), con fotos públicas de Open Food Facts, casi todas de productos registrados en Costa Rica. Los datos de referencia los cargan voluntarios: toda diferencia se revisa contra la foto. Después falta repetirla con fotos sacadas en un supermercado, con latas y bolsas brillantes.
+**Los 40 productos de la primera medición** (pregunta 7), con fotos públicas de Open Food Facts, casi todas de productos registrados en Costa Rica. Los datos de referencia los cargan voluntarios: toda diferencia se revisa contra la foto.
 
 - 7590011251100 · Oreo: Original
 - 8005121000405 · Divella: Fusilli 40

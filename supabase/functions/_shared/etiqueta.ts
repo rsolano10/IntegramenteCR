@@ -22,6 +22,8 @@ export interface ValoresEtiqueta {
 
 // Lo que devuelve la IA, sin interpretar.
 export interface Lectura {
+  // Los dígitos se distinguen uno por uno: si no, dos lecturas pueden adivinar igual.
+  nitida?: boolean;
   es_etiqueta: boolean;
   producto?: string | null;
   bebida?: boolean;
