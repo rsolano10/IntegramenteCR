@@ -2,7 +2,7 @@
 
 Este documento describe cómo funciona la aplicación IntegraMente en Casa: qué es, quién la usa, cada flujo paso a paso y cómo resolver las dudas más comunes. Está pensado como base de conocimiento para un agente que ayuda a las personas a usar la app.
 
-Reflejo de la app al 7 de noviembre de 2026.
+Reflejo de la app al 28 de diciembre de 2026.
 
 ---
 
@@ -141,9 +141,7 @@ Una persona mayor (paciente) puede tener varias cuentas vinculadas: por ejemplo,
 - Dura **de 15 a 20 minutos**. Es casi siempre **una pregunta por pantalla**, de tocar una opción. Las de actividades de todos los días y las de cuidado personal se responden juntas en una pantalla: se abre una a la vez y, para corregir, se toca la fila.
 - **Se guarda solo**: se puede pausar y seguir después desde donde se quedó (al volver a entrar, la app retoma).
 - **No hay respuestas incorrectas**: importa cómo es el día a día real.
-- **Primera pantalla**: hay que marcar dos casillas antes de **"Empezar"**:
-  - que se entiende que el programa no sustituye la atención médica;
-  - que se autoriza usar los datos para armar el plan y compartirlo con el equipo tratante.
+- **Antes del cuestionario** está la pantalla de permisos: cada autorización se marca por separado. Las que dicen **"Necesaria"** hacen falta para seguir; las opcionales se pueden dejar sin marcar y cambiar después en **Mis datos y permisos**. Al terminar se toca **"Aceptar y seguir"**. Si la app dice que no pudo guardar o cargar, hay que revisar la conexión y probar de nuevo.
 - Está organizado en temas, cada uno con una pantalla de presentación:
   1. Conozcamos a la persona: nombre, cómo llamarla (don/doña), WhatsApp, edad, estudios, ocupación, con quién vive, mejor momento del día.
   2. Salud general.
