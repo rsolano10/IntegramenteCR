@@ -28,7 +28,7 @@ export function Medidor({ nivel, tam = 26 }: { nivel: keyof typeof TONO | null; 
   return (
     <span aria-hidden="true" className="inline-flex gap-1">
       {[1, 2, 3].map((i) => (
-        <svg key={i} width={tam} height={tam} viewBox="-5 -5 110 110">
+        <svg key={i} width={tam} height={Math.round(tam * 1.19)} viewBox="-6 -27 112 133">
           <path d={GOTA} transform="rotate(45 50 50)" fill={i <= llenas ? color : "none"} stroke={color} strokeWidth="8" strokeLinejoin="round" />
         </svg>
       ))}

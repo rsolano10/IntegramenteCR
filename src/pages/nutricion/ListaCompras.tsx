@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { BotonVolver } from "../../components/ui/BotonVolver";
 import { Button } from "../../components/ui/Button";
 import { Compras, useListaLocal } from "../../components/nutricion/Compras";
+import { LECTURA_ETIQUETAS } from "../../lib/etiqueta";
 import { rutaNutricion } from "../../lib/areas";
 import { menuPara, normalizarMenu, tituloCompras } from "../../lib/menuNutricion";
 import { useMyPatient } from "../../lib/useMyPatient";
@@ -24,13 +25,15 @@ export function ListaCompras() {
         <BotonVolver respaldo={rutaNutricion("menu", false)} className="mb-2" />
         <h1 className="m-0 font-serif text-[34px] font-normal leading-[1.1] text-tinta sm:text-[40px]">Compras</h1>
       </div>
-      <Link to={rutaNutricion("etiqueta", false)} className="flex min-h-[72px] items-center gap-4 rounded-[22px] bg-white px-5 py-3 text-tinta no-underline ring-1 ring-borde hover:ring-2 hover:ring-verde-serenidad">
-        <span className="min-w-0 flex-1">
-          <span className="block text-[18px] font-semibold leading-snug">¿Cuál llevo?</span>
-          <span className="block text-base leading-snug text-tinta-suave">Leé la etiqueta y compará la sal y el azúcar</span>
-        </span>
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shrink-0 text-verde-profundo"><path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </Link>
+      {LECTURA_ETIQUETAS && (
+        <Link to={rutaNutricion("etiqueta", false)} className="flex min-h-[72px] items-center gap-4 rounded-[22px] bg-white px-5 py-3 text-tinta no-underline ring-1 ring-borde hover:ring-2 hover:ring-verde-serenidad">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[18px] font-semibold leading-snug">¿Cuál llevo?</span>
+            <span className="block text-base leading-snug text-tinta-suave">Leé la etiqueta y compará la sal y el azúcar</span>
+          </span>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shrink-0 text-verde-profundo"><path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </Link>
+      )}
       {falta && (
         <section aria-labelledby="del-menu" className="grid gap-3 rounded-[28px] bg-[linear-gradient(135deg,#f9e6bd,#f4d096)] p-6">
           <h2 id="del-menu" className="m-0 font-serif text-[25px] font-normal leading-tight text-tinta">Para el menú de esta semana</h2>

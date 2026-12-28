@@ -4,6 +4,11 @@ import { type Juicio, type Nutriente, type PerfilEtiqueta, type ValoresEtiqueta 
 
 export * from "../../supabase/functions/_shared/etiqueta.ts";
 
+// Las entradas a «Leer una etiqueta» (Ayuda y Compras). Apagadas hasta medir
+// la lectura con 40 etiquetas (business/NUTRICION_DEFINICION.md, sección 4);
+// mientras tanto la pantalla abre solo por su dirección, para probarla.
+export const LECTURA_ETIQUETAS: boolean = false;
+
 export const numero = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
 
 const NOMBRE: Record<Nutriente, [string, string]> = {
@@ -12,19 +17,23 @@ const NOMBRE: Record<Nutriente, [string, string]> = {
   azucar_anadida_g: ["g", "de azúcar añadida"],
   carbohidratos_g: ["g", "de carbohidratos"],
 };
+// La porción manda, salvo que diga 0 por redondeo y por 100 g haya algo.
+const usaPorcion = (d: { porcion?: number | null; cien?: number | null }) => d.porcion != null && !(d.porcion === 0 && (d.cien ?? 0) > 0);
 // El número tal como está impreso (primero la porción, si la dice).
 export function leido(v: ValoresEtiqueta, n: Nutriente): { texto: string; base: string; unidad: string } | null {
   const d = v.datos[n];
   if (!d || (d.porcion == null && d.cien == null)) return null;
   const [unidad, que] = NOMBRE[n];
   const u = v.porcion?.unidad ?? (v.bebida ? "ml" : "g");
-  const base = d.porcion != null ? (v.porcion ? `en una porción de ${numero(v.porcion.cantidad)} ${u}` : "en una porción") : `en 100 ${u}`;
-  return { texto: `${numero((d.porcion ?? d.cien)!)} ${unidad} ${que} ${base}`, base, unidad };
+  const enPorcion = usaPorcion(d);
+  const base = enPorcion ? (v.porcion ? `en una porción de ${numero(v.porcion.cantidad)} ${u}` : "en una porción") : `en 100 ${u}`;
+  return { texto: `${numero((enPorcion ? d.porcion : d.cien)!)} ${unidad} ${que} ${base}`, base, unidad };
 }
 // Lo que corrige la familia reemplaza al dato entero: la otra columna pudo
 // leerse igual de mal.
 export function conCorreccion(v: ValoresEtiqueta, n: Nutriente, valor: number): ValoresEtiqueta {
-  const enPorcion = v.datos[n]?.porcion != null || v.datos[n]?.cien == null;
+  const d = v.datos[n];
+  const enPorcion = !d || usaPorcion(d) || d.cien == null;
   return { ...v, datos: { ...v.datos, [n]: enPorcion ? { porcion: valor } : { cien: valor } } };
 }
 

@@ -1,6 +1,6 @@
 # Nutrición: definición del área
 
-28 de diciembre de 2026. Propuesta para revisar con la nutricionista. Los umbrales y las reglas clínicas de este documento no se activan hasta que ella los confirme (sección 7).
+28 de diciembre de 2026. Los umbrales y las reglas clínicas de este documento están confirmados (sección 7). Qué está hecho y qué falta: sección 9.
 
 ## 1. Para qué existe el área
 
@@ -179,6 +179,59 @@ Decide tu.
 - Días entre una señal y el contacto de la nutricionista.
 - Personas en riesgo con peso del último mes.
 - Etiquetas: cuántas familias leen una segunda en el mismo mes, y cuántas comparan.
+
+## 9. Estado al 28 de diciembre de 2026
+
+**Funcionando:** las indicaciones del cuestionario llegan a la IA aunque nadie las haya confirmado, y la nutricionista las confirma o descarta en la pestaña Nutrición. La presión alta se muestra como dato y no marca nada sola. Se pregunta a qué es la alergia. Con alergia, dieta renal, líquidos restringidos o dificultad para tragar sin confirmar, la IA no propone comidas.
+
+**Construido y oculto:** leer una etiqueta y comparar dos. Se muestra cuando la medición llegue a 38 de 40.
+
+**Medición:** solo se pudieron leer 3 etiquetas, las 3 bien (una revisada a ojo, porque el dato de referencia estaba mal). La llave de Gemini está en el plan gratuito, con 20 pedidos por día para toda la app, y cada etiqueta usa 2. Hace falta pasarla al plan pago para medir y para usar la función.
+
+**Falta decidir:** quién responde a una presión alta anotada en casa (pregunta 6).
+
+**Los 40 productos de la primera medición** (pregunta 7), con fotos públicas de Open Food Facts, casi todas de productos registrados en Costa Rica. Los datos de referencia los cargan voluntarios: toda diferencia se revisa contra la foto. Después falta repetirla con fotos sacadas en un supermercado, con latas y bolsas brillantes.
+
+- 7590011251100 · Oreo: Original
+- 8005121000405 · Divella: Fusilli 40
+- 0607766696548 · Member's Selection: Organic coconut oil
+- 0607766250177 · Member's Selection: Creamy Peanut Butter
+- 8412170011434 · Noglut: Galletas Sin Gluten María
+- 0607766315807 · Members Selection: Organic Maple Syrup
+- 0078742122045 · Great Value: Dry Roasted Peanuts - Unsalted
+- 7622201717537 · Club Social: Club Social Original
+- 0016000506497 · Fiber One: Brownie
+- 7750168001694 · Nabisco: Club Social Integral Tradicional
+- 7441029510546 · Bimbo: Pan Integral Vital 100% Natural De Semillas
+- 0025293002920 · Silk: SILK - Bebida de Almendra s/azúcar
+- 7802215502514 · Costa: DINDON
+- 0073472001233 · Food For Life: Food for Life Ezekiel 4:9 Sesame Sprouted Whole Grain Bread
+- 0072250037129 · Nature's Own: 100% Whole Wheat Bread
+- 0058449860044 · Nature's Path: Nature's Path EnviroKidz Panda Puffs
+- 7622201717544 · Club Social: Club Social Original
+- 8411342005141 · Mueloliva: Huile d'avocat
+- 7441001607363 · Dos Pinos: Queso Crema
+- 7501125144851 · Electro: Suero Electrolit Uva
+- 7790045001188 · Granix: Frutigran Avena y Pasas
+- 7441001629945 · Dos pinos: Leche + proteina vainilla
+- 7441001638589 · Dos Pinos: Leche Descremada Deslactosada +Proteína Plus
+- 7441014704158 · Yoplait: Yogurt Natural (sin azucar añadida)
+- 0607766333429 · Member's Selection: Almendras Enteras
+- 0607766899246 · Members's Selection: Tomato ketchup
+- 0747627005123 · lizano: Salsa Lizano
+- 0747627100217 · Hellmann's: Mayonesa 14 Oz
+- 7411000342480 · Maizena: Fecula De Maíz
+- 7441001612206 · Delactomy: Leche deslactosada semidescremada en polvo instantánea
+- 7441001698644 · Dos Pinos: Delactomy Deslactosada
+- 7441001781223 · hi-c: Té con sabor a Limón hi-c
+- 7441029555660 · Bimbo: Rapiditas Clásicas
+- 7500478018192 · Gamesa: Saladitas Galleta salada
+- 7790045825395 · Frutigran: Frutigran Avena, Chía y Lino
+- 0038000846731 · Pringles: Original
+- 0045300005423 · Peter Pan: Honey Roast Creamy Peanut & Honey Spread
+- 3483981900984 · Terra Etica: Chocolat noir 78% Côte d'Ivoire
+- 7802575015617 · Carozzi: Fideo Pasta Integral Espirales
+- 0769470000032 · Pollo Campero: Ketchup
 
 ## Fuentes
 

@@ -59,6 +59,12 @@ function Leer({ patientId }: { patientId: string }) {
   const tabla = useRef<HTMLInputElement>(null);
   const lista = useRef<HTMLInputElement>(null);
   const titulo = useRef<HTMLDivElement>(null);
+  // Lo nuevo se lee desde el principio, sin quedar detrás del encabezado.
+  const alPrincipio = () =>
+    requestAnimationFrame(() => {
+      titulo.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0 });
+    });
   const [vista, setVista] = useState<EtiquetaLeida | null>(null);
   // El primero, cuando se está comparando.
   const [primero, setPrimero] = useState<EtiquetaLeida | null>(null);
@@ -75,7 +81,7 @@ function Leer({ patientId }: { patientId: string }) {
       if (r.estado === "ok" && r.etiqueta) {
         setVista(r.etiqueta);
         void qc.invalidateQueries({ queryKey: ["etiquetas", patientId] });
-        requestAnimationFrame(() => titulo.current?.focus());
+        alPrincipio();
       } else setAviso(r.aviso ?? "No pude leer la foto. Probá de nuevo.");
     } catch {
       setAviso("No pude abrir esa foto. Probá con otra.");
@@ -91,8 +97,7 @@ function Leer({ patientId }: { patientId: string }) {
   const abrir = (x: EtiquetaLeida) => {
     setAviso("");
     setVista(x);
-    window.scrollTo({ top: 0 });
-    requestAnimationFrame(() => titulo.current?.focus());
+    alPrincipio();
   };
   const esperandoSegundo = !!primero && !vista;
 
@@ -111,7 +116,7 @@ function Leer({ patientId }: { patientId: string }) {
       {vista && (
         <div ref={titulo} tabIndex={-1} className="se-abre grid gap-6 focus:outline-none">
           {primero ? (
-            <Comparar a={primero} b={vista} f={f} onVer={(x) => { setPrimero(null); setVista(x); }} />
+            <Comparar a={primero} b={vista} f={f} onVer={(x) => { setPrimero(null); abrir(x); }} />
           ) : (
             <Resultado key={vista.id} e={vista} f={f} onCambio={setVista} leyendo={cargando === "ingredientes"} onIngredientes={() => lista.current?.click()} />
           )}
@@ -183,7 +188,7 @@ function Resultado({ e, f, onCambio, leyendo, onIngredientes }: { e: EtiquetaLei
       {e.producto && <p className="m-0 text-[17px] font-semibold text-verde-profundo">{e.producto}</p>}
       {soloLeer(f) && <p className="m-0 rounded-2xl bg-aviso px-4 py-3 text-[17px] leading-relaxed text-tinta">Por su alimentación para los riñones, la sal y el azúcar no alcanzan para saber si le conviene. Preguntale a la nutricionista antes de llevarlo.</p>}
       {conPotasio(v, e.producto) && <p className="m-0 rounded-2xl bg-aviso px-4 py-3 text-[17px] leading-relaxed text-tinta">Puede tener sal de potasio. Con un problema de los riñones o medicinas para la presión, consultá antes de usarlo.</p>}
-      <div className="grid gap-5 divide-y divide-borde [&>*+*]:pt-5">{partes}</div>
+      <div className="grid gap-5 [&>*+*]:border-t [&>*+*]:border-borde [&>*+*]:pt-5">{partes}</div>
     </section>
   );
 }

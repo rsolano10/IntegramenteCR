@@ -107,6 +107,10 @@ describe("etiqueta: lo que lee la familia", () => {
   it("muestra el número como está impreso y lo corrige en su columna", () => {
     assert.equal(leido(sodio(240), "sodio_mg")?.texto, "240 mg de sodio en una porción de 30 g");
     assert.equal(leido(v({ bebida: true, porcion: null, datos: { azucar_total_g: { cien: 10.5 } } }), "azucar_total_g")?.texto, "10,5 g de azúcar en 100 ml");
+    // 0,2 g de sal por 100 g, que por galleta se imprime «0 g».
+    const redondeo = v({ porcion: null, datos: { sodio_mg: { porcion: 0, cien: 80 } } });
+    assert.equal(leido(redondeo, "sodio_mg")?.texto, "80 mg de sodio en 100 g");
+    assert.deepEqual(conCorreccion(redondeo, "sodio_mg", 90).datos.sodio_mg, { cien: 90 });
     const c = conCorreccion(v({ datos: { sodio_mg: { porcion: 24, cien: 80 } } }), "sodio_mg", 240);
     assert.deepEqual(c.datos.sodio_mg, { porcion: 240 });
     assert.equal(juzgarSodio(c).nivel, "mucha");
