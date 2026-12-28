@@ -7,7 +7,7 @@ import { BotonVolver } from "../../components/ui/BotonVolver";
 import { rutaNutricion } from "../../lib/areas";
 import { usePermiso } from "../../lib/consentimientos";
 
-// «Ayuda» de Nutrición: qué cocinar, mirar el plato, preguntarle a Clara y
+// «Ayuda» de Nutrición: qué cocinar, mirar el plato, leer una etiqueta, preguntarle a Clara y
 // hablar con el equipo. Cada opción abre su pantalla, con «Atrás» para volver.
 
 const Asistente = lazy(() => import("../familiar/Asistente").then((m) => ({ default: m.Asistente })));
@@ -52,6 +52,7 @@ export function AyudaNutricion({ participante = false }: { participante?: boolea
         <Ilustrada to={rutaNutricion("plato", participante)} escena="plato" titulo="Mirar mi plato" frase="Una foto antes de comer, y una idea para mejorarlo." />
       </div>
       <ul className="m-0 grid list-none divide-y divide-borde overflow-hidden rounded-[28px] bg-white p-0 ring-1 ring-borde">
+        <Renglon to={rutaNutricion("etiqueta", participante)} titulo="Leer una etiqueta" frase="Cuánta sal y azúcar tiene un producto, y cuál llevar" icono={<svg {...trazo}><path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4v-17ZM9 8h6M9 11.5h6M9 15h3" /></svg>} />
         {participante ? (
           <Renglon to="/app/participante/ayuda" state={{ volver: rutaNutricion("ayuda", true) }} titulo="Necesito ayuda" frase="Avisarle a tu familia o al equipo" icono={<svg {...trazo}><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z" /></svg>} />
         ) : (

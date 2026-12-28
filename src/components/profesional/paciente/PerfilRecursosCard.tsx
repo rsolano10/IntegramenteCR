@@ -144,6 +144,13 @@ export function PerfilRecursosCard({ patientId }: { patientId: string }) {
                 Alergia: {a.label}
               </label>
             ))}
+            {/* Otras alergias, confirmadas desde la pestaña Nutrición. */}
+            {Object.entries(nut.alergias ?? {}).filter(([k, v]) => v && !ALERGENOS.some((a) => a.key === k)).map(([k]) => (
+              <label key={k} className="flex items-center gap-2 text-[14px] text-tinta cursor-pointer">
+                <input type="checkbox" checked onChange={() => setNut((n) => ({ ...n, alergias: { ...n.alergias, [k]: undefined } }))} />
+                Alergia: {k.replaceAll("_", " ")}
+              </label>
+            ))}
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             {FLAGS.map((f) => (

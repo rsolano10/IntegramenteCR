@@ -16,6 +16,8 @@ import {
 } from "../../../lib/useNutricion";
 import { useAreaNutricion } from "../../../lib/useNutricionArea";
 import { Activacion } from "../nutricion/Activacion";
+import { Etiquetas } from "../nutricion/Etiquetas";
+import { IndicacionesContadas } from "../nutricion/IndicacionesContadas";
 import { Informes } from "../nutricion/Informes";
 import { MenuSemanal } from "../nutricion/MenuSemanal";
 import { PlatosIA } from "../nutricion/PlatosIA";
@@ -69,6 +71,7 @@ export function NutricionTab({ patientId, patientNombre, answers, onAviso }: { p
 
   return (
     <div className="grid gap-5">
+      <IndicacionesContadas key={patientId} patientId={patientId} answers={answers} onAviso={onAviso} />
       <Activacion patientId={patientId} primer={primer} area={area ?? null} onAviso={onAviso} />
       <section className={seccion}>
         <div className="flex flex-wrap items-end justify-between gap-2">
@@ -142,6 +145,7 @@ export function NutricionTab({ patientId, patientNombre, answers, onAviso }: { p
       {activa && (
         <>
           <PlatosIA patientId={patientId} />
+          <Etiquetas patientId={patientId} />
           <RecetasIA patientId={patientId} onAviso={onAviso} />
         </>
       )}

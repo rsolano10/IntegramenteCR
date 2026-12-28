@@ -3,7 +3,7 @@ import { supabase } from "./supabase";
 import { pedirReprogramarAvisos } from "./avisosLocales";
 import type { Comida, Ingesta, Medida } from "./nutricion";
 import type { Rangos, Valores } from "./composicion";
-import type { PartesPlato } from "./useNutricionArea";
+import type { EtiquetaLeida, PartesPlato } from "./useNutricionArea";
 
 // Datos de nutrición de una persona (migración 20261225000000_nutricion.sql):
 // medidas del mes, cuánto comió, agua del día, recetas que propuso la IA y
@@ -190,6 +190,8 @@ export type PedidoIA =
   | { accion: "receta_menu"; patientId: string; menuId: string; opcion: string }
   | { accion: "plato"; patientId: string; foto: { mime: string; base64: string } }
   | { accion: "plato_antes"; patientId: string; foto: { mime: string; base64: string } }
+  | { accion: "etiqueta"; patientId: string; foto: { mime: string; base64: string } }
+  | { accion: "etiqueta_ingredientes"; patientId: string; etiquetaId: string; foto: { mime: string; base64: string } }
   | { accion: "menu"; patientId: string; semana: string }
   | { accion: "medicion"; patientId: string; path: string }
   | { accion: "resumen"; patientId: string };
@@ -205,6 +207,7 @@ export interface RespuestaIA {
   pedido_id?: string;
   revisada?: boolean;
   plato?: { alimentos: string[]; partes: PartesPlato; lo_bueno: string | null; sugerencia: string | null; alergias: string[]; aviso: string | null };
+  etiqueta?: EtiquetaLeida;
   medicion?: { fecha: string | null; valores: Valores; rangos: Rangos };
 }
 

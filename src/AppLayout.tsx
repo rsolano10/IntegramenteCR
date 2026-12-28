@@ -44,6 +44,7 @@ import { EvaluarDia } from "./pages/nutricion/EvaluarDia";
 import { Mediciones } from "./pages/nutricion/Mediciones";
 import { AyudaNutricion, ClaraNutricion } from "./pages/nutricion/AyudaNutricion";
 import { MiPlato } from "./pages/nutricion/MiPlato";
+import { Etiqueta } from "./pages/nutricion/Etiqueta";
 import { ComidaSegunArea, ConNutricion } from "./components/nutricion/ConNutricion";
 import { areaDeRuta } from "./lib/areas";
 import { Revision } from "./pages/familiar/Revision";
@@ -375,6 +376,7 @@ export default function AppLayout() {
             <Route path="ayuda" element={<AyudaNutricion />} />
             <Route path="cocina" element={<Cocina />} />
             <Route path="plato" element={<MiPlato />} />
+            <Route path="etiqueta" element={<Etiqueta />} />
             <Route path="clara" element={<ClaraNutricion />} />
           </Route>
           {/* Reorganización del menú familiar: Plan+Semana → Mi semana,
@@ -408,6 +410,7 @@ export default function AppLayout() {
             <Route path="ayuda" element={<AyudaNutricion participante />} />
             <Route path="cocina" element={<Cocina participante />} />
             <Route path="plato" element={<MiPlato participante />} />
+            <Route path="etiqueta" element={<Etiqueta participante />} />
           </Route>
           <Route path="emergencia" element={<Emergencia participante />} />
           <Route path="revision" element={<Revision />} />

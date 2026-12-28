@@ -12,6 +12,8 @@ export interface PerfilRecursosRpc {
   rutaOverride?: Ruta | null;
   supervision?: Supervision | null;
   nutricion?: NutricionFlags | null;
+  // Indicaciones de alimentación que contó la familia, sin confirmar (clínica).
+  porConfirmar?: string[];
   // Lo que contó la familia (cuestionario): metas, vista y oído.
   metas?: string[];
   metasOtra?: string | null;

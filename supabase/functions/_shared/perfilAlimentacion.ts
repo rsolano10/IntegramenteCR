@@ -16,6 +16,10 @@ export interface Flags {
   celiaquia?: boolean;
   desnutricion?: boolean;
   gota?: boolean;
+  // Lo que contó la familia y la clínica no confirmó todavía (SQL:
+  // nutricion_efectiva). Las casillas de arriba ya vienen con eso puesto.
+  por_confirmar?: string[];
+  alergia_contada?: string;
 }
 type Respuestas = Record<string, unknown>;
 
@@ -55,11 +59,23 @@ export function noPermitido(f: Flags, texto: string): boolean {
   return false;
 }
 
+// Por qué la IA no debe proponer comidas a esta persona (o null). Lo contado
+// y sin confirmar pesa igual que lo confirmado.
+export function bloqueo(f: Flags): string | null {
+  if (f.por_confirmar?.includes("alergia")) return "Nos contaron que tiene una alergia o intolerancia, y la nutricionista todavía no la confirmó. Hasta entonces no proponemos comidas. Escribile por WhatsApp.";
+  if (f.renal || f.potasio) return "Por su alimentación para los riñones, las ideas de comida las da la nutricionista. Escribile por WhatsApp.";
+  if (f.restriccion_liquidos) return "Por su restricción de líquidos, las ideas de comida las da la nutricionista. Escribile por WhatsApp.";
+  if (f.desnutricion) return "Por su riesgo de desnutrición, la nutricionista arma su alimentación. Escribile por WhatsApp.";
+  if (f.disfagia && !f.textura_prescrita) return "Como le cuesta tragar y todavía no hay una textura indicada, primero tiene que valorarlo un profesional. Escribile al equipo por WhatsApp.";
+  return null;
+}
+
 // La dieta y las indicaciones de salud.
 export function indicaciones(f: Flags, a: Respuestas): string[] {
   const out: string[] = [];
   const al = alergiasDe(f).map((x) => x.nombre);
   if (al.length) out.push(`ALERGIA (nunca incluir, tampoco como ingrediente de otra cosa): ${al.join(", ")}.`);
+  if (f.por_confirmar?.includes("alergia") && f.alergia_contada) out.push(`ALERGIA que contó la familia, sin confirmar (nunca incluir): ${f.alergia_contada}.`);
   if (f.diabetes) out.push("Diabetes: sin azúcar agregada, porciones moderadas de harinas, preferir integrales y fibra.");
   if (f.sodio) out.push("Baja en sal: sin cubitos ni consomé, sin embutidos ni enlatados salados; sabor con olores frescos.");
   if (f.celiaquia) out.push("Sin gluten: nada de trigo, cebada, centeno ni avena común.");

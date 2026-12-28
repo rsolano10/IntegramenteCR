@@ -557,6 +557,12 @@ export const vozPropia: Record<string, VozPropia> = {
     title: "¿Seguís alguna alimentación especial o tenés indicaciones sobre lo que podés comer o beber?",
     options: { no_sigue: "No sigo una alimentación especial" },
   },
+  alergias_alimentarias: {
+    title: "¿A qué alimentos tenés alergia o intolerancia?",
+  },
+  alergias_alimentarias_otra: {
+    title: "¿Cuál otro alimento te cae mal o te da alergia?",
+  },
   dificultades_alimentacion: {
     title: "¿Tenés alguna dificultad al comer o beber?",
     options: {

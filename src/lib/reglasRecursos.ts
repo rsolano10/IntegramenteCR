@@ -28,6 +28,12 @@ export interface NutricionFlags {
   celiaquia?: boolean;
   desnutricion?: boolean;
   gota?: boolean;
+  // Solo para la familia: lo que contó y la clínica no confirmó todavía, ya
+  // sumado a las casillas (SQL: nutricion_efectiva).
+  por_confirmar?: string[];
+  alergia_contada?: string;
+  // Solo para la clínica: lo que ya revisó del cuestionario.
+  revisadas?: Record<string, string>;
 }
 
 export interface PerfilRecursos {

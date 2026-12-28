@@ -164,6 +164,8 @@ export const PREGUNTAS_EJE: Record<Eje, string[]> = {
     "posibles_signos_baja_hidratacion",
     "consumo_alcohol",
     "indicaciones_alimentarias",
+    "alergias_alimentarias",
+    "alergias_alimentarias_otra",
     "otra_indicacion_alimentaria",
     "dificultades_alimentacion",
     "origen_dificultad_masticacion",

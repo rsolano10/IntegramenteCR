@@ -205,7 +205,7 @@ function Informe({ d }: { d: InformeDatos & { chequeos_cuidador: ChequeoGuardado
         )}
 
         {d.nutricion
-          .filter((n) => n.indicaciones || [n.medidas, n.mediciones, n.resumenes, n.comidas, n.agua, n.elecciones, n.platos, n.notas_del_equipo].some((x) => x.length))
+          .filter((n) => n.indicaciones || [n.medidas, n.mediciones, n.resumenes, n.comidas, n.agua, n.elecciones, n.platos, n.etiquetas ?? [], n.notas_del_equipo].some((x) => x.length))
           .map((n, i) => (
             <Seccion key={i} ceja="Nutrición" titulo={`Lo que guardamos de la alimentación de ${n.nombre}`}>
               <Filas
@@ -215,7 +215,7 @@ function Informe({ d }: { d: InformeDatos & { chequeos_cuidador: ChequeoGuardado
                   ...n.mediciones.map((m) => [`Informe, ${fecha(m.fecha)}`, ["peso", "esqueletica_kg", "grasa_pct"].filter((k) => m.valores[k] != null).map((k) => `${k === "peso" ? "peso" : k === "grasa_pct" ? "grasa" : "músculo"} ${conUnidad(k, m.valores[k])}`).join(" · ") + `${m.nota ? `. «${m.nota}»` : ""}`]),
                   ...n.resumenes.map((r) => [`Resumen, ${fecha(r.fecha)}`, [r.contenido.estado, r.contenido.cambios, r.contenido.siguiente].filter(Boolean).join(" ")]),
                   ...n.notas_del_equipo.map((x) => [`Nota del equipo, ${fecha(x.fecha)}`, x.texto]),
-                  ["Registros diarios", `${n.comidas.length} de comidas, ${n.agua.length} de agua, ${n.elecciones.length} de platos elegidos y ${n.platos.length} fotos de platos analizadas (sin la foto). El detalle va en la copia técnica.`],
+                  ["Registros diarios", `${n.comidas.length} de comidas, ${n.agua.length} de agua, ${n.elecciones.length} de platos elegidos, ${n.platos.length} fotos de platos analizadas y ${n.etiquetas?.length ?? 0} etiquetas leídas (sin las fotos). El detalle va en la copia técnica.`],
                 ] as [string, string][]}
               />
             </Seccion>

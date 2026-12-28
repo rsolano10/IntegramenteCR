@@ -1823,6 +1823,30 @@ export const questions: Question[] = [
     ],
   },
   {
+    id: "alergias_alimentarias",
+    module: "Alimentación e hidratación",
+    type: "multi",
+    title: (a) => `¿A qué alimentos tiene alergia o intolerancia ${nombreConTratamiento(a)}?`,
+    exclusive: ["no_se"],
+    applicable: (a) => Array.isArray(a.indicaciones_alimentarias) && a.indicaciones_alimentarias.includes("alergia"),
+    options: [
+      { value: "pescado", label: "Pescado o mariscos" },
+      { value: "frutos_secos", label: "Maní, nueces u otros frutos secos" },
+      { value: "huevo", label: "Huevo" },
+      { value: "leche", label: "Leche o lácteos" },
+      { value: "otra", label: "Otro alimento" },
+      { value: "no_se", label: "No lo sé" },
+    ],
+  },
+  {
+    id: "alergias_alimentarias_otra",
+    module: "Alimentación e hidratación",
+    type: "text",
+    title: "¿Cuál otro alimento le cae mal o le da alergia?",
+    applicable: (a) =>
+      Array.isArray(a.indicaciones_alimentarias) && a.indicaciones_alimentarias.includes("alergia") && Array.isArray(a.alergias_alimentarias) && a.alergias_alimentarias.includes("otra"),
+  },
+  {
     id: "otra_indicacion_alimentaria",
     module: "Alimentación e hidratación",
     type: "text",

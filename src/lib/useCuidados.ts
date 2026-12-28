@@ -17,6 +17,7 @@ export function useCuidados(patientId: string | null | undefined) {
     const hoy = hoyLocal();
     const vale = menuPara((menus ?? []).filter((m) => m.estado === "aprobado"), hoy);
     const alergias = Object.entries(perfil?.nutricion?.alergias ?? {}).filter(([, v]) => v).map(([k]) => ALERGIAS[k] ?? k.replaceAll("_", " "));
+    if (perfil?.nutricion?.alergia_contada) alergias.push(perfil.nutricion.alergia_contada);
     const textura = adaptarTextura(perfil?.nutricion);
     const indicaciones = area?.indicaciones?.trim() || null;
     const nota = vale?.menu.nota ?? null;

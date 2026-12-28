@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "./supabase";
 import { pedirReprogramarAvisos } from "./avisosLocales";
 import type { MetaPeso, Rangos, Valores } from "./composicion";
+import type { ValoresEtiqueta } from "./etiqueta";
 import type { ContenidoMenu, Momento } from "./menuNutricion";
 
 // Datos del área de Nutrición (migración 20261230000000_area_nutricion.sql).
@@ -270,6 +271,48 @@ export function usePlatosIA(patientId: string) {
   });
 }
 
+// ─── Etiquetas leídas (la familia y el equipo) ───
+export interface EtiquetaLeida {
+  id: string;
+  patient_id: string;
+  producto: string | null;
+  valores: ValoresEtiqueta;
+  corregida: boolean;
+  created_at: string;
+}
+export function useEtiquetas(patientId: string) {
+  return useQuery({
+    queryKey: ["etiquetas", patientId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("etiquetas_leidas").select("id, patient_id, producto, valores, corregida, created_at").eq("patient_id", patientId).order("created_at", { ascending: false }).limit(20);
+      if (error) throw error;
+      return (data ?? []) as EtiquetaLeida[];
+    },
+  });
+}
+export function useCorregirEtiqueta() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (x: { id: string; patientId: string; valores: ValoresEtiqueta; producto: string | null }) => rpc("corregir_etiqueta", { p_id: x.id, p_valores: x.valores, p_producto: x.producto }),
+    onSuccess: (_, x) => qc.invalidateQueries({ queryKey: ["etiquetas", x.patientId] }),
+  });
+}
+export function useBorrarEtiqueta(patientId: string) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (id: string) => rpc("borrar_etiqueta", { p_id: id }), onSuccess: () => qc.invalidateQueries({ queryKey: ["etiquetas", patientId] }) });
+}
+
+// La clínica confirma o descarta lo que contó la familia de su alimentación.
+export function useRevisarIndicacion() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (x: { patientId: string; clave: string; aplica: boolean; alergias?: string[] }) => rpc("revisar_indicacion", { p_patient: x.patientId, p_clave: x.clave, p_aplica: x.aplica, p_alergias: x.alergias ?? null }),
+    onSuccess: () => {
+      for (const k of ["perfil-recursos", "pendientes-clinicos"]) qc.invalidateQueries({ queryKey: [k] });
+    },
+  });
+}
+
 // «Mis datos»: lo confirmado y lo aprobado de Nutrición, para el informe.
 export interface NutricionExportada {
   nombre: string;
@@ -281,6 +324,7 @@ export interface NutricionExportada {
   agua: unknown[];
   elecciones: unknown[];
   platos: unknown[];
+  etiquetas?: unknown[];
   notas_del_equipo: { fecha: string; texto: string }[];
 }
 export function useMiNutricionExportada() {
