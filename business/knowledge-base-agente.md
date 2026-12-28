@@ -147,26 +147,21 @@ Una persona mayor (paciente) puede tener varias cuentas vinculadas: por ejemplo,
 - *Al iniciar sesión dice «Todavía no confirmaste tu correo»*: tocá **"Reenviar correo de confirmación"** y abrí el enlace nuevo.
 
 ### 6.3 El cuestionario inicial
-- Dura **de 15 a 20 minutos**. Es casi siempre **una pregunta por pantalla**, de tocar una opción. Las de actividades de todos los días y las de cuidado personal se responden juntas en una pantalla: se abre una a la vez y, para corregir, se toca la fila.
+- Dura **unos 10 minutos**. Se pregunta solo lo necesario para empezar; lo demás se pregunta de a poco, en los días siguientes (6.3.1). Casi todo se responde tocando una opción. Algunas preguntas van juntas en una pantalla: se abre una a la vez y, para corregir, se toca la fila.
 - **Se guarda solo**. Para parar, **"Guardar y seguir después"**: al volver a entrar, también desde otro teléfono, sigue en la misma pregunta.
 - **No hay respuestas incorrectas**: importa cómo es el día a día real.
 - **Antes del cuestionario** está la pantalla de permisos: cada autorización se marca por separado. Las que dicen **"Necesaria"** hacen falta para seguir; las opcionales se pueden dejar sin marcar y cambiar después en **Mis datos y permisos**. Al terminar se toca **"Aceptar y seguir"**. Si la app dice que no pudo guardar o cargar, hay que revisar la conexión y probar de nuevo.
-- Está organizado en temas, cada uno con una pantalla de presentación:
-  1. Conozcamos a la persona: nombre, cómo llamarla (don/doña), WhatsApp, edad, estudios, ocupación, con quién vive, mejor momento del día.
-  2. Salud general.
-  3. Diagnóstico y seguimiento (si hay uno, desde cuándo y quién da seguimiento).
-  4. Cognición y comunicación.
-  5. Ánimo y descanso.
-  6. Cambios en la conducta.
-  7. Actividades cotidianas.
-  8. Cuidado personal.
-  9. Movimiento y seguridad.
-  10. Alimentación e hidratación.
-  11. Rutina y vida social.
-  12. Gustos e intereses (para elegir actividades que disfrute).
+- Va por temas: lo básico (nombre, edad, cómo llamarla), gustos y metas, salud general, diagnóstico si lo hay, memoria y comunicación, conducta si aplica, actividades cotidianas, cuidado personal, movimiento y seguridad, y qué cuidar al comer. En el camino se muestra un ejemplo de actividad según sus gustos.
 - Botones: **"Continuar"**, **"Atrás"** y, en la última, **"Finalizar"**.
 - El **número de WhatsApp** es para los recordatorios, y solo llegan si se marca **"Quiero recibir recordatorios por WhatsApp"**. Se puede activar después en Mi cuenta.
 - **Posible duplicado**: si ya existe alguien con el mismo nombre y edad, la app pregunta si puede tratarse de la misma persona: **"Sí, puede ser la misma persona"** o **"No, es alguien diferente"**. Cualquier respuesta deja continuar; si puede ser la misma, se le avisa al equipo para revisarlo (no se combinan datos automáticamente).
+
+### 6.3.1 Las preguntas cortas de los días siguientes
+Lo que no se preguntó al inscribirse (el sueño, el ánimo, la casa, la rutina) llega de a poco: **hasta tres preguntas cortas por día**, en la **campana**. Toma menos de un minuto y ayuda a ajustar el plan.
+- Siempre se pueden dejar para después: no bloquean nada.
+- Para seguir con las que faltan: menú de la cuenta → **"Perfil de [nombre]"** (o **"Mi perfil"**) → **"Lo que falta contar"**.
+- También se ofrecen al terminar el día en Hoy. Las de gustos de comida aparecen en Nutrición, en Mi menú.
+- Las responde quien administra la cuenta.
 
 ### 6.4 Al terminar el cuestionario
 Aparece una pantalla de cierre con:
@@ -212,7 +207,8 @@ A veces el equipo crea la cuenta (por ejemplo, en una cita presencial). Hay dos 
 ### 6.9 Pantalla "Hoy" (inicio)
 Arriba: el saludo según la hora, la campana y el círculo de la cuenta. Pestañas: **Hoy · Mi semana · Ayuda**. La primera vez hay un recorrido de un minuto; se repite desde **Contactanos → "Ver cómo se usa la app"**.
 - Un resumen del día: cuántas actividades tocan, cuántas van hechas y cuál sigue.
-- Las actividades por momento del día: **Mañana, Tarde, Noche, En cualquier momento**. Al tocar una, se abre su pantalla.
+- La **próxima** actividad, destacada, con el botón **"Empezar"** (entra directo) o **"Ver actividad"** si antes hay algo que leer. Abajo, en **"Después"**, lo que sigue. Al tocar una actividad se abre su pantalla.
+- Lo ya registrado queda arriba, en una línea; si son varias, **"Ver"** las muestra.
 - Si no hay actividades: **«Un día libre»**. Se puede mirar lo que viene en "Mi semana".
 - Cuando no queda nada pendiente, el cierre dice qué sigue: «Eso es todo por hoy», «¡Listo por hoy!» o «Último día de la semana». Ahí, o en un día libre, está **"¿Con ganas de más?"**, que abre las actividades extra (6.11.1).
 - Cuando se registró toda la semana: **«¡Semana completa!»** con el botón **"Evaluar la semana"**.
@@ -220,7 +216,7 @@ Arriba: el saludo según la hora, la campana y el círculo de la cuenta. Pestañ
 
 ### 6.10 Hacer una actividad (sesión guiada)
 
-**La pantalla de la actividad** (al tocarla en Hoy o en Mi semana) muestra qué es, para qué sirve, el **"Mensaje de tu equipo"** si lo hay, **"Para tener a mano"** y **"Así va a ser"**, con los pasos. Algunas dicen **"Con video"**. Abajo está el botón:
+**La pantalla de la actividad** (al tocarla en Hoy o en Mi semana) muestra qué es, el **"Mensaje de tu equipo"** si lo hay, un cuidado si hace falta y **"Así va a ser"**, con las tres partes. Si es para otro día, también **"Para tener a mano"**, para alistarlo con tiempo. Algunas dicen **"Con video"**. Abajo está el botón:
 - **"Empezar"**: la actividad de hoy, todavía sin registrar.
 - **"Volver a hacerla"**: si ya está registrada. Se elige **"Hacerla y cambiar el registro"** (lo nuevo reemplaza lo anterior) o **"Hacerla sin registrar"** (para practicar).
 - **"Hacerla igual"**: si era de un día que ya pasó. Se puede hacer, pero ya no se registra.
@@ -295,7 +291,7 @@ Lo que suelen preguntar:
 - Si algo duele o marea, se para. El registro lo hace la persona o la familia, nunca la cámara.
 
 ### 6.11 "Mi semana"
-- Arriba, los días de la semana; el de hoy aparece resaltado. Al tocar un día se ven sus actividades.
+- El día de hoy aparece abierto. Los demás son una fila con cuántas actividades tienen: al tocarla se abre.
 - Al tocar una actividad se abre su pantalla (la misma que desde Hoy). Una de otro día que no se registró se puede hacer para practicar, pero ya no se registra. A una ya registrada se le puede cambiar el registro.
 - Cuando se registró toda la semana en curso, aparece **«¡Semana completa!»** → **"Evaluar la semana"**. Si quedó sin evaluar una semana anterior, el pedido está en la **campana** de arriba.
 - Las semanas van **de domingo a sábado**. Cuando el equipo publica una nueva, llega un aviso.
@@ -335,7 +331,7 @@ Luego **"Ver resumen de la semana"**: lo que hicieron, lo que más disfrutó, lo
   - **Resumen para el médico**: lo que hicieron en casa, en una página para llevar a la consulta;
   - **¿Cómo estás vos?**: cuatro preguntas para quien cuida, una vez por mes. Las ve solo el equipo;
   - **Quiénes acompañan**: las personas con acceso, y **"Sumar a alguien"** (6.17);
-  - **Lo que nos contaron**: las respuestas del cuestionario por tema. Si algo cambió, se toca **"Editar"** en esa respuesta. Cada seis meses la app pide revisarlas; si no hay cambios, **"Sigue todo igual"**.
+  - **Lo que nos contaron**: las respuestas del cuestionario por tema. Si algo cambió, se toca **"Editar"** en esa respuesta; las que faltan dicen **"Responder"**. Cada seis meses la app pide revisarlas; si no hay cambios, **"Sigue todo igual"**.
 - **Herramientas**: las áreas de la app, Estimulación cognitiva y Nutrición. Ver 6.14.1.
 - **Mis datos y permisos**: ver 6.14.2.
 - **Contactanos**: Clara, el recorrido de la app, y el WhatsApp, el correo y el teléfono del equipo con sus horarios.
@@ -346,7 +342,8 @@ Menú de la cuenta → **"Herramientas"** muestra dos tarjetas. La app siempre a
 - **Nutrición** la activa el equipo para cada persona. Si no está activa, la tarjeta lo dice y lleva a Contactanos. Activa, la app cambia a amarillo y tiene tres botones:
   - **Mi menú**: lo que aprobó la nutricionista, día por día, con opciones que valen igual. Al tocar un plato se abre su página: porción, lo que lleva con cantidades, qué alistar, el paso a paso y "Comió esto". Los pasos los escribe Clara a partir del plato de la nutricionista y con el perfil de la persona; la primera vez pide permiso. También se puede marcar con el círculo que está a la par del plato, o con "Otra cosa" (comió algo distinto o no comió). Al completar todas las comidas del día aparece **"Evaluar el día de comida"**: ahí se marca cuánto comió y los vasos de agua. Un día sin menú no se evalúa. Al final están **"Indicaciones"** (alergias, textura, lo que dijo la nutricionista y la próxima consulta, para pasárselo a quien cocina) y **"Compras"** (la lista de la semana). Un menú sigue valiendo hasta que se apruebe otro.
   - **Mediciones**: un tablero con los últimos 7 días (cuánto comió, el agua, las comidas marcadas), los días anotados del mes, la próxima consulta, cómo cambian el músculo, el peso, la grasa y el agua del cuerpo, lo que dice la nutricionista y los informes originales de la máquina. Una vez al mes se anotan ahí el peso y la pantorrilla medidos en casa.
-  - **Ayuda**: "¿Qué cocino hoy?" (una foto de la refri, o contarle a Clara qué se les antoja o qué tienen, y llegan 2 o 3 recetas), "Mirar mi plato" (una foto antes de comer, con una idea para equilibrarlo), "Preguntarle a Clara" y "Hablar con el equipo". Las ideas respetan siempre las alergias, la dieta, la textura, lo que indicó la nutricionista y los gustos. Las fotos no se guardan y la primera vez se pide permiso para usar la inteligencia artificial.
+  - **Ayuda**: "¿Qué cocino hoy?" (una foto de la refri, o contarle a Clara qué se les antoja o qué tienen, y llegan 2 o 3 recetas), "Mirar mi plato" (una foto antes de comer, con una idea para equilibrarlo), "Leer una etiqueta" (ver abajo), "Preguntarle a Clara" y "Hablar con el equipo". Las ideas respetan siempre las alergias, la dieta, la textura, lo que indicó la nutricionista y los gustos. Las fotos no se guardan y la primera vez se pide permiso para usar la inteligencia artificial.
+  - **Leer una etiqueta**: se le saca una foto al cuadro de los números, casi siempre atrás del paquete, y la app dice cuánta sal y azúcar tiene. Con **"Comparar con otro"** ayuda a elegir entre dos productos. También se abre desde Compras, en **"¿Cuál llevo?"**. La foto no se guarda; los números los ve también la nutricionista. **No sirve para saber si algo tiene un ingrediente que da alergia.** Con alimentación para los riñones, la sal y el azúcar no alcanzan para decidir: hay que preguntarle a la nutricionista.
   - Con indicaciones delicadas (riñón, líquidos o para tragar) la app no propone recetas: eso lo ve la nutricionista.
 - **Comida y agua**: sin Nutrición activa, desde Herramientas se anotan igual los vasos de agua, cuánto comió y las medidas del mes. El recordatorio del teléfono (1:30 p.m.) viene encendido solo si hay riesgo nutricional; con Nutrición activa, en su lugar llega uno a las 8:00 p.m. para evaluar el día, solo si se completó el menú. Se cambia en **Mi cuenta → Avisos**.
 - El agente de Ayuda no da dietas, calorías ni cambios al menú: invita a abrir "¿Qué cocino hoy?" (si Nutrición está activa) y, ante una duda de salud, a consultar al equipo.
@@ -494,6 +491,7 @@ Hay un botón **"Llamar al 9-1-1"** y **"Teléfonos de ayuda"**:
 | Entré desde un teléfono que ya no uso | Mi cuenta → Seguridad → "Cerrar todas las sesiones". |
 | Quiero que otro familiar también tenga acceso | Perfil → Quiénes acompañan → "Sumar a alguien" (6.17). |
 | La persona mayor quiere su propio acceso | Se la invita al terminar el cuestionario. Si se saltó ese paso, pedirle al equipo que cree su cuenta (Contactanos). |
+| Me siguen apareciendo preguntas en la campana | Son las preguntas cortas (6.3.1): hasta tres por día, y se pueden dejar para después. |
 | Quiero borrar mi cuenta | Mis datos y permisos → "Quiero eliminar mis datos". Hay 7 días para cancelarlo (6.14.2). |
 | La app dice que no pudo cargar o guardar | Revisar la conexión y tocar "Reintentar" o probar de nuevo. |
 | Un juego no usa la cámara | Dar el permiso, o "Jugar sin cámara" (6.10.2). |
@@ -605,6 +603,7 @@ Resumen, Cobros, Gastos, Referidos, Uso, Equipo, Configuración y Cumplimiento.
 - **Familiar administrador**: la cuenta principal de la familia.
 - **Participante**: la persona mayor con su propio acceso simplificado.
 - **Actividades de bienvenida**: actividades para conocer la app mientras se revisa la cuenta.
+- **Preguntas cortas**: lo que no se preguntó al inscribirse, hasta tres por día.
 - **Campana**: los avisos de la cuenta, arriba en la pantalla.
 - **Álbum**: lo que la persona contó en las actividades; solo lo ve la familia.
 - **Actividades extra**: ideas fuera del plan, para practicar. No se registran.
