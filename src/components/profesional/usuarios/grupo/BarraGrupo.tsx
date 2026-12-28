@@ -82,7 +82,7 @@ const ACCIONES: Accion[] = [
   },
   {
     id: "prueba",
-    label: "Marcar como prueba",
+    label: "Marcar de prueba",
     titulo: "Marcar como cuentas de prueba",
     descripcion: "Dejan de contar en las métricas. No cambia nada para la familia.",
     soloAdmin: true,
@@ -178,7 +178,7 @@ export function BarraGrupo({ elegidas, prueba, onQuitar, onChanged }: { elegidas
     onChanged(m, error);
   }
 
-  const chico = "shrink-0 min-h-11 px-4 rounded-full border-[1.5px] border-white/45 bg-transparent text-white font-sans text-[14.5px] font-semibold whitespace-nowrap cursor-pointer hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  const chico = "shrink-0 min-h-11 px-3.5 rounded-full border-[1.5px] border-white/45 bg-transparent text-white font-sans text-[14.5px] font-semibold whitespace-nowrap cursor-pointer hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
   return (
     <>
       {elegidas.length > 0 && (
@@ -196,7 +196,7 @@ export function BarraGrupo({ elegidas, prueba, onQuitar, onChanged }: { elegidas
               <button
                 type="button"
                 onClick={() => setAbierta("plantilla")}
-                className="shrink-0 min-h-11 px-4 rounded-full border-0 bg-white text-tinta font-sans text-[14.5px] font-bold whitespace-nowrap cursor-pointer hover:bg-campo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="shrink-0 min-h-11 px-3.5 rounded-full border-0 bg-white text-tinta font-sans text-[14.5px] font-bold whitespace-nowrap cursor-pointer hover:bg-campo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 Asignar plantilla
               </button>
