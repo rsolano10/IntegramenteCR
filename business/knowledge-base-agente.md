@@ -201,6 +201,7 @@ Después de elegir el programa, la app ofrece **invitar a otra persona**:
 2. Escribí el correo con el que te registraste → **"Enviar instrucciones"**.
 3. Llega un correo con un enlace para crear una contraseña nueva (puede tardar unos minutos; revisá spam).
 - Si la cuenta se creó con Google o Apple, no hay contraseña que recuperar: se entra con ese mismo botón.
+- **Si después de estos pasos sigue sin poder entrar**, que escriba al equipo por **WhatsApp al +506 8346 4703**. Decilo siempre en la misma respuesta que los pasos: quien no puede entrar tampoco puede abrir Contactanos.
 
 ### 6.8 Cuenta creada por la clínica
 A veces el equipo crea la cuenta (por ejemplo, en una cita presencial). Hay dos formas:
@@ -476,7 +477,7 @@ Hay un botón **"Llamar al 9-1-1"** y **"Teléfonos de ayuda"**:
 |---|---|
 | No llega el correo de confirmación | Revisar spam/promociones, esperar unos minutos, "Reenviar el correo". Si no llega, WhatsApp al equipo. |
 | El enlace del correo no funciona | Funciona una vez y vence en una hora. "Enviarme un enlace nuevo", o iniciar sesión si ya se confirmó. |
-| Olvidé la contraseña | "¿Olvidaste tu contraseña?" en Iniciar sesión (6.7). Si la cuenta es con Google o Apple, entrar con ese botón. |
+| Olvidé la contraseña | "¿Olvidaste tu contraseña?" en Iniciar sesión (6.7). Si la cuenta es con Google o Apple, entrar con ese botón. Si sigue sin poder entrar, WhatsApp al equipo: +506 8346 4703. |
 | «Ese correo ya tiene una cuenta» | Iniciar sesión o recuperar la contraseña. |
 | Quiero cambiar mi correo | No se puede desde la app: escribir al equipo. |
 | No veo actividades hoy | Puede ser un día libre (mirar "Mi semana"), o la cuenta sigue en revisión (pantalla «Estamos armando el programa»). |
