@@ -283,7 +283,7 @@ Algunas actividades son juegos que se hacen tocando la pantalla. Cada uno pasa e
 - Los días de la semana con sus actividades; el día de hoy aparece resaltado.
 - Al tocar una actividad se abre su pantalla (la misma que desde Hoy). Solo las actividades de hoy que faltan se pueden hacer y registrar; las ya registradas y las de otros días se pueden repasar, pero no volver a hacer. «Volver» regresa a Mi semana.
 - **"Ver actividades sugeridas para hacer juntos"**: ideas extra elegidas según el perfil, para los días con ganas de más (son adicionales al plan).
-- Cuando corresponde, aparece **«¿Cómo les fue la semana?»** → **"Evaluar la semana"**.
+- Cuando se registró toda la semana en curso, aparece **«¡Semana completa!»** → **"Evaluar la semana"**. Si quedó sin evaluar una semana anterior, el pedido está en la **campana** de arriba.
 - Las semanas van **de domingo a sábado**. Una semana nueva puede estar programada para verse desde una fecha futura.
 - **Semanas anteriores**: se ven las últimas 5, cada una con cuántas actividades se hicieron y el botón «Evaluar» o «Ver resumen». Si hay más, **"Ver historial completo"** abre la lista de todas, ordenadas por mes; «Volver» regresa a la pantalla anterior.
 

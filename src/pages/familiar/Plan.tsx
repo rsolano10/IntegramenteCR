@@ -31,18 +31,14 @@ export function Plan() {
   // anteriores» como las demás.
   const sinSemanaActual = semanaTerminada(planMeta?.publish_at);
   const nombre = myPatient?.nombre?.split(" ")[0] ?? null;
-  // Evaluación semanal, solo cuando corresponde. Si la semana sigue en curso
-  // y está pendiente, es porque se hizo todo.
-  const aviso =
-    pendientes && pendientes.length > 0 ? (
-      <AvisoEvaluarSemana to={`/app/revision?plan=${pendientes[0].id}`} completa={!semanaTerminada(pendientes[0].publishAt)} publishAt={pendientes[0].publishAt} />
-    ) : null;
+  // Solo la semana en curso, cuando ya se hizo todo («¡Semana completa!»). El
+  // pedido de evaluar una semana anterior está solo en la campana.
+  const completa = pendientes?.find((p) => !semanaTerminada(p.publishAt));
+  const aviso = completa ? <AvisoEvaluarSemana to={`/app/revision?plan=${completa.id}`} publishAt={completa.publishAt} /> : null;
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
       <h1 className="sr-only">Mi semana</h1>
-      {/* Primero siempre la semana actual (o el mensaje de que se está
-          preparando); el aviso de evaluar la anterior va después. */}
       {sinSemanaActual ? (
         <div className="grid gap-3">
           <CajaProximaSemana detalle={`El equipo está armando las actividades${nombre ? ` de ${nombre}` : ""}. Te avisamos cuando estén listas.`} />

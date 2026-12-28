@@ -30,7 +30,8 @@ export function Hoy() {
   if (estado === "error") return <ErrorDeCarga onReintentar={reintentar} />;
 
   // La semana del último plan ya terminó y la clínica no publicó la
-  // siguiente: nada de «hoy» con actividades de la semana pasada.
+  // siguiente: nada de «hoy» con actividades de la semana pasada. El pedido
+  // de evaluarla está solo en la campana.
   if (planMeta && semanaTerminada(planMeta.publish_at)) {
     return (
       <div className="grid gap-6">
@@ -42,7 +43,6 @@ export function Hoy() {
           </div>
         )}
         <AvisoReferidor />
-        {!planMeta.family_reviewed_at && <AvisoEvaluarSemana completa={weekComplete} publishAt={planMeta.publish_at} to={`/app/revision?plan=${planMeta.id}`} />}
       </div>
     );
   }

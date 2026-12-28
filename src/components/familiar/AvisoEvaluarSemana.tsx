@@ -2,8 +2,9 @@ import { CajaProximaSemana } from "../hoy/CajaProximaSemana";
 import { Link } from "react-router-dom";
 import { rangoSemana, semanaTerminada } from "../../lib/planWeek";
 
-// El pedido de evaluar la semana, igual en Hoy (familia y participante) y
-// en Mi semana: mismo texto, mismo botón. Si la semana ya terminó
+// El pedido de evaluar la semana. A la familia, en Hoy y en Mi semana, solo
+// con «¡Semana completa!»: la anterior sin evaluar se pide en la campana. El
+// participante no tiene campana, así que ve los dos en su Hoy. Si la semana ya terminó
 // (`publishAt`), se dice que es la ANTERIOR y de qué fechas, para que no se
 // confunda con la semana en curso. Si sigue en curso y se hizo todo:
 // «¡Semana completa!».
