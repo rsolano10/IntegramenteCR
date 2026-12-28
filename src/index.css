@@ -97,6 +97,12 @@
 }
 :root[data-area="nutricion"] {
   --caja-marca: linear-gradient(140deg, #8f6424 0%, #7a5418 55%, #5f400f 100%);
+  /* Las lomas del camino de Mi menú: un campo dorado. */
+  --loma-1: #f1e0ad;
+  --loma-2: #e6cc85;
+  --loma-3: #d5b160;
+  --loma-4: #bf9445;
+  --arbol: #7f9e69;
   --color-verde-profundo: #7a5418;
   --color-verde-serenidad: #b98a3a;
   --color-verde-tenue: #fdf6e3;
@@ -800,10 +806,39 @@ video::cue {
   }
 }
 
-/* Brote, la mascota de la racha de Nutrición: respira y, al anotar, salta. */
+/* Brote, la mascota de la racha de Nutrición: respira, mueve las hojas y
+   parpadea; al tocarlo hace un truco. */
 @keyframes brote-respira {
   50% {
-    transform: scale(1.025, 0.975);
+    transform: scale(1.03, 0.97);
+  }
+}
+@keyframes brote-hojas {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes brote-parpadea {
+  0%,
+  92%,
+  100% {
+    transform: none;
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes brote-brazo {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: rotate(var(--giro));
   }
 }
 @keyframes brote-salta {
@@ -815,17 +850,111 @@ video::cue {
     transform: scale(1.12, 0.86);
   }
   45% {
-    transform: translateY(-22px) scale(0.94, 1.08);
+    transform: translateY(-26px) scale(0.94, 1.08);
   }
   75% {
     transform: scale(1.08, 0.92);
+  }
+}
+@keyframes brote-vuelta {
+  0% {
+    transform: none;
+  }
+  10% {
+    transform: scale(1.1, 0.88);
+  }
+  30% {
+    transform: translateY(-20px) scaleX(-1);
+  }
+  50% {
+    transform: translateY(-24px) scaleX(1);
+  }
+  70% {
+    transform: translateY(-16px) scaleX(-1);
+  }
+  88% {
+    transform: scale(1.1, 0.9);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes brote-baile {
+  0%,
+  100% {
+    transform: none;
+  }
+  12%,
+  62% {
+    transform: translateX(-13px) rotate(-11deg);
+  }
+  25%,
+  75% {
+    transform: scale(1.06, 0.92);
+  }
+  37%,
+  87% {
+    transform: translateX(13px) rotate(11deg);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+@keyframes brote-voltereta {
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: translateY(8px) scale(1.1, 0.86);
+  }
+  50% {
+    transform: translateY(-34px) rotate(180deg);
+  }
+  85% {
+    transform: translateY(4px) rotate(360deg) scale(1.08, 0.9);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes brote-dormido {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: rotate(-7deg);
+  }
+  65% {
+    transform: rotate(6deg);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .brote-respira {
     animation: brote-respira 3.6s ease-in-out infinite;
   }
+  .brote-hojas {
+    animation: brote-hojas 2.8s ease-in-out infinite;
+  }
+  .brote-parpadea {
+    animation: brote-parpadea 4.6s linear infinite;
+  }
+  .brote-brazo {
+    animation: brote-brazo 400ms ease-in-out 4;
+  }
   .brote-salta {
     animation: brote-salta 700ms ease-out 2;
+  }
+  .brote-vuelta {
+    animation: brote-vuelta 1100ms ease-in-out;
+  }
+  .brote-baile {
+    animation: brote-baile 1000ms ease-in-out 2;
+  }
+  .brote-voltereta {
+    animation: brote-voltereta 1000ms ease-in-out;
+  }
+  .brote-dormido {
+    animation: brote-dormido 1200ms ease-in-out;
   }
 }

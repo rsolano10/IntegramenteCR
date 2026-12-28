@@ -14,7 +14,7 @@ import { nombrePila } from "../../lib/sesiones";
 import { fraseSemana, porcionEnPalabras, semanaTablero, type SemanaTablero } from "../../lib/tableroNutricion";
 import { useDiaMenu } from "../../lib/useDiaMenu";
 import { useMyPatient } from "../../lib/useMyPatient";
-import { hoyLocal, useNutricionPersona } from "../../lib/useNutricion";
+import { hoyLocal, useNutricionPersona, useSumarVasos } from "../../lib/useNutricion";
 import { useAreaNutricion, useComposicion, useResumenesNutricion, type ResumenNutricion } from "../../lib/useNutricionArea";
 import { useParaMi } from "../../lib/useParaMi";
 import { useRacha } from "../../lib/useRacha";
@@ -69,7 +69,7 @@ export function Mediciones({ participante = false }: { participante?: boolean })
         {semana && (
           <div className="grid grid-cols-2 gap-3">
             <CuantoComio s={semana} vos={vos} menu={menu} hoy={hoy} />
-            <Agua s={semana} patientId={paciente.id} ancha={!semana.asignadas} menu={menu} />
+            <Agua s={semana} patientId={paciente.id} ancha={!semana.asignadas} hoy={hoy} />
             {semana.asignadas > 0 && <ConElMenu s={semana} menu={menu} />}
           </div>
         )}
@@ -178,17 +178,20 @@ function CuantoComio({ s, vos, menu, hoy }: { s: SemanaTablero; vos: boolean; me
   );
 }
 
-function Agua({ s, patientId, ancha, menu }: { s: SemanaTablero; patientId: string; ancha: boolean; menu: string }) {
+// El agua se anota acá: un toque suma un vaso de hoy.
+function Agua({ s, patientId, ancha, hoy }: { s: SemanaTablero; patientId: string; ancha: boolean; hoy: string }) {
   const { data: perfil } = usePerfilRecursos(patientId);
+  const sumar = useSumarVasos();
   const meta = metaVasos(perfil?.nutricion);
   const tope = Math.max(meta ?? 0, 4, ...s.dias.map((d) => d.vasos ?? 0));
-  const n = Math.round(s.vasos ?? 0);
+  const deHoy = s.dias.find((d) => d.fecha === hoy)?.vasos ?? 0;
   return (
-    <section aria-labelledby="t-agua" className={`${ficha} ${ancha ? "col-span-2" : ""} flex flex-col gap-4`}>
+    <section id="agua" aria-labelledby="t-agua" className={`${ficha} ${ancha ? "col-span-2" : ""} flex scroll-mt-24 flex-col gap-4`}>
       <div>
-        <h2 id="t-agua" className={rotulo}>Agua</h2>
-        <p className="m-0 mt-1 font-serif text-titulo leading-none text-tinta">
-          {s.vasos == null ? <span className="font-sans text-base text-tinta-suave">Sin anotar</span> : <>{n}<span className="font-sans text-base text-tinta-suave"> {n === 1 ? "vaso" : "vasos"} por día</span></>}
+        <h2 id="t-agua" className={rotulo}>Agua de hoy</h2>
+        <p aria-live="polite" className="m-0 mt-1 font-serif text-titulo leading-none text-tinta">
+          {deHoy}
+          <span className="font-sans text-base text-tinta-suave"> {deHoy === 1 ? "vaso" : "vasos"}</span>
         </p>
       </div>
       <ul className="m-0 grid list-none grid-cols-7 items-end gap-1 p-0">
@@ -202,7 +205,16 @@ function Agua({ s, patientId, ancha, menu }: { s: SemanaTablero; patientId: stri
           </li>
         ))}
       </ul>
-      <Link to={`${menu}#agua`} className={anotar}>Sumar agua</Link>
+      <div className="mt-auto grid gap-1">
+        <button type="button" disabled={sumar.isPending || deHoy >= 30} onClick={() => sumar.mutate({ patientId, fecha: hoy, delta: 1 })} className={`${anotar} cursor-pointer font-sans`}>
+          Sumar un vaso
+        </button>
+        <button type="button" disabled={sumar.isPending || deHoy === 0} onClick={() => sumar.mutate({ patientId, fecha: hoy, delta: -1 })} className="min-h-11 cursor-pointer border-0 bg-transparent font-sans text-base font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 disabled:invisible">
+          Quitar uno
+        </button>
+        {sumar.isError && <p role="alert" className="m-0 text-base text-alerta-texto">No se pudo guardar. Probá de nuevo.</p>}
+        {!meta && <p className="m-0 text-base leading-snug text-tinta-suave">Seguí la cantidad que dijo su médico.</p>}
+      </div>
     </section>
   );
 }
