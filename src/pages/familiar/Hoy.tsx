@@ -1,7 +1,6 @@
 import { usePlanActual, useActividadesSugeridas, RUTA_EXTRAS } from "../../lib/usePlan";
 import { CierreDelDia, DiaLibre, EnlaceExtras, LineaDelDia, ResumenDelDia } from "../../components/hoy/HoyDelDia";
 import { CajaProximaSemana } from "../../components/hoy/CajaProximaSemana";
-import { siguienteDia } from "../../lib/siguienteDia";
 import { AvisoPedidoAyuda } from "../../components/familiar/AvisoPedidoAyuda";
 import { AvisoEvaluarSemana, AvisoSemanaEnRevision } from "../../components/familiar/AvisoEvaluarSemana";
 import { Cargando } from "../../components/ui/Cargando";
@@ -61,11 +60,13 @@ export function Hoy() {
       ) : (
         <>
           <ResumenDelDia tasks={tasks} quien={quien} />
-          <div data-tour="actividades">
-            <LineaDelDia tasks={tasks} rutaActividad={rutaActividad} />
+          <div>
+            <div data-tour="actividades">
+              <LineaDelDia tasks={tasks} rutaActividad={rutaActividad} />
+            </div>
+            <CierreDelDia pendientes={tasks.filter((t) => !estaRegistrada(t)).length} extras={weekComplete ? undefined : extras} preguntas={!weekComplete && preguntas > 0} />
           </div>
           <AvisoReferidor />
-          {!weekComplete && <CierreDelDia pendientes={tasks.filter((t) => !estaRegistrada(t)).length} siguiente={siguienteDia(days ?? [])} extras={extras} preguntas={preguntas > 0} />}
         </>
       )}
 

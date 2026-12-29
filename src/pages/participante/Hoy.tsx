@@ -1,7 +1,6 @@
 import { usePlanActual } from "../../lib/usePlan";
 import { CajaProximaSemana } from "../../components/hoy/CajaProximaSemana";
 import { CierreDelDia, DiaLibre, LineaDelDia, ResumenDelDia } from "../../components/hoy/HoyDelDia";
-import { siguienteDia } from "../../lib/siguienteDia";
 import { AvisoEvaluarSemana, AvisoSemanaEnRevision } from "../../components/familiar/AvisoEvaluarSemana";
 import { Cargando } from "../../components/ui/Cargando";
 import { ErrorDeCarga } from "../../components/ui/ErrorDeCarga";
@@ -37,10 +36,12 @@ export function ParticipanteHoy() {
       ) : (
         <>
           <ResumenDelDia tasks={tasks} quien={null} size="large" />
-          <div data-tour="actividades">
-            <LineaDelDia tasks={tasks} size="large" rutaActividad={rutaActividad} />
+          <div>
+            <div data-tour="actividades">
+              <LineaDelDia tasks={tasks} size="large" rutaActividad={rutaActividad} />
+            </div>
+            <CierreDelDia size="large" pendientes={tasks.filter((t) => !estaRegistrada(t)).length} />
           </div>
-          {!weekComplete && <CierreDelDia size="large" pendientes={tasks.filter((t) => !estaRegistrada(t)).length} siguiente={siguienteDia(days ?? [])} />}
         </>
       )}
 

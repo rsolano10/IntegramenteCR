@@ -44,7 +44,6 @@ export function CajaAvance({
   antetitulo,
   large = false,
   resumen,
-  children,
 }: {
   hechas: number;
   total: number;
@@ -54,8 +53,6 @@ export function CajaAvance({
   large?: boolean;
   /** Lo que lee el lector de pantalla del anillo, si no son actividades. */
   resumen?: string;
-  /** Un enlace discreto debajo del detalle (p. ej. «Ver el resumen»). */
-  children?: React.ReactNode;
 }) {
   return (
     <section
@@ -70,7 +67,6 @@ export function CajaAvance({
         {antetitulo && <p className="m-0 mb-1 text-base font-semibold text-[#e6f0f0]">{antetitulo}</p>}
         <p className={`m-0 font-serif leading-tight ${large ? "text-[26px] max-[374px]:text-[23px]" : "text-[22px]"}`}>{titulo}</p>
         {detalle && <p className={`m-0 mt-1 text-white/85 ${large ? "text-[18px] max-[374px]:text-[17px]" : "text-base"}`}>{detalle}</p>}
-        {children}
       </div>
     </section>
   );

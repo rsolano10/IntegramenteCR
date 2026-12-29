@@ -3,8 +3,7 @@ import type { PlanTask } from "../../lib/mockData";
 import { partesDelDia, textoRegistradas } from "../../lib/hoyDelDia";
 import { useParaMi } from "../../lib/useParaMi";
 import { ETIQUETA_ESTADO, contarHechas, estaRegistrada } from "../../lib/estadoActividad";
-import { cierreDelDia, mensajeDelDia } from "../../lib/textosDelDia";
-import type { SiguienteDia } from "../../lib/siguienteDia";
+import { mensajeDelDia } from "../../lib/textosDelDia";
 import { CajaAvance } from "../ui/CajaAvance";
 import { CajaDiaLibre } from "./CajaProximaSemana";
 import { TarjetaActividad } from "../actividad/TarjetaActividad";
@@ -78,7 +77,7 @@ export function LineaDelDia({ tasks, size = "compact", rutaActividad }: { tasks:
     ...despues.map((t) => ({ clave: t.id, tipo: "sigue" as const, cuerpo: <TarjetaActividad task={t} large={large} suelta={false} enLinea to={rutaActividad(t.id)} /> })),
   ];
 
-  return <Linea paradas={paradas} label="Las actividades de hoy, en orden" large={large} />;
+  return <Linea paradas={paradas} label="Las actividades de hoy, en orden" large={large} sigueAbajo />;
 }
 
 // Lo ya contado, en una línea tranquila.
@@ -93,50 +92,42 @@ function Registrada({ task, to, large }: { task: PlanTask; to: string; large: bo
 
 // ─── Cierre del día ───
 
-// Cierre de la línea del día: un final tranquilo después de la última
-// actividad, que dice qué sigue (mañana o el cierre de la semana).
 // «¿Con ganas de más?»: un enlace discreto a las actividades extra.
 export function EnlaceExtras({ to, claro = false }: { to: string; claro?: boolean }) {
   // claro: sobre la caja verde de la marca.
   const color = claro ? "text-white decoration-white/50 hover:decoration-white" : "text-verde-profundo decoration-verde-serenidad/50 hover:decoration-verde-profundo";
   return (
-    <Link to={to} className={`inline-flex items-center gap-1.5 min-h-11 text-[15px] font-semibold underline underline-offset-4 ${color}`}>
+    <Link to={to} className={`inline-flex items-center min-h-11 text-[15px] font-semibold underline underline-offset-4 ${color}`}>
       ¿Con ganas de más?
-      <span aria-hidden="true">›</span>
     </Link>
   );
 }
 
-export function CierreDelDia({ pendientes, siguiente, size = "compact", extras, preguntas = false }: { pendientes: number; siguiente: SiguienteDia | null; size?: HoySize; extras?: string; preguntas?: boolean }) {
+// El final de la línea del día: la luna está siempre, para que se vea dónde
+// termina el día; «¡Listo por hoy!» aparece cuando ya se registró todo.
+export function CierreDelDia({ pendientes, size = "compact", extras, preguntas = false }: { pendientes: number; size?: HoySize; extras?: string; preguntas?: boolean }) {
   const large = size === "large";
-  // Con actividades pendientes no hay cierre: un ícono solo no dice nada.
-  if (pendientes > 0) return null;
-  const { titulo, detalle, icono } = cierreDelDia(pendientes, siguiente, large ? "participante" : "familia");
+  const listo = pendientes === 0;
 
   return (
-    <div className="flex flex-col items-center text-center pt-1" role="status">
-      <span aria-hidden="true" className="h-6 w-[2px] rounded-full bg-[repeating-linear-gradient(to_bottom,#ddd7be_0_4px,transparent_4px_8px)]" />
-      <span aria-hidden="true" className={`mt-2 rounded-full bg-white border border-borde flex items-center justify-center text-verde-profundo ${large ? "w-14 h-14" : "w-12 h-12"}`}>
-        {icono === "luna" ? (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M19.5 14.2A7.5 7.5 0 1 1 9.8 4.5a6 6 0 0 0 9.7 9.7z" />
-          </svg>
-        ) : (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 21V4M6 4h11l-2 4 2 4H6" />
-          </svg>
-        )}
+    <div className={`relative ${large ? "pl-14" : "pl-12"}`}>
+      {/* Sigue la línea de las actividades (Linea.tsx) hasta la luna. */}
+      <span aria-hidden="true" className={`absolute left-[12.5px] top-0 h-4 w-[3px] ${listo ? "bg-verde-serenidad" : "bg-borde-campo"}`} />
+      <span
+        aria-hidden="true"
+        className={`absolute left-[-4px] top-4 w-9 h-9 rounded-full border flex items-center justify-center ${listo ? "bg-verde-profundo border-verde-profundo text-white" : "bg-white border-borde-campo text-tinta-suave"}`}
+      >
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19.5 14.2A7.5 7.5 0 1 1 9.8 4.5a6 6 0 0 0 9.7 9.7z" />
+        </svg>
       </span>
-      <p className={`m-0 mt-2.5 font-serif text-tinta ${large ? "text-[24px]" : "text-[20px]"}`}>{titulo}</p>
-      <p className={`m-0 mt-1 max-w-[26em] text-tinta-suave ${large ? "text-[18px]" : "text-[15px]"}`}>{detalle}</p>
-      {extras && (
-        <div className="mt-2">
-          <EnlaceExtras to={extras} />
-        </div>
-      )}
+      <div className="min-h-13 pt-4" role="status">
+        {listo && <p className={`m-0 min-h-9 flex items-center font-serif leading-tight text-tinta ${large ? "text-[24px]" : "text-[20px]"}`}>¡Listo por hoy!</p>}
+      </div>
+      {listo && extras && <EnlaceExtras to={extras} />}
       {/* Las preguntas cortas del día (primero, cómo estuvo de ánimo). */}
-      {preguntas && (
-        <Link to="/app/cuenta/preguntas?tema=dia" className="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-verde-profundo underline underline-offset-4 decoration-verde-serenidad/60">
+      {listo && preguntas && (
+        <Link to="/app/cuenta/preguntas?tema=dia" className="flex w-fit min-h-11 items-center text-base font-semibold text-verde-profundo underline underline-offset-4 decoration-verde-serenidad/60">
           ¿Un minuto más? Contanos cómo están las cosas
         </Link>
       )}

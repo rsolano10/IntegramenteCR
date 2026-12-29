@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { resumirDia, tituloDeLaSemana, type Parada } from "../../lib/diasSemana";
 import { agruparRepetidas } from "../../lib/agruparRepetidas";
 import { contarHechas, estaHecha } from "../../lib/estadoActividad";
@@ -15,7 +14,6 @@ export function SemanaActividades({
   elegido,
   onElegir,
   rutaActividad,
-  resumen,
   deVos,
 }: {
   paradas: Parada[];
@@ -23,7 +21,6 @@ export function SemanaActividades({
   elegido: number;
   onElegir: (i: number) => void;
   rutaActividad: (id: string) => string;
-  resumen: string | null;
   deVos: boolean;
 }) {
   const todas = paradas.flatMap((p) => p.tasks);
@@ -43,13 +40,7 @@ export function SemanaActividades({
       elegido={elegido}
       onElegir={onElegir}
       encabezado={
-        <CajaAvance hechas={hechas} total={todas.length} titulo={tituloDeLaSemana(paradas)}>
-          {resumen && (
-            <Link to={resumen} className="inline-flex items-center min-h-11 -mb-2 font-semibold text-white underline underline-offset-4 decoration-white/60 hover:decoration-white">
-              Ver el resumen
-            </Link>
-          )}
-        </CajaAvance>
+        <CajaAvance hechas={hechas} total={todas.length} titulo={tituloDeLaSemana(paradas)} />
       }
       tarjeta={(onHoy) => <TarjetaDia key={elegida.dia} parada={elegida} rutaActividad={rutaActividad} deVos={deVos} onHoy={onHoy} />}
     />

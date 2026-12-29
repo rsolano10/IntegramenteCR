@@ -12,15 +12,15 @@ export interface Parada {
   centro?: number;
 }
 
-export function Linea({ paradas, label, large = false }: { paradas: Parada[]; label: string; large?: boolean }) {
+export function Linea({ paradas, label, large = false, sigueAbajo = false }: { paradas: Parada[]; label: string; large?: boolean; /** La línea continúa después de la última parada (el cierre del día). */ sigueAbajo?: boolean }) {
   return (
     <ol aria-label={label} className="list-none m-0 p-0">
       {paradas.map((x, i) => {
         const alto = x.centro ?? (x.tipo === "hecha" ? (large ? 26 : 22) : x.tipo === "ahora" ? (large ? 58 : 50) : large ? 42 : 38); // centro del punto
         return (
-          <li key={x.clave} className={`relative ${large ? "pl-10" : "pl-9"} ${i === paradas.length - 1 ? "" : x.tipo === "ahora" ? "pb-4" : "pb-2"} ${x.tipo === "ahora" && i > 0 ? "pt-2" : ""}`}>
+          <li key={x.clave} className={`relative ${large ? "pl-10" : "pl-9"} ${i === paradas.length - 1 && !sigueAbajo ? "" : x.tipo === "ahora" ? "pb-4" : "pb-2"} ${x.tipo === "ahora" && i > 0 ? "pt-2" : ""}`}>
             {i > 0 && <span aria-hidden="true" className={`absolute left-[12.5px] top-0 w-[3px] ${x.tipo === "sigue" ? "bg-borde-campo" : "bg-verde-serenidad"}`} style={{ height: alto }} />}
-            {i < paradas.length - 1 && <span aria-hidden="true" className={`absolute left-[12.5px] bottom-0 w-[3px] ${x.tipo === "hecha" ? "bg-verde-serenidad" : "bg-borde-campo"}`} style={{ top: alto }} />}
+            {(sigueAbajo || i < paradas.length - 1) && <span aria-hidden="true" className={`absolute left-[12.5px] bottom-0 w-[3px] ${x.tipo === "hecha" ? "bg-verde-serenidad" : "bg-borde-campo"}`} style={{ top: alto }} />}
             <Punto tipo={x.tipo} centro={alto} />
             {x.cuerpo}
           </li>
