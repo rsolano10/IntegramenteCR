@@ -97,12 +97,6 @@
 }
 :root[data-area="nutricion"] {
   --caja-marca: linear-gradient(140deg, #8f6424 0%, #7a5418 55%, #5f400f 100%);
-  /* Las lomas del camino de Mi menú: un campo dorado. */
-  --loma-1: #f1e0ad;
-  --loma-2: #e6cc85;
-  --loma-3: #d5b160;
-  --loma-4: #bf9445;
-  --arbol: #7f9e69;
   --color-verde-profundo: #7a5418;
   --color-verde-serenidad: #b98a3a;
   --color-verde-tenue: #fdf6e3;

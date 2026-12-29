@@ -161,9 +161,9 @@ export function BroteVivo({ nivel, dormido, lado, saluda = false }: { nivel: num
   );
 }
 
-// Brote en Mi menú, arriba del camino: vive en el paisaje. Tocarlo abre su
+// Brote en Mi menú, en la caja de arriba. Tocarlo abre su
 // ventana, sin salir de la pantalla.
-export function BroteEnCamino({ r, festeja, vos }: { r: Racha; festeja: number; vos: boolean }) {
+export function BroteEnMenu({ r, festeja, vos }: { r: Racha; festeja: number; vos: boolean }) {
   const [abierta, setAbierta] = useState(false);
   const { nivel } = etapaBrote(r.dias);
   return (
@@ -176,12 +176,12 @@ export function BroteEnCamino({ r, festeja, vos }: { r: Racha; festeja: number; 
         }}
         aria-haspopup="dialog"
         aria-label={`Brote. Racha: ${r.dias} ${r.dias === 1 ? "día" : "días"}`}
-        className="absolute right-3 top-2 z-10 flex cursor-pointer items-end gap-0.5 rounded-caja border-0 bg-transparent p-1 font-sans text-tinta focus-visible:outline-3 focus-visible:outline-tinta"
+        className="relative -mr-2 flex shrink-0 cursor-pointer items-end gap-0.5 rounded-caja border-0 bg-transparent p-1 font-sans text-tinta focus-visible:outline-3 focus-visible:outline-white"
       >
         <Brote nivel={nivel} dormido={!r.hoy} lado={74} chico truco={festeja ? { cual: "salta", vez: festeja } : null} />
         <span aria-hidden="true" className="-ml-3 min-w-8 rounded-full bg-white px-2 text-center text-lectura font-bold leading-7 shadow-suave">{r.dias}</span>
       </button>
-      {/* Fuera del paisaje, que recorta y queda debajo del menú de la app. */}
+      {/* Fuera de la caja, que recorta y queda debajo del menú de la app. */}
       {abierta && createPortal(<VentanaBrote r={r} vos={vos} onCerrar={() => setAbierta(false)} />, document.body)}
     </>
   );

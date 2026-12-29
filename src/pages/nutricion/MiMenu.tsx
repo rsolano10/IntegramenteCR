@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Visto } from "../../components/actividad/TarjetaActividad";
-import { BroteEnCamino } from "../../components/nutricion/Brote";
+import { BroteEnMenu } from "../../components/nutricion/Brote";
 import { useListaLocal } from "../../components/nutricion/Compras";
 import { IconoMomento } from "../../components/nutricion/IconoMomento";
 import { ElegirPorcion } from "../../components/nutricion/Registro";
-import { Camino, TarjetaCamino } from "../../components/semana/Camino";
+import { Semana, TarjetaDelDia } from "../../components/semana/Semana";
 import { rutaNutricion, rutaReceta } from "../../lib/areas";
 import { avisoBreve } from "../../lib/avisoBreve";
 import { DIAS_MENU, MOMENTOS, NO_COMIO, aFecha, menuPara, momentoDeLaHora, normalizarMenu, semanaDe, sumarDias, type DiaMenu, type Momento, type OpcionMenu } from "../../lib/menuNutricion";
 import { PORCIONES, listaCompras, type Comida } from "../../lib/nutricion";
-import { useAltoCamino } from "../../lib/useAltoCamino";
 import { useDiaMenu } from "../../lib/useDiaMenu";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { hoyLocal, useMenusSemana, useNutricionPersona, useRegistrarIngesta } from "../../lib/useNutricion";
@@ -20,9 +19,9 @@ import { useParaMi } from "../../lib/useParaMi";
 import { useCuidados } from "../../lib/useCuidados";
 import { useRacha } from "../../lib/useRacha";
 
-// «Mi menú»: el mismo camino de Mi semana. Los días en su lugar y, en el
-// medio, la tarjeta del día con sus comidas; tocar una la anota ahí mismo:
-// qué se comió y cuánto. Brote vive en el paisaje. El agua se anota en
+// «Mi menú»: igual que Mi semana. Los días en una fila y debajo la tarjeta
+// del día con sus comidas; tocar una la anota ahí mismo:
+// qué se comió y cuánto. Brote vive en la caja de arriba. El agua se anota en
 // Mediciones; las indicaciones y las compras tienen su página. Nunca se
 // muestran calorías.
 
@@ -76,7 +75,6 @@ export function MiMenu({ participante = false }: { participante?: boolean }) {
   };
   const lleno = (f: string) => ["completo", "evaluado"].includes(diaMenu!(f).estado);
   const d = listo ? diaMenu(dia) : null;
-  const conMenu = listo ? semana.filter((f) => diaMenu!(f).asignadas.length > 0) : [];
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -87,27 +85,29 @@ export function MiMenu({ participante = false }: { participante?: boolean }) {
         </>
       ) : (
         <div>
-          <Camino
+          <Semana
             etiqueta={esta ? "El menú de esta semana" : "El menú de la semana"}
-            paradas={semana.map((f) => ({ clave: f, dia: nombreDia(f), numero: aFecha(f).getDate(), tiempo: f < hoy ? "paso" : f > hoy ? "falta" : "hoy", completo: lleno(f), cuenta: cuentaDe(f) }))}
+            dias={semana.map((f) => ({ clave: f, dia: nombreDia(f), numero: aFecha(f).getDate(), tiempo: f < hoy ? "paso" : f > hoy ? "falta" : "hoy", completo: lleno(f), cuenta: cuentaDe(f) }))}
             elegido={semana.indexOf(dia)}
             onElegir={(i) => setDia(semana[i])}
-            completa={conMenu.length > 0 && conMenu.every(lleno)}
             encabezado={
-              <div className="relative mb-1.5 min-h-[68px] px-4.5 pr-32 max-sm:[@media(max-height:700px)]:mb-0">
-                <h1 className="m-0 font-serif text-[25px] font-normal leading-tight text-tinta">Mi menú</h1>
-                <p className="m-0 text-base leading-snug text-tinta">{!esta ? `Semana del ${corto(semana[0])}` : lleno(hoy) ? "¡El de hoy está completo!" : diaMenu!(hoy).asignadas.length ? `Hoy: ${cuentaDe(hoy)}` : "Esta semana"}</p>
-              </div>
+              <header className="relative flex items-center justify-between gap-3 overflow-hidden rounded-[26px] px-5 py-3.5 text-white max-[374px]:px-4" style={{ backgroundImage: "var(--caja-marca)" }}>
+                <span aria-hidden="true" className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/[0.07]" />
+                <div className="relative min-w-0">
+                  <h1 className="m-0 font-serif text-[25px] font-normal leading-tight">Mi menú</h1>
+                  <p className="m-0 mt-1 text-base leading-snug">{!esta ? `Semana del ${corto(semana[0])}` : lleno(hoy) ? "¡El de hoy está completo!" : diaMenu!(hoy).asignadas.length ? `Hoy: ${cuentaDe(hoy)}` : "Esta semana"}</p>
+                </div>
+                {racha && <BroteEnMenu r={racha} festeja={festeja} vos={vos} />}
+              </header>
             }
-            esquina={racha ? <BroteEnCamino r={racha} festeja={festeja} vos={vos} /> : undefined}
             tarjeta={(onHoy) => (
-              <TarjetaCamino dia={nombreDia(dia)} numero={aFecha(dia).getDate()} esHoy={dia === hoy} cuenta={cuentaDe(dia)} onHoy={onHoy ?? (esta ? undefined : () => setDia(hoy))}>
+              <TarjetaDelDia dia={nombreDia(dia)} numero={aFecha(dia).getDate()} esHoy={dia === hoy} cuenta={cuentaDe(dia)} onHoy={onHoy ?? (esta ? undefined : () => setDia(hoy))}>
                 {dia > hoy || dia < sumarDias(hoy, -7) ? (
                   <ComidasParaVer key={dia} d={d} dia={dia} participante={participante} vino={dia < hoy ? elecciones!.filter((e) => e.fecha === dia) : null} />
                 ) : (
                   <ComidasDelDia key={dia} patientId={paciente.id} hoy={hoy} dia={dia} d={d} vos={vos} large={participante} />
                 )}
-              </TarjetaCamino>
+              </TarjetaDelDia>
             )}
           />
           {/* Las semanas de al lado: la cena del domingo se puede anotar el lunes. */}
@@ -146,39 +146,26 @@ export function MiMenu({ participante = false }: { participante?: boolean }) {
 
 // Un día que viene (o uno que ya no se anota): cada plato abre cómo se hace.
 function ComidasParaVer({ d, dia, participante, vino }: { d: DiaMenu; dia: string; participante: boolean; vino: Eleccion[] | null }) {
-  const [entera, setEntera] = useState(false);
-  const tope = TOPE[useAltoCamino()];
   if (!d.asignadas.length) return null;
-  const ver = entera ? d.asignadas : d.asignadas.slice(0, tope);
   return (
-    <>
-      <ul className="m-0 list-none p-0">
-        {ver.map((m) => {
-          const e = vino?.find((x) => x.momento === m);
-          return (
-            <li key={m} className="flex items-start gap-3 px-4 py-1.5">
-              <span className="mt-1 max-[374px]:hidden"><IconoMomento momento={m} lado={46} /></span>
-              <div className="min-w-0 flex-1">
-                <p className="m-0 text-base font-semibold leading-snug text-verde-profundo">{MOMENTOS.find((x) => x.id === m)!.label}</p>
-                {e && !e.del_menu ? (
-                  <p className="m-0 py-1 text-lectura leading-snug text-tinta-suave">{e.opcion}</p>
-                ) : (
-                  d.comidas[m]!.map((o, i) => (!e || e.opcion === o.nombre) && <EnlacePlato key={`${i}-${o.nombre}`} o={o} to={rutaReceta(participante, dia, m, i)} large={participante} />)
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      {d.asignadas.length > tope && <VerTodas entera={entera} n={d.asignadas.length} onClick={() => setEntera((v) => !v)} />}
-    </>
-  );
-}
-function VerTodas({ entera, n, onClick }: { entera: boolean; n: number; onClick: () => void }) {
-  return (
-    <button type="button" aria-expanded={entera} onClick={onClick} className="min-h-12 w-full cursor-pointer border-0 border-t border-solid border-borde-suave bg-transparent font-sans text-base font-semibold text-verde-profundo hover:bg-campo">
-      {entera ? "Ver menos" : `Ver las ${n} comidas`}
-    </button>
+    <ul className="m-0 list-none p-0">
+      {d.asignadas.map((m) => {
+        const e = vino?.find((x) => x.momento === m);
+        return (
+          <li key={m} className="flex items-start gap-3 px-4 py-1.5">
+            <span className="mt-1 max-[374px]:hidden"><IconoMomento momento={m} lado={46} /></span>
+            <div className="min-w-0 flex-1">
+              <p className="m-0 text-base font-semibold leading-snug text-verde-profundo">{MOMENTOS.find((x) => x.id === m)!.label}</p>
+              {e && !e.del_menu ? (
+                <p className="m-0 py-1 text-lectura leading-snug text-tinta-suave">{e.opcion}</p>
+              ) : (
+                d.comidas[m]!.map((o, i) => (!e || e.opcion === o.nombre) && <EnlacePlato key={`${i}-${o.nombre}`} o={o} to={rutaReceta(participante, dia, m, i)} large={participante} />)
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 function EnlacePlato({ o, to, large }: { o: OpcionMenu; to: string; large: boolean }) {
@@ -201,14 +188,10 @@ function Flecha() {
 }
 
 // ─── Las comidas de un día que ya se puede anotar ───
-// Cuántas entran en la tarjeta sin tapar los días de abajo, como en Mi semana.
-const TOPE = { bajo: 1, medio: 3, alto: 5 } as const;
 function ComidasDelDia({ patientId, dia, hoy, d, vos, large }: { patientId: string; dia: string; hoy: string; d: DiaMenu; vos: boolean; large: boolean }) {
   const { data: elecciones } = useElecciones(patientId);
   const { data: persona } = useNutricionPersona(patientId);
   const [abierta, setAbierta] = useState<Momento | null>(null);
-  const [entera, setEntera] = useState(false);
-  const tope = TOPE[useAltoCamino()];
   const elegida = (m: Momento) => elecciones?.find((e) => e.fecha === dia && e.momento === m);
   // Sin menú igual se puede anotar, si quieren: las tres comidas de siempre, y
   // las meriendas que ya se hayan anotado.
@@ -227,21 +210,14 @@ function ComidasDelDia({ patientId, dia, hoy, d, vos, large }: { patientId: stri
       </div>
     );
 
-  // Con más de las que entran se muestran seguidas, desde un poco antes de la
-  // que toca.
-  const desde = Math.max(0, Math.min((toca ? momentos.indexOf(toca) : 0) - (tope > 1 ? 1 : 0), momentos.length - tope));
-  const ver = entera ? momentos : momentos.slice(desde, desde + tope);
   return (
-    <>
-      <ul className="m-0 list-none p-0">
-        {ver.map((m) => (
-          <li key={m}>
-            <Comida momento={m} opciones={d.comidas[m] ?? []} elegida={elegida(m)} porcion={porcionDe(m)} toca={m === toca} yaPaso={dia < hoy || orden(m) <= orden(deAhora)} onAbrir={() => setAbierta(m)} vos={vos} large={large} />
-          </li>
-        ))}
-      </ul>
-      {momentos.length > tope && <VerTodas entera={entera} n={momentos.length} onClick={() => setEntera((v) => !v)} />}
-    </>
+    <ul className="m-0 list-none p-0">
+      {momentos.map((m) => (
+        <li key={m}>
+          <Comida momento={m} opciones={d.comidas[m] ?? []} elegida={elegida(m)} porcion={porcionDe(m)} toca={m === toca} yaPaso={dia < hoy || orden(m) <= orden(deAhora)} onAbrir={() => setAbierta(m)} vos={vos} large={large} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -253,12 +229,9 @@ function Comida({ momento, opciones, elegida, porcion, toca, yaPaso, onAbrir, vo
   const titulo = elegida ? (noComio ? `No ${comio}` : elegida.opcion) : (opciones[0]?.nombre ?? `¿Qué ${vos ? "comiste" : "comió"}?`);
   const otras = opciones.length - 1;
   const cuanto = !elegida || noComio || !esPrincipal(momento) ? null : porcion == null ? "¿Cuánto?" : PORCIONES.find((p) => p.valor === porcion)?.label;
-  const etiqueta = elegida
-    ? `${m.label}: ${titulo}${cuanto && porcion != null ? `, ${cuanto.toLowerCase()}` : ""}. ${cuanto && porcion == null ? `Contar cuánto ${comio}` : "Cambiar"}`
-    : `Registrar ${m.articulo} ${m.label.toLowerCase()}: ${titulo}`;
   const boton = "shrink-0 rounded-full border-[1.5px] border-verde-profundo px-3.5 py-2 text-base font-semibold max-[374px]:px-2.5";
   return (
-    <button type="button" onClick={onAbrir} aria-label={etiqueta} className={`flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-2 text-left font-sans text-tinta hover:bg-campo focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-verde-profundo ${large ? "min-h-17" : "min-h-15"}`}>
+    <button type="button" onClick={onAbrir} className={`flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-2 text-left font-sans text-tinta hover:bg-campo focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-verde-profundo ${large ? "min-h-17" : "min-h-15"}`}>
       {elegida ? (
         <span aria-hidden="true" className="mx-[9px] flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-seccion-fria text-semaforo-verde-texto max-[374px]:mx-0"><Visto /></span>
       ) : (
@@ -271,12 +244,17 @@ function Comida({ momento, opciones, elegida, porcion, toca, yaPaso, onAbrir, vo
       </span>
       {cuanto ? (
         porcion == null ? <span className={`${boton} bg-white text-verde-profundo`}>{cuanto}</span> : <span className="shrink-0 text-base font-semibold text-semaforo-verde-texto">{cuanto}</span>
-      ) : elegida ? null : toca ? (
+      ) : elegida ? (
+        <span className="sr-only">Cambiar</span>
+      ) : toca ? (
         <span className={`${boton} bg-verde-profundo text-white`}>Registrar</span>
       ) : yaPaso ? (
         <span className={`${boton} bg-white text-verde-profundo`}>Registrar</span>
       ) : (
-        <Flecha />
+        <>
+          <span className="sr-only">Registrar</span>
+          <Flecha />
+        </>
       )}
     </button>
   );

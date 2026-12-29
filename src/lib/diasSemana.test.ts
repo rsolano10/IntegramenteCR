@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { PlanDay, PlanTask } from "./mockData";
-import { filasDelCamino, paradasDeLaSemana, resumirDia, tituloDelCamino } from "./caminoSemana";
+import { paradasDeLaSemana, resumirDia, tituloDeLaSemana } from "./diasSemana";
 
 const t = (id: string, estado = "futuro") => ({ id, titulo: `Actividad ${id}`, hora: "", estado }) as unknown as PlanTask;
 const dia = (d: string, tasks: PlanTask[], isToday = false) => ({ dia: d, tasks, isToday }) as unknown as PlanDay;
@@ -20,14 +20,6 @@ test("una semana que empieza a mitad tiene menos paradas; sin fecha, los días d
   assert.deepEqual(paradasDeLaSemana([dia("Lunes", [t("a")], true), dia("Martes", [])], null, new Date()).map((x) => [x.dia, x.numero, x.tiempo]), [["Lunes", null, "hoy"]]);
 });
 
-test("las dos filas siempre tienen lugar para la casa", () => {
-  assert.deepEqual(filasDelCamino(7), { arriba: 4, columnas: 4 });
-  for (let n = 1; n <= 7; n++) {
-    const { arriba, columnas } = filasDelCamino(n);
-    assert.ok(arriba <= columnas && n - arriba + 1 <= columnas, `${n} días`);
-  }
-});
-
 test("un día largo se resume sin perder lo que sigue", () => {
   assert.equal(resumirDia(["a", "b", "c", "d"].map((x) => t(x))).recortado, false);
   const r = resumirDia([t("a", "realizado"), t("b", "no"), t("c"), t("d"), t("e"), t("f")]);
@@ -37,19 +29,10 @@ test("un día largo se resume sin perder lo que sigue", () => {
   assert.equal(resumirDia(["a", "b", "c", "d", "e"].map((x) => t(x, "realizado"))).grupos.length, 3);
 });
 
-test("en un teléfono bajo la tarjeta muestra solo la que sigue", () => {
-  const r = resumirDia([t("a", "realizado"), t("b"), t("c")], "bajo");
-  assert.deepEqual([r.juntas.length, r.grupos.map((g) => g[0]!.id), r.recortado], [0, ["b"], true]);
-  assert.equal(resumirDia([t("a")], "bajo").recortado, false);
-  assert.deepEqual(resumirDia([t("a", "realizado"), t("b", "realizado")], "bajo").grupos.map((g) => g[0]!.id), ["a"]);
-  assert.equal(resumirDia(["a", "b", "c", "d"].map((x) => t(x)), "medio").grupos.length, 3);
-});
-
-test("el título sigue la semana y nunca felicita sin nada hecho", () => {
-  const s = (hoy: number, hechas: number) => Array.from({ length: 7 }, (_, i) => ({ dia: "x", numero: i, tiempo: i < hoy ? ("paso" as const) : i === hoy ? ("hoy" as const) : ("falta" as const), tasks: [t(String(i), i < hechas ? "realizado" : "futuro")] }));
-  assert.equal(tituloDelCamino(s(0, 0), false), "Empieza la semana");
-  assert.equal(tituloDelCamino(s(3, 0), false), "Esta semana");
-  assert.equal(tituloDelCamino(s(3, 2), true), "Vas avanzando");
-  assert.equal(tituloDelCamino(s(6, 2), true), "Llegaste al último día");
-  assert.equal(tituloDelCamino(s(6, 7), false), "¡Semana completa!");
+test("el título dice qué semana es y felicita solo con todo hecho", () => {
+  const s = (hechas: number) => ["Domingo", "Lunes", "Martes"].map((d, i) => ({ dia: d, numero: 27 + i, tiempo: "falta" as const, tasks: [t(d, i < hechas ? "realizado" : "futuro")] }));
+  assert.equal(tituloDeLaSemana(s(0)), "Del domingo 27 al martes 29");
+  assert.equal(tituloDeLaSemana(s(3)), "¡Semana completa!");
+  assert.equal(tituloDeLaSemana(s(0).map((p) => ({ ...p, numero: null }))), "Esta semana");
+  assert.equal(tituloDeLaSemana(s(0).slice(0, 1)), "Esta semana");
 });

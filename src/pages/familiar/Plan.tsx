@@ -4,13 +4,13 @@ import { claveSemanaAbierta, marcarHecho } from "../../lib/avisosCuenta";
 import { usePendingReviews, usePlanActual } from "../../lib/usePlan";
 import type { PlanDay } from "../../lib/mockData";
 import { useSemanasAnteriores } from "../../lib/semanasAnteriores";
-import { paradasDeLaSemana } from "../../lib/caminoSemana";
+import { paradasDeLaSemana } from "../../lib/diasSemana";
 import { useParaMi } from "../../lib/useParaMi";
 import { useRecuerdos } from "../../lib/recuerdos";
 import { nombrePila } from "../../lib/sesiones";
 import { Cargando } from "../../components/ui/Cargando";
 import { ErrorDeCarga } from "../../components/ui/ErrorDeCarga";
-import { CaminoSemana } from "../../components/semana/CaminoSemana";
+import { SemanaActividades } from "../../components/semana/SemanaActividades";
 import { CajaProximaSemana } from "../../components/hoy/CajaProximaSemana";
 import { AvisoEvaluarSemana } from "../../components/familiar/AvisoEvaluarSemana";
 import { hoyEnCostaRica, semanaTerminada } from "../../lib/planWeek";
@@ -55,7 +55,7 @@ export function Plan() {
   );
 }
 
-// La semana como un camino (CaminoSemana). El día que se mira va en la
+// La semana, día por día (SemanaActividades). El día que se mira va en la
 // dirección (#dia-Martes): así «Volver» desde una actividad regresa a ese día
 // y el aviso «Para mañana» del teléfono abre el suyo. Sin él, hoy.
 function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: string | null; planId: string | null }) {
@@ -73,7 +73,7 @@ function EstaSemana({ plan, publishAt, planId }: { plan: PlanDay[]; publishAt: s
   if (paradas.length === 0) return <p className="m-0 text-base text-tinta-tenue">Todavía no hay un plan asignado.</p>;
 
   return (
-    <CaminoSemana
+    <SemanaActividades
       paradas={paradas}
       elegido={i >= 0 ? i : hoy}
       onElegir={(k) => navigate({ hash: paradas[k]!.tiempo === "hoy" ? "" : `dia-${paradas[k]!.dia}` }, { replace: true, preventScrollReset: true })}

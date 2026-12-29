@@ -26,7 +26,7 @@ export const familiarTourSteps = (paraMi = false): TourStep[] => [
       : "Te cuenta de qué se trata y qué necesitan. Con este botón se hace paso a paso y, al terminar, les pregunta cómo les fue.",
   },
   { title: "Mi semana", destino: "/app/plan", icono: "semana", tocar: true, body: "Ahora tocá «Mi semana»." },
-  { title: "La semana completa", icono: "semana", mirar: true, body: "Este es el camino de la semana. Tocá un día para ver sus actividades. Cuando la semana termina, contás en tres preguntas cómo estuvo y el equipo prepara la siguiente." },
+  { title: "La semana completa", icono: "semana", mirar: true, body: "Acá están todos los días de la semana. Tocá uno para ver sus actividades. Cuando la semana termina, contás en tres preguntas cómo estuvo y el equipo prepara la siguiente." },
   { title: "Ayuda", destino: "/app/ayuda", icono: "clara", tocar: true, body: "Tocá «Ayuda» para conocer a Clara." },
   { title: "Preguntale a Clara", icono: "clara", mirar: true, body: "Es la asistente de la app: le escribís o le hablás para resolver dudas. Si hace falta una persona, te pasa con el equipo." },
   {

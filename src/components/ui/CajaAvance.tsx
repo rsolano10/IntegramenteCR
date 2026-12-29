@@ -49,7 +49,7 @@ export function CajaAvance({
   hechas: number;
   total: number;
   titulo: string;
-  detalle: string;
+  detalle?: string;
   antetitulo?: string;
   large?: boolean;
   /** Lo que lee el lector de pantalla del anillo, si no son actividades. */
@@ -69,7 +69,7 @@ export function CajaAvance({
       <div className="relative min-w-0">
         {antetitulo && <p className="m-0 mb-1 text-base font-semibold text-[#e6f0f0]">{antetitulo}</p>}
         <p className={`m-0 font-serif leading-tight ${large ? "text-[26px] max-[374px]:text-[23px]" : "text-[22px]"}`}>{titulo}</p>
-        <p className={`m-0 mt-1 text-white/85 ${large ? "text-[18px] max-[374px]:text-[17px]" : "text-base"}`}>{detalle}</p>
+        {detalle && <p className={`m-0 mt-1 text-white/85 ${large ? "text-[18px] max-[374px]:text-[17px]" : "text-base"}`}>{detalle}</p>}
         {children}
       </div>
     </section>
