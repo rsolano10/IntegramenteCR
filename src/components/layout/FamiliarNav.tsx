@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useMyPatient } from "../../lib/useMyPatient";
-import { areaDeRuta, rutaNutricion } from "../../lib/areas";
+import { rutaNutricion, type Area } from "../../lib/areas";
+import { useArea } from "../../lib/useArea";
 
 interface NavItem {
   label: string;
@@ -66,7 +67,7 @@ const itemsNutricion = (participante: boolean): NavItem[] => [
   {
     label: "Mi menú",
     to: rutaNutricion("menu", participante),
-    match: (p) => /\/nutricion(\/(menu|semana|dia|receta|indicaciones|gustos))?$/.test(p),
+    match: (p) => /\/nutricion(\/(menu|semana|dia|receta|gustos))?$/.test(p),
     icon: (active) => (
       <svg {...iconProps} stroke="currentColor" strokeWidth={active ? 2 : 1.6} strokeLinecap="round" strokeLinejoin="round">
         <path d="M4.5 3v4.2a2.5 2.5 0 0 0 5 0V3M7 3v16" />
@@ -77,7 +78,7 @@ const itemsNutricion = (participante: boolean): NavItem[] => [
   {
     label: "Mediciones",
     to: rutaNutricion("mediciones", participante),
-    match: (p) => /\/nutricion\/(mediciones|informes)$/.test(p),
+    match: (p) => /\/nutricion\/(mediciones|informes|indicaciones)$/.test(p),
     icon: (active) => (
       <svg {...iconProps}>
         <path d="M3.5 18.5h15" stroke="currentColor" strokeWidth={active ? 2 : 1.6} strokeLinecap="round" />
@@ -87,7 +88,7 @@ const itemsNutricion = (participante: boolean): NavItem[] => [
   },
   { ...items[2], to: rutaNutricion("ayuda", participante), match: (p) => /\/nutricion\/(ayuda|cocina|plato|etiqueta|clara|equipo)$/.test(p) },
 ];
-const itemsDe = (pathname: string, participante = false) => (areaDeRuta(pathname) === "nutricion" ? itemsNutricion(participante) : items);
+const itemsDe = (area: Area, participante = false) => (area === "nutricion" ? itemsNutricion(participante) : items);
 
 // Tres pestañas: Hoy, Mi semana y Ayuda (en Nutrición, las suyas).
 // · Celular: barra inferior fija, tres botones grandes (ícono y texto, 64 px),
@@ -96,6 +97,7 @@ const itemsDe = (pathname: string, participante = false) => (areaDeRuta(pathname
 //   (PestanasFamilia, en AppHeader); la activa es una pastilla rellena.
 export function FamiliarNav({ participante = false }: { participante?: boolean }) {
   const { pathname } = useLocation();
+  const area = useArea();
   return (
     <nav
       data-menu-inferior
@@ -103,7 +105,7 @@ export function FamiliarNav({ participante = false }: { participante?: boolean }
       className={`${participante ? "" : "lg:hidden"} fixed bottom-0 left-0 right-0 z-20 bg-white border-t border-borde grid grid-cols-3`}
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      {itemsDe(pathname, participante).map((item) => {
+      {itemsDe(area, participante).map((item) => {
         const active = item.match(pathname);
         return (
           <Link
@@ -124,13 +126,14 @@ export function FamiliarNav({ participante = false }: { participante?: boolean }
 
 export function PestanasFamilia() {
   const { pathname } = useLocation();
+  const area = useArea();
   const { data: persona } = useMyPatient();
   // Con el cuestionario sin terminar (en Mi cuenta o Contactanos), estas
   // pestañas solo devolverían al cuestionario: no se muestran.
   if (!persona || persona.needsReregistration) return null;
   return (
     <nav aria-label="Secciones" className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-white/70 border border-borde">
-      {itemsDe(pathname).map((item) => {
+      {itemsDe(area).map((item) => {
         const active = item.match(pathname);
         return (
           <Link

@@ -83,6 +83,14 @@ if (process.env.A11Y_PASS) {
         await ctx.close();
         continue;
       }
+      // Sin los recorridos de la primera vez encima.
+      await pagina.evaluate(() => {
+        for (const k of Object.keys(localStorage)) {
+          if (!/^sb-.*-auth-token$/.test(k)) continue;
+          const id = JSON.parse(localStorage.getItem(k))?.user?.id;
+          for (const t of ["im-tour-seen", "im-tour-nutricion"]) localStorage.setItem(`${t}:${id}`, "1");
+        }
+      });
       for (const ruta of cuenta.rutas) {
         await pagina.goto(base + ruta, { waitUntil: "networkidle" }).catch(() => {});
         await pagina.waitForTimeout(2000);

@@ -6,8 +6,8 @@ import { useNutricionPersona, useRegistrarIngesta } from "../../lib/useNutricion
 import { useElecciones, useElegirComida, type Eleccion } from "../../lib/useNutricionArea";
 import { ElegirPorcion } from "./Registro";
 
-// Registrar una comida, igual en Mi menú y en La semana: qué se comió y
-// cuánto. Cada toque se guarda.
+// Registrar una comida, siempre desde su página: qué se comió y cuánto. Cada
+// toque se guarda. `onListo`: terminó de registrarse. La ventana pone la ✕.
 
 const enlace = "inline-flex min-h-11 items-center border-0 bg-transparent p-0 text-left font-sans text-base font-semibold text-verde-profundo underline decoration-dotted underline-offset-4 cursor-pointer";
 const PRINCIPALES: Momento[] = ["desayuno", "almuerzo", "cena"];
@@ -38,7 +38,7 @@ export function comoQuedo(momento: Momento, elegida: Eleccion, porcion: number |
   return { texto: PORCIONES.find((p) => p.valor === porcion)?.label ?? "Listo", falta: false };
 }
 
-export function Registrar({ patientId, dia, momento, opciones, elegida, porcion, vos, large, nivel: Titulo = "h3", onCerrar }: { patientId: string; dia: string; momento: Momento; opciones: OpcionMenu[]; elegida?: Eleccion; porcion: number | null; vos: boolean; large: boolean; nivel?: "h2" | "h3"; onCerrar: () => void }) {
+export function Registrar({ patientId, dia, momento, opciones, elegida, porcion, vos, large, nivel: Titulo = "h3", onCerrar, onListo }: { patientId: string; dia: string; momento: Momento; opciones: OpcionMenu[]; elegida?: Eleccion; porcion: number | null; vos: boolean; large: boolean; nivel?: "h2" | "h3"; onCerrar: () => void; onListo?: () => void }) {
   const m = MOMENTOS.find((x) => x.id === momento)!;
   const elegir = useElegirComida();
   const registrar = useRegistrarIngesta();
@@ -51,7 +51,7 @@ export function Registrar({ patientId, dia, momento, opciones, elegida, porcion,
   useEffect(() => titulo.current?.focus({ preventScroll: true }), [paso]);
   const cerrar = () => {
     avisoBreve(`${m.label}: ${m.articulo === "la" ? "anotada" : "anotado"}.`);
-    onCerrar();
+    (onListo ?? onCerrar)();
   };
   const poner = (opcion: string, delMenu: boolean) => {
     elegir.mutate({ patientId, fecha: dia, momento, opcion, delMenu });
@@ -70,17 +70,16 @@ export function Registrar({ patientId, dia, momento, opciones, elegida, porcion,
   };
   const tT = large ? "text-tarjeta" : "text-lectura";
   return (
-    <div className="grid gap-3">
-      <div className="flex items-center justify-between gap-3">
+    <div>
+      <div className="flex min-h-11 items-center">
         <Titulo ref={titulo} tabIndex={-1} className="m-0 font-serif text-seccion font-normal leading-tight text-tinta focus:outline-none">
           <span className="sr-only">{m.label}. </span>
           {paso === "que" ? (vos ? "¿Qué comiste?" : "¿Qué comió?") : "¿Cuánto?"}
         </Titulo>
-        <button type="button" onClick={onCerrar} aria-label="Cerrar" className="-mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 bg-transparent text-tinta-suave cursor-pointer hover:bg-campo">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" /></svg>
-        </button>
       </div>
 
+      {/* Debajo de la ✕ de la ventana, a todo el ancho. */}
+      <div className="clear-both grid gap-3 pt-3">
       {paso === "cuanto" ? (
         <>
           <ElegirPorcion
@@ -141,6 +140,7 @@ export function Registrar({ patientId, dia, momento, opciones, elegida, porcion,
           </div>
         </>
       )}
+      </div>
     </div>
   );
 }

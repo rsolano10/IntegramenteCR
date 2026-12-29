@@ -1,3 +1,4 @@
+import { useInicioCuenta } from "../../lib/cuenta";
 import { useNavigate } from "react-router-dom";
 import { useAppStore } from "../../lib/store";
 import { describeAnswer, resolveText } from "../../lib/onboardingSchema";
@@ -7,6 +8,7 @@ import { BotonVolver } from "../../components/ui/BotonVolver";
 
 export function PerfilResumen() {
   const navigate = useNavigate();
+  const inicio = useInicioCuenta();
   const answers = useAppStore((s) => s.onboarding2);
   const startQuestionEdit = useAppStore((s) => s.startQuestionEdit);
   const groups = respuestasPorTema(answers);
@@ -18,7 +20,7 @@ export function PerfilResumen() {
 
   return (
     <div className="im-in max-w-[760px] mx-auto px-5 py-10 pb-16 sm:px-8 lg:py-14 lg:pb-20">
-      <BotonVolver respaldo="/app/hoy" className="mb-2" />
+      <BotonVolver respaldo={inicio} className="mb-2" />
       <p className="m-0 mb-2.5 text-base font-semibold text-tinta-suave">Perfil funcional</p>
       <h1 className="font-serif font-normal text-[28px] sm:text-[36px] leading-[1.15] m-0 mb-3">
         Lo que respondiste sobre {getPatientName(answers)}

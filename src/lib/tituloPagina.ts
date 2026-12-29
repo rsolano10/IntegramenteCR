@@ -47,7 +47,7 @@ const RUTAS: [RegExp, string][] = [
   [/^\/app\/(asistente|ayuda)/, "Ayuda"],
   [/^\/app\/(participante\/)?comida/, "Comida y agua"],
   [/^\/app\/(participante\/)?nutricion\/dia/, "Evaluar el día · Nutrición"],
-  [/^\/app\/(participante\/)?nutricion\/receta/, "Cómo se hace · Nutrición"],
+  [/^\/app\/(participante\/)?nutricion\/receta/, "Comida · Nutrición"],
   [/^\/app\/(participante\/)?nutricion\/indicaciones/, "De tu nutricionista · Nutrición"],
   [/^\/app\/(participante\/)?nutricion\/semana/, "La semana · Nutrición"],
   [/^\/app\/(participante\/)?nutricion\/gustos/, "Los gustos · Nutrición"],

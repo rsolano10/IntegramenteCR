@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "./supabase";
 import { useSession } from "./useSession";
+import type { Area } from "./areas";
 
 // Module-level, not component state: every Shell (and every remount of the
 // same Shell — e.g. coming back from /app/perfil/resumen, which lives
@@ -12,20 +13,21 @@ import { useSession } from "./useSession";
 // on any other device.
 const dismissedThisSession = new Set<string>();
 
-// «Ver el recorrido» desde el menú: se vuelve a mostrar al llegar a Hoy.
-let repetir = false;
-export function repetirRecorrido() {
-  repetir = true;
+// Cada área tiene su recorrido, y se muestra una vez por cuenta.
+const COLUMNA = { cognitiva: "onboarding_tour_seen", nutricion: "recorrido_nutricion_visto" } as const;
+const clave = (area: Area, userId: string) => (area === "nutricion" ? `im-tour-nutricion:${userId}` : `im-tour-seen:${userId}`);
+
+// «Ver cómo se usa la app» desde el menú: se vuelve a mostrar el del área en
+// la que está la persona, al llegar a su inicio.
+let repetir: Area | null = null;
+export function repetirRecorrido(area: Area) {
+  repetir = area;
 }
 
-function storageKey(userId: string) {
-  return `im-tour-seen:${userId}`;
-}
-
-function seenLocally(userId: string): boolean {
-  if (dismissedThisSession.has(userId)) return true;
+function seenLocally(k: string): boolean {
+  if (dismissedThisSession.has(k)) return true;
   try {
-    return localStorage.getItem(storageKey(userId)) === "1";
+    return localStorage.getItem(k) === "1";
   } catch {
     return false;
   }
@@ -33,19 +35,20 @@ function seenLocally(userId: string): boolean {
 
 // Once per account (or again on request, see repetirRecorrido) — the first time it reaches a dashboard where
 // the tour actually describes what's on screen (`ready`).
-export function useProductTour(ready = true) {
+export function useProductTour(ready = true, area: Area = "cognitiva") {
   const session = useSession();
   const [, rerender] = useState(0);
   const userId = session.status === "authed" ? session.session.user.id : null;
 
-  const pending = ready && session.status === "authed" && !!userId && (repetir || (!session.profile.onboarding_tour_seen && !seenLocally(userId)));
+  const pending = ready && session.status === "authed" && !!userId && (repetir === area || (!session.profile[COLUMNA[area]] && !seenLocally(clave(area, userId))));
 
   async function dismiss() {
     if (!userId) return;
-    repetir = false;
-    dismissedThisSession.add(userId);
+    if (repetir === area) repetir = null;
+    const k = clave(area, userId);
+    dismissedThisSession.add(k);
     try {
-      localStorage.setItem(storageKey(userId), "1");
+      localStorage.setItem(k, "1");
     } catch {
       // private mode / blocked storage — the module-level set still covers this session
     }
@@ -53,7 +56,7 @@ export function useProductTour(ready = true) {
     // Awaited on purpose: a supabase-js query builder only runs once it's
     // awaited/then'd — the old fire-and-forget call never actually sent the
     // update, which is why the tour kept coming back.
-    await supabase.from("profiles").update({ onboarding_tour_seen: true }).eq("id", userId);
+    await supabase.from("profiles").update({ [COLUMNA[area]]: true }).eq("id", userId);
   }
 
   return { pending, dismiss };

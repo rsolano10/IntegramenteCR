@@ -1,4 +1,5 @@
 import type { TourStep } from "../components/ui/ProductTour";
+import { rutaNutricion } from "./areas";
 
 // Recorridos interactivos: la persona toca los botones de verdad y ve cada
 // pantalla. Nada queda registrado. Los destinos son `data-tour` en la app.
@@ -70,3 +71,25 @@ export const profesionalTourSteps: TourStep[] = [
     body: "Eso es todo por ahora. Cualquier paciente pendiente lo vas a ver reflejado acá mismo.",
   },
 ];
+
+// El recorrido de Nutrición: la primera vez que se entra al área. `vos`: la
+// propia persona usa la app.
+export const nutricionTourSteps = (participante: boolean, vos: boolean): TourStep[] => {
+  const menu = rutaNutricion("menu", participante);
+  const mediciones = rutaNutricion("mediciones", participante);
+  const ayuda = rutaNutricion("ayuda", participante);
+  return [
+    { title: "Conozcamos Nutrición", body: "Es un minuto. Vas a tocar los botones de verdad: nada queda registrado." },
+    { title: "La comida que sigue", destino: "comida-sigue", icono: "comida", ir: menu, tocar: true, opcional: true, body: "Tocá para abrirla." },
+    { title: "Acá se registra", destino: "registrar", icono: "comida", opcional: true, body: `Ves qué lleva y cómo se hace. Con este botón contás qué ${vos ? "comiste" : "comió"} y cuánto.` },
+    { title: "La semana", destino: "ver-semana", icono: "semana", ir: menu, tocar: true, body: "Tocá «Ver la semana»." },
+    { title: "Los siete días", icono: "semana", mirar: true, body: "El aro de cada día se llena con las comidas registradas. Tocá un día para ver su menú." },
+    { title: "Este es Brote", destino: "brote", icono: "brote", ir: menu, opcional: true, body: "Crece cuando registran todos los días. Tocalo cuando quieras: hace trucos." },
+    { title: "Mediciones", destino: mediciones, icono: "medir", tocar: true, body: "Ahora tocá «Mediciones»." },
+    { title: vos ? "Cómo vas" : "Cómo va", icono: "medir", mirar: true, body: "La racha, el agua del día, lo que dice la nutricionista y cómo va el cuerpo." },
+    { title: "Ayuda", destino: ayuda, icono: "ayuda", tocar: true, body: "Tocá «Ayuda»." },
+    { title: "Una mano en la cocina", icono: "ayuda", mirar: true, body: participante ? "Ideas para cocinar, mirar tu plato y pedir ayuda." : "Ideas para cocinar, mirar el plato, preguntarle a Clara y hablar con el equipo." },
+    { title: "Cambiar de área", destino: "cuenta", icono: "cuenta", ir: menu, body: "Para volver a las actividades, tocá este círculo y después «Herramientas»." },
+    { title: "¡Ya la conocés!", body: participante ? "Podés repetir este recorrido desde tu cuenta." : "Podés repetir este recorrido desde tu cuenta, en «Contactanos»." },
+  ].map((p) => (vos ? { ...p, body: p.body.replace("cuando registran", "cuando registrás") } : p)) as TourStep[];
+};

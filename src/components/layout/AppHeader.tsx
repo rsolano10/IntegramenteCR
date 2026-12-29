@@ -15,7 +15,7 @@ import { LogoOAtras } from "./LogoOAtras";
 import { ROL_ETIQUETA } from "../../lib/areasSalud";
 import { elegirPacienteActivo, empezarNuevoFamiliar, useMisPacientes } from "../../lib/pacienteActivo";
 import { PestanasFamilia } from "./FamiliarNav";
-import { areaDeRuta } from "../../lib/areas";
+import { useArea } from "../../lib/useArea";
 
 const crumbs: [string, string][] = [
   ["/app/login", "Ingreso"],
@@ -76,6 +76,7 @@ export function AppHeader() {
   const esAdmin = useEsAdmin();
   const { data: misPacientes } = useMisPacientes();
   const paraMi = useParaMi();
+  const enNutricion = useArea() === "nutricion";
   const resetOnboardingForNewAccount = useAppStore((s) => s.resetOnboardingForNewAccount);
   const doLogout = useCerrarSesion();
   // Otras pantallas (los botones de Clara en Ayuda, Mis datos) pueden pedir
@@ -168,7 +169,7 @@ export function AppHeader() {
 
   const inscripcionHecha = !!myPatient && myPatient.programa_elegido && !myPatient.needsReregistration;
   const enAppFamilia =
-    (role === "familiar" || areaDeRuta(pathname) === "nutricion") && (RUTAS_FAMILIA.some((r) => pathname === r || pathname.startsWith(`${r}/`)) || (inscripcionHecha && pathname.startsWith("/app/perfil/")));
+    (role === "familiar" || (role === "paciente" && enNutricion)) && (RUTAS_FAMILIA.some((r) => pathname === r || pathname.startsWith(`${r}/`)) || (inscripcionHecha && pathname.startsWith("/app/perfil/")));
   // La campana de avisos de la cuenta (semana gratis, revisión…), a la
   // izquierda de la cuenta: solo para la familia y la persona del programa.
   const campana = <CampanaAvisos patient={myPatient} nombreCuenta={nombre} />;
@@ -248,8 +249,7 @@ export function AppHeader() {
 // pantallas): logo, pestañas en escritorio y la cuenta. En el celular, en
 // una pantalla secundaria, el «‹ Atrás» reemplaza al logo.
 function EncabezadoFamilia({ myPatient, menuCuenta, campana }: { myPatient: ReturnType<typeof useMyPatient>["data"]; menuCuenta: ReactNode; campana: ReactNode }) {
-  const { pathname } = useLocation();
-  const nutricion = areaDeRuta(pathname) === "nutricion";
+  const nutricion = useArea() === "nutricion";
   const pendiente = !!myPatient && (myPatient.estado_cuenta === "rechazada" || (myPatient.plan_status === "pendiente" && !myPatient.tiene_plan_visible));
   return (
     <header className={`sticky top-0 z-20 ${nutricion ? "bg-fondo-papel border-b-[3px] border-mostaza-vital" : "border-b bg-fondo-papel/95 backdrop-blur-sm border-borde"}`}>

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { BotonVolver } from "../../components/ui/BotonVolver";
 import { EscenaHerramienta } from "../../components/herramientas/Escena";
 import { rutaComida, rutaNutricion } from "../../lib/areas";
+import { useInicioCuenta } from "../../lib/cuenta";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { useAreaNutricion } from "../../lib/useNutricionArea";
 
@@ -10,13 +11,14 @@ import { useAreaNutricion } from "../../lib/useNutricionArea";
 // y tiene su color y sus tres botones. Se cambia de área solo desde acá.
 export function Herramientas({ participante = false }: { participante?: boolean }) {
   const hoy = participante ? "/app/participante/hoy" : "/app/hoy";
+  const inicio = useInicioCuenta();
   const { data: paciente } = useMyPatient();
   const { data: area, isPending } = useAreaNutricion(paciente?.id);
   const activa = !!area?.activa;
   return (
     <div className="grid gap-6">
       <div>
-        <BotonVolver respaldo={hoy} className="mb-1" />
+        <BotonVolver respaldo={inicio} className="mb-1" />
         <h1 className="m-0 font-serif text-[32px] font-normal leading-tight text-tinta sm:text-[38px]">Herramientas</h1>
         <p className="m-0 mt-1 text-[17px] leading-relaxed text-tinta-suave">Elegí un área. Para cambiar, volvé acá desde el menú.</p>
       </div>

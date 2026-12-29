@@ -56,7 +56,7 @@ export function PaginaAjustes({
       <BotonVolver respaldo={inicio} />
       <header
         className="relative overflow-hidden mt-3 mb-10 rounded-caja px-5 py-6 sm:px-7 sm:py-7 text-white shadow-media"
-        style={{ backgroundImage: "linear-gradient(140deg, #4f7d83 0%, #3f6a70 55%, #2f5459 100%)" }}
+        style={{ backgroundImage: "var(--caja-marca)" }}
       >
         <GotasFondo />
         <div className="relative flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">

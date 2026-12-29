@@ -16,7 +16,7 @@ import { PasswordRequirements } from "../ui/PasswordRequirements";
 import { Modal } from "../ui/Modal";
 import { WelcomeMessageModal } from "../ui/WelcomeMessageModal";
 import { ProductTour } from "../ui/ProductTour";
-import { participanteTourSteps } from "../../lib/tourSteps";
+import { nutricionTourSteps, participanteTourSteps } from "../../lib/tourSteps";
 import { repetirRecorrido, useProductTour } from "../../lib/useProductTour";
 import { CalendarSyncCard } from "../ui/CalendarSyncCard";
 import { BigActionButton } from "../ui/BigActionButton";
@@ -24,7 +24,8 @@ import { useAplicarReferido } from "../../lib/referidos";
 import { LogoOAtras } from "./LogoOAtras";
 import { FamiliarNav } from "./FamiliarNav";
 import { LogoEnCasa } from "../ui/Logo";
-import { areaDeRuta } from "../../lib/areas";
+import { areaDeRuta, rutaNutricion } from "../../lib/areas";
+import { useArea } from "../../lib/useArea";
 import { RecargarAlDeslizar } from "../ui/RecargarAlDeslizar";
 
 const bigInputClass = "w-full rounded-2xl border-[1.5px] border-borde-campo bg-campo px-5 py-4 font-sans text-[20px] text-tinta";
@@ -51,6 +52,7 @@ function AvatarMenu() {
   const { data: myPatient } = useMyPatient();
   useAplicarReferido(myPatient?.id);
   const resetSessionState = useAppStore((s) => s.resetSessionState);
+  const area = useArea();
   const [open, setOpen] = useState(false);
   const [screen, setScreen] = useState<"menu" | "calendar" | "nombre" | "password">("menu");
   const [uploading, setUploading] = useState(false);
@@ -205,9 +207,9 @@ function AvatarMenu() {
               variant="secondary"
               size="md"
               onClick={() => {
-                repetirRecorrido();
+                repetirRecorrido(area);
                 closeAll();
-                navigate("/app/participante/hoy", { state: { recorrido: true } });
+                navigate(area === "nutricion" ? rutaNutricion("menu", true) : "/app/participante/hoy", { state: { recorrido: true } });
               }}
             >
               Ver cómo se usa
@@ -290,7 +292,8 @@ export function ParticipantShell() {
   // «Necesito ayuda» siempre a mano en Hoy: fijo abajo, grande.
   // Nutrición: el logo, la cuenta (para cambiar de área) y sus
   // tres botones abajo.
-  const nutricion = areaDeRuta(pathname) === "nutricion";
+  const nutricion = useArea() === "nutricion";
+  const tourNutricion = useProductTour(!!myPatient && !pendiente && areaDeRuta(pathname) === "nutricion", "nutricion");
   const conBotonAyuda = pathname === "/app/participante/hoy" && !pendiente;
 
   return (
@@ -360,6 +363,7 @@ export function ParticipantShell() {
       )}
 
       {(() => {
+        if (tourNutricion.pending) return <ProductTour key="nutricion" steps={nutricionTourSteps(true, true)} onFinish={tourNutricion.dismiss} inicio={rutaNutricion("menu", true)} />;
         if (tour.pending) return <ProductTour steps={participanteTourSteps} onFinish={tour.dismiss} inicio="/app/participante/hoy" />;
         if (!pendiente && myPatient?.welcome_message_pending) return <WelcomeMessageModal patientId={myPatient.id} />;
         return null;

@@ -9,7 +9,8 @@ import { FichaFecha } from "../hoy/FichaFecha";
 import { WelcomeMessageModal } from "../ui/WelcomeMessageModal";
 import { Button } from "../ui/Button";
 import { ProductTour } from "../ui/ProductTour";
-import { familiarTourSteps } from "../../lib/tourSteps";
+import { familiarTourSteps, nutricionTourSteps } from "../../lib/tourSteps";
+import { areaDeRuta, rutaNutricion } from "../../lib/areas";
 import { useProductTour } from "../../lib/useProductTour";
 import { useCurrentPlanMeta, usePlan } from "../../lib/usePlan";
 import { semanaTerminada } from "../../lib/planWeek";
@@ -150,6 +151,8 @@ export function FamiliarShell() {
   // The tour walks through Hoy/Plan/Semana — none of which exist yet while
   // the program is still being prepared, so it waits for the real dashboard.
   const tour = useProductTour(!!myPatient && !pendiente);
+  const enNutricion = areaDeRuta(pathname) === "nutricion";
+  const tourNutricion = useProductTour(!!myPatient && !pendiente && enNutricion, "nutricion");
   const { data: planMeta } = useCurrentPlanMeta(!pendiente ? myPatient?.id : undefined);
   const { data: planDias } = usePlan(!pendiente ? myPatient?.id : undefined);
   const [semanaCerrada, setSemanaCerrada] = useState<string | null>(null);
@@ -235,6 +238,7 @@ export function FamiliarShell() {
         // Tour first, welcome-message second — never stack two full-screen
         // modals when a brand-new account's plan gets assigned before their
         // very first dashboard visit.
+        if (tourNutricion.pending) return <ProductTour key="nutricion" steps={nutricionTourSteps(false, paraMi)} onFinish={tourNutricion.dismiss} inicio={rutaNutricion("menu", false)} />;
         if (tour.pending) return <ProductTour steps={familiarTourSteps(paraMi)} onFinish={tour.dismiss} inicio="/app/hoy" />;
         if (!pendiente && myPatient?.welcome_message_pending) return <WelcomeMessageModal patientId={myPatient.id} />;
         // One full-screen thing at a time: tour → welcome message → new week.

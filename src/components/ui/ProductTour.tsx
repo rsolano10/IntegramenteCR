@@ -5,6 +5,8 @@ import { useBodyScrollLock } from "../../lib/useBodyScrollLock";
 import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
 import { GotasMarca } from "../auth/GotasMarca";
 import { ClaraAvatar } from "../clara/ClaraAvatar";
+import { Brote } from "../nutricion/Brote";
+import { useArea } from "../../lib/useArea";
 
 export interface TourStep {
   title: string;
@@ -27,7 +29,7 @@ export interface TourStep {
   icono?: IconoTour;
 }
 
-export type IconoTour = "actividades" | "empezar" | "semana" | "clara" | "cuenta" | "avisos" | "ayuda" | "listo";
+export type IconoTour = "actividades" | "empezar" | "semana" | "clara" | "cuenta" | "avisos" | "ayuda" | "listo" | "comida" | "medir" | "brote";
 
 type Caja = { top: number; left: number; width: number; height: number };
 
@@ -93,7 +95,15 @@ function Recorrido({ steps, onFinish, inicio }: { steps: TourStep[]; onFinish: (
       }
       const objetivo = step.tocar ? tocable(el) : el;
       let r = objetivo.getBoundingClientRect();
-      if (!centrado && (r.top < 70 || r.bottom > window.innerHeight - 70) && getComputedStyle(objetivo).position !== "fixed" && !objetivo.closest("[data-menu-inferior]")) {
+      const seMueve = getComputedStyle(objetivo).position !== "fixed" && !objetivo.closest("[data-menu-inferior]");
+      // En una pantalla baja, lo que se señala va abajo de todo: la tarjeta,
+      // arriba, no lo tapa.
+      if (!centrado && seMueve && window.innerHeight < 720 && r.bottom > window.innerHeight / 2) {
+        objetivo.style.scrollMarginBottom = "84px";
+        objetivo.scrollIntoView({ block: "end", behavior: "instant" });
+        objetivo.style.scrollMarginBottom = "";
+        r = objetivo.getBoundingClientRect();
+      } else if (!centrado && (r.top < 70 || r.bottom > window.innerHeight - 70) && seMueve) {
         objetivo.scrollIntoView({ block: "center" });
         r = objetivo.getBoundingClientRect();
       }
@@ -204,12 +214,12 @@ function Recorrido({ steps, onFinish, inicio }: { steps: TourStep[]; onFinish: (
           <button type="button" onClick={terminar} className="min-h-11 border-none bg-transparent font-sans text-base text-tinta-suave cursor-pointer underline p-0">
             {isLast ? "Cerrar" : "Saltar"}
           </button>
-          <div className="flex gap-2.5">
+          <div className="flex gap-2.5 max-[374px]:gap-1.5">
             {idx > 0 && (
               <button
                 type="button"
                 onClick={volver}
-                className="min-h-12 px-5 rounded-full border-[1.5px] border-borde bg-white font-sans text-base font-semibold text-tinta cursor-pointer hover:border-verde-serenidad"
+                className="min-h-12 px-5 max-[374px]:px-3.5 rounded-full border-[1.5px] border-borde bg-white font-sans text-base font-semibold text-tinta cursor-pointer hover:border-verde-serenidad"
               >
                 Atrás
               </button>
@@ -219,7 +229,7 @@ function Recorrido({ steps, onFinish, inicio }: { steps: TourStep[]; onFinish: (
                 ref={principal}
                 type="button"
                 onClick={seguir}
-                className="min-h-12 px-6 rounded-full border-0 bg-verde-profundo font-sans text-base font-semibold text-white cursor-pointer hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
+                className="min-h-12 px-6 max-[374px]:px-4 rounded-full border-0 bg-verde-profundo font-sans text-base font-semibold text-white cursor-pointer hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
               >
                 {isLast ? "¡Empezar!" : idx === 0 ? "Conocerla" : "Siguiente"}
               </button>
@@ -235,12 +245,14 @@ function Recorrido({ steps, onFinish, inicio }: { steps: TourStep[]; onFinish: (
 
 // Las gotas de la marca sobre un fondo cálido: al empezar y al terminar.
 function Portada({ listo }: { listo: boolean }) {
+  // En Nutrición saluda Brote.
+  const nutricion = useArea() === "nutricion";
   return (
     <div aria-hidden="true" className="relative h-44 overflow-hidden flex items-center justify-center" style={{ backgroundImage: "linear-gradient(140deg, #fbf1dc 0%, #f8e3b8 60%, #f4d096 100%)" }}>
       <span className="absolute -left-12 -bottom-20 w-48 h-48 rounded-[50%_50%_50%_14%] bg-white/45" />
       <span className="absolute -right-10 -top-16 w-44 h-44 rounded-[50%_14%_50%_50%] bg-verde-serenidad/20" />
       <span className="relative w-30 h-30 rounded-full bg-white shadow-suave flex items-center justify-center">
-        <GotasMarca tamano={92} />
+        {nutricion ? <Brote nivel={3} lado={104} chico /> : <GotasMarca tamano={92} />}
         {listo && (
           <span className="absolute -right-1 -bottom-1 w-11 h-11 rounded-full bg-verde-profundo text-white border-4 border-white flex items-center justify-center">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -253,7 +265,7 @@ function Portada({ listo }: { listo: boolean }) {
   );
 }
 
-const TRAZOS: Record<Exclude<IconoTour, "clara">, string> = {
+const TRAZOS: Record<Exclude<IconoTour, "clara" | "brote">, string> = {
   actividades: "M4 6.5l1.5 1.5L8 5M4 12.5l1.5 1.5L8 11M4 18.5l1.5 1.5L8 17M12 6.5h8M12 12.5h8M12 18.5h8",
   empezar: "M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5a.8.8 0 0 0-1.2.7z",
   semana: "M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v10.5A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5V8A1.5 1.5 0 0 1 5 6.5zM3.5 11h17M8 4v4M16 4v4",
@@ -261,6 +273,8 @@ const TRAZOS: Record<Exclude<IconoTour, "clara">, string> = {
   avisos: "M6.5 10a5.5 5.5 0 0 1 11 0c0 5 2 6.5 2 6.5h-15s2-1.5 2-6.5zM10 19.5a2.2 2.2 0 0 0 4 0",
   ayuda: "M12 20s-7.5-4.5-7.5-10A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 19.5 10c0 5.5-7.5 10-7.5 10z",
   listo: "M5 12.5l4.5 4.5L19 7.5",
+  comida: "M6 3.5v5a2.7 2.7 0 0 0 5.4 0v-5M8.7 3.5v17M18 20.5v-17c-2.5 1.4-3.8 4.3-3.8 8V14H18",
+  medir: "M4 19.5h16M4.5 15l4.5-5 4 3.5 6.5-8M15 5.5h4.5V10",
 };
 
 // El dibujo del paso, dentro de una gota del isotipo.
@@ -269,6 +283,12 @@ function DibujoPaso({ icono }: { icono?: IconoTour }) {
     return (
       <span aria-hidden="true" className="w-14 h-14 rounded-[50%_50%_50%_14%] bg-seccion-fria flex items-center justify-center">
         <ClaraAvatar tam={34} />
+      </span>
+    );
+  if (icono === "brote")
+    return (
+      <span aria-hidden="true" className="w-14 h-14 rounded-[50%_50%_50%_14%] bg-seccion-fria flex items-center justify-center">
+        <Brote nivel={3} lado={48} chico />
       </span>
     );
   return (

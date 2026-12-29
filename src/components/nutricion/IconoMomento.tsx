@@ -40,6 +40,9 @@ const DIBUJO: Record<"taza" | "fruta" | "plato" | "sopa", React.ReactNode> = {
 };
 const DE: Record<Momento, keyof typeof DIBUJO> = { desayuno: "taza", merienda_manana: "fruta", almuerzo: "plato", merienda_tarde: "fruta", cena: "sopa" };
 
+// Un fondo suave por comida, para reconocerlas de un vistazo.
+export const FONDO_MOMENTO: Record<Momento, string> = { desayuno: "#e1eded", merienda_manana: "#fbe3da", almuerzo: "#f9e6bd", merienda_tarde: "#e6efdd", cena: "#f8dfd2" };
+
 export function IconoMomento({ momento, lado = 48, fondo = "rgb(255 255 255 / 0.8)" }: { momento: Momento; lado?: number; fondo?: string }) {
   return (
     <span aria-hidden="true" className="inline-flex items-center justify-center rounded-[22%_50%_50%_50%]" style={{ width: lado, height: lado, background: fondo }}>

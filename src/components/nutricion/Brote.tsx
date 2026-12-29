@@ -174,6 +174,7 @@ export function BroteEnMenu({ r, festeja }: { r: Racha; festeja: number }) {
           vibrarToque();
         }}
         aria-haspopup="dialog"
+        data-tour="brote"
         className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-borde bg-white py-0.5 pl-2 pr-4 font-sans text-base font-medium text-tinta hover:border-verde-serenidad focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
       >
         <span className="-my-1"><Brote nivel={nivel} dormido={!r.hoy} lado={40} chico truco={festeja ? { cual: "salta", vez: festeja } : null} /></span>

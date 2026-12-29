@@ -1,23 +1,28 @@
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { BotonVolver } from "../../components/ui/BotonVolver";
 import { Button } from "../../components/ui/Button";
+import { Modal } from "../../components/ui/Modal";
 import { ClaraAvatar } from "../../components/clara/ClaraAvatar";
 import { PermisoCocina } from "../../components/herramientas/PermisoCocina";
+import { Visto } from "../../components/actividad/TarjetaActividad";
+import { Flecha } from "../../components/nutricion/Fila";
 import { IconoMomento } from "../../components/nutricion/IconoMomento";
+import { Registrar, comoQuedo, platoDe, useComidasDelDia } from "../../components/nutricion/Registrar";
 import { Icono } from "../../components/sesion/Icono";
 import { rutaNutricion, rutaReceta } from "../../lib/areas";
-import { avisoBreve } from "../../lib/avisoBreve";
-import { MOMENTOS, aFecha, diaDelMenu, menuPara, normalizarMenu, sumarDias, type Momento } from "../../lib/menuNutricion";
+import { MOMENTOS, aFecha, menuPara, sumarDias } from "../../lib/menuNutricion";
 import { useCuidados } from "../../lib/useCuidados";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { hoyLocal, useMenusSemana, useRecetaMenu, type RecetaIA } from "../../lib/useNutricion";
-import { useElecciones, useElegirComida } from "../../lib/useNutricionArea";
+import { useDiaMenu } from "../../lib/useDiaMenu";
 import { useParaMi } from "../../lib/useParaMi";
+import { useVolver } from "../../lib/useVolver";
 
-// La página de un plato del menú, con el orden de una actividad: qué es, qué
-// cuidar, qué lleva, alistarse, manos a la obra y cómo nos fue. El plato, la
-// porción y las indicaciones son de la nutricionista; los pasos los escribe
+// La página de una comida: qué es, qué cuidar, qué lleva, cómo se hace y, abajo
+// siempre a mano, registrarla. Es el único lugar donde se registra. El plato,
+// la porción y las indicaciones son de la nutricionista; los pasos los escribe
 // Clara (nutricion-ia → receta_menu), con el perfil completo. Sin permiso o
 // con una indicación delicada se ve igual lo que indicó la nutricionista.
 export function RecetaMenu({ participante = false }: { participante?: boolean }) {
@@ -27,50 +32,80 @@ export function RecetaMenu({ participante = false }: { participante?: boolean })
   const vos = participante || paraMi;
   const hoy = hoyLocal();
   const { data: menus, isPending } = useMenusSemana(paciente?.id);
-  const { data: elecciones } = useElecciones(paciente?.id);
-  const elegir = useElegirComida();
+  const diaMenu = useDiaMenu(paciente?.id);
   const cuidados = useCuidados(paciente?.id);
 
   const pedida = params.get("dia") ?? "";
   const dia = /^\d{4}-\d{2}-\d{2}$/.test(pedida) ? pedida : hoy;
   const momento = MOMENTOS.find((m) => m.id === params.get("momento"));
-  const n = Number(params.get("op") ?? 0);
-  const volver = dia === hoy ? rutaNutricion("menu", participante) : `${rutaNutricion("semana", participante)}?dia=${dia}`;
-  if (!paciente || isPending) return <p className="m-0 text-base text-tinta-suave">Cargando…</p>;
-  const vale = menuPara((menus ?? []).filter((m) => m.estado === "aprobado"), dia);
-  const opciones = vale && momento ? (diaDelMenu(normalizarMenu(vale.menu.contenido), dia).comidas[momento.id] ?? []) : [];
-  const o = opciones[n];
-  if (!vale || !momento || !o) return <Navigate to={volver} replace />;
+  const d = diaMenu ? diaMenu(dia) : null;
+  const { elegida: elegidaDe, porcionDe } = useComidasDelDia(paciente?.id ?? "", dia, hoy, d);
+  const [abierta, setAbierta] = useState(false);
+  const respaldo = dia === hoy ? rutaNutricion("menu", participante) : `${rutaNutricion("semana", participante)}?dia=${dia}`;
+  const volver = useVolver(respaldo);
+  if (!momento) return <Navigate to={respaldo} replace />;
+  if (!paciente || isPending || !d) return <p className="m-0 text-base text-tinta-suave">Cargando…</p>;
 
-  const elegida = elecciones?.find((e) => e.fecha === dia && e.momento === momento.id);
-  const comida = !!elegida?.del_menu && elegida.opcion === o.nombre;
+  const opciones = d.comidas[momento.id] ?? [];
+  const elegida = elegidaDe(momento.id);
+  const porcion = porcionDe(momento.id);
+  const op = params.get("op");
+  const n = op != null && opciones[Number(op)] ? Number(op) : Math.max(0, opciones.findIndex((o) => elegida?.del_menu && o.nombre === elegida.opcion));
+  const o = opciones[n];
+  const menuId = menuPara((menus ?? []).filter((m) => m.estado === "aprobado"), dia)?.menu.id;
   const puedeAnotar = dia <= hoy && dia >= sumarDias(hoy, -7);
   const cuando = dia === hoy ? "hoy" : dia === sumarDias(hoy, -1) ? "ayer" : dia === sumarDias(hoy, 1) ? "mañana" : aFecha(dia).toLocaleDateString("es-CR", { weekday: "long", day: "numeric" });
-  const marcar = () =>
-    elegir.mutate({ patientId: paciente.id, fecha: dia, momento: momento.id as Momento, opcion: comida ? null : o.nombre, delMenu: true }, { onSuccess: () => avisoBreve(comida ? "Listo, quedó sin marcar." : `${momento.label}: anotado.`) });
+  const q = elegida && comoQuedo(momento.id, elegida, porcion, vos);
+  // Al cerrar la ventana, el foco vuelve al botón que la abrió.
+  const cerrarVentana = () => {
+    setAbierta(false);
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-tour="registrar"] button')?.focus({ preventScroll: true }));
+  };
+  const registrar = (onCerrar: () => void) => (
+    <Registrar patientId={paciente.id} dia={dia} momento={momento.id} opciones={opciones} elegida={elegida} porcion={porcion} vos={vos} large={participante} nivel="h2" onCerrar={onCerrar} onListo={volver} />
+  );
 
   return (
     <div>
-      <BotonVolver respaldo={volver} className="mb-1" />
-      <article className="mt-2 grid gap-6">
+      <BotonVolver respaldo={respaldo} className="mb-1" />
+      <article className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-5.5">
         <header className="relative overflow-hidden rounded-[28px] bg-[radial-gradient(130%_120%_at_0%_0%,#fff_0%,#f9e6bd_55%,#efc47d_140%)] px-5 pb-6 pt-5 shadow-[0_18px_40px_-28px_rgba(31,51,56,0.6)] sm:px-7 sm:pt-7">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="m-0 text-base font-bold text-verde-profundo">
-                {momento.label}, {cuando}
+                {o ? `${momento.label}, ${cuando}` : <span className="first-letter:uppercase inline-block">{cuando}</span>}
               </p>
-              <h1 className="m-0 mt-1 font-serif text-titulo font-normal leading-tight text-tinta">{o.nombre}</h1>
+              <h1 className="m-0 mt-1 font-serif text-titulo font-normal leading-tight text-tinta">{o?.nombre ?? momento.label}</h1>
             </div>
             <span className="shrink-0">
               <IconoMomento momento={momento.id} lado={80} />
             </span>
           </div>
-          {o.porcion && (
+          {o?.porcion && (
             <p className="m-0 mt-3 text-[17px] leading-snug text-tinta">
               <strong>Porción:</strong> {o.porcion}
             </p>
           )}
+          {elegida && q && (
+            <p className="m-0 mt-3.5 flex items-center gap-2.5 rounded-fila bg-white/75 px-3 py-2 text-base font-medium leading-snug text-tinta">
+              <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-verde-profundo text-white"><Visto /></span>
+              <span><span className="sr-only">Registrada: </span>{platoDe(elegida, vos)}{!q.falta && q.texto !== "Listo" && q.texto !== platoDe(elegida, vos) && `. ${q.texto}`}</span>
+            </p>
+          )}
         </header>
+
+        {opciones.length > 1 && (
+          <nav aria-label="También vale" className="-mt-2 grid divide-y divide-borde rounded-caja bg-white px-4.5 ring-1 ring-borde">
+            {opciones.map((x, i) =>
+              i === n ? null : (
+                <Link key={x.nombre} replace to={rutaReceta(participante, dia, momento.id, i)} className="flex min-h-14 items-center gap-3 py-2 text-[17px] font-medium leading-snug text-tinta no-underline hover:text-verde-profundo">
+                  <span className="min-w-0 flex-1"><span className="block text-base font-semibold text-verde-profundo">También vale</span>{x.nombre}</span>
+                  <Flecha />
+                </Link>
+              ),
+            )}
+          </nav>
+        )}
 
         {(cuidados.alergias.length > 0 || cuidados.textura.length > 0) && (
           <div role="note" aria-label="Para cuidar" className="grid gap-1 rounded-2xl border border-[#ecd9ae] bg-aviso px-4 py-3 text-[17px] leading-snug text-aviso-texto">
@@ -79,42 +114,33 @@ export function RecetaMenu({ participante = false }: { participante?: boolean })
           </div>
         )}
 
-        {o.preparacion && (
+        {o?.preparacion && (
           <section className="rounded-[22px] border-[1.5px] border-verde-serenidad bg-verde-tenue px-5 py-4">
             <h2 className="m-0 mb-1 font-sans text-base font-bold text-verde-profundo">Cómo lo indicó tu nutricionista</h2>
             <p className="m-0 whitespace-pre-line text-[17px] leading-relaxed text-tinta">{o.preparacion}</p>
           </section>
         )}
 
-        <PermisoCocina>
-          <ComoSeHace key={`${vale.menu.id}|${o.nombre}`} patientId={paciente.id} menuId={vale.menu.id} opcion={o.nombre} participante={participante} />
-        </PermisoCocina>
-
-        {opciones.length > 1 && (
-          <section aria-labelledby="otras" className="grid border-t border-borde pt-5">
-            <h2 id="otras" className="m-0 font-sans text-base font-bold text-verde-profundo">También vale</h2>
-            {opciones.map((x, i) =>
-              i === n ? null : (
-                <Link key={x.nombre} replace to={rutaReceta(participante, dia, momento.id, i)} className="flex min-h-14 items-center justify-between gap-3 text-[18px] leading-snug text-tinta no-underline hover:text-verde-profundo">
-                  {x.nombre}
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shrink-0 text-verde-profundo">
-                    <path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </Link>
-              ),
-            )}
-          </section>
+        {o && menuId && (
+          <PermisoCocina>
+            <ComoSeHace key={`${menuId}|${o.nombre}`} patientId={paciente.id} menuId={menuId} opcion={o.nombre} participante={participante} />
+          </PermisoCocina>
         )}
 
-        {puedeAnotar && (
-          <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] z-10 -mx-2 bg-[linear-gradient(to_top,var(--color-fondo-papel)_70%,transparent)] px-2 pb-2 pt-4 lg:bottom-2">
-            {elegir.isError && <p role="alert" className="m-0 mb-2 text-base text-alerta-texto">No se pudo guardar. Probá de nuevo.</p>}
-            <Button fullWidth variant={comida ? "secondary" : "primary"} aria-pressed={comida} onClick={marcar} disabled={elegir.isPending}>
-              {comida ? `✓ ${vos ? "Comí" : "Comió"} esto` : `${vos ? "Comí" : "Comió"} esto`}
-            </Button>
+        {/* Sin un plato indicado no hay nada que leer: se registra acá mismo. */}
+        {puedeAnotar && !o && <section className="rounded-caja bg-white p-4.5 ring-1 ring-borde">{registrar(volver)}</section>}
+        {puedeAnotar && o && (
+          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] z-10 -mx-2 bg-[linear-gradient(to_top,var(--color-fondo-papel)_75%,transparent)] px-2 pb-3 pt-5 lg:bottom-0">
+            <div data-tour="registrar">
+              <Button fullWidth variant={elegida && !q?.falta ? "secondary" : "primary"} onClick={() => setAbierta(true)}>
+                {!elegida ? "Registrar" : q?.falta ? (vos ? "¿Cuánto comiste?" : "¿Cuánto comió?") : "Cambiar"}
+                <span className="sr-only"> {momento.articulo} {momento.label.toLowerCase()}</span>
+              </Button>
+            </div>
           </div>
         )}
       </article>
+      {abierta && createPortal(<Modal onClose={cerrarVentana}>{registrar(cerrarVentana)}</Modal>, document.body)}
     </div>
   );
 }

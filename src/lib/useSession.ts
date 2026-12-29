@@ -17,6 +17,7 @@ export interface SessionProfile {
   whatsapp_notifications_enabled: boolean;
   must_change_password: boolean;
   onboarding_tour_seen: boolean;
+  recorrido_nutricion_visto: boolean;
   is_active: boolean;
   avisar_riesgo_auto: boolean;
   // Administración del programa (negocio): su inicio es /app/profesional/admin.
@@ -61,7 +62,7 @@ async function resolver(session: Session | null) {
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "role, nombre, especialidad, foto_url, whatsapp_phone, whatsapp_notifications_enabled, must_change_password, onboarding_tour_seen, is_active, avisar_riesgo_auto, es_admin",
+      "role, nombre, especialidad, foto_url, whatsapp_phone, whatsapp_notifications_enabled, must_change_password, onboarding_tour_seen, recorrido_nutricion_visto, is_active, avisar_riesgo_auto, es_admin",
     )
     .eq("id", session.user.id)
     .single();

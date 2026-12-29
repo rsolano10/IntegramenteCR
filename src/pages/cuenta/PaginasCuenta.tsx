@@ -10,6 +10,8 @@ import { useMyPatient } from "../../lib/useMyPatient";
 import { useParaMi } from "../../lib/useParaMi";
 import { useAppStore } from "../../lib/store";
 import { repetirRecorrido } from "../../lib/useProductTour";
+import { rutaNutricion } from "../../lib/areas";
+import { useArea } from "../../lib/useArea";
 import { waEquipo } from "../../lib/whatsapp";
 import { marcarCalendarioSuscrito } from "../../lib/calendarPrompt";
 
@@ -83,6 +85,7 @@ const TELEFONO = "+506 8343 5772";
 const WHATSAPP = "+506 8346 4703";
 
 export function ContactoPagina() {
+  const area = useArea();
   return (
     <PaginaAjustes
       titulo="Contactanos"
@@ -91,13 +94,13 @@ export function ContactoPagina() {
     >
       <Seccion tono="serenidad" titulo="Respuesta al instante">
         <Grupo>
-          <Fila titulo="Preguntale a Clara" detalle="Dudas de la app, las actividades y el día a día. A cualquier hora." icono={<IconoClara />} to="/app/ayuda" />
+          <Fila titulo="Preguntale a Clara" detalle="Dudas de la app, las actividades y el día a día. A cualquier hora." icono={<IconoClara />} to={area === "nutricion" ? rutaNutricion("clara", false) : "/app/ayuda"} />
           <Fila
             titulo="Ver cómo se usa la app"
-            detalle="El recorrido del primer día, otra vez. Es un minuto."
+            detalle={area === "nutricion" ? "El recorrido de Nutrición, otra vez. Es un minuto." : "El recorrido del primer día, otra vez. Es un minuto."}
             icono={<IconoRecorrido />}
-            to="/app/hoy"
-            onClick={repetirRecorrido}
+            to={area === "nutricion" ? rutaNutricion("menu", false) : "/app/hoy"}
+            onClick={() => repetirRecorrido(area)}
           />
         </Grupo>
       </Seccion>

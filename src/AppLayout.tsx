@@ -48,7 +48,7 @@ import { AyudaNutricion, ClaraNutricion } from "./pages/nutricion/AyudaNutricion
 import { MiPlato } from "./pages/nutricion/MiPlato";
 import { Etiqueta } from "./pages/nutricion/Etiqueta";
 import { ComidaSegunArea, ConNutricion } from "./components/nutricion/ConNutricion";
-import { areaDeRuta } from "./lib/areas";
+import { AreaActual, useCalcularArea } from "./lib/useArea";
 import { Revision } from "./pages/familiar/Revision";
 import { Resumen } from "./pages/familiar/Resumen";
 import { ResumenMedico } from "./pages/familiar/ResumenMedico";
@@ -301,7 +301,7 @@ export default function AppLayout() {
   // El color del área (src/index.css). En la raíz, para que también lo tomen
   // las hojas y ventanas que se dibujan en el body.
   const { pathname } = useLocation();
-  const area = areaDeRuta(pathname);
+  const area = useCalcularArea(pathname);
   useLayoutEffect(() => {
     document.documentElement.dataset.area = area;
     return () => {
@@ -317,6 +317,7 @@ export default function AppLayout() {
     // (cada pregunta del cuestionario, translateX de 24 px) tampoco pueden
     // ensanchar la página; clip no crea un contenedor de scroll, así que los
     // encabezados sticky siguen funcionando.
+    <AreaActual value={area}>
     <div className="min-h-screen grid overflow-x-clip" style={{ gridTemplateRows: "auto 1fr", gridTemplateColumns: "minmax(0, 1fr)" }}>
       <AppHeader />
       <AvisoSinConexion />
@@ -482,5 +483,6 @@ export default function AppLayout() {
       </LimiteDeError>
       </RouteGuard>
     </div>
+    </AreaActual>
   );
 }
