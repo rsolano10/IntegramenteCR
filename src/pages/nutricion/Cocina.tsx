@@ -6,7 +6,6 @@ import { ClaraAvatar } from "../../components/clara/ClaraAvatar";
 import { ClaraDice } from "../../components/clara/ClaraDice";
 import { EscenaHerramienta } from "../../components/herramientas/Escena";
 import { PermisoCocina } from "../../components/herramientas/PermisoCocina";
-import { Compras, useListaLocal, type ParaLista } from "../../components/nutricion/Compras";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { usePerfilRecursos } from "../../lib/usePerfilRecursos";
 import { useParaMi } from "../../lib/useParaMi";
@@ -29,39 +28,32 @@ export function Cocina({ participante = false }: { participante?: boolean }) {
   const paraMi = useParaMi();
   const vos = participante || paraMi;
   const nombre = nombrePila(paciente?.nombre);
-  const [lista, setLista] = useListaLocal(paciente?.id);
 
   if (isPending) return <p className="m-0 text-base text-tinta-tenue">Cargando…</p>;
   if (!paciente) return null;
-
-  const enLista = (titulo: string) => lista.recetas.some((r) => r.titulo === titulo);
-  const alternar = (r: ParaLista) =>
-    setLista({ ...lista, recetas: enLista(r.titulo) ? lista.recetas.filter((x) => x.titulo !== r.titulo) : [...lista.recetas, { titulo: r.titulo, ingredientes: r.ingredientes }] });
 
   return (
     <div className="grid gap-8">
       <div className="grid gap-2">
         <BotonVolver respaldo={rutaNutricion("ayuda", participante)} />
         <header>
-          <div className="h-[150px] overflow-hidden rounded-[30px] sm:h-[210px]">
+          <div className="h-[120px] overflow-hidden rounded-caja sm:h-[190px]">
             <EscenaHerramienta id="cocina" />
           </div>
-          <h1 className="m-0 mt-5 font-serif text-[34px] font-normal leading-none text-tinta sm:text-[40px]">¿Qué cocino hoy?</h1>
+          <h1 className="m-0 mt-4 font-serif text-titulo font-normal leading-tight text-tinta">¿Qué cocino hoy?</h1>
         </header>
       </div>
 
       <PermisoCocina>
-        <PedirIdeas patientId={paciente.id} nombre={vos ? null : nombre} enLista={enLista} onLista={alternar} />
+        <PedirIdeas patientId={paciente.id} nombre={vos ? null : nombre} />
       </PermisoCocina>
-
-      <Compras lista={lista} onCambiar={setLista} />
     </div>
   );
 }
 
-const PENSANDO = ["Leyendo lo que me contaste…", "Revisando sus indicaciones y sus gustos…", "Eligiendo ideas sencillas…", "Ya casi, escribiendo los pasos…"];
+const PENSANDO = ["Leyendo…", "Revisando las indicaciones…", "Eligiendo ideas sencillas…", "Escribiendo los pasos…"];
 
-function PedirIdeas({ patientId, nombre, enLista, onLista }: { patientId: string; nombre: string | null; enLista: (t: string) => boolean; onLista: (r: ParaLista) => void }) {
+function PedirIdeas({ patientId, nombre }: { patientId: string; nombre: string | null }) {
   const qc = useQueryClient();
   const { data: pedidos } = useRecetasIA(patientId, true);
   const [texto, setTexto] = useState("");
@@ -137,8 +129,8 @@ function PedirIdeas({ patientId, nombre, enLista, onLista }: { patientId: string
                 </svg>
               </span>
               <span className="min-w-0">
-                <span className="block text-[19px] font-bold leading-snug">Sacarle una foto a la refri</span>
-                <span className="mt-0.5 block text-base leading-snug">Clara reconoce lo que hay. La foto no se guarda.</span>
+                <span className="block text-[19px] font-bold leading-snug">Foto de la refri</span>
+                <span className="mt-0.5 block text-base leading-snug">No se guarda.</span>
               </span>
             </button>
 
@@ -164,7 +156,7 @@ function PedirIdeas({ patientId, nombre, enLista, onLista }: { patientId: string
                 className="min-h-[92px] w-full resize-none border-0 bg-transparent p-0 font-sans text-[18px] leading-relaxed text-tinta outline-none focus-visible:outline-none"
               />
               <Button type="submit" fullWidth disabled={!texto.trim()}>
-                Pedirle ideas a Clara
+                Pedir ideas
               </Button>
             </form>
             <Cuida patientId={patientId} nombre={nombre} />
@@ -185,7 +177,7 @@ function PedirIdeas({ patientId, nombre, enLista, onLista }: { patientId: string
             </p>
           </div>
           <Correccion revision={ultimo.revision} comentario={ultimo.comentario} />
-          <Recetas id={ultimo.id} recetas={ultimo.recetas} enLista={enLista} onLista={onLista} />
+          <Recetas id={ultimo.id} recetas={ultimo.recetas} />
         </section>
       )}
 
@@ -200,7 +192,7 @@ function PedirIdeas({ patientId, nombre, enLista, onLista }: { patientId: string
               <div key={p.id} className="grid gap-3">
                 <p className="m-0 text-base font-semibold text-tinta-suave">{fecha(p.created_at)}</p>
                 <Correccion revision={p.revision} comentario={p.comentario} />
-                <Recetas id={p.id} recetas={p.recetas} enLista={enLista} onLista={onLista} />
+                <Recetas id={p.id} recetas={p.recetas} />
               </div>
             ))}
           </div>
@@ -220,7 +212,7 @@ function Cuida({ patientId, nombre }: { patientId: string; nombre: string | null
   const partes = [...alergias, "la dieta", n?.textura_prescrita ? "la textura" : "", "lo que indicó la nutricionista", "los gustos"].filter(Boolean);
   return (
     <p id="cuida" className="m-0 text-base leading-relaxed text-tinta-suave">
-      Clara siempre tiene en cuenta {nombre ? `el perfil de ${nombre}` : "tu perfil"}: {partes.slice(0, -1).join(", ")} y {partes[partes.length - 1]}. Es una IA y puede equivocarse; lo que diga {nombre ? "su" : "tu"} profesional va primero.
+      Clara tiene en cuenta {partes.slice(0, -1).join(", ")} y {partes[partes.length - 1]}. Es una IA y puede equivocarse: {nombre ? "su" : "tu"} profesional va primero.
     </p>
   );
 }
@@ -254,17 +246,17 @@ function Flecha() {
 // Los tres tonos del isotipo, uno por receta.
 const TONOS = ["bg-seccion-fria text-verde-profundo", "bg-mostaza-vital text-tinta", "bg-beige-serenidad text-tinta"];
 
-function Recetas({ id, recetas, enLista, onLista }: { id: string; recetas: RecetaIA[]; enLista: (t: string) => boolean; onLista: (r: ParaLista) => void }) {
+function Recetas({ id, recetas }: { id: string; recetas: RecetaIA[] }) {
   return (
     <div className="grid divide-y divide-borde overflow-hidden rounded-[28px] bg-white ring-1 ring-borde">
       {recetas.map((r, i) => (
-        <Receta key={`${id}-${i}`} r={r} n={i} enLista={enLista(r.titulo)} onLista={() => onLista(r)} />
+        <Receta key={`${id}-${i}`} r={r} n={i} />
       ))}
     </div>
   );
 }
 
-function Receta({ r, n, enLista, onLista }: { r: RecetaIA; n: number; enLista: boolean; onLista: () => void }) {
+function Receta({ r, n }: { r: RecetaIA; n: number }) {
   const [abierta, setAbierta] = useState(false);
   return (
     <article>
@@ -312,10 +304,6 @@ function Receta({ r, n, enLista, onLista }: { r: RecetaIA; n: number; enLista: b
           <Parte titulo="Cómo nos fue">
             <p className="m-0">{r.como_nos_fue}</p>
           </Parte>
-          <Button dense variant="secondary" className="justify-self-start" aria-pressed={enLista} onClick={onLista}>
-            {enLista ? "✓ En las compras" : "Sumar a las compras"}
-            <span className="sr-only">: {r.titulo}</span>
-          </Button>
         </div>
       )}
     </article>

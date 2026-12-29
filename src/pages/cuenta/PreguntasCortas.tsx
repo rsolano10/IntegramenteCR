@@ -4,6 +4,7 @@ import { BotonVolver } from "../../components/ui/BotonVolver";
 import { Button } from "../../components/ui/Button";
 import { Cargando } from "../../components/ui/Cargando";
 import { OpcionTarjeta } from "../../components/onboarding/OpcionTarjeta";
+import { rutaNutricion } from "../../lib/areas";
 import { hoyLocal } from "../../lib/nutricion";
 import { resolveOptions, resolveText, type Answers, type Question } from "../../lib/onboardingSchema";
 import { alternarOpcion } from "../../lib/opcionesMultiples";
@@ -14,24 +15,29 @@ import { useResponder } from "../../lib/usePreguntasCortas";
 
 // Las preguntas que no se hacen al inscribirse (momentosCuestionario.ts), de
 // a una. Se llega desde la campana y el cierre del día (hasta tres por día),
-// desde el perfil (?todas=1, sin tope), desde Nutrición (?tema=comida) o
-// desde una actividad de la casa (?tema=casa).
-export function PreguntasCortas() {
+// desde el perfil (?todas=1, sin tope), desde Nutrición (enNutricion:
+// solo las de comida, dentro de su área) o desde una actividad de la casa
+// (?tema=casa).
+export function PreguntasCortas({ enNutricion = false }: { enNutricion?: boolean }) {
   const { data: persona } = useMyPatient();
   const { data: answers, isLoading, isError } = useRespuestasGuardadas(persona?.id);
   if (!persona || isLoading) return <Cargando />;
   if (isError || !answers || Object.keys(answers).length === 0) {
-    return <Marco titulo="Preguntas cortas" texto={isError ? "No pudimos cargar las preguntas. Probá de nuevo en un momento." : "Estas preguntas las responde quien administra la cuenta."} />;
+    return <Marco titulo="Preguntas cortas" texto={isError ? "No pudimos cargar las preguntas. Probá de nuevo en un momento." : "Estas preguntas las responde quien administra la cuenta."} enNutricion={enNutricion} />;
   }
-  return <Contenido persona={persona} guardadas={answers} />;
+  return <Contenido persona={persona} guardadas={answers} enNutricion={enNutricion} />;
 }
 
-function Marco({ titulo, texto, children }: { titulo: string; texto: string; children?: React.ReactNode }) {
+// En Nutrición, el margen ya lo pone la pantalla.
+const margen = "mx-auto px-5 pt-3 pb-24 sm:px-8 sm:pt-6";
+const inicio = (enNutricion: boolean) => (enNutricion ? rutaNutricion("menu", false) : "/app/hoy");
+
+function Marco({ titulo, texto, enNutricion, children }: { titulo: string; texto: string; enNutricion: boolean; children?: React.ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return (
-    <div className="im-in max-w-[620px] mx-auto px-5 pt-3 pb-24 sm:px-8 sm:pt-6">
-      <BotonVolver respaldo="/app/hoy" />
+    <div className={`im-in max-w-[620px] ${enNutricion ? "mx-auto" : margen}`}>
+      <BotonVolver respaldo={inicio(enNutricion)} />
       <div className="mt-10 text-center">
         <h1 ref={ref} tabIndex={-1} className="m-0 mb-3 font-serif font-normal text-[30px] sm:text-[36px] leading-tight text-tinta outline-none">{titulo}</h1>
         <p className="m-0 mx-auto max-w-[30em] text-[17px] leading-relaxed text-tinta-suave">{texto}</p>
@@ -41,9 +47,9 @@ function Marco({ titulo, texto, children }: { titulo: string; texto: string; chi
   );
 }
 
-function Contenido({ persona, guardadas }: { persona: MyPatient; guardadas: Answers }) {
+function Contenido({ persona, guardadas, enNutricion }: { persona: MyPatient; guardadas: Answers; enNutricion: boolean }) {
   const [params] = useSearchParams();
-  const tema = params.get("tema");
+  const tema = enNutricion ? "comida" : params.get("tema");
   const [sinTope, setSinTope] = useState(params.get("todas") === "1");
   const hoy = hoyLocal();
   const deTema = tema === "comida" || tema === "casa";
@@ -67,9 +73,10 @@ function Contenido({ persona, guardadas }: { persona: MyPatient; guardadas: Answ
   }
 
   if (!q) {
-    const volver = tema === "comida" ? { to: "/app/nutricion", texto: "Ir a Mi menú" } : { to: "/app/hoy", texto: "Ir a Hoy" };
+    const volver = tema === "comida" ? { to: rutaNutricion("menu", false), texto: "Ir a Mi menú" } : { to: "/app/hoy", texto: "Ir a Hoy" };
     return (
       <Marco
+        enNutricion={enNutricion}
         titulo={respondidas > 0 ? "¡Gracias por contarnos!" : "Por ahora, nada más"}
         texto={respondidas > 0 ? "El equipo ya ve estas respuestas y las usa para ajustar el plan." : "Las preguntas que quedan están en el perfil, para cuando quieras."}
       >
@@ -86,10 +93,10 @@ function Contenido({ persona, guardadas }: { persona: MyPatient; guardadas: Answ
       </Marco>
     );
   }
-  return <Pregunta key={q.id} q={q} guardadas={guardadas} patientId={persona.id} onListo={(salto) => anotar(q.id, salto)} />;
+  return <Pregunta key={q.id} q={q} guardadas={guardadas} patientId={persona.id} enNutricion={enNutricion} onListo={(salto) => anotar(q.id, salto)} />;
 }
 
-function Pregunta({ q, guardadas, patientId, onListo }: { q: Question; guardadas: Answers; patientId: string; onListo: (salto: boolean) => void }) {
+function Pregunta({ q, guardadas, patientId, enNutricion, onListo }: { q: Question; guardadas: Answers; patientId: string; enNutricion: boolean; onListo: (salto: boolean) => void }) {
   const responder = useResponder(patientId);
   const [valor, setValor] = useState<string | string[]>(q.type === "multi" ? [] : "");
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -113,8 +120,8 @@ function Pregunta({ q, guardadas, patientId, onListo }: { q: Question; guardadas
   }
 
   return (
-    <div className="im-paso max-w-[680px] mx-auto px-5 pt-3 pb-24 sm:px-8 sm:pt-6">
-      <BotonVolver respaldo="/app/hoy" />
+    <div className={`im-paso max-w-[680px] ${enNutricion ? "mx-auto" : margen}`}>
+      <BotonVolver respaldo={inicio(enNutricion)} />
       <p className="m-0 mt-5 mb-2 text-base font-semibold text-tinta-suave">Una pregunta corta</p>
       <h1 id="corta-titulo" ref={titulo} tabIndex={-1} className="m-0 mb-2 font-serif font-normal text-[24px] sm:text-[32px] leading-[1.2] text-tinta outline-none">
         {resolveText(q.title, guardadas)}

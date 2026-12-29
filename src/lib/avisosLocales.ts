@@ -6,6 +6,7 @@ import { elegirPacienteActivo } from "./pacienteActivo";
 import { hoyLocal, tocaMedir } from "./nutricion";
 import type { NutricionPersona } from "./useNutricion";
 import { estadoDelDia, type EstadoDia } from "./menuNutricion";
+import { citaVigente, type Cita } from "./cita";
 import { actualizarWidget, limpiarFueraDeLaApp, sincronizarCalendario } from "./integracionesNativas";
 
 // Avisos del teléfono (app instalable): al abrir la app, al volver a ella y
@@ -142,11 +143,15 @@ export function leerPreferencias(p: Partial<Preferencias>): Preferencias {
   };
 }
 
-// Con Nutrición activa, cómo va el menú de hoy (undefined si no la tiene). Si
-// falla la consulta no se avisa: mejor eso que pedir evaluar un día sin menú.
-async function menuDeHoy(patientId: string, hoy: string): Promise<EstadoDia | undefined> {
-  const { data: area, error } = await supabase.from("nutricion_area").select("activa").eq("patient_id", patientId).maybeSingle();
+// Con Nutrición activa, su próxima cita (undefined si no la tiene).
+async function areaActiva(patientId: string, hoy: string): Promise<{ cita: Cita | null } | undefined> {
+  const { data: area, error } = await supabase.from("nutricion_area").select("activa, proxima_consulta, proxima_hora").eq("patient_id", patientId).maybeSingle();
   if (error || !area?.activa) return undefined;
+  return { cita: citaVigente(area.proxima_consulta, area.proxima_hora, hoy) };
+}
+// Cómo va el menú de hoy. Si falla la consulta no se avisa: mejor eso que
+// pedir evaluar un día sin menú.
+async function menuDeHoy(patientId: string, hoy: string): Promise<EstadoDia> {
   const [menus, elecciones, nut] = await Promise.all([
     supabase.from("menus_semana").select("semana, contenido").eq("patient_id", patientId).eq("estado", "aprobado").lte("semana", hoy).order("semana", { ascending: false }).limit(1),
     supabase.from("menu_elecciones").select("fecha, momento, opcion").eq("patient_id", patientId).eq("fecha", hoy),
@@ -179,14 +184,15 @@ async function calcular(): Promise<{ avisos: Aviso[] | null; pendientesHoy: numb
       .order("publish_at", { ascending: true });
     // Para no recordar lo que ya está anotado (si falla, se recuerda igual).
     let comidaHoy: PersonaConPlanes["comidaHoy"];
-    const menuHoy = prefs.comida > 0 ? await menuDeHoy(p.id, hoyLocal(ahora)) : undefined;
+    const nutricion = await areaActiva(p.id, hoyLocal(ahora));
+    const menuHoy = nutricion && prefs.comida > 0 ? await menuDeHoy(p.id, hoyLocal(ahora)) : undefined;
     if (prefs.comida > 0 && !menuHoy && planes?.length) {
       const { data: nut } = await supabase.rpc("nutricion_persona", { p_patient: p.id });
       const n = nut as NutricionPersona | null;
       const hoy = hoyLocal(ahora);
       if (n) comidaHoy = { anotadas: n.ingesta.filter((x) => x.fecha === hoy).map((x) => x.comida), medir: tocaMedir(n.medidas, hoy) };
     }
-    conPlanes.push({ ...p, comidaHoy, menuHoy, comida: pr?.comida_personas?.[p.id] ?? true, con_familia: pr?.con_familia?.[p.id] ?? false, avisos_participante: pr?.avisos_participante?.[p.id] ?? true, planes: (planes ?? []) as PersonaConPlanes["planes"] });
+    conPlanes.push({ ...p, comidaHoy, menuHoy, cita: nutricion?.cita, comida: pr?.comida_personas?.[p.id] ?? true, con_familia: pr?.con_familia?.[p.id] ?? false, avisos_participante: pr?.avisos_participante?.[p.id] ?? true, planes: (planes ?? []) as PersonaConPlanes["planes"] });
   }
   const hechas = new Set(
     conPlanes.flatMap((p) => p.planes.flatMap((pl) => (pl.plan_tasks ?? []).filter((t) => t.estado !== "pendiente" && t.estado !== "futuro").map((t) => t.id))),

@@ -17,13 +17,15 @@ export interface AreaNutricion {
   meta_peso: MetaPeso | null;
   metas: string[];
   proxima_consulta: string | null;
+  // HH:MM:SS, si la clínica la anotó.
+  proxima_hora: string | null;
 }
 export function useAreaNutricion(patientId: string | null | undefined) {
   return useQuery({
     queryKey: ["nutricion-area", patientId],
     enabled: !!patientId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("nutricion_area").select("patient_id, activa, activada_en, indicaciones, meta_peso, metas, proxima_consulta").eq("patient_id", patientId!).maybeSingle();
+      const { data, error } = await supabase.from("nutricion_area").select("patient_id, activa, activada_en, indicaciones, meta_peso, metas, proxima_consulta, proxima_hora").eq("patient_id", patientId!).maybeSingle();
       if (error) throw error;
       return (data ?? null) as AreaNutricion | null;
     },
@@ -47,8 +49,8 @@ async function rpc(nombre: string, args: Record<string, unknown>) {
 
 export const useActivarNutricion = () => useAccion((x: { patientId: string; activa: boolean }) => rpc("activar_nutricion", { p_patient: x.patientId, p_activa: x.activa }));
 export const useGuardarArea = () =>
-  useAccion((x: { patientId: string; indicaciones: string; metaPeso: MetaPeso | null; metas: string[]; proxima: string | null }) =>
-    rpc("guardar_nutricion_area", { p_patient: x.patientId, p_indicaciones: x.indicaciones, p_meta_peso: x.metaPeso, p_metas: x.metas, p_proxima: x.proxima || null }),
+  useAccion((x: { patientId: string; indicaciones: string; metaPeso: MetaPeso | null; metas: string[]; proxima: string | null; hora: string | null }) =>
+    rpc("guardar_nutricion_area", { p_patient: x.patientId, p_indicaciones: x.indicaciones, p_meta_peso: x.metaPeso, p_metas: x.metas, p_proxima: x.proxima || null, p_hora: (x.proxima && x.hora) || null }),
   );
 
 // ─── Notas internas ───
@@ -174,6 +176,8 @@ export function useArchivoMedicion(path: string | null) {
 
 // ─── Resúmenes ───
 export interface ContenidoResumen {
+  // Lo primero que lee la familia, en pocas palabras (los de antes no la traen).
+  frase?: string;
   estado: string;
   cambios: string;
   siguiente: string;

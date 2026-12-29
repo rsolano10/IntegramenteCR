@@ -5,6 +5,7 @@ import { useSession } from "../../lib/useSession";
 import { useMyPatient } from "../../lib/useMyPatient";
 import { useParaMi, useRespuestasGuardadas } from "../../lib/useParaMi";
 import { FamiliarNav } from "./FamiliarNav";
+import { FichaFecha } from "../hoy/FichaFecha";
 import { WelcomeMessageModal } from "../ui/WelcomeMessageModal";
 import { Button } from "../ui/Button";
 import { ProductTour } from "../ui/ProductTour";
@@ -117,20 +118,9 @@ function SaludoDelDia({ nombre, paciente }: { nombre: string; paciente: string |
   const tz = "America/Costa_Rica";
   const hora = Number(ahora.toLocaleString("en-US", { timeZone: tz, hour: "numeric", hour12: false })) % 24;
   const saludo = hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
-  const parte = (o: Intl.DateTimeFormatOptions) => ahora.toLocaleDateString("es-CR", { timeZone: tz, ...o }).replace(".", "");
-  const fecha = parte({ weekday: "long", day: "numeric", month: "long" });
   return (
     <div className="mb-5 flex items-center gap-4">
-      <div
-        className="shrink-0 w-[60px] rounded-2xl bg-verde-profundo text-white text-center py-2 shadow-[0_10px_22px_-14px_rgba(31,51,56,0.7)]"
-        role="img"
-        aria-label={fecha}
-        title={fecha.charAt(0).toUpperCase() + fecha.slice(1)}
-      >
-        <span className="block text-base leading-tight font-semibold first-letter:uppercase text-[#e6f0f0]">{parte({ weekday: "short" }).slice(0, 3)}</span>
-        <span className="block font-serif text-[26px] leading-none my-0.5">{ahora.toLocaleDateString("es-CR", { timeZone: tz, day: "numeric" })}</span>
-        <span className="block text-base leading-tight font-semibold first-letter:uppercase text-[#f9e3b6]">{parte({ month: "short" }).slice(0, 3)}</span>
-      </div>
+      <FichaFecha />
       <div className="min-w-0">
         <h1 className="m-0 font-serif font-normal text-[26px] leading-tight text-tinta">
           {saludo}, {nombre}
@@ -181,7 +171,7 @@ export function FamiliarShell() {
 
   const nombreFamiliar = session.status === "authed" ? session.profile.nombre.split(" ")[0] : "";
   // Hoy y Mi semana se actualizan deslizando hacia abajo.
-  const conDeslizar = ["/app/hoy", "/app/plan", "/app/nutricion/menu", "/app/nutricion/mediciones"].includes(pathname);
+  const conDeslizar = ["/app/hoy", "/app/plan", "/app/nutricion/menu", "/app/nutricion/semana", "/app/nutricion/mediciones"].includes(pathname);
   // Ayuda es una pantalla de chat (como WhatsApp): encabezado y barra para
   // escribir fijos, solo la conversación se desplaza.
   const modoChat = (pathname === "/app/ayuda" || pathname === "/app/nutricion/clara") && !pendiente && !isLoading;

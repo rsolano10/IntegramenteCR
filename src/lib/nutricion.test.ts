@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adaptarTextura, diasIngestaBaja, dietaBloquea, dietasCubiertas, escribirTextura, interpretarMna, leerTextura, listaCompras, metaVasos, perdidaPeso, prellenarMna, tocaMedir } from "./nutricion";
+import { adaptarTextura, diasIngestaBaja, dietaBloquea, dietasCubiertas, escribirTextura, interpretarMna, leerTextura, metaVasos, perdidaPeso, prellenarMna, leerPeso, tocaMedir, tocaPesar } from "./nutricion";
 import { INSTRUMENTOS, formatoPuntaje, tendencia } from "./instrumentos";
 import { evaluarAsignacion } from "./reglasRecursos";
 import { escenasVisibles, GUIONES } from "./sesiones";
@@ -119,12 +119,7 @@ test("dietas cubiertas por una receta", () => {
   const c = dietasCubiertas({ modulo: "nutricion", apto_dietas: ["diabetes"] }, { diabetes: true, celiaquia: true });
   assert.deepEqual(c, { cubre: ["diabetes"], falta: ["sin_gluten"] });
 });
-
-test("lista de compras: junta sin repetir", () => {
-  const l = listaCompras([
-    { titulo: "Gallo pinto", ingredientes: ["Cebolla", "culantro", "chile dulce"] },
-    { titulo: "Picadillo", ingredientes: ["cebolla", "papa."] },
-  ]);
-  assert.deepEqual(l.map((x) => x.item), ["Cebolla", "Culantro", "Chile dulce", "Papa"]);
-  assert.deepEqual(l[0].para, ["Gallo pinto", "Picadillo"]);
+test("el peso del mes: 30 días sin uno, y solo números posibles", () => {
+  assert.deepEqual([tocaPesar([], "2026-12-29"), tocaPesar(["2026-12-10", "2026-10-01"], "2026-12-29"), tocaPesar(["2026-11-29"], "2026-12-29")], [true, false, true]);
+  assert.deepEqual(["62,5", " 70 ", "", "12", "abc", "300"].map(leerPeso), [62.5, 70, null, null, null, null]);
 });

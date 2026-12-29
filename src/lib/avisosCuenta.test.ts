@@ -112,3 +112,20 @@ test("el día de comida completo se pide evaluar en la campana, sin poder quitar
   assert.equal(a.fecha, "2026-12-14");
   assert.equal(a.claveQuitar, undefined);
 });
+
+test("la cita con la nutricionista: desde tres días antes, y el mismo día vuelve aunque se haya quitado", () => {
+  const cita = { fecha: "2026-12-17", hora: "10:00:00" };
+  const el = (hoy: string) => avisosDe(con({ nombre: "Marta Ruiz", estado_cuenta: "activa" }), { cita, hoy }, ahora).find((a) => a.tipo === "cita");
+  assert.equal(el("2026-12-13"), undefined);
+  assert.equal(el("2026-12-14")!.detalle, "Jueves 17 de diciembre, 10:00 a.m.");
+  assert.equal(el("2026-12-17")!.detalle, "Hoy, 10:00 a.m.");
+  assert.equal(el("2026-12-14")!.claveQuitar, el("2026-12-16")!.claveQuitar);
+  assert.notEqual(el("2026-12-14")!.claveQuitar, el("2026-12-17")!.claveQuitar);
+});
+
+test("el peso del mes: solo cuando toca, y se quita por mes", () => {
+  const p = avisosDe(con({ nombre: "Marta Ruiz", estado_cuenta: "activa" }), { pesoMes: "2026-12" }, ahora)[0];
+  assert.deepEqual([p.tipo, p.detalle], ["peso", "¿Cuánto pesa Marta?"]);
+  assert.match(p.claveQuitar!, /2026-12$/);
+  assert.deepEqual(avisosDe(con({ nombre: "Marta", estado_cuenta: "inactiva" }), { pesoMes: "2026-12" }, ahora).map((a) => a.tipo), ["pausa"]);
+});

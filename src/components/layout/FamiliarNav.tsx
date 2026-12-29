@@ -66,7 +66,7 @@ const itemsNutricion = (participante: boolean): NavItem[] => [
   {
     label: "Mi menú",
     to: rutaNutricion("menu", participante),
-    match: (p) => /\/nutricion(\/(menu|dia|receta|indicaciones|compras))?$/.test(p),
+    match: (p) => /\/nutricion(\/(menu|semana|dia|receta|indicaciones|gustos))?$/.test(p),
     icon: (active) => (
       <svg {...iconProps} stroke="currentColor" strokeWidth={active ? 2 : 1.6} strokeLinecap="round" strokeLinejoin="round">
         <path d="M4.5 3v4.2a2.5 2.5 0 0 0 5 0V3M7 3v16" />
@@ -77,7 +77,7 @@ const itemsNutricion = (participante: boolean): NavItem[] => [
   {
     label: "Mediciones",
     to: rutaNutricion("mediciones", participante),
-    match: (p) => p.endsWith("/nutricion/mediciones"),
+    match: (p) => /\/nutricion\/(mediciones|informes)$/.test(p),
     icon: (active) => (
       <svg {...iconProps}>
         <path d="M3.5 18.5h15" stroke="currentColor" strokeWidth={active ? 2 : 1.6} strokeLinecap="round" />
@@ -85,7 +85,7 @@ const itemsNutricion = (participante: boolean): NavItem[] => [
       </svg>
     ),
   },
-  { ...items[2], to: rutaNutricion("ayuda", participante), match: (p) => /\/nutricion\/(ayuda|cocina|plato|clara)$/.test(p) },
+  { ...items[2], to: rutaNutricion("ayuda", participante), match: (p) => /\/nutricion\/(ayuda|cocina|plato|etiqueta|clara|equipo)$/.test(p) },
 ];
 const itemsDe = (pathname: string, participante = false) => (areaDeRuta(pathname) === "nutricion" ? itemsNutricion(participante) : items);
 

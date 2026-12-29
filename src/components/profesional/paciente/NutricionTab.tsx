@@ -197,7 +197,7 @@ function Medidas({ patientId, primer, medidas, onAviso }: { patientId: string; p
   return (
     <section className={seccion}>
       <h3 className={titulo}>Peso y pantorrilla</h3>
-      <p className="m-0 text-[14px] text-tinta-suave">La familia las anota una vez al mes desde casa. También las podés anotar acá cuando {primer} viene a la clínica.</p>
+      <p className="m-0 text-[14px] text-tinta-suave">La familia anota el peso una vez al mes desde casa. Acá podés anotar el peso y la pantorrilla cuando {primer} viene a la clínica.</p>
       {conPeso.length >= 2 && <Tendencia medidas={conPeso.slice(0, 12).reverse()} />}
       {medidas.length ? (
         <ul className="m-0 grid list-none gap-1.5 p-0">

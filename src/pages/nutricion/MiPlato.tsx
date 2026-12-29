@@ -24,7 +24,7 @@ export function MiPlato({ participante = false }: { participante?: boolean }) {
     <div className="grid gap-4">
       <div>
         <BotonVolver respaldo={rutaNutricion("ayuda", participante)} />
-        <h1 className="m-0 mt-1 text-center font-sans text-[20px] font-bold leading-tight text-tinta">Mirar mi plato</h1>
+        <h1 className="m-0 mt-1 font-serif text-titulo font-normal leading-tight text-tinta">Mirar mi plato</h1>
       </div>
       <PermisoCocina>
         <Mirar patientId={paciente.id} />
@@ -65,7 +65,7 @@ function Mirar({ patientId }: { patientId: string }) {
 
       {!plato && (
         <p role="status" className="m-0 mx-auto max-w-[420px] text-center font-serif text-[24px] leading-snug text-tinta">
-          {cargando ? "Estoy mirando el plato…" : aviso || "Mostrame el plato servido, desde arriba y con buena luz."}
+          {cargando ? "Mirando el plato…" : aviso || "Desde arriba y con buena luz."}
         </p>
       )}
 
@@ -104,7 +104,7 @@ function Mirar({ patientId }: { patientId: string }) {
       <Button fullWidth variant={plato ? "secondary" : "primary"} onClick={() => input.current?.click()} disabled={cargando}>
         {cargando ? "Mirando…" : plato ? "Mirar otro plato" : "Sacar la foto"}
       </Button>
-      <p className="m-0 text-center text-base leading-relaxed text-tinta-suave">La foto no se guarda. Clara puede equivocarse: no la uses para saber si algo tiene un ingrediente que da alergia.</p>
+      <p className="m-0 text-center text-base leading-relaxed text-tinta-suave">La foto no se guarda. Clara puede equivocarse: no sirve para revisar alergias.</p>
     </div>
   );
 }

@@ -288,3 +288,24 @@ test("evaluar el día: si lo completan tarde suena al rato, y de noche no", () =
   assert.equal(a.at.getMinutes(), 25);
   assert.equal(deComida(S, CON_COMIDA, [p], new Date(2026, 11, 5, 20, 50)).length, 0);
 });
+
+test("la cita con la nutricionista: tres días antes y el mismo día, a las 9", () => {
+  const p: PersonaConPlanes = { ...familia([]), cita: { fecha: "2026-12-09", hora: "10:30:00" } };
+  const citas = (xs: ReturnType<typeof construirAvisos>) => xs!.filter((x) => x.extra.tipo === "cita");
+  const xs = citas(construirAvisos(S, PREF, [p], ahora));
+  assert.deepEqual(xs.map((x) => [x.at.getDate(), x.at.getHours()]), [[6, 9], [9, 9]]);
+  assert.equal(xs[0].title, "En 3 días: cita con la nutricionista");
+  assert.equal(xs[0].body, "Esteban: Miércoles 9 de diciembre, 10:30 a.m.");
+  assert.equal(xs[1].body, "Esteban: A las 10:30 a.m.");
+  // Temprano: al menos una hora antes; sin hora, a las 9.
+  assert.equal(citas(construirAvisos(S, PREF, [{ ...p, cita: { fecha: "2026-12-09", hora: "08:30" } }], ahora))[1].at.getHours(), 7);
+  assert.equal(citas(construirAvisos(S, PREF, [{ ...p, cita: { fecha: "2026-12-09", hora: null } }], ahora))[1].at.getHours(), 9);
+  // A la persona participante con familia le avisa la familia.
+  assert.equal(citas(construirAvisos(S, PREF, [{ ...participante([]), con_familia: true, cita: p.cita }], ahora)).length, 0);
+});
+test("la cita cuenta en el tope del día", () => {
+  const p = { ...familia([t("a", "Lunes", "10:00"), t("b", "Lunes", "13:00"), t("c", "Lunes", "16:00"), t("d", "Lunes", null)]), cita: { fecha: "2026-12-07", hora: "11:00" } };
+  const xs = delLunes(construirAvisos(S, CON_COMIDA, [p], ahora));
+  assert.ok(xs.length <= TOPE_DIARIO);
+  assert.equal(xs.filter((x) => x.extra.tipo === "cita").length, 1);
+});

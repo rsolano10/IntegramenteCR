@@ -6,10 +6,13 @@ import { useAvisosCuenta, type AvisoCuenta } from "../../lib/avisosCuenta";
 import { useFuentesAvisos } from "../../lib/useFuentesAvisos";
 import { useEstadoAvisos } from "../../lib/useEstadoAvisos";
 import { useFocoAtrapado } from "../../lib/useFocoAtrapado";
+import { sinCortarHora } from "../../lib/cita";
 import { rutaNutricion } from "../../lib/areas";
 import { iniciarCompra } from "../../lib/pagos";
 import { waEquipo } from "../../lib/whatsapp";
 import { BotonWhatsApp } from "./BotonWhatsApp";
+import { BotonesCita } from "../nutricion/BotonesCita";
+import { PesoDelMes } from "../nutricion/PesoDelMes";
 import { FORMA_GOTA } from "../pagina/Ajustes";
 
 // La campana del encabezado, a la izquierda de la cuenta: los avisos de la
@@ -191,6 +194,14 @@ const ICONO: Record<AvisoCuenta["tipo"], { fondo: string; trazo: React.ReactNode
     fondo: "bg-mostaza-vital text-tinta",
     trazo: <path d="M8 3.5v5.2a2.6 2.6 0 0 1-5.2 0V3.5M5.4 3.5v17M18.5 20.5v-17c-2.6 1.5-4 4.6-4 8.5v2h4" />,
   },
+  cita: {
+    fondo: "bg-seccion-fria text-verde-profundo",
+    trazo: <path d="M5 6h14v13.5H5V6ZM5 10h14M9 3.8v4M15 3.8v4" />,
+  },
+  peso: {
+    fondo: "bg-seccion-fria text-verde-profundo",
+    trazo: <path d="M5 5h14v14H5V5ZM8.5 9.5a5 5 0 0 1 7 0L12 12.5" />,
+  },
   mensaje: {
     fondo: "bg-seccion-fria text-verde-profundo",
     trazo: (
@@ -284,7 +295,7 @@ function TarjetaAviso({ aviso, nuevo, patient, nombreCuenta, onQuitar, onIr }: {
       <div className="min-w-0 grid gap-1">
         {nuevo && <span className="justify-self-start rounded-full bg-mostaza-vital px-2.5 py-0.5 text-[14px] font-bold text-tinta">Nuevo</span>}
         <h3 className="m-0 text-[17px] font-semibold leading-snug text-tinta">{aviso.titulo}</h3>
-        <p className="m-0 text-base leading-relaxed text-tinta-suave">{aviso.detalle}</p>
+        <p className="m-0 text-base leading-relaxed text-tinta-suave">{sinCortarHora(aviso.detalle)}</p>
         {(aviso.tipo === "demo" || aviso.tipo === "demo_ultimo" || aviso.tipo === "demo_fin") && (
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={comprar} disabled={abriendo} className={claseBoton}>
@@ -306,6 +317,12 @@ function TarjetaAviso({ aviso, nuevo, patient, nombreCuenta, onQuitar, onIr }: {
             </Link>
           </div>
         )}
+        {aviso.tipo === "cita" && aviso.cita && (
+          <div className="mt-2">
+            <BotonesCita cita={aviso.cita} nombre={patient.nombre} />
+          </div>
+        )}
+        {aviso.tipo === "peso" && <PesoDelMes patientId={patient.id} pregunta={aviso.detalle} />}
         {aviso.tipo === "pausa" && (
           <div className="mt-2">
             <BotonWhatsApp href={waEquipo("Queremos retomar el programa.", patient.nombre)}>Retomar por WhatsApp</BotonWhatsApp>

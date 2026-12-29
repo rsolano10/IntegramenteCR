@@ -50,18 +50,15 @@ export function calcularRacha(fechas: Iterable<string>, hoy: string): Racha {
 // ─── Brote, la mascota ───
 export interface EtapaBrote {
   desde: number;
-  nombre: string;
-  // «En 2 días Brote …»
-  llega: string;
 }
 export const ETAPAS_BROTE: EtapaBrote[] = [
-  { desde: 0, nombre: "Una semilla", llega: "vuelve a ser semilla" },
-  { desde: 1, nombre: "Recién brotó", llega: "brota" },
-  { desde: 3, nombre: "Creciendo", llega: "crece y se pone verde" },
-  { desde: 7, nombre: "Fuerte", llega: "se pone fuerte" },
-  { desde: 14, nombre: "Muy fuerte", llega: "se pone todavía más fuerte" },
-  { desde: 30, nombre: "Campeón", llega: "gana su capa de campeón" },
-  { desde: 60, nombre: "Leyenda", llega: "gana su corona" },
+  { desde: 0 },
+  { desde: 1 },
+  { desde: 3 },
+  { desde: 7 },
+  { desde: 14 },
+  { desde: 30 },
+  { desde: 60 },
 ];
 export function etapaBrote(dias: number): { nivel: number; etapa: EtapaBrote; sigue: EtapaBrote | null; faltan: number; avance: number } {
   const nivel = ETAPAS_BROTE.reduce((n, e, i) => (dias >= e.desde ? i : n), 0);
@@ -73,8 +70,8 @@ export function etapaBrote(dias: number): { nivel: number; etapa: EtapaBrote; si
 // Lo que dice Brote, según cómo va hoy.
 export function fraseBrote(r: Racha): string {
   const { sigue, faltan } = etapaBrote(r.dias);
-  if (r.dias === 0) return r.mejor > 0 ? "Brote descansa. Con una comida o un vaso de agua vuelve a crecer." : "Anotá una comida o un vaso de agua y Brote empieza a crecer.";
-  if (!r.hoy) return "Brote está dormido. Anotá algo de hoy y se despierta.";
-  if (!sigue) return "Brote llegó a lo más alto. ¡Qué constancia!";
-  return `En ${faltan} ${faltan === 1 ? "día" : "días"} Brote ${sigue.llega}.`;
+  if (r.dias === 0) return "Anotá una comida y Brote crece.";
+  if (!r.hoy) return "Está dormido: anotá algo de hoy.";
+  if (!sigue) return "¡Llegó a lo más alto!";
+  return `Crece en ${faltan} ${faltan === 1 ? "día" : "días"}`;
 }

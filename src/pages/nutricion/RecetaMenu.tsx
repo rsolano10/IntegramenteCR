@@ -4,7 +4,6 @@ import { BotonVolver } from "../../components/ui/BotonVolver";
 import { Button } from "../../components/ui/Button";
 import { ClaraAvatar } from "../../components/clara/ClaraAvatar";
 import { PermisoCocina } from "../../components/herramientas/PermisoCocina";
-import { useListaLocal } from "../../components/nutricion/Compras";
 import { IconoMomento } from "../../components/nutricion/IconoMomento";
 import { Icono } from "../../components/sesion/Icono";
 import { rutaNutricion, rutaReceta } from "../../lib/areas";
@@ -36,7 +35,7 @@ export function RecetaMenu({ participante = false }: { participante?: boolean })
   const dia = /^\d{4}-\d{2}-\d{2}$/.test(pedida) ? pedida : hoy;
   const momento = MOMENTOS.find((m) => m.id === params.get("momento"));
   const n = Number(params.get("op") ?? 0);
-  const volver = `${rutaNutricion("menu", participante)}${dia === hoy ? "" : `?dia=${dia}`}`;
+  const volver = dia === hoy ? rutaNutricion("menu", participante) : `${rutaNutricion("semana", participante)}?dia=${dia}`;
   if (!paciente || isPending) return <p className="m-0 text-base text-tinta-suave">Cargando…</p>;
   const vale = menuPara((menus ?? []).filter((m) => m.estado === "aprobado"), dia);
   const opciones = vale && momento ? (diaDelMenu(normalizarMenu(vale.menu.contenido), dia).comidas[momento.id] ?? []) : [];
@@ -60,7 +59,7 @@ export function RecetaMenu({ participante = false }: { participante?: boolean })
               <p className="m-0 text-base font-bold text-verde-profundo">
                 {momento.label}, {cuando}
               </p>
-              <h1 className="m-0 mt-1 font-serif text-[30px] font-normal leading-tight text-tinta sm:text-[36px]">{o.nombre}</h1>
+              <h1 className="m-0 mt-1 font-serif text-titulo font-normal leading-tight text-tinta">{o.nombre}</h1>
             </div>
             <span className="shrink-0">
               <IconoMomento momento={momento.id} lado={80} />
@@ -88,7 +87,7 @@ export function RecetaMenu({ participante = false }: { participante?: boolean })
         )}
 
         <PermisoCocina>
-          <ComoSeHace key={`${vale.menu.id}|${o.nombre}`} patientId={paciente.id} menuId={vale.menu.id} opcion={o.nombre} conLista={!participante} />
+          <ComoSeHace key={`${vale.menu.id}|${o.nombre}`} patientId={paciente.id} menuId={vale.menu.id} opcion={o.nombre} participante={participante} />
         </PermisoCocina>
 
         {opciones.length > 1 && (
@@ -120,14 +119,14 @@ export function RecetaMenu({ participante = false }: { participante?: boolean })
   );
 }
 
-function ComoSeHace({ patientId, menuId, opcion, conLista }: { patientId: string; menuId: string; opcion: string; conLista: boolean }) {
+function ComoSeHace({ patientId, menuId, opcion, participante }: { patientId: string; menuId: string; opcion: string; participante: boolean }) {
   const { data, isPending, isFetching, refetch } = useRecetaMenu(patientId, menuId, opcion);
   const r = data?.estado === "ok" ? data.recetas?.[0] : undefined;
   if (isPending || (isFetching && !r))
     return (
       <div role="status" className="grid justify-items-center gap-4 py-6 text-center">
         <ClaraAvatar tam={64} animado />
-        <p className="m-0 max-w-[360px] font-serif text-[23px] leading-snug text-tinta">Estoy escribiendo los pasos, con sus indicaciones a la par…</p>
+        <p className="m-0 max-w-[360px] font-serif text-[23px] leading-snug text-tinta">Escribiendo los pasos…</p>
       </div>
     );
   if (!r)
@@ -135,17 +134,15 @@ function ComoSeHace({ patientId, menuId, opcion, conLista }: { patientId: string
       <div className="grid justify-items-start gap-3 rounded-[22px] border border-borde bg-white px-5 py-4">
         <p role="status" className="m-0 text-[17px] leading-relaxed text-tinta">{data?.aviso ?? "No pudimos traer los pasos. Probá de nuevo en un rato."}</p>
         <div className="flex flex-wrap gap-3">
-          <Button dense variant="secondary" to={conLista ? "/app/contacto" : "/app/participante/ayuda"}>{conLista ? "Hablar con el equipo" : "Pedir ayuda"}</Button>
+          <Button dense variant="secondary" to={rutaNutricion("equipo", participante)}>{participante ? "Pedir ayuda" : "Hablar con el equipo"}</Button>
           {data?.estado !== "bloqueada" && <Button dense variant="secondary" onClick={() => void refetch()}>Probar de nuevo</Button>}
         </div>
       </div>
     );
-  return <Pasos r={r} patientId={patientId} conLista={conLista} revisada={!!data?.revisada} />;
+  return <Pasos r={r} revisada={!!data?.revisada} />;
 }
 
-function Pasos({ r, patientId, conLista, revisada }: { r: RecetaIA; patientId: string; conLista: boolean; revisada: boolean }) {
-  const [lista, setLista] = useListaLocal(patientId);
-  const enLista = lista.recetas.some((x) => x.titulo === r.titulo);
+function Pasos({ r, revisada }: { r: RecetaIA; revisada: boolean }) {
   const medidas = r.medidas ?? r.ingredientes.map((item) => ({ item, cantidad: "" }));
   return (
     <div className="se-abre grid gap-8">
@@ -167,17 +164,6 @@ function Pasos({ r, patientId, conLista, revisada }: { r: RecetaIA; patientId: s
             </li>
           ))}
         </ul>
-        {conLista && (
-          <Button
-            dense
-            variant="secondary"
-            className="justify-self-start"
-            aria-pressed={enLista}
-            onClick={() => setLista({ ...lista, recetas: enLista ? lista.recetas.filter((x) => x.titulo !== r.titulo) : [...lista.recetas, { titulo: r.titulo, ingredientes: r.ingredientes }] })}
-          >
-            {enLista ? "✓ En las compras" : "Sumar a las compras"}
-          </Button>
-        )}
       </Parte>
 
       {r.alistarse.length > 0 && (
@@ -220,7 +206,7 @@ function Pasos({ r, patientId, conLista, revisada }: { r: RecetaIA; patientId: s
       <p className="m-0 flex items-start gap-3 text-base leading-relaxed text-tinta-suave">
         <span className="shrink-0"><ClaraAvatar tam={30} /></span>
         <span>
-          El plato lo eligió tu nutricionista. Los pasos los escribió Clara{revisada ? " y la nutricionista los revisó." : ", que es una IA y puede equivocarse: si algo no coincide con sus indicaciones, van primero las indicaciones."}
+          {revisada ? "Los pasos los escribió Clara y los revisó tu nutricionista." : "Los pasos los escribió Clara, una IA que puede equivocarse. Las indicaciones de tu nutricionista van primero."}
         </span>
       </p>
     </div>

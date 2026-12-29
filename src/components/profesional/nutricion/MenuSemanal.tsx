@@ -90,13 +90,12 @@ function Editor({ m, patientId, onAviso }: { m: MenuSemana; patientId: string; o
   const [c, setC] = useState(() => normalizarMenu(m.contenido));
   const [nota, setNota] = useState(m.nota ?? "");
   const [notas, setNotas] = useState(() => c.notas.join("\n"));
-  const [compras, setCompras] = useState(() => c.compras.join("\n"));
   const [i, setI] = useState(0);
-  const [guardado, setGuardado] = useState(() => JSON.stringify([c, m.nota ?? "", c.notas.join("\n"), c.compras.join("\n")]));
-  const sucio = JSON.stringify([c, nota, notas, compras]) !== guardado;
+  const [guardado, setGuardado] = useState(() => JSON.stringify([c, m.nota ?? "", c.notas.join("\n")]));
+  const sucio = JSON.stringify([c, nota, notas]) !== guardado;
   const lineas = (t: string) => t.split("\n").map((x) => x.trim()).filter(Boolean);
   // Sin opciones vacías: normalizarMenu las descarta.
-  const final = () => normalizarMenu({ ...c, notas: lineas(notas), compras: lineas(compras) });
+  const final = () => normalizarMenu({ ...c, notas: lineas(notas) });
   const ops = (d: number, k: Momento) => c.dias[d].comidas[k] ?? [];
   const poner = (k: Momento, lista: OpcionMenu[]) => setC({ ...c, dias: c.dias.map((d, j) => (j === i ? { ...d, comidas: { ...d.comidas, [k]: lista } } : d)) });
   const faltan = diasSinComidas(normalizarMenu(c));
@@ -178,16 +177,10 @@ function Editor({ m, patientId, onAviso }: { m: MenuSemana; patientId: string; o
           </fieldset>
         );
       })}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className={rotulo}>
-          Consejos de la semana, uno por línea
-          <textarea rows={4} value={notas} onChange={(e) => setNotas(e.target.value)} className={cajaTexto} />
-        </label>
-        <label className={rotulo}>
-          Lista de compras, una cosa por línea
-          <textarea rows={4} value={compras} onChange={(e) => setCompras(e.target.value)} className={cajaTexto} />
-        </label>
-      </div>
+      <label className={rotulo}>
+        Consejos de la semana, uno por línea
+        <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} className={cajaTexto} />
+      </label>
       <label className={rotulo}>
         Nota para la familia (opcional)
         <input value={nota} onChange={(e) => setNota(e.target.value)} className={campo} />
@@ -201,7 +194,7 @@ function Editor({ m, patientId, onAviso }: { m: MenuSemana; patientId: string; o
           variant="secondary"
           disabled={!sucio || guardar.isPending}
           onClick={() => {
-            const foto = JSON.stringify([c, nota, notas, compras]);
+            const foto = JSON.stringify([c, nota, notas]);
             guardar.mutate({ id: m.id, patientId, semana: m.semana.slice(0, 10), contenido: final(), nota }, { onSuccess: () => { setGuardado(foto); onAviso?.("Borrador guardado."); }, onError: error });
           }}
         >

@@ -42,7 +42,7 @@ export function Etiqueta({ participante = false }: { participante?: boolean }) {
     <div className="grid gap-5">
       <div>
         <BotonVolver respaldo={rutaNutricion("ayuda", participante)} />
-        <h1 className="m-0 mt-1 text-center font-sans text-[20px] font-bold leading-tight text-tinta">Leer una etiqueta</h1>
+        <h1 className="m-0 mt-1 font-serif text-titulo font-normal leading-tight text-tinta">Leer una etiqueta</h1>
       </div>
       <PermisoCocina>
         <Leer key={paciente.id} patientId={paciente.id} />
@@ -107,7 +107,7 @@ function Leer({ patientId }: { patientId: string }) {
         <div className="grid gap-4">
           <EtiquetaDibujo mirando={cargando === "tabla"} className="mx-auto max-w-[340px]" />
           <p role="status" className="m-0 mx-auto max-w-[440px] text-center font-serif text-[24px] leading-snug text-tinta">
-            {cargando ? "Estoy leyendo los números…" : aviso || (esperandoSegundo ? "Ahora mostrame el otro producto." : "Mostrame el cuadro de los números. Casi siempre está atrás del paquete.")}
+            {cargando ? "Leyendo los números…" : aviso || (esperandoSegundo ? "Ahora, el otro producto." : "El cuadro de los números, atrás del paquete.")}
           </p>
           {esperandoSegundo && <p className="m-0 text-center text-base text-tinta-suave">El primero: {primero.producto ?? "sin nombre"}.</p>}
         </div>
@@ -153,7 +153,7 @@ function Leer({ patientId }: { patientId: string }) {
 
       {!cargando && (!vista || !primero) && guardados.length > 0 && <Anteriores patientId={patientId} lista={guardados.slice(0, 6)} f={f} comparando={esperandoSegundo} onAbrir={abrir} />}
 
-      <p className="m-0 text-center text-base leading-relaxed text-tinta-suave">La foto no se guarda; los números los ve también la nutricionista. No la uses para saber si algo tiene un ingrediente que da alergia.</p>
+      <p className="m-0 text-center text-base leading-relaxed text-tinta-suave">La foto no se guarda. La nutricionista ve los números. No sirve para revisar alergias.</p>
     </div>
   );
 }

@@ -24,13 +24,12 @@ export function ConNutricion({ participante = false }: { participante?: boolean 
 }
 
 // «Comida y agua» (el recordatorio del teléfono llega acá): con Nutrición
-// activa se abre Mi menú, que al completar el día invita a evaluarlo, y las
-// medidas van en Mediciones.
+// activa se abre Mi menú. El peso del mes se pide en la campana.
 export function ComidaSegunArea({ participante = false, children }: { participante?: boolean; children: ReactNode }) {
-  const { hash } = useLocation();
   const { data: paciente } = useMyPatient();
   const { data: area, isPending } = useAreaNutricion(paciente?.id);
+  const { hash } = useLocation();
   if (paciente && isPending) return <p className="m-0 text-base text-tinta-suave">Cargando…</p>;
-  if (area?.activa) return <Navigate to={hash === "#medidas" ? `${rutaNutricion("mediciones", participante)}#medidas` : rutaNutricion("menu", participante)} replace />;
+  if (area?.activa) return <Navigate to={`${rutaNutricion("menu", participante)}${hash === "#medidas" && !participante ? "?avisos=1" : ""}`} replace />;
   return <>{children}</>;
 }

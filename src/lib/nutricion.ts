@@ -56,6 +56,14 @@ export function tocaMedir(medidas: Medida[], hoy: string): boolean {
   return !ult || dias(hoy, ult.fecha) >= 30;
 }
 
+// El peso del mes: 30 días sin uno, de casa o de la clínica.
+export const tocaPesar = (fechas: string[], hoy: string) => fechas.every((f) => dias(hoy, f.slice(0, 10)) >= 30);
+// El peso escrito a mano («62,5»), si puede ser el de una persona adulta.
+export function leerPeso(s: string): number | null {
+  const n = Number(s.trim().replace(",", "."));
+  return s.trim() && n >= 25 && n <= 250 ? n : null;
+}
+
 // ─── MNA-SF (Mini Nutritional Assessment, forma corta; Nestlé) ───
 // A ingesta, B pérdida de peso, C movilidad, D estrés o enfermedad aguda,
 // E problemas neuropsicológicos, F2 circunferencia de pantorrilla (se usa la
@@ -264,23 +272,4 @@ export function dietasCubiertas(r: RecetaConDietas, nut: NutricionFlags | null |
   const suyas = dietasDe(nut);
   const apto = r.apto_dietas ?? [];
   return { cubre: suyas.filter((d) => apto.includes(d)), falta: suyas.filter((d) => !apto.includes(d)) };
-}
-
-// ─── Lista de compras de la semana ───
-// Junta lo que piden las recetas de la semana (sin repetir, sin importar
-// mayúsculas), en el orden en que aparecen.
-export function listaCompras(recetas: { titulo: string; ingredientes: string[] }[]): { item: string; para: string[] }[] {
-  const out = new Map<string, { item: string; para: string[] }>();
-  for (const r of recetas) {
-    for (const raw of r.ingredientes) {
-      const item = raw.trim().replace(/\.$/, "");
-      if (!item) continue;
-      const k = item.toLocaleLowerCase("es");
-      const prev = out.get(k);
-      if (prev) {
-        if (!prev.para.includes(r.titulo)) prev.para.push(r.titulo);
-      } else out.set(k, { item: item[0].toLocaleUpperCase("es") + item.slice(1), para: [r.titulo] });
-    }
-  }
-  return [...out.values()];
 }

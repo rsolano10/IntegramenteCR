@@ -25,7 +25,6 @@ export interface DiaMenuV2 {
 export interface ContenidoMenu {
   dias: DiaMenuV2[];
   notas: string[];
-  compras: string[];
 }
 
 const texto = (x: unknown) => (typeof x === "string" ? x.trim() : "");
@@ -57,7 +56,6 @@ export function normalizarMenu(c: unknown): ContenidoMenu {
       return { dia, comidas };
     }),
     notas: lista(o.notas),
-    compras: lista(o.compras),
   };
 }
 
@@ -84,9 +82,6 @@ export function menuPara<T extends { semana: string }>(menus: T[], iso: string):
   return m ? { menu: m, sigue: m.semana.slice(0, 10) !== lunes } : null;
 }
 export const diaDelMenu = (c: ContenidoMenu, iso: string) => c.dias[(aFecha(iso).getDay() + 6) % 7];
-
-// Con este nombre va lo del menú en la lista de compras.
-export const tituloCompras = (semana: string) => `Menú de la semana del ${aFecha(semana).toLocaleDateString("es-CR", { day: "numeric", month: "long" })}`;
 
 // Qué comida toca a esta hora.
 export function momentoDeLaHora(d: Date): Momento {

@@ -1,6 +1,7 @@
 import { weekDays } from "./planWeek";
 import { rutaNutricion } from "./areas";
 import type { EstadoDia } from "./menuNutricion";
+import { DIAS_AVISO_CITA, diasHasta, horaLegible, textoCita, type Cita as CitaNutricion } from "./cita";
 
 // El cálculo de los avisos del teléfono (sin nada del teléfono ni de la
 // base): de las semanas publicadas de cada persona, qué avisar y cuándo. Lo
@@ -21,6 +22,9 @@ import type { EstadoDia } from "./menuNutricion";
 //   - Último día de la semana, 5:00 p.m.: lo que hicieron y la evaluación.
 //   - Comida y agua: solo si la familia lo activa o hay un objetivo de
 //     nutrición. Si no entra en el tope, va como una línea del cierre.
+//   - Cita con la nutricionista: tres días antes y el mismo día, a las 9 de
+//     la mañana (antes, si la cita es temprano). Va primero en el tope, y
+//     suena aunque nadie haya abierto la app esos días.
 //   - Si nadie abre la app ni registra: desde el tercer día, un aviso por
 //     día; desde el séptimo, uno por semana (cuatro, y nada más).
 // El participante (la persona que hace las actividades) recibe menos y más
@@ -42,6 +46,7 @@ const JUNTAS_MIN = 30;
 const RESUMEN_MIN = 7 * 60 + 30;
 const FIN_SEMANA_MIN = 17 * 60;
 const EVALUAR_DIA_MIN = 20 * 60;
+const CITA_MIN = 9 * 60;
 const COMIDA = [
   { comida: "almuerzo", min: 13 * 60 + 30 },
   { comida: "cena", min: 20 * 60 },
@@ -77,7 +82,7 @@ export interface Tarea {
   media_resources: { materiales: string | null } | { materiales: string | null }[] | null;
 }
 
-export type TipoAviso = "actividad" | "grupo" | "franja" | "resumen" | "cierre" | "comida" | "evaluar" | "volver";
+export type TipoAviso = "actividad" | "grupo" | "franja" | "resumen" | "cierre" | "comida" | "cita" | "evaluar" | "volver";
 
 export interface Aviso {
   id: number;
@@ -109,6 +114,8 @@ export interface PersonaConPlanes {
   // Con Nutrición activa: cómo va el menú de hoy. No se le recuerda la comida
   // a una hora fija: se pide evaluar el día, y solo cuando lo completan.
   menuHoy?: EstadoDia;
+  // La próxima cita con la nutricionista (con Nutrición activa).
+  cita?: CitaNutricion | null;
   planes: { id?: string; publish_at: string; family_reviewed_at?: string | null; plan_tasks: Tarea[] | null }[];
 }
 
@@ -126,10 +133,6 @@ export const idPospuesto = (patientId: string, taskId: string) => idDe(`${patien
 const minutosDe = (hora: string) => {
   const [hh, mm] = hora.slice(0, 5).split(":").map(Number);
   return hh * 60 + mm;
-};
-const horaLegible = (h: string) => {
-  const [hh, mm] = h.slice(0, 5).split(":").map(Number);
-  return `${hh % 12 === 0 ? 12 : hh % 12}:${String(mm).padStart(2, "0")} ${hh < 12 ? "a.m." : "p.m."}`;
 };
 const aLas = (base: Date, minutos: number) => new Date(base.getFullYear(), base.getMonth(), base.getDate(), Math.floor(minutos / 60), minutos % 60, 0, 0);
 const claveDia = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -277,6 +280,34 @@ export function construirAvisos(s: Servicios, prefs: Preferencias, todas: Person
       };
     };
 
+    // La cita con la nutricionista.
+    const deCita: Aviso[] = [];
+    let citasDelDia = 0;
+    for (const p of personas) {
+      const c = p.cita;
+      if (!c || (esPropia(p) && p.con_familia)) continue;
+      const faltan = diasHasta(c.fecha, dia);
+      if (faltan !== 0 && faltan !== DIAS_AVISO_CITA) continue;
+      // El mismo día, al menos una hora antes.
+      const tope = faltan === 0 && c.hora ? minutosDe(c.hora) - 60 : 24 * 60;
+      let min = Math.min(Math.max(CITA_MIN, prefs.silencio_hasta * 60), tope);
+      if (libreDesde(min) <= tope) min = libreDesde(min);
+      if (enSilencio(min)) continue;
+      citasDelDia++;
+      const at = aLas(fecha, min);
+      if (at <= ahora) continue;
+      const texto = faltan > 0 ? textoCita(c) : c.hora ? `A las ${horaLegible(c.hora)}` : "Es hoy";
+      deCita.push({
+        id: idDe(`${p.id}|cita|${dia}`),
+        title: `${faltan === 0 ? "Hoy" : `En ${DIAS_AVISO_CITA} días`}: cita con la nutricionista`,
+        body: `${esPropia(p) ? "" : `${primerNombre(p)}: `}${texto}.`.replace("..", "."),
+        at,
+        grupo: grupoDe(p),
+        extra: { ruta: rutaNutricion("indicaciones", esPropia(p)), patientId: p.id, tipo: "cita" },
+      });
+    }
+    avisos.push(...deCita);
+
     // Varios días sin abrir la app: un solo aviso, con todo el día.
     if (i >= DIAS_UNO_POR_DIA) {
       if (conActividad && audibles.length && vale(audibles[0].min)) avisos.push(avisoDe(audibles, "franja", "Hoy", `dia|${dia}`));
@@ -286,7 +317,7 @@ export function construirAvisos(s: Servicios, prefs: Preferencias, todas: Person
     const delDia: Aviso[] = [];
     // Los lugares se cuentan aunque el aviso ya haya sonado: si se abre la
     // app a media tarde, el día sigue teniendo el mismo tope.
-    let lugares = TOPE_DIARIO;
+    let lugares = TOPE_DIARIO - citasDelDia;
     const poner = (a: Aviso) => {
       lugares--;
       if (a.at > ahora) delDia.push(a);

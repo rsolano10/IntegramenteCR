@@ -1,26 +1,32 @@
 import { useState, type ReactNode } from "react";
+import { BotonesCita } from "../../components/nutricion/BotonesCita";
+import { FilaQueAbre, TRAZO, cajaLista } from "../../components/nutricion/Fila";
 import { BotonVolver } from "../../components/ui/BotonVolver";
 import { Button } from "../../components/ui/Button";
 import { rutaNutricion } from "../../lib/areas";
-import { aFecha } from "../../lib/menuNutricion";
+import { sinCortarHora, textoCita } from "../../lib/cita";
 import { nombrePila } from "../../lib/sesiones";
 import { useCuidados } from "../../lib/useCuidados";
 import { useMyPatient } from "../../lib/useMyPatient";
+import { hoyLocal } from "../../lib/useNutricion";
+import { useResumenesNutricion, type ResumenNutricion } from "../../lib/useNutricionArea";
 import { useParaMi } from "../../lib/useParaMi";
 
-// «Indicaciones»: lo que dijo la nutricionista y lo que hay que cuidar, listo
-// para pasarlo a quien cocina (otro familiar, una persona cuidadora). Se
-// llega desde Mi menú, que muestra solo las alergias.
+// «De tu nutricionista»: todo lo que indicó, en un solo lugar. La alergia
+// primero; los objetivos, al cocinar y en la mesa; el botón para mandárselo a
+// quien cocina; y, plegados, la próxima cita y el resumen de la consulta.
 export function Indicaciones({ participante = false }: { participante?: boolean }) {
   const { data: paciente } = useMyPatient();
   const paraMi = useParaMi();
   const vos = participante || paraMi;
   const nombre = nombrePila(paciente?.nombre);
   const c = useCuidados(paciente?.id);
+  const { data: resumenes } = useResumenesNutricion(paciente?.id);
   const [copiado, setCopiado] = useState(false);
   if (!paciente) return null;
-  const texto = [`Indicaciones de alimentación${vos || !nombre ? "" : ` de ${nombre}`}`, c.alergias.length ? `No darle (alergia): ${c.alergias.join(", ")}.` : "", ...c.textura, c.indicaciones ?? ""].filter(Boolean).join("\n");
-  async function pasar() {
+  const aprobados = (resumenes ?? []).filter((r) => r.estado === "aprobado");
+  const texto = [`Indicaciones de alimentación${vos || !nombre ? "" : ` de ${nombre}`}`, c.alergias.length ? `Alergia: ${c.alergias.join(", ")}. No darle, ni como ingrediente.` : "", ...c.textura, c.indicaciones ?? ""].filter(Boolean).join("\n");
+  async function enviar() {
     try {
       if (navigator.share) await navigator.share({ text: texto });
       else {
@@ -31,50 +37,100 @@ export function Indicaciones({ participante = false }: { participante?: boolean 
       // Se cerró el menú de compartir.
     }
   }
+  const partes: [string, string[]][] = [
+    ["Objetivos", c.metas],
+    ["Al cocinar", [...c.textura, ...(c.indicaciones ? [c.indicaciones] : [])]],
+    ["En la mesa", [...(c.nota ? [c.nota] : []), ...c.notas]],
+  ];
+  const conPartes = partes.filter(([, xs]) => xs.length > 0);
   return (
-    <div className="grid gap-7">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5.5">
       <div>
-        <BotonVolver respaldo={rutaNutricion("menu", participante)} className="mb-2" />
-        <h1 className="m-0 font-serif text-[34px] font-normal leading-[1.1] text-tinta sm:text-[40px]">De tu nutricionista</h1>
-        {c.nota && <blockquote className="m-0 mt-4 border-0 border-l-4 border-solid border-mostaza-vital pl-4 font-serif text-[22px] leading-snug text-tinta">«{c.nota}»</blockquote>}
+        <BotonVolver respaldo={rutaNutricion("menu", participante)} className="mb-1" />
+        <h1 className="m-0 font-serif text-titulo font-normal leading-tight text-tinta">De tu nutricionista</h1>
       </div>
 
-      {!c.hay && <p className="m-0 text-[17px] leading-relaxed text-tinta-suave">Todavía no hay indicaciones. Aparecen acá cuando tu nutricionista las anote.</p>}
-
       {c.alergias.length > 0 && (
-        <p className="m-0 rounded-[22px] bg-alerta px-5 py-4 text-[18px] leading-snug text-alerta-texto">
-          <strong className="block text-[20px]">Alergia: {c.alergias.join(", ")}</strong>
-          No {vos ? "lo comas" : "se lo sirvan"}, tampoco como ingrediente de otra comida.
+        <p className="m-0 rounded-fila bg-alerta px-4.5 py-4 text-lectura leading-snug text-alerta-texto">
+          <strong className="block text-tarjeta">Alergia: {c.alergias.join(", ")}</strong>
+          {vos ? "No lo comas, ni como ingrediente." : "No darle, ni como ingrediente."}
         </p>
       )}
 
-      {(c.textura.length > 0 || c.indicaciones) && (
-        <Parte titulo="Al cocinar">
-          {c.textura.map((t) => <li key={t}>{t}</li>)}
-          {c.indicaciones && <li className="whitespace-pre-line">{c.indicaciones}</li>}
-        </Parte>
-      )}
-      {c.notas.length > 0 && <Parte titulo="En la mesa">{c.notas.map((n) => <li key={n}>{n}</li>)}</Parte>}
-      {c.consulta && (
-        <Parte titulo="Próxima consulta">
-          <li className="list-none first-letter:uppercase">{aFecha(c.consulta).toLocaleDateString("es-CR", { weekday: "long", day: "numeric", month: "long" })}</li>
-        </Parte>
+      {conPartes.length > 0 ? (
+        <div className="divide-y divide-borde rounded-caja bg-white ring-1 ring-borde">
+          {conPartes.map(([titulo, xs]) => (
+            <section key={titulo} className="grid gap-1.5 px-4.5 py-4">
+              <h2 className="m-0 font-sans text-base font-semibold text-verde-profundo">{titulo}</h2>
+              <ul className="m-0 grid list-none gap-1.5 p-0 text-lectura leading-snug text-tinta">
+                {xs.map((x) => <li key={x} className="whitespace-pre-line">{x}</li>)}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ) : (
+        !c.hay && <p className="m-0 text-lectura leading-relaxed text-tinta-suave">Todavía no hay indicaciones.</p>
       )}
 
       {c.paraCocinar && (
-        <Button variant="secondary" fullWidth onClick={() => void pasar()}>
-          {copiado ? "✓ Copiado" : "Pasárselo a quien cocina"}
+        <Button fullWidth onClick={() => void enviar()}>
+          <span className="inline-flex items-center gap-2.5">
+            {!copiado && (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 15V4M8 7.5 12 3.5l4 4M6 11H4.5v9.5h15V11H18" />
+              </svg>
+            )}
+            {copiado ? "✓ Copiado" : "Enviar a quien cocina"}
+          </span>
         </Button>
       )}
       <span role="status" className="sr-only">{copiado ? "Indicaciones copiadas" : ""}</span>
+
+      {(c.cita || aprobados.length > 0) && (
+        <ul className={cajaLista}>
+          {c.cita && (
+            <FilaQueAbre titulo="Próxima cita" detalle={sinCortarHora(textoCita(c.cita, hoyLocal()))} icono={TRAZO.calendario}>
+              <BotonesCita cita={c.cita} nombre={paciente.nombre} />
+            </FilaQueAbre>
+          )}
+          {aprobados.length > 0 && (
+            <FilaQueAbre titulo="Resumen de la consulta" detalle={fechaDe(aprobados[0])} icono={TRAZO.hoja}>
+              <Resumen r={aprobados[0]} />
+              {!participante && aprobados.length > 1 && (
+                <details className="mt-3">
+                  <summary className="flex min-h-11 cursor-pointer items-center text-base font-semibold text-verde-profundo">Anteriores</summary>
+                  <div className="mt-2 grid gap-5">
+                    {aprobados.slice(1).map((r) => (
+                      <div key={r.id} className="grid gap-2">
+                        <p className="m-0 text-base font-semibold text-tinta-suave">{fechaDe(r)}</p>
+                        <Resumen r={r} />
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </FilaQueAbre>
+          )}
+        </ul>
+      )}
     </div>
   );
 }
-function Parte({ titulo, children }: { titulo: string; children: ReactNode }) {
+
+const fechaDe = (r: ResumenNutricion) => new Date(r.aprobado_en ?? r.created_at).toLocaleDateString("es-CR", { day: "numeric", month: "long" });
+function Resumen({ r }: { r: ResumenNutricion }): ReactNode {
+  const partes = [["Hoy", r.contenido.estado], ["Lo que cambió", r.contenido.cambios], ["Lo que sigue", r.contenido.siguiente]].filter(([, t]) => t?.trim());
   return (
-    <section className="grid gap-2 border-t border-borde pt-5">
-      <h2 className="m-0 font-sans text-[17px] font-bold text-verde-profundo">{titulo}</h2>
-      <ul className="m-0 grid list-none gap-2 p-0 text-[18px] leading-relaxed text-tinta">{children}</ul>
-    </section>
+    <>
+      <dl className="m-0 grid gap-3">
+        {partes.map(([k, t]) => (
+          <div key={k}>
+            <dt className="text-base font-semibold text-verde-profundo">{k}</dt>
+            <dd className="m-0 mt-0.5 whitespace-pre-line text-lectura leading-relaxed text-tinta">{t}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="m-0 mt-3 text-base text-tinta-suave">{r.con_ia ? "Con IA, aprobado por tu nutricionista." : "Escrito por tu nutricionista."}</p>
+    </>
   );
 }

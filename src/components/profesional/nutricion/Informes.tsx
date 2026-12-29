@@ -132,7 +132,7 @@ function Historia({ lista, onEditar }: { lista: Composicion[]; onEditar: (id: st
           {puntos.length > 1 ? <LineaMetrica clave={clave} label={m.label} puntos={puntos} rango={ultima.rangos[clave] ?? null} /> : <p className="m-0 text-[14px] text-tinta-tenue">Hay un solo valor de esta métrica.</p>}
         </div>
       )}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Comparación de mediciones">
         <table className="w-full min-w-[480px] border-collapse text-[14.5px] text-tinta">
           <caption className="sr-only">Métricas de la última medición comparadas con otra</caption>
           <thead>

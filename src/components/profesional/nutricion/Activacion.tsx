@@ -39,7 +39,7 @@ export function Activacion({ patientId, primer, area, onAviso }: { patientId: st
 
 function Datos({ patientId, area, onAviso }: { patientId: string; area: AreaNutricion; onAviso?: Aviso }) {
   const guardar = useGuardarArea();
-  const deArea = (a: AreaNutricion) => ({ indicaciones: a.indicaciones ?? "", metaPeso: a.meta_peso, metas: a.metas.join("\n"), proxima: a.proxima_consulta ?? "" });
+  const deArea = (a: AreaNutricion) => ({ indicaciones: a.indicaciones ?? "", metaPeso: a.meta_peso, metas: a.metas.join("\n"), proxima: a.proxima_consulta ?? "", hora: a.proxima_hora?.slice(0, 5) ?? "" });
   const [v, setV] = useState(() => deArea(area));
   const cambio = JSON.stringify(v) !== JSON.stringify(deArea(area));
   const [guardado, setGuardado] = useState(JSON.stringify(deArea(area)));
@@ -73,6 +73,11 @@ function Datos({ patientId, area, onAviso }: { patientId: string; area: AreaNutr
           Próxima consulta
           <input type="date" min={hoyLocal()} value={v.proxima} onChange={(e) => setV({ ...v, proxima: e.target.value })} className={campo} />
         </label>
+        <label className={`${rotulo} sm:col-start-2`}>
+          Hora de la consulta
+          <input type="time" value={v.proxima ? v.hora : ""} disabled={!v.proxima} onChange={(e) => setV({ ...v, hora: e.target.value })} className={campo} />
+          <span className="text-[13px] font-normal text-tinta-suave">La familia recibe un aviso tres días antes y el mismo día.</span>
+        </label>
       </div>
       <Button
         dense
@@ -80,7 +85,7 @@ function Datos({ patientId, area, onAviso }: { patientId: string; area: AreaNutr
         disabled={!cambio || guardar.isPending}
         onClick={() =>
           guardar.mutate(
-            { patientId, indicaciones: v.indicaciones.trim(), metaPeso: v.metaPeso, metas: v.metas.split("\n").map((x) => x.trim()).filter(Boolean), proxima: v.proxima || null },
+            { patientId, indicaciones: v.indicaciones.trim(), metaPeso: v.metaPeso, metas: v.metas.split("\n").map((x) => x.trim()).filter(Boolean), proxima: v.proxima || null, hora: v.hora || null },
             { onSuccess: () => onAviso?.("Guardado: ya lo ve la familia."), onError: (e) => onAviso?.((e as Error).message, true) },
           )
         }

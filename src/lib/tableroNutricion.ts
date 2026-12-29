@@ -40,11 +40,10 @@ export function porcionEnPalabras(p: number): string {
   return "casi nada";
 }
 
-// Lo principal de la semana, dicho sin adornos.
-export function fraseSemana(s: SemanaTablero, vos: boolean): string | null {
-  const comio = s.porcion == null ? null : `${vos ? "comiste" : "comió"} ${porcionEnPalabras(s.porcion)} de lo servido`;
-  const n = s.vasos == null ? 0 : Math.round(s.vasos);
-  const tomo = s.vasos == null ? null : `${vos ? "tomaste" : "tomó"} unos ${n} ${n === 1 ? "vaso" : "vasos"} de agua por día`.replace("unos 1 vaso", "un vaso");
-  const f = [comio, tomo].filter(Boolean).join(" y ");
-  return f ? `${f.charAt(0).toUpperCase()}${f.slice(1)}.` : null;
+// Lo primero que lee la familia: la frase corta que aprobó la nutricionista;
+// en los resúmenes de antes, la primera oración de cómo está.
+export function fraseResumen(c: { frase?: string; estado?: string } | null | undefined): string | null {
+  const estado = c?.estado?.trim() ?? "";
+  // «62.5 kg» no termina la oración: el punto va seguido de un espacio o nada.
+  return c?.frase?.trim() || estado.match(/^[\s\S]*?[.!?](?=\s|$)/)?.[0] || estado || null;
 }

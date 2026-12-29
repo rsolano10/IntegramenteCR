@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { aFecha } from "../../lib/menuNutricion";
 import { vibrarToque } from "../../lib/nativo";
 import { ETAPAS_BROTE, etapaBrote, fraseBrote, type Racha } from "../../lib/racha";
-import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
 import { Visto } from "../actividad/TarjetaActividad";
 
@@ -161,9 +160,9 @@ export function BroteVivo({ nivel, dormido, lado, saluda = false }: { nivel: num
   );
 }
 
-// Brote en Mi menú, en la caja de arriba. Tocarlo abre su
-// ventana, sin salir de la pantalla.
-export function BroteEnMenu({ r, festeja, vos }: { r: Racha; festeja: number; vos: boolean }) {
+// La racha en Mi menú: una pastilla con Brote. Tocarla abre su ventana, sin
+// salir de la pantalla.
+export function BroteEnMenu({ r, festeja }: { r: Racha; festeja: number }) {
   const [abierta, setAbierta] = useState(false);
   const { nivel } = etapaBrote(r.dias);
   return (
@@ -175,28 +174,25 @@ export function BroteEnMenu({ r, festeja, vos }: { r: Racha; festeja: number; vo
           vibrarToque();
         }}
         aria-haspopup="dialog"
-        aria-label={`Brote. Racha: ${r.dias} ${r.dias === 1 ? "día" : "días"}`}
-        className="relative -mr-2 flex shrink-0 cursor-pointer items-end gap-0.5 rounded-caja border-0 bg-transparent p-1 font-sans text-tinta focus-visible:outline-3 focus-visible:outline-white"
+        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-borde bg-white py-0.5 pl-2 pr-4 font-sans text-base font-medium text-tinta hover:border-verde-serenidad focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
       >
-        <Brote nivel={nivel} dormido={!r.hoy} lado={74} chico truco={festeja ? { cual: "salta", vez: festeja } : null} />
-        <span aria-hidden="true" className="-ml-3 min-w-8 rounded-full bg-white px-2 text-center text-lectura font-bold leading-7 shadow-suave">{r.dias}</span>
+        <span className="-my-1"><Brote nivel={nivel} dormido={!r.hoy} lado={40} chico truco={festeja ? { cual: "salta", vez: festeja } : null} /></span>
+        {r.dias === 0 ? "Conocé a Brote" : <span><strong>{r.dias}</strong> {diasSeguidos(r.dias)}</span>}
       </button>
-      {/* Fuera de la caja, que recorta y queda debajo del menú de la app. */}
-      {abierta && createPortal(<VentanaBrote r={r} vos={vos} onCerrar={() => setAbierta(false)} />, document.body)}
+      {abierta && createPortal(<VentanaBrote r={r} onCerrar={() => setAbierta(false)} />, document.body)}
     </>
   );
 }
+const diasSeguidos = (n: number) => (n === 1 ? "día seguido" : "días seguidos");
 
-function VentanaBrote({ r, vos, onCerrar }: { r: Racha; vos: boolean; onCerrar: () => void }) {
-  const { nivel, etapa } = etapaBrote(r.dias);
+function VentanaBrote({ r, onCerrar }: { r: Racha; onCerrar: () => void }) {
+  const { nivel } = etapaBrote(r.dias);
   return (
     <Modal onClose={onCerrar} bare>
       <div className="grid justify-items-center px-5 pt-12" style={{ background: `linear-gradient(180deg, ${COLOR[nivel].fondo} 0%, #fff 100%)` }}>
         <BroteVivo nivel={nivel} dormido={!r.hoy} lado={190} saluda />
-        <h2 className="m-0 mt-2 text-center font-serif text-titulo font-normal leading-tight text-tinta">
-          {r.dias === 0 ? "Conocé a Brote" : `${r.dias} ${r.dias === 1 ? "día seguido" : "días seguidos"}`}
-        </h2>
-        <p className="m-0 text-base text-tinta-suave">{etapa.nombre} · Tocalo y mirá qué hace</p>
+        <h2 className="m-0 mt-2 text-center font-serif text-titulo font-normal leading-tight text-tinta">{r.dias === 0 ? "Conocé a Brote" : `${r.dias} ${diasSeguidos(r.dias)}`}</h2>
+        <p className="m-0 text-base text-tinta-suave">Tocalo</p>
       </div>
       <div className="px-5 pb-7 sm:px-7">
         <DatosRacha r={r} />
@@ -209,13 +205,13 @@ function VentanaBrote({ r, vos, onCerrar }: { r: Racha; vos: boolean; onCerrar: 
                 <span className={llego ? "" : "opacity-45 grayscale"}><Brote nivel={i + 1} lado={50} chico /></span>
                 <span className={`text-base ${i + 1 === nivel ? "font-bold text-tinta" : "text-tinta-suave"}`}>
                   {e.desde}
-                  <span className="sr-only"> {e.desde === 1 ? "día" : "días"}: {e.nombre}{llego ? ", ya llegó" : ""}</span>
+                  <span className="sr-only"> {e.desde === 1 ? "día" : "días"}{llego ? ", ya llegó" : ""}</span>
                 </span>
               </li>
             );
           })}
         </ol>
-        <p className="m-0 mt-3 text-base leading-relaxed text-tinta-suave">Brote suma un día cuando {vos ? "anotás" : "alguien anota"} una comida o el agua. Los números son los días de racha para cada cambio.</p>
+        <p className="m-0 mt-3 text-base leading-relaxed text-tinta-suave">Suma un día cada vez que se anota una comida o el agua.</p>
       </div>
     </Modal>
   );
@@ -225,37 +221,26 @@ const letra = (iso: string) => "DLKMJVS"[aFecha(iso).getDay()];
 const EN_PALABRAS = { si: "anotado", guardado: "guardado", no: "sin anotar", pendiente: "todavía sin anotar" };
 
 // La racha en grande, en Mediciones.
-export function CajaRacha({ r, menu, vos }: { r: Racha; menu: string; vos: boolean }) {
-  const { nivel, etapa } = etapaBrote(r.dias);
-  const c = COLOR[nivel];
+export function CajaRacha({ r }: { r: Racha }) {
+  const { nivel } = etapaBrote(r.dias);
   return (
-    <section id="racha" aria-labelledby="racha-t" className="scroll-mt-24 overflow-hidden rounded-caja px-5 pb-5 pt-4 ring-1 ring-borde sm:px-7" style={{ background: `linear-gradient(170deg, ${c.fondo} 0%, #fff 78%)` }}>
+    <section id="racha" aria-labelledby="racha-t" className="scroll-mt-24 overflow-hidden rounded-caja px-4.5 pb-4.5 pt-4 ring-1 ring-borde sm:px-7" style={{ background: `linear-gradient(170deg, ${COLOR[nivel].fondo} 0%, #fff 78%)` }}>
       <div className="flex items-center gap-4 sm:gap-7">
-        <div className="-ml-2 max-[374px]:-ml-4">
-          <BroteVivo nivel={nivel} dormido={!r.hoy} lado={156} />
-        </div>
-        <div className="min-w-0">
-          <h2 id="racha-t" className="m-0 font-sans text-base font-semibold text-tinta">La racha{vos ? "" : " de la casa"}</h2>
-          <p className="m-0 mt-2.5 text-tinta">
-            <span className="block font-serif text-[64px] leading-[0.85]">{r.dias}</span>
-            <span className="mt-1.5 block text-lectura font-semibold leading-tight">{r.dias === 1 ? "día seguido" : "días seguidos"}</span>
-          </p>
-          <p className="m-0 mt-1 text-base text-tinta-suave">{etapa.nombre}</p>
-        </div>
+        <BroteVivo nivel={nivel} dormido={!r.hoy} lado={136} />
+        <h2 id="racha-t" className="m-0 min-w-0 font-sans text-tinta">
+          <span className="block font-serif text-[64px] font-normal leading-[0.9]">{r.dias}</span>
+          <span className="mt-1.5 block text-lectura font-semibold leading-tight">{diasSeguidos(r.dias)}</span>
+        </h2>
       </div>
       <DatosRacha r={r} />
-      {!r.hoy && (
-        <Button to={menu} fullWidth className="mt-3">
-          Anotar algo de hoy
-        </Button>
-      )}
     </section>
   );
 }
-// La semana, lo que falta para el próximo cambio y la regla del escudo.
+// La semana y lo que falta para el próximo cambio.
 function DatosRacha({ r }: { r: Racha }) {
   const { nivel, sigue, avance } = etapaBrote(r.dias);
   const c = COLOR[nivel];
+  const conBarra = !!sigue && r.dias > 0 && r.hoy;
   return (
     <>
       <ul aria-label="Los últimos siete días" className="m-0 mt-3 grid list-none grid-cols-7 p-0">
@@ -263,25 +248,29 @@ function DatosRacha({ r }: { r: Racha }) {
           <li key={d.fecha} className="grid justify-items-center gap-1">
             <span
               aria-hidden="true"
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-[22%_50%_50%_50%] ${d.estado === "no" ? "bg-borde/60" : d.estado === "si" ? "text-white" : "border-2 border-dashed bg-white"}`}
+              className={`inline-flex h-9 w-9 items-center justify-center max-[374px]:h-8 max-[374px]:w-8 rounded-[22%_50%_50%_50%] ${d.estado === "no" ? "bg-borde/60" : d.estado === "si" ? "text-white" : "border-2 border-dashed bg-white"}`}
               style={d.estado === "si" ? { background: c.oscuro } : d.estado === "no" ? undefined : { borderColor: c.oscuro, color: c.oscuro }}
             >
               {d.estado === "si" ? <Visto /> : d.estado === "guardado" ? <Escudo /> : null}
             </span>
-            <span aria-hidden="true" className={`text-base ${d.estado === "pendiente" || d === r.semana[6] ? "font-bold text-tinta" : "font-semibold text-tinta-suave"}`}>{letra(d.fecha)}</span>
+            <span aria-hidden="true" className={`text-base ${d === r.semana[6] ? "font-bold text-tinta" : "font-semibold text-tinta-suave"}`}>{letra(d.fecha)}</span>
             <span className="sr-only">{aFecha(d.fecha).toLocaleDateString("es-CR", { weekday: "long" })}: {EN_PALABRAS[d.estado]}</span>
           </li>
         ))}
       </ul>
-      {sigue && r.dias > 0 && (
-        <span aria-hidden="true" className="mt-4 block h-3 overflow-hidden rounded-full bg-borde/70">
-          <span className="block h-full rounded-full" style={{ width: `${Math.max(6, avance * 100)}%`, background: c.oscuro }} />
-        </span>
+      <div className="mt-4 flex items-center gap-3">
+        {conBarra && (
+          <span aria-hidden="true" className="h-2.5 flex-1 overflow-hidden rounded-full bg-borde/70">
+            <span className="block h-full rounded-full" style={{ width: `${Math.max(6, avance * 100)}%`, background: c.oscuro }} />
+          </span>
+        )}
+        <p className="m-0 text-base font-medium leading-snug text-tinta">{fraseBrote(r)}</p>
+      </div>
+      {r.semana.some((d) => d.estado === "guardado") && (
+        <p className="m-0 mt-2 flex items-center gap-1.5 text-base leading-snug text-tinta-suave">
+          <Escudo /> Día guardado: no corta la racha.
+        </p>
       )}
-      <p className="m-0 mt-3 text-lectura leading-snug text-tinta">{fraseBrote(r)}</p>
-      <p className="m-0 mt-2 text-base leading-snug text-tinta-suave">
-        {r.semana.some((d) => d.estado === "guardado") ? "El escudo es un día guardado: uno suelto sin anotar no corta la racha." : r.mejor > r.dias ? `La mejor racha fue de ${r.mejor} días.` : "Si un día no se puede, la racha se guarda."}
-      </p>
     </>
   );
 }

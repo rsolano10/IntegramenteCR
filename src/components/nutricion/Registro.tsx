@@ -57,7 +57,7 @@ export function AguaDelDia({ patientId, fecha, vasos, vos, large = false }: { pa
       <button type="button" disabled={sumar.isPending || vasos >= 30} onClick={() => poner(vasos + 1)} className={`flex items-center justify-center gap-2 rounded-full border-[1.5px] border-verde-profundo bg-white px-6 font-sans font-semibold text-verde-profundo cursor-pointer hover:bg-fila-fria ${large ? "min-h-15 text-tarjeta" : "min-h-12 text-lectura"}`}>
         <span aria-hidden="true" className="text-seccion leading-none">+</span> Sumar un vaso
       </button>
-      <p className="m-0 text-base leading-snug text-tinta-suave">{meta ? "Cuentan el agua, el fresco natural, la sopa y el café." : "Hay una cantidad de líquidos indicada: seguí lo que dijo su médico."}</p>
+      <p className="m-0 text-base leading-snug text-tinta-suave">{meta ? "Cuentan el agua, el fresco natural, la sopa y el café." : "Líquidos: según lo que dijo su médico."}</p>
       {sumar.isError && <p role="alert" className="m-0 text-base text-alerta-texto">No se pudo guardar. Probá de nuevo.</p>}
     </section>
   );

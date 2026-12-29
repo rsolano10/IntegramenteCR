@@ -59,8 +59,7 @@ Comparar es lo principal: en el supermercado la decisión es «¿cuál de estas 
 > **Llevá el segundo.** Tiene la mitad de sodio.
 
 ### Dónde está
-- En **Ayuda**, como tercera opción.
-- En **Compras**, que es donde están cuando la necesitan.
+- En **Ayuda**, como tercera opción. (La lista de Compras se quitó de esta versión el 2026-12-29.)
 
 La persona participante tiene la misma pantalla.
 
@@ -96,7 +95,7 @@ Nunca se muestra «poca azúcar» cuando la etiqueta no la declara.
 - **Alergias:** no se usa para confirmar que algo no tiene un alérgeno, y la pantalla lo dice.
 
 ### Qué ve la nutricionista
-La lista de productos leídos, con los números y el color. Es información nueva: qué compran de verdad. Puede marcar uno como «Este sí» o «Mejor otro», y la familia lo ve en Compras.
+La lista de productos leídos, con los números y el color. Es información nueva: qué compran de verdad. Puede marcar uno como «Este sí» o «Mejor otro». Falta definir dónde lo ve la familia, porque Compras se quitó de esta versión.
 
 ### Para construirlo
 - Acción `etiqueta` en `nutricion-ia`, con el permiso `ia_cocina` (revisar que su texto cubra etiquetas).

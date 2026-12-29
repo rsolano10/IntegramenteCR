@@ -6,7 +6,7 @@ export type Area = "cognitiva" | "nutricion";
 
 export const areaDeRuta = (pathname: string): Area => (/^\/app\/(participante\/)?nutricion(\/|$)/.test(pathname) ? "nutricion" : "cognitiva");
 
-export type PantallaNutricion = "menu" | "dia" | "receta" | "indicaciones" | "compras" | "mediciones" | "ayuda" | "cocina" | "plato" | "etiqueta" | "clara";
+export type PantallaNutricion = "menu" | "semana" | "dia" | "receta" | "indicaciones" | "gustos" | "mediciones" | "informes" | "ayuda" | "equipo" | "cocina" | "plato" | "etiqueta" | "clara";
 export const rutaNutricion = (pantalla: PantallaNutricion, participante: boolean) => `${participante ? "/app/participante" : "/app"}/nutricion/${pantalla}`;
 // La página de un plato del menú.
 export const rutaReceta = (participante: boolean, dia: string, momento: string, opcion: number) => `${rutaNutricion("receta", participante)}?dia=${dia}&momento=${momento}&op=${opcion}`;

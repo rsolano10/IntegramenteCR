@@ -135,9 +135,8 @@ const ESQ_MENU = {
       },
     },
     notas: { type: "ARRAY", items: { type: "STRING" } },
-    compras: { type: "ARRAY", items: { type: "STRING" } },
   },
-  required: ["dias", "notas", "compras"],
+  required: ["dias", "notas"],
 };
 const ESQ_PLATO_ANTES = {
   type: "OBJECT",
@@ -167,8 +166,8 @@ const ESQ_MEDICION = {
 };
 const ESQ_RESUMEN = {
   type: "OBJECT",
-  properties: { estado: { type: "STRING" }, cambios: { type: "STRING" }, siguiente: { type: "STRING" } },
-  required: ["estado", "cambios", "siguiente"],
+  properties: { frase: { type: "STRING" }, estado: { type: "STRING" }, cambios: { type: "STRING" }, siguiente: { type: "STRING" } },
+  required: ["frase", "estado", "cambios", "siguiente"],
 };
 
 const REGLAS_TEXTO = `Escribí en español de Costa Rica con voseo (usá «cortá», «serví», «ofrecele»; nunca «usted» ni «tú»). Frases cortas y claras, para una familia que cuida a una persona mayor. Comida casera costarricense, barata y fácil. Nunca hables de calorías, de bajar de peso ni de enfermedades; nunca recomiendes medicamentos ni suplementos. No uses guiones largos.`;
@@ -310,9 +309,9 @@ ${(area?.metas as string[] | undefined)?.length ? `Otras metas: ${(area!.metas a
 ${comio != null ? `En el último mes comió en promedio el ${comio} % de lo servido, en ${ingesta!.length} comidas anotadas.` : "Casi no hay comidas anotadas este mes."}
 ${vasos != null ? `Agua: ${vasos} vasos por día en promedio, los días anotados.` : ""}
 ${gustos(answers)}
-"estado": cómo está hoy (2 o 3 frases). "cambios": qué cambió desde la primera y desde la última medición (2 o 3 frases; si hay una sola, decí que es el punto de partida). "siguiente": uno o dos pasos sencillos para las próximas semanas, sin cambiar lo que indicó la nutricionista.`;
+"frase": lo más importante de "estado" y "cambios", en una sola oración de hasta 8 palabras, sin números (por ejemplo «El músculo se mantiene.»); si lo más importante es desfavorable, decilo igual, con calma. "estado": cómo está hoy (2 o 3 frases). "cambios": qué cambió desde la primera y desde la última medición (2 o 3 frases; si hay una sola, decí que es el punto de partida). "siguiente": uno o dos pasos sencillos para las próximas semanas, sin cambiar lo que indicó la nutricionista.`;
   const r = (await gemini([{ text: prompt }], ESQ_RESUMEN, "nutricion_resumen", patientId)) as Record<string, string>;
-  const contenido = { estado: String(r.estado ?? "").slice(0, 900), cambios: String(r.cambios ?? "").slice(0, 900), siguiente: String(r.siguiente ?? "").slice(0, 900) };
+  const contenido = { frase: String(r.frase ?? "").trim().slice(0, 80), estado: String(r.estado ?? "").slice(0, 900), cambios: String(r.cambios ?? "").slice(0, 900), siguiente: String(r.siguiente ?? "").slice(0, 900) };
   // Un solo borrador a la vez.
   await admin.from("resumenes_nutricion").update({ estado: "descartado" }).eq("patient_id", patientId).eq("estado", "borrador");
   const { data: fila, error } = await admin.from("resumenes_nutricion").insert({ patient_id: patientId, contenido, creado_por: autor }).select("id").single();
@@ -457,8 +456,8 @@ En desayuno, almuerzo y cena proponé 2 opciones equivalentes entre sí (parecid
 Cada opción: "nombre" en una línea corta y "porcion" en medidas de la casa («1 taza», «2 cucharadas», «1 trozo del tamaño de la palma»), nunca en gramos.
 Variado, con frutas, vegetales, leguminosas y proteína en las tres comidas principales; preparaciones conocidas y sencillas.
 ${textoPerfil({ ...(await armarPerfil(admin, p.patientId, flags, answers)), menu: [] })}
-En "notas", 2 o 3 recomendaciones breves para la familia (horarios, compañía en la mesa, agua). En "compras", lo que hay que comprar para la semana, sin repetir.`;
-      const r = (await gemini([{ text: prompt }], ESQ_MENU, "nutricion_menu", p.patientId, { maxOutputTokens: 20000 })) as { dias: Record<string, unknown>[]; notas: string[]; compras: string[] };
+En "notas", 2 o 3 recomendaciones breves para la familia (horarios, compañía en la mesa, agua).`;
+      const r = (await gemini([{ text: prompt }], ESQ_MENU, "nutricion_menu", p.patientId, { maxOutputTokens: 20000 })) as { dias: Record<string, unknown>[]; notas: string[] };
       let quitadas = 0;
       const dias = (r.dias ?? []).slice(0, 7).map((d, i) => ({
         dia: DIAS[i],
@@ -480,7 +479,7 @@ En "notas", 2 o 3 recomendaciones breves para la familia (horarios, compañía e
       if (dias.length < 7) throw new Error("Menú incompleto.");
       const { data: fila, error } = await admin
         .from("menus_semana")
-        .insert({ patient_id: p.patientId, semana: p.semana, contenido: { dias, notas: limpiar(r.notas, 4), compras: limpiar(r.compras, 50, 80).filter((x) => !prohibido(x)) }, creado_por: user.id })
+        .insert({ patient_id: p.patientId, semana: p.semana, contenido: { dias, notas: limpiar(r.notas, 4) }, creado_por: user.id })
         .select("id")
         .single();
       if (error) throw error;

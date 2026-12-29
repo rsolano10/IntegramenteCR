@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "../../ui/Button";
 import { pedirNutricionIA } from "../../../lib/useNutricion";
 import { useCrearResumen, useDecidirResumen, useResumenesNutricion, type ContenidoResumen, type ResumenNutricion } from "../../../lib/useNutricionArea";
-import { area as cajaTexto, fecha, rotulo, seccion, titulo, type Aviso } from "./estilos";
+import { area as cajaTexto, campo, fecha, rotulo, seccion, titulo, type Aviso } from "./estilos";
 
 // El resumen que lee la familia en Mediciones: la IA (o la nutricionista)
 // arma un borrador y solo se muestra lo que ella aprueba.
@@ -50,6 +50,12 @@ export function Resumenes({ patientId, onAviso }: { patientId: string; onAviso?:
         <details open={!borrador}>
           <summary className="min-h-9 cursor-pointer text-[15px] font-semibold text-tinta">Lo que ve la familia ({fecha(aprobados[0].aprobado_en ?? aprobados[0].created_at)})</summary>
           <dl className="m-0 mt-2 grid gap-2 rounded-2xl bg-campo px-4 py-3 text-[14.5px] leading-relaxed text-tinta">
+            {aprobados[0].contenido.frase?.trim() && (
+              <div>
+                <dt className="font-bold">Frase corta</dt>
+                <dd className="m-0">{aprobados[0].contenido.frase}</dd>
+              </div>
+            )}
             {PARTES.filter((p) => aprobados[0].contenido[p.k]?.trim()).map((p) => (
               <div key={p.k}>
                 <dt className="font-bold">{p.label}</dt>
@@ -65,12 +71,16 @@ export function Resumenes({ patientId, onAviso }: { patientId: string; onAviso?:
 
 function Borrador({ r, onAviso }: { r: ResumenNutricion; onAviso?: Aviso }) {
   const decidir = useDecidirResumen();
-  const [c, setC] = useState<ContenidoResumen>({ estado: r.contenido.estado ?? "", cambios: r.contenido.cambios ?? "", siguiente: r.contenido.siguiente ?? "" });
+  const [c, setC] = useState<ContenidoResumen>({ frase: r.contenido.frase ?? "", estado: r.contenido.estado ?? "", cambios: r.contenido.cambios ?? "", siguiente: r.contenido.siguiente ?? "" });
   const mandar = (estado: "aprobado" | "descartado") =>
     decidir.mutate({ id: r.id, estado, contenido: c }, { onSuccess: () => onAviso?.(estado === "aprobado" ? "Resumen aprobado: ya lo ve la familia." : "Borrador descartado."), onError: (e) => onAviso?.((e as Error).message, true) });
   return (
     <div className="grid gap-3">
       <p className="m-0 text-[14px] font-semibold text-aviso-texto">{r.con_ia ? "Borrador de la IA" : "Borrador"} del {fecha(r.created_at)}: todavía no lo ve la familia.</p>
+      <label className={rotulo}>
+        Frase corta: lo primero que lee la familia
+        <input value={c.frase} maxLength={80} onChange={(e) => setC({ ...c, frase: e.target.value })} placeholder="Ej.: El músculo se mantiene." className={campo} />
+      </label>
       {PARTES.map((p) => (
         <label key={p.k} className={rotulo}>
           {p.label}

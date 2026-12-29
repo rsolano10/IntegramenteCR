@@ -9,11 +9,13 @@ import type { MyPatient } from "./useMyPatient";
 import { useSession } from "./useSession";
 import { useParaMiEstado } from "./useParaMi";
 import { useMisChequeos } from "./useChequeoCuidador";
-import { useAreaNutricion } from "./useNutricionArea";
+import { useAreaNutricion, useComposicion } from "./useNutricionArea";
+import { useNutricionPersona } from "./useNutricion";
+import { citaVigente } from "./cita";
 import { useInscritaEn, usePreguntasDeHoy } from "./usePreguntasCortas";
 import { useDiaMenu } from "./useDiaMenu";
 import { sumarDias } from "./menuNutricion";
-import { hoyLocal } from "./nutricion";
+import { hoyLocal, tocaPesar } from "./nutricion";
 import { mesDe, tocaChequeo } from "./chequeoCuidador";
 
 // Lo que alimenta la campana además del estado de la cuenta: semanas por
@@ -60,8 +62,19 @@ export function useFuentesAvisos(patient: MyPatient | null | undefined): Fuentes
   const hoy = hoyLocal();
   const diasDeComida = diaMenu ? [hoy, sumarDias(hoy, -1)].filter((d) => diaMenu(d).estado === "completo").map((fecha) => ({ fecha, hoy: fecha === hoy })) : [];
 
+  // La cita con la nutricionista y el peso del mes (de casa o de la clínica).
+  const conNutricion = area?.activa ? pid : null;
+  const { data: persona } = useNutricionPersona(conNutricion);
+  const { data: comps } = useComposicion(conNutricion);
+  const cita = area?.activa ? citaVigente(area.proxima_consulta, area.proxima_hora, hoy) : null;
+  const pesos = persona && comps ? [...persona.medidas.filter((m) => m.peso_kg != null), ...comps.filter((c) => c.estado === "confirmada" && c.valores.peso != null)].map((x) => x.fecha) : null;
+  const pesoMes = conNutricion && pesos && tocaPesar(pesos, hoy) ? hoy.slice(0, 7) : null;
+
   return {
     paraMi,
+    hoy,
+    cita,
+    pesoMes,
     preguntas: cuantasCortas > 0 ? { cuantas: cuantasCortas, fecha: hoy } : null,
     diasDeComida,
     cuestionarioRevisadoEn: revisadoEn,

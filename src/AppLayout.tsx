@@ -39,7 +39,9 @@ import { Cocina } from "./pages/nutricion/Cocina";
 import { MiMenu } from "./pages/nutricion/MiMenu";
 import { RecetaMenu } from "./pages/nutricion/RecetaMenu";
 import { Indicaciones } from "./pages/nutricion/Indicaciones";
-import { ListaCompras } from "./pages/nutricion/ListaCompras";
+import { SemanaMenu } from "./pages/nutricion/SemanaMenu";
+import { InformesNutricion } from "./pages/nutricion/InformesNutricion";
+import { EquipoNutricion } from "./pages/nutricion/EquipoNutricion";
 import { EvaluarDia } from "./pages/nutricion/EvaluarDia";
 import { Mediciones } from "./pages/nutricion/Mediciones";
 import { AyudaNutricion, ClaraNutricion } from "./pages/nutricion/AyudaNutricion";
@@ -371,7 +373,12 @@ export default function AppLayout() {
             <Route path="dia" element={<EvaluarDia />} />
             <Route path="receta" element={<RecetaMenu />} />
             <Route path="indicaciones" element={<Indicaciones />} />
-            <Route path="compras" element={<ListaCompras />} />
+            {/* La lista de compras se quitó (2026-12-29): su enlace lleva a Mi menú. */}
+            <Route path="compras" element={<Navigate to="/app/nutricion/menu" replace />} />
+            <Route path="semana" element={<SemanaMenu />} />
+            <Route path="gustos" element={<PreguntasCortas enNutricion />} />
+            <Route path="informes" element={<InformesNutricion />} />
+            <Route path="equipo" element={<EquipoNutricion />} />
             <Route path="mediciones" element={<Mediciones />} />
             <Route path="ayuda" element={<AyudaNutricion />} />
             <Route path="cocina" element={<Cocina />} />
@@ -403,6 +410,9 @@ export default function AppLayout() {
           <Route path="nutricion" element={<ConNutricion participante />}>
             <Route index element={<Navigate to="menu" replace />} />
             <Route path="menu" element={<MiMenu participante />} />
+            <Route path="semana" element={<SemanaMenu participante />} />
+            {/* «Necesito ayuda», con los colores y el menú de Nutrición. */}
+            <Route path="equipo" element={<Ayuda />} />
             <Route path="dia" element={<EvaluarDia participante />} />
             <Route path="receta" element={<RecetaMenu participante />} />
             <Route path="indicaciones" element={<Indicaciones participante />} />

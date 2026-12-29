@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import type { MyPatient } from "./useMyPatient";
 import { rangoSemana, semanaTerminada } from "./planWeek";
+import { textoCita, tocaAvisarCita, type Cita } from "./cita";
+import { nombrePila } from "./sesiones";
 
 // Los avisos de la campana del encabezado. Política (ver la regla 4.12):
 //
@@ -22,6 +24,10 @@ import { rangoSemana, semanaTerminada } from "./planWeek";
 //   Evaluar el día de comida   Nutrición activa y menú del día    no          una vez por día
 //                              completo (hoy o ayer), sin
 //                              anotar cuánto comió
+//   Cita con la nutricionista  desde tres días antes y el mismo   sí (✕)      el mismo día
+//                              día, con la hora si la hay
+//   Peso del mes               Nutrición activa y 30 días sin     sí (✕)      cada mes
+//                              un peso (de casa o de la clínica)
 //   Preguntas cortas           hasta tres por día de lo que no    sí (✕)      cada día que quede alguna
 //                              se preguntó al inscribirse,
 //                              desde el día siguiente
@@ -34,7 +40,7 @@ import { rangoSemana, semanaTerminada } from "./planWeek";
 // no vistos: cada aviso tiene un `id` y una `version`; al abrir la campana
 // se marcan vistos (id + version) y una versión nueva vuelve a contar.
 
-export type TipoAviso = "demo_fin" | "demo_ultimo" | "demo" | "evaluar" | "pausa" | "mensaje" | "semana_nueva" | "telefono" | "revision" | "cuidador" | "cuestionario" | "dia_comida" | "preguntas";
+export type TipoAviso = "demo_fin" | "demo_ultimo" | "demo" | "evaluar" | "pausa" | "mensaje" | "semana_nueva" | "telefono" | "revision" | "cuidador" | "cuestionario" | "dia_comida" | "cita" | "peso" | "preguntas";
 
 export interface AvisoCuenta {
   id: string;
@@ -50,6 +56,8 @@ export interface AvisoCuenta {
   planId?: string;
   /** Para «dia_comida»: el día (AAAA-MM-DD). */
   fecha?: string;
+  /** Para «cita». */
+  cita?: Cita;
   /** Para «telefono»: si el teléfono los bloqueó (hay que ir a Ajustes). */
   bloqueados?: boolean;
 }
@@ -68,6 +76,12 @@ export interface FuentesAvisos {
   cuestionarioRevisadoEn?: string | null;
   /** Días con el menú completo y sin evaluar (hoy y ayer), con Nutrición activa. */
   diasDeComida?: { fecha: string; hoy: boolean }[];
+  /** La próxima cita con la nutricionista, con Nutrición activa. */
+  cita?: Cita | null;
+  /** Toca anotar el peso: el mes («2026-12»). */
+  pesoMes?: string | null;
+  /** Hoy (AAAA-MM-DD), para la cita. */
+  hoy?: string;
   /** Preguntas cortas de hoy: cuántas y el día (AAAA-MM-DD). */
   preguntas?: { cuantas: number; fecha: string } | null;
   /** La cuenta es de la propia persona: se le habla de vos. */
@@ -104,7 +118,7 @@ function diasRestantes(fin: string | null, ahora: number): number {
 // Los avisos que corresponden ahora, ya ordenados por prioridad.
 export function avisosDe(patient: MyPatient | null | undefined, fuentes: FuentesAvisos = {}, ahora = Date.now()): AvisoCuenta[] {
   if (!patient) return [];
-  const { porEvaluar = [], mensajes = [], semanaActual = null, telefono = null, chequeoMes = null, cuestionarioRevisadoEn = null, diasDeComida = [], preguntas = null, paraMi = false } = fuentes;
+  const { porEvaluar = [], mensajes = [], semanaActual = null, telefono = null, chequeoMes = null, cuestionarioRevisadoEn = null, diasDeComida = [], cita = null, pesoMes = null, hoy = "", preguntas = null, paraMi = false } = fuentes;
   const pid = patient.id;
   const lista: AvisoCuenta[] = [];
 
@@ -155,6 +169,32 @@ export function avisosDe(patient: MyPatient | null | undefined, fuentes: Fuentes
       detalle: `Completaron el menú de ${d.hoy ? "hoy" : "ayer"}. Falta contar cuánto comió y los vasos de agua.`,
       nota: "Se va solo al evaluarlo.",
       fecha: d.fecha,
+    });
+  }
+
+  if (cita && hoy && tocaAvisarCita(cita, hoy)) {
+    const esHoy = cita.fecha === hoy;
+    // El ✕ vale para esa vez: el mismo día se recuerda de nuevo.
+    const clave = `${pid}:${cita.fecha}:${cita.hora ?? ""}:${esHoy ? "hoy" : "antes"}`;
+    lista.push({
+      id: `cita:${pid}`,
+      version: clave,
+      tipo: "cita",
+      titulo: "Cita con la nutricionista",
+      detalle: textoCita(cita, hoy),
+      claveQuitar: `im-cita-quitada:${clave}`,
+      cita,
+    });
+  }
+
+  if (pesoMes && (patient.estado_cuenta === "activa" || patient.estado_cuenta === "en_demo")) {
+    lista.push({
+      id: `peso:${pid}`,
+      version: pesoMes,
+      tipo: "peso",
+      titulo: "Peso del mes",
+      detalle: paraMi ? "¿Cuánto pesás?" : `¿Cuánto pesa ${nombrePila(patient.nombre) ?? "la persona"}?`,
+      claveQuitar: `im-peso-quitado:${pid}:${pesoMes}`,
     });
   }
 
@@ -256,7 +296,7 @@ export function avisosDe(patient: MyPatient | null | undefined, fuentes: Fuentes
   }
 
   // Lo que vence primero, después lo que pide una acción, al final lo informativo.
-  const PRIORIDAD: Record<TipoAviso, number> = { demo_fin: 0, demo_ultimo: 1, evaluar: 2, dia_comida: 3, pausa: 4, mensaje: 5, semana_nueva: 6, demo: 7, cuidador: 8, preguntas: 9, cuestionario: 10, telefono: 11, revision: 12 };
+  const PRIORIDAD: Record<TipoAviso, number> = { demo_fin: 0, demo_ultimo: 1, evaluar: 2, cita: 3, dia_comida: 4, pausa: 5, mensaje: 6, semana_nueva: 7, demo: 8, peso: 9, cuidador: 10, preguntas: 11, cuestionario: 12, telefono: 13, revision: 14 };
   return lista.sort((a, b) => PRIORIDAD[a.tipo] - PRIORIDAD[b.tipo]);
 }
 

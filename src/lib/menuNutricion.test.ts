@@ -4,11 +4,10 @@ import { NO_COMIO, estadoDelDia, diaDelMenu, diasSinComidas, lunesDe, menuPara, 
 
 describe("menú de la semana", () => {
   it("lee los menús viejos, de una línea por comida", () => {
-    const c = normalizarMenu({ dias: [{ dia: "Lunes", desayuno: "Avena", almuerzo: "Pollo", cena: "Sopa", merienda: "Fruta" }], compras: ["avena", ""] });
+    const c = normalizarMenu({ dias: [{ dia: "Lunes", desayuno: "Avena", almuerzo: "Pollo", cena: "Sopa", merienda: "Fruta" }] });
     assert.equal(c.dias.length, 7);
     assert.deepEqual(c.dias[0].comidas.desayuno, [{ nombre: "Avena" }]);
     assert.deepEqual(c.dias[0].comidas.merienda_tarde, [{ nombre: "Fruta" }]);
-    assert.deepEqual(c.compras, ["avena"]);
     assert.equal(diasSinComidas(c).length, 6);
   });
   it("conserva opciones y porciones, y descarta las vacías", () => {

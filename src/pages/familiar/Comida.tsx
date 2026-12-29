@@ -13,8 +13,8 @@ import { hoyLocal, pedirNutricionIA, useNutricionPersona, useRegistrarIngesta, u
 // «Comida y agua» (evaluación de nutrición, 2026-12-23): la pantalla para
 // anotar. Se abre desde el recordatorio del teléfono o desde Herramientas.
 // El agua y las comidas de hoy, las medidas del mes y qué mirar como
-// cuidador. Con el área de Nutrición activa, esto mismo está en Mi menú y
-// Mediciones (ComidaSegunArea). La familia nunca ve puntajes.
+// cuidador. Con el área de Nutrición activa, esto está en Mi menú y
+// Mediciones, y el peso del mes en la campana (ComidaSegunArea). La familia nunca ve puntajes.
 
 const seccion = "grid gap-3 rounded-3xl border border-borde bg-white p-5";
 const h2 = "m-0 font-serif font-normal text-[22px] leading-tight text-tinta";
@@ -131,7 +131,7 @@ export function FotoPlato({ patientId, comida, fecha: dia, vos = false, onListo 
   );
 }
 
-export function Medidas({ patientId, nombre }: { patientId: string; nombre: string | null }) {
+function Medidas({ patientId, nombre }: { patientId: string; nombre: string | null }) {
   const { data } = useNutricionPersona(patientId);
   const registrar = useRegistrarMedida();
   const [peso, setPeso] = useState("");

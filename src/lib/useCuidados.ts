@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { citaVigente } from "./cita";
 import { menuPara, normalizarMenu } from "./menuNutricion";
 import { adaptarTextura } from "./nutricion";
 import { hoyLocal, useMenusSemana } from "./useNutricion";
@@ -22,7 +23,8 @@ export function useCuidados(patientId: string | null | undefined) {
     const indicaciones = area?.indicaciones?.trim() || null;
     const nota = vale?.menu.nota ?? null;
     const notas = vale ? normalizarMenu(vale.menu.contenido).notas : [];
-    const consulta = area?.proxima_consulta && area.proxima_consulta >= hoy ? area.proxima_consulta : null;
-    return { alergias, textura, indicaciones, nota, notas, consulta, paraCocinar: alergias.length > 0 || textura.length > 0 || !!indicaciones, hay: alergias.length > 0 || textura.length > 0 || !!indicaciones || !!nota || notas.length > 0 || !!consulta };
+    const cita = citaVigente(area?.proxima_consulta, area?.proxima_hora, hoy);
+    const metas = area?.metas ?? [];
+    return { alergias, textura, indicaciones, nota, notas, metas, cita, paraCocinar: alergias.length > 0 || textura.length > 0 || !!indicaciones, hay: alergias.length > 0 || textura.length > 0 || !!indicaciones || !!nota || notas.length > 0 || metas.length > 0 };
   }, [perfil, area, menus]);
 }

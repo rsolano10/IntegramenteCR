@@ -43,6 +43,6 @@ test("las etapas van en orden y avanzan", () => {
 });
 test("la frase nunca reta", () => {
   assert.match(fraseBrote(calcularRacha(hace(1), HOY)), /dormido/);
-  assert.match(fraseBrote(calcularRacha(hace(9), HOY)), /descansa/);
-  assert.equal(fraseBrote(calcularRacha(hace(0, 1), HOY)), "En 1 día Brote crece y se pone verde.");
+  assert.match(fraseBrote(calcularRacha(hace(9), HOY)), /^Anotá una comida/);
+  assert.equal(fraseBrote(calcularRacha(hace(0, 1), HOY)), "Crece en 1 día");
 });

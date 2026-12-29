@@ -4,7 +4,7 @@ import { type Juicio, type Nutriente, type PerfilEtiqueta, type ValoresEtiqueta 
 
 export * from "../../supabase/functions/_shared/etiqueta.ts";
 
-// Las entradas a «Leer una etiqueta» (Ayuda y Compras). Medida el 2026-12-28
+// Las entradas a «Leer una etiqueta» (Ayuda). Medida el 2026-12-28
 // con 40 etiquetas (business/NUTRICION_DEFINICION.md, sección 9). En false, la
 // pantalla queda sin entrada.
 export const LECTURA_ETIQUETAS: boolean = true;

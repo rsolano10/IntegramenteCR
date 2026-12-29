@@ -60,8 +60,8 @@ export function EvaluarDia({ participante = false }: { participante?: boolean })
     <div className="grid gap-8">
       <div>
         <BotonVolver respaldo={menu} className="mb-2" />
-        <h1 className="m-0 font-serif text-[34px] font-normal leading-[1.1] text-tinta sm:text-[40px]">{vos ? `¿Cómo comiste ${cuando}?` : `¿Cómo comió ${nombrePila(paciente.nombre) ?? ""} ${cuando}?`}</h1>
-        <p className="m-0 mt-2 text-[17px] leading-relaxed text-tinta-suave">Tocá el plato que más se parezca. La nutricionista lo ve para ajustar el menú.</p>
+        <h1 className="m-0 font-serif text-titulo font-normal leading-tight text-tinta">{vos ? `¿Cómo comiste ${cuando}?` : `¿Cómo comió ${nombrePila(paciente.nombre) ?? ""} ${cuando}?`}</h1>
+        <p className="m-0 mt-1 text-base leading-relaxed text-tinta-suave">Tocá el plato que más se parezca.</p>
       </div>
 
       {d.aEvaluar.map((c) => (

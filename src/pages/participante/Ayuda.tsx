@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
+import { areaDeRuta, rutaNutricion } from "../../lib/areas";
 import { waEquipo } from "../../lib/whatsapp";
 import { WhatsAppIcon } from "../../components/ui/WhatsAppIcon";
 import { useMyPatient } from "../../lib/useMyPatient";
@@ -33,9 +34,9 @@ const HOY = "/app/participante/hoy";
 
 export function Ayuda() {
   const navigate = useNavigate();
-  // Desde Nutrición se vuelve a su Ayuda.
-  const volver = (useLocation().state as { volver?: string } | null)?.volver ?? HOY;
   const location = useLocation();
+  // Abierta dentro de Nutrición, se vuelve a su Ayuda.
+  const volver = areaDeRuta(location.pathname) === "nutricion" ? rutaNutricion("ayuda", true) : HOY;
   // Coming from "No pude" on an activity pre-fills the reason instead of
   // making the person retype what already happened — editable in WhatsApp.
   const draft = (location.state as { draft?: string } | null)?.draft ?? "";
