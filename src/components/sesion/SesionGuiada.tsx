@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import type { NivelCognitivo } from "../../lib/mediaResources";
 import { nivelCognitivoLabel } from "../../lib/mediaResources";
 import { moduloTheme } from "../../lib/modulos";
-import { aTenerAMano, agruparEscenas, conNombre, avanceDeParte, ayudaDeEtapa, conUmbral, escenasVisibles, mapaDe, prepararEnUna, sinRegistro, opcionDe, plantilla, textoDeVoz, valorUno, type Guion, type Progreso, type Respuestas, type UsoSesion } from "../../lib/sesiones";
+import { aTenerAMano, agruparEscenas, conNombre, avanceDeParte, enTresPantallas, ayudaDeEtapa, conUmbral, escenasVisibles, mapaDe, prepararEnUna, sinRegistro, opcionDe, plantilla, textoDeVoz, valorUno, type Guion, type Progreso, type Respuestas, type UsoSesion } from "../../lib/sesiones";
 import { BarraPartes, COLOR_PARTE, FilaParte } from "./Partes";
+import { marcasAlTerminar } from "../../lib/sesiones/tresPantallas";
+import type { Escena } from "../../lib/sesiones";
 import { detenerVoz, leerEnVoz } from "../../lib/voz";
 import { guionEnSingular } from "../../lib/sesiones/singular";
 import { BotonVoz, Hoja } from "./comun";
@@ -109,11 +111,13 @@ function SesionGuiadaInterna({
   // Los desafíos, solo con la doble tarea activada; los cuidados de
   // nutrición, solo los que le aplican a la persona.
   const escenas = useMemo(
-    // Las pantallas previas seguidas van juntas en una (agruparEscenas) y
-    // entre «antes» y «durante» va el umbral (conUmbral).
+    // Tres pantallas: alistarse, hacer y cómo nos fue. Los ejercicios con
+    // video tienen su propia forma de alistarse, y la bienvenida (un
+    // recorrido para leer) queda pantalla por pantalla.
     () => {
       const visibles = escenasVisibles(guion, respuestas, { dobleTarea: !!datos.dobleTarea, nutricion: datos.nutricion ?? null }).filter((e) => e.tipo !== "video" || !!datos.videoUrl);
-      return guion.ejercicio && datos.videoUrl ? prepararEnUna(visibles) : conUmbral(agruparEscenas(visibles));
+      if (guion.ejercicio && datos.videoUrl) return prepararEnUna(visibles);
+      return guion.codigo.startsWith("BIE") ? conUmbral(agruparEscenas(visibles)) : enTresPantallas(visibles);
     },
     [guion, respuestas, datos.videoUrl, datos.dobleTarea, datos.nutricion],
   );
@@ -129,6 +133,13 @@ function SesionGuiadaInterna({
   });
   const primerTrabajo = escenas.findIndex((e) => ["repeticiones", "tiempo", "colores", "orientacion", "objetos", "reaccion", "manosLibres", "musica", "cartas"].includes(e.tipo));
   const escena = idx >= 0 ? escenas[Math.min(idx, escenas.length - 1)] : null;
+  // Lo que tienen delante: la pantalla o, si tiene turnos, el turno actual.
+  const [turno, setTurno] = useState<{ idx: number; e: Escena | null }>({ idx: -1, e: null });
+  const enfocar = useCallback((e: Escena | null) => setTurno({ idx, e }), [idx]);
+  const enVista = turno.idx === idx && turno.e ? turno.e : escena;
+  const puntos = useRef<Record<string, number>>({});
+  const antesDeTerminar = useRef<(() => Promise<void>) | null>(null);
+  const tocoMarcas = useRef(false);
 
   // Cada pantalla nueva (también la primera) lleva el foco a su título, así
   // el lector de pantalla la anuncia y el teclado sigue desde ahí (WCAG 2.4.3
@@ -150,7 +161,7 @@ function SesionGuiadaInterna({
     const m = mapaDe(guion, escenas.filter((e) => e.tipo !== "umbral"));
     return registro ? m : sinRegistro(m);
   }, [guion, escenas, registro]);
-  const momentoActual = escena ? (escena.tipo === "grupo" ? escena.partes.find((p) => p.momento)?.momento : escena.tipo === "umbral" ? mapa[1].momento : escena.momento) : undefined;
+  const momentoActual = escena ? (escena.tipo === "grupo" && !escena.momento ? escena.partes.find((p) => p.momento)?.momento : escena.tipo === "umbral" ? mapa[1].momento : escena.momento) : undefined;
   const m = datos.modulo ? moduloTheme[datos.modulo] : moduloTheme.bienvenida;
   const tema = { claro: m.from, fuerte: m.to, tinta: m.ink, relleno: `${m.to}80` };
 
@@ -227,6 +238,7 @@ function SesionGuiadaInterna({
     responder: (clave, valor) => setRespuestas((r) => ({ ...r, [clave]: valor })),
     marcas,
     marcar: (i) => {
+      tocoMarcas.current = true;
       const mk = marcas.map((v, k) => (k === i ? !v : v));
       setMarcas(mk);
       onProgreso?.(armarProgreso(respuestas, mk));
@@ -239,14 +251,19 @@ function SesionGuiadaInterna({
     abrirParar: () => setPanel("parar"),
     repetida,
     saltarAlTrabajo: repetida && guion.ejercicio && primerTrabajo > idx ? () => setIdx(primerTrabajo) : null,
+    enfocar,
+    ultimaDeHacer: idx >= escenas.length - 2,
+    puntos,
+    antesDeTerminar,
     terminar: async (reg) => {
+      await antesDeTerminar.current?.();
       try {
         if (!paradaAntes) localStorage.setItem(claveHecha, new Date().toISOString());
       } catch {
         // Sin almacenamiento: la próxima vez se muestra completa.
       }
       return onTerminar(
-        armarProgreso(respuestas, marcas, {
+        armarProgreso(respuestas, marcasAlTerminar(marcas, reg?.v === "done" && !paradaAntes, tocoMarcas.current), {
           terminada: paradaAntes ? `parada:${new Date().toISOString()}` : new Date().toISOString(),
           uso: usoActual(!paradaAntes),
         }),
@@ -271,7 +288,7 @@ function SesionGuiadaInterna({
   };
 
   // Lo que se lee con «Escuchar» (y solo, al llegar, si eligieron leer siempre).
-  const voz = textoDeVoz(escena, guion, respuestas, datos.titulo);
+  const voz = textoDeVoz(enVista, guion, respuestas, datos.titulo);
   const vozRef = useRef(voz);
   vozRef.current = voz;
   useEffect(() => {
@@ -283,7 +300,8 @@ function SesionGuiadaInterna({
     };
   }, [idx, leerSiempre]);
 
-  const pista = escena && "pista" in escena && escena.pista ? plantilla(escena.pista, guion, respuestas) : null;
+  const conPista = (enVista?.tipo === "grupo" ? enVista.partes : [enVista]).find((x) => x && "pista" in x && x.pista);
+  const pista = conPista && "pista" in conPista && conPista.pista ? plantilla(conPista.pista, guion, respuestas) : null;
 
   return (
     <SesionContexto.Provider value={ctx}>
@@ -368,7 +386,7 @@ function SesionGuiadaInterna({
                 modulo: datos.modulo,
                 frase: guion.frase,
                 guion,
-                escena,
+                escena: enVista,
                 paso: escena ? { n: Math.min(idx, escenas.length - 1) + 1, de: escenas.length } : null,
                 respuestas,
                 aMano: aTenerAMano(guion).map((i) => i.texto),

@@ -15,11 +15,13 @@ import type { NutricionFlags } from "../reglasRecursos";
 import { cuidadosQueAplican } from "./cuidados";
 import { aCasa } from "./aCasa";
 import { conUmbral, partesDe } from "./partes";
+import { ejemploDe } from "./tresPantallas";
 import { adaptarTextura } from "../nutricion";
 
 export type { Carta, Escena, Guion, Momento, Opcion, Parte, PasoGuia, Progreso, Respuestas, UsoSesion } from "./tipos";
 export { NOMBRE_PARTE, PARTES, avanceDeParte, conUmbral, mapaDe, parteEn, partesDe, sinRegistro } from "./partes";
 export { cuidadosQueAplican } from "./cuidados";
+export { enTresPantallas } from "./tresPantallas";
 
 // Recursos con sesión guiada propia. Los demás usan el paso a paso
 // automático (lib/pasoAPaso.ts). Todos pasan por aCasa(): el formato de
@@ -188,9 +190,17 @@ export function opcionDe(g: Guion, clave: string, valor: string, r: Respuestas):
 
 // «Pensemos que vamos a {salida}» → «Pensemos que vamos a ir al parque».
 export function plantilla(texto: string, g: Guion, r: Respuestas): string {
-  return texto.replace(/\{(\w+)\}/g, (_, clave: string) => {
+  return texto.replace(/\{(\w+)(\.ejemplo)?\}/g, (_, clave: string, ejemplo?: string) => {
     const v = valorUno(r, clave);
     const o = v ? opcionDe(g, clave, v, r) : null;
+    if (ejemplo) return ejemploDe(o ?? eleccion(g, clave)?.opciones[0]);
+    // Lo que se puso en orden: «a la mesa y luego a la puerta».
+    const ordenar = g.escenas.find((x): x is Extract<Escena, { tipo: "ordenar" }> => x.tipo === "ordenar" && x.clave === clave);
+    if (ordenar) {
+      const ids = valorLista(r, clave);
+      const os = ids.length ? ids.map((x) => opcionDe(g, clave, x, r)) : opcionesSegun(ordenar.items, ordenar.segun, r).slice(0, ordenar.minimo);
+      return os.map((x) => x?.dicho ?? x?.texto.toLowerCase()).filter(Boolean).join(" y luego ");
+    }
     if (o) return o.dicho ?? o.texto.toLowerCase();
     // Sin respuesta todavía (vista previa salteada): la primera opción.
     const e = eleccion(g, clave);

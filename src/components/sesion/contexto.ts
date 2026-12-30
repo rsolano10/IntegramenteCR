@@ -1,7 +1,7 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, type MutableRefObject } from "react";
 import type { AdaptacionPorEtapa, NivelCognitivo, ResourceExtras } from "../../lib/mediaResources";
 import type { ResourceModulo } from "../../lib/modulos";
-import type { Guion, Respuestas } from "../../lib/sesiones";
+import type { Escena, Guion, Respuestas } from "../../lib/sesiones";
 import type { EntradaMapa } from "../../lib/sesiones/partes";
 import type { NutricionFlags } from "../../lib/reglasRecursos";
 import type { Ayuda } from "../../lib/desempeno";
@@ -85,6 +85,14 @@ export interface CtxSesion {
   // Guarda lo que contó (escrito o nota de voz) en el álbum de la familia.
   // null: sin cuenta o sin persona (el ejemplo del home).
   guardarRecuerdo: ((r: RecuerdoSesion) => Promise<void>) | null;
+  // Dentro de una pantalla con varios turnos: qué tienen delante ahora (para
+  // «Escuchar», «Ayuda» y Clara) y en qué turno iban.
+  enfocar: (e: Escena | null) => void;
+  // Después de esta pantalla viene el cierre (no otra parte de la actividad).
+  ultimaDeHacer: boolean;
+  puntos: MutableRefObject<Record<string, number>>;
+  // Lo que falta guardar al terminar (la nota para el álbum).
+  antesDeTerminar: MutableRefObject<(() => Promise<void>) | null>;
 }
 
 export interface RecuerdoSesion {

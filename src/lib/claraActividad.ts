@@ -10,6 +10,7 @@
 import type { Escena, Guion, Respuestas } from "./sesiones/tipos";
 import { opcionDe, opcionesSegun, plantilla, valorLista, valorUno, type PasoResumen } from "./sesiones";
 import { cuandoParar } from "./bloquesGerontogimnasia";
+import { esMazoDePreguntas } from "./sesiones/tresPantallas";
 import { moduloLabel, type ResourceModulo } from "./modulos";
 import { COLORES, type ColorId } from "./sesiones/ger";
 
@@ -26,6 +27,8 @@ export function describirEscena(e: Escena, g: Guion, r: Respuestas = {}): string
   const nota = "nota" in e && e.nota ? ` Nota en pantalla: ${tx(e.nota)}` : "";
   switch (e.tipo) {
     case "grupo":
+      if (e.forma === "alistarse") return `Pantalla de alistarse, con todo lo de antes de empezar. ${e.partes.map((x) => describirEscena(x, g, r)).join(" ")}`;
+      if (e.forma === "cierre") return `Última pantalla, «Cómo nos fue». ${e.partes.map((x) => describirEscena(x, g, r)).join(" ")}`;
       return `Una pantalla con varias partes. ${e.partes.map((x) => describirEscena(x, g, r)).join(" ")}`;
     case "seguridad":
       return `Pantalla «Cuándo parar», antes del ejercicio. ${cuandoParar}`;
@@ -102,6 +105,7 @@ export function describirEscena(e: Escena, g: Guion, r: Respuestas = {}): string
     case "manosLibres":
       return `${p(e.titulo)} Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (${e.fases.map((f) => f.texto).join(", ")}), ${e.veces} veces${e.lados ? ` con ${e.lados.primero} y después con ${e.lados.segundo}` : ""}. Se puede pausar o ir más despacio.${nota}`;
     case "cartas": {
+      if (esMazoDePreguntas(e)) return `Conversar, con una pregunta a la vez en pantalla: ${e.cartas.map((c) => `«${tx(c.texto)}»`).join(", ")}. Si no responde: ${e.siNo}${nota}`;
       const salieron = valorLista(r, e.clave)
         .map((id) => e.cartas.find((c) => c.id === id)?.texto)
         .filter(Boolean);

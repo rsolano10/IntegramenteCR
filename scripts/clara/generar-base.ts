@@ -14,11 +14,14 @@
 //   'sabias_que', sabias_que, 'actividad', actividad, 'dosis', dosis, 'ten_en_cuenta', ten_en_cuenta,
 //   'para_cerrar', para_cerrar, 'ayuda', ayuda, 'adaptacion_por_etapa', adaptacion_por_etapa,
 //   'modo', extras->>'modo', 'juego', case when extras->>'modo' = 'interactiva' then extras->>'tipo' end,
-//   'media_kind', media_kind) order by modulo, codigo) as filas
+//   'media_kind', media_kind, 'estado', coalesce(estado_clinico, 'aprobado')) order by modulo, codigo) as filas
 // from media_resources where activo and coalesce(estado_clinico, 'aprobado') <> 'bloqueado';
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { GUIONES, aTenerAMano, resumenPasos } from "../../src/lib/sesiones";
+import { NOMBRE_PARTE, PARTES, partesDe } from "../../src/lib/sesiones/partes";
+import { CLIPS, SIN_VIDEO } from "../../src/lib/sesiones/clips";
+import type { Escena, Guion } from "../../src/lib/sesiones/tipos";
 import { describirEscena } from "../../src/lib/claraActividad";
 import { antesDeEmpezar, cuandoParar } from "../../src/lib/bloquesGerontogimnasia";
 import { moduloLabel, type ResourceModulo } from "../../src/lib/modulos";
@@ -45,6 +48,7 @@ interface Recurso {
   modo: string | null;
   juego: string | null;
   media_kind: string | null;
+  estado?: string;
 }
 
 const [, , entrada, salida] = process.argv;
@@ -52,7 +56,10 @@ if (!entrada || !salida) {
   console.error("Uso: npx tsx scripts/clara/generar-base.ts recursos.json salida.md");
   process.exit(1);
 }
-const recursos = JSON.parse(readFileSync(entrada, "utf8")) as Recurso[];
+// Los ejercicios con video que el equipo todavía no aprobó (GER-036 en
+// adelante, «En revisión») no entran: Clara no habla de lo que nadie revisó.
+const sinAprobar = (r: Recurso) => r.estado === "en_revision" && /^GER-0(3[6-9]|[4-9]\d)$/.test(r.codigo);
+const recursos = (JSON.parse(readFileSync(entrada, "utf8")) as Recurso[]).filter((r) => !sinAprobar(r));
 
 const limpio = (t: string | null | undefined) =>
   (t ?? "")
@@ -81,6 +88,46 @@ const CATEGORIAS: Record<ResourceModulo, string> = {
   bienvenida: "Recursos para empezar: conocer la app y al equipo.",
 };
 
+// Sin puntos dobles al juntar frases, ni sugerencias vacías.
+const prolijo = (t: string) => t.replace(/\.(,|\.(?!\.))/g, "$1").replace(/ Sugerencias en pantalla: \./g, "").replace(/, o (o)/g, ", u $1");
+
+// Lo que se ve en cada momento, con los botones como se llaman hoy.
+function pantalla(e: Escena, g: Guion): string {
+  if (e.tipo === "antes") {
+    // Un solo renglón sin nada que alcanzar es un consejo, no una lista.
+    const lista = e.aMano || e.items.length > 1;
+    const consejo = lista ? e.consejo : e.items[0];
+    return [lista && e.items.length ? `Tené a mano: ${e.items.map((i) => i.texto).join(", ")}.` : "", `El teléfono: ${e.telefono}`, consejo ? `Consejo: ${consejo.texto}` : ""].filter(Boolean).join(" ");
+  }
+  if (e.tipo === "video") {
+    if (g.codigo in SIN_VIDEO) return "El movimiento se muestra con un dibujo.";
+    return CLIPS[g.codigo] ? "«Ver el movimiento»: el video, sin sonido, una vez." : describirEscena(e, g, {});
+  }
+  if (e.tipo === "cierre") return "Cuentan si pudieron hacer la actividad: «Sí, la hicimos», «En parte» u «Hoy no».";
+  return describirEscena(e, g, {}).replace("Las consignas del ejercicio, juntas:", "Los pasos:").replace("Se puede pausar o ir más despacio.", "Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla».");
+}
+
+const EN_CADA_PARTE = {
+  antes: "todo en una sola pantalla",
+  durante: "una sola cosa grande a la vez",
+  despues: "todo en la última pantalla",
+};
+
+// La sesión, en sus tres partes. La bienvenida va pantalla por pantalla.
+function sesion(g: Guion): string[] {
+  const linea = (e: Escena) => `${prolijo(pantalla(e, g))}${e.si ? " (Solo si eligieron esa opción.)" : ""}`;
+  if (g.codigo.startsWith("BIE")) return ["- **Cómo es, pantalla por pantalla:**", ...g.escenas.map((e, i) => `  ${i + 1}. ${linea(e)}`)];
+  const partes = partesDe(g.escenas);
+  const l = ["- **Cómo es la sesión guiada:**"];
+  for (const p of PARTES) {
+    const es = g.escenas.filter((e, i) => partes[i] === p && !(e.tipo === "mision" && e.veces <= 1));
+    if (!es.length) continue;
+    l.push(`  - **${NOMBRE_PARTE[p]}** (${EN_CADA_PARTE[p]}):`);
+    es.forEach((e, i) => l.push(`    ${i + 1}. ${linea(e)}`));
+  }
+  return l;
+}
+
 function ficha(r: Recurso): string {
   const g = GUIONES[r.codigo];
   const l: string[] = [];
@@ -95,11 +142,10 @@ function ficha(r: Recurso): string {
 
   const aMano = g ? aTenerAMano(g).map((i) => i.texto) : [];
   if (aMano.length) l.push(`- **Para tener a mano:** ${aMano.join(", ")}.`);
-  else if (r.materiales) l.push(`- **Materiales:** ${limpio(r.materiales)}`);
+  else if (!g && r.materiales) l.push(`- **Materiales:** ${limpio(r.materiales)}`);
 
   if (g) {
-    l.push("- **Cómo es la sesión guiada, pantalla por pantalla:**");
-    g.escenas.forEach((e, i) => l.push(`  ${i + 1}. ${describirEscena(e, g, {})}${e.si ? " (Solo si eligieron esa opción.)" : ""}`));
+    l.push(...sesion(g));
     if (g.cuidado) l.push(`- **Cuidado antes de empezar:** ${limpio(g.cuidado)}`);
   } else if (r.pasos?.length) {
     l.push("- **Cómo se hace:**");
@@ -108,7 +154,9 @@ function ficha(r: Recurso): string {
   if (r.actividad) l.push(`- **La actividad, según la ficha:** ${limpio(r.actividad)}`);
   if (r.dosis) l.push(`- **Dosis propuesta (la indicación individual del equipo manda sobre esta):** ${limpio(r.dosis)}`);
 
-  const ayuda = [...(g?.ayuda ?? []), ...(r.ayuda ? [r.ayuda] : [])].map(limpio).filter(Boolean);
+  const ayuda = [...new Set([...(g?.ayuda ?? []), ...(r.ayuda ? [r.ayuda] : [])].map(limpio).filter(Boolean))];
+  // La ayuda de la ficha suele ser la del guion, junta en un párrafo.
+  if (ayuda.length > 1 && ayuda.slice(0, -1).join(" ") === ayuda[ayuda.length - 1]) ayuda.pop();
   if (ayuda.length) l.push(`- **Si necesita ayuda:** ${ayuda.join(" ")}`);
   const por = (g?.ayudaPorEtapa ?? r.adaptacion_por_etapa ?? {}) as Record<string, string>;
   const adapt = APOYO.filter(([k]) => por[k]).map(([k, label]) => `${label}: ${limpio(por[k])}`);
@@ -135,11 +183,17 @@ Total: ${recursos.length} actividades en ${porModulo.size} categorías.
 
 - Cada semana el equipo arma un plan con actividades por día y hora. Se ven en **Hoy** y en **Mi semana**.
 - Al tocar una actividad se abre su pantalla: de qué se trata, un cuidado si hace falta, «Así va a ser» (las tres partes: Alistarse, Manos a la obra y Cómo nos fue) y el botón **Empezar**. «Para tener a mano» aparece ahí cuando la actividad es para otro día; la del día lo muestra adentro, en Alistarse.
-- **Empezar** abre la **sesión guiada**: una idea por pantalla, con **Siguiente**, **Atrás**, **Escuchar** (lee la pantalla en voz alta) y **Ayuda** (pistas, consejos de la actividad, cómo adaptarla y Clara).
+- **Empezar** abre la **sesión guiada**, que casi siempre son **tres pantallas**:
+  1. **Alistarse**: todo junto en una sola pantalla. Los cuidados, lo que hay que elegir (al elegir queda en una línea, con **Cambiar**), **Tené a mano**, dónde poner el teléfono y una frase para invitar a la persona. El botón dice, por ejemplo, **Llamá a Marta y empiecen**, con el nombre de la persona, o **Empezar**.
+  2. **Manos a la obra**: una sola cosa grande a la vez, sea una pregunta, una lista o un paso. Debajo de una pregunta pueden estar **Si no responde** (qué hacer) y **Preguntar de otra forma**. Para avanzar, el botón dice **Otra pregunta**, **Lo que sigue** o **El que sigue**; el último dice **Terminamos**. No hace falta completar todo.
+  3. **Cómo nos fue**: una sola pantalla para contar cómo salió. Ahí también se puede tocar **Guardar algo que contó en el álbum**; se guarda al terminar.
+- En **Vida diaria**, si hay que recordarle los pasos o hacerlos juntos, los pasos salen de a uno. Con **Ver todos los pasos** se ven juntos, y con **Ver los pasos de a uno** se vuelve.
+- En los **ejercicios con video**, Alistarse trae **Ver el movimiento**, los pasos y los cuidados. Al tocar **Empezar**, el video acompaña cada repetición, **siempre sin sonido**: la app dice qué hacer y lleva la cuenta. Hay botones de **Pausa**, **Más lento** y **Voz**; con **Prefiero contar yo, tocando la pantalla** la cuenta la lleva la familia, y **Terminar acá** lleva al final. Algunos ejercicios muestran un dibujo en lugar del video.
+- En todas las pantallas: arriba, la **X** para salir y **Escuchar**, que lee lo que se ve; abajo, la flecha para volver atrás y **Ayuda** (consejos de la actividad, cómo adaptarla y Clara).
 - En los ejercicios físicos hay un botón **Parar** arriba: muestra las señales para detenerse y permite terminar por hoy.
-- Al final, la app pregunta si pudieron hacer la actividad (**Sí / En parte / No**) y si fue fácil seguir los pasos. Eso es el registro que ve el equipo. Un «No» no es un fracaso: queda registrado sin penalizar.
+- Para registrar, la última pantalla pregunta **¿Pudieron hacer la actividad?**. **Sí, la hicimos** guarda con ese toque; con **En parte** u **Hoy no** se puede contar por qué y se toca **Guardar y terminar**. En los ejercicios se pregunta también cómo se siente la persona. Un «Hoy no» no es un fracaso: queda registrado sin penalizar.
 - Una actividad de otro día, o una ya registrada, se puede hacer **sin registrar**, para practicar.
-- Algunas actividades dejan una **misión de la semana** (por ejemplo, repetirla tres veces); se marca en la pantalla de la actividad.
+- Algunas actividades dejan una **misión de la semana** (por ejemplo, repetirla tres veces). Al contar que la hicieron, la vez de ese día queda marcada sola; también se marca en la pantalla de la actividad.
 - Las **actividades extra** («¿Con ganas de más?», al final de Hoy) son sugerencias según el perfil, fuera del plan: se hacen para practicar y no se registran.
 - Los estados de una actividad son: **Hecha**, **En parte** y **No se hizo**.
 

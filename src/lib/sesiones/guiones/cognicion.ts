@@ -152,10 +152,10 @@ export const cog012: Guion = {
       titulo: "¿Qué imaginamos?",
       nota: "Una situación que le resulte conocida.",
       opciones: [
-        o("lluvia", "Salir con lluvia", "lluvia", "salimos y está lloviendo"),
-        o("playa", "Ir a la playa", "sol", "vamos a la playa"),
-        o("frio", "Un día de frío", "sueter", "hace mucho frío"),
-        o("medico", "Ir al médico", "doctor", "vamos al médico"),
+        { ...o("lluvia", "Salir con lluvia", "lluvia", "salimos y está lloviendo"), ejemplo: "Una sombrilla o una toalla de baño" },
+        { ...o("playa", "Ir a la playa", "sol", "vamos a la playa"), ejemplo: "El bloqueador o una cobija" },
+        { ...o("frio", "Un día de frío", "sueter", "hace mucho frío"), ejemplo: "Un suéter o un abanico" },
+        { ...o("medico", "Ir al médico", "doctor", "vamos al médico"), ejemplo: "La lista de medicinas o una olla" },
       ],
     },
     {
@@ -163,7 +163,8 @@ export const cog012: Guion = {
       titulo: "Preguntale",
       frase: "Si {situacion}, ¿qué podríamos llevar?",
       nota: "Dale tiempo. Toda idea útil vale.",
-      pista: "Dale dos opciones: «¿Una sombrilla o una toalla de baño?».",
+      // Según lo que eligieron: dos cosas, y solo una sirve.
+      pista: "Dale dos opciones: «¿{situacion.ejemplo}?».",
     },
     { tipo: "material", titulo: "Opciones para ofrecer", nota: "Si necesita ayuda, ofrecé dos opciones." },
     {

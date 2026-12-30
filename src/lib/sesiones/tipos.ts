@@ -16,6 +16,8 @@ export interface Opcion {
   icono: NombreIcono;
   // Cómo se dice dentro de una frase («visitar a un familiar»).
   dicho?: string;
+  // Dos cosas para ofrecer si no responde («{situacion.ejemplo}»).
+  ejemplo?: string;
 }
 
 export interface Item {
@@ -247,7 +249,8 @@ export type Escena = Base &
     // escribe en los guiones: la arma agruparEscenas() al mostrar la sesión.
     // `preparacion`: todo lo de alistarse de un ejercicio con video, en una
     // sola pantalla (prepararEnUna).
-    | { tipo: "grupo"; partes: Escena[]; preparacion?: boolean }
+    // `forma`: una de las tres pantallas de una actividad (tresPantallas.ts).
+    | { tipo: "grupo"; partes: Escena[]; preparacion?: boolean; forma?: "alistarse" | "juntos" | "trabajo" | "cierre" }
     // El umbral entre «antes» y «durante»: el momento de llamar a la persona
     // y empezar. Tampoco se escribe: lo pone conUmbral() al mostrar la sesión.
     | { tipo: "umbral"; titulo: string }

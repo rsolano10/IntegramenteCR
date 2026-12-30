@@ -11,6 +11,7 @@ import { useSesion, useTam } from "./contexto";
 import { DibujoMomento } from "./Momentos";
 import { Repeticiones } from "./Escenas";
 import { Grabadora, type NotaDeVoz } from "./Grabadora";
+import { esMazoDePreguntas } from "../../lib/sesiones/tresPantallas";
 import { hayRecuerdo } from "../../lib/recuerdos";
 import { clipDe, parDe } from "../../lib/sesiones/clips";
 import { VideoMovimiento } from "./VideoMovimiento";
@@ -576,8 +577,9 @@ export function Musica({ e }: { e: De<"musica"> }) {
 }
 
 // ─── Lo que quieran guardar de hoy ───
-export function Recuerdo({ e }: { e: De<"recuerdo"> }) {
-  const { guion, respuestas, responder, guardarRecuerdo, siguiente, large } = useSesion();
+// `plegado`: dentro de la última pantalla, a un toque; se guarda al terminar.
+export function Recuerdo({ e, plegado = false }: { e: De<"recuerdo">; plegado?: boolean }) {
+  const { guion, respuestas, responder, guardarRecuerdo, siguiente, large, antesDeTerminar, participante } = useSesion();
   const t = useTam();
   const [voz, setVoz] = useState<NotaDeVoz | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -587,13 +589,15 @@ export function Recuerdo({ e }: { e: De<"recuerdo"> }) {
   const salieron = e.desde.flatMap((clave) => {
     const mazo = guion.escenas.find((x) => x.tipo === "cartas" && x.clave === clave);
     if (mazo?.tipo !== "cartas") return [];
+    // De las preguntas, la pregunta (no su título), y solo las preguntas.
+    if (esMazoDePreguntas(mazo)) return mazo.cartas.filter((c) => valorLista(respuestas, clave).includes(c.id) && c.texto.trim().endsWith("?")).map((c) => plantilla(c.texto, guion, respuestas));
     return valorLista(respuestas, clave)
       .map((id) => mazo.cartas.find((c) => c.id === id))
       .filter((c) => !!c)
       .map((c) => plantilla(c.etiqueta ?? (c.final ? `${c.texto} ${c.final}` : c.texto), guion, respuestas));
   });
   const nota = valorUno(respuestas, e.clave) ?? "";
-  const seguir = async () => {
+  const guardar = async () => {
     const firma = `${nota.trim()}|${voz ? voz.blob.size : 0}`;
     if (guardarRecuerdo && hayRecuerdo(nota, voz?.blob ?? null) && guardado.current !== firma) {
       setGuardando(true);
@@ -604,17 +608,42 @@ export function Recuerdo({ e }: { e: De<"recuerdo"> }) {
       } catch {
         setError(true);
         setGuardando(false);
-        return;
+        return false;
       }
       setGuardando(false);
     }
-    siguiente();
+    return true;
   };
+  const seguir = async () => {
+    if (await guardar()) siguiente();
+  };
+  const [abierto, setAbierto] = useState(nota.trim().length > 0);
+  // En la última pantalla no hay «Guardar y seguir»: se guarda al terminar.
+  useEffect(() => {
+    if (!plegado) return;
+    antesDeTerminar.current = async () => {
+      if (!(await guardar())) throw new Error("álbum");
+    };
+    return () => {
+      antesDeTerminar.current = null;
+    };
+  });
+  if (plegado && !abierto)
+    return (
+      <button
+        type="button"
+        onClick={() => setAbierto(true)}
+        className={`w-full min-h-14 flex items-center gap-3 rounded-2xl border-[1.5px] border-borde bg-white px-4 py-2.5 text-left font-semibold text-tinta cursor-pointer hover:border-verde-serenidad ${t.cuerpo}`}
+      >
+        <Icono nombre="libro" className="w-8 h-8 shrink-0 text-tinta" relleno="#f4c372" />
+        {participante ? "Guardar un recuerdo en el álbum" : "Guardar algo que contó en el álbum"}
+      </button>
+    );
   return (
-    <>
+    <div>
       <Titulo>{e.titulo}</Titulo>
-      {e.nota && <Nota className="mt-2">{e.nota}</Nota>}
-      {salieron.length > 0 && (
+      {e.nota && !plegado && <Nota className="mt-2">{e.nota}</Nota>}
+      {salieron.length > 0 && !plegado && (
         <ul className="m-0 mt-5 p-0 list-none flex flex-wrap gap-2" aria-label="Lo que salió hoy">
           {salieron.map((x) => (
             <li key={x} className={`rounded-2xl bg-white border border-borde px-3.5 py-1.5 font-serif text-tinta ${t.cuerpo}`}>
@@ -624,7 +653,7 @@ export function Recuerdo({ e }: { e: De<"recuerdo"> }) {
         </ul>
       )}
       <label className={`mt-5 block font-semibold text-tinta ${t.chico}`}>
-        Algo que contó (opcional)
+        {participante ? "Algo que quieras guardar (opcional)" : "Algo que contó (opcional)"}
         <textarea
           value={nota}
           onChange={(ev) => responder(e.clave, ev.target.value)}
@@ -635,7 +664,7 @@ export function Recuerdo({ e }: { e: De<"recuerdo"> }) {
       </label>
       {guardarRecuerdo && (
         <>
-          <p className={`m-0 mt-4 text-tinta-suave ${t.chico}`}>O grabalo con su voz:</p>
+          <p className={`m-0 mt-4 text-tinta-suave ${t.chico}`}>O grabalo con {participante ? "tu" : "su"} voz:</p>
           <Grabadora nota={voz} onNota={setVoz} large={large} />
           <p className={`m-0 mt-3 text-tinta-suave ${t.chico}`}>Lo que guarden queda en el álbum, en Mi semana. Solo lo ve la familia.</p>
         </>
@@ -646,6 +675,6 @@ export function Recuerdo({ e }: { e: De<"recuerdo"> }) {
         </p>
       )}
       <Pie etiqueta={guardando ? "Guardando…" : hayRecuerdo(nota, voz?.blob ?? null) && guardarRecuerdo ? "Guardar y seguir" : "Siguiente"} habilitado={!guardando} onClick={seguir} />
-    </>
+    </div>
   );
 }

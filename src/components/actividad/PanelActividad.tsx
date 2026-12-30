@@ -236,7 +236,7 @@ export function PanelActividad({
       )}
 
       {/* La misión de la semana, si la actividad la tiene */}
-      {task.progreso?.mision && <MisionSemana key={task.progreso.mision.marcas.join()} progreso={task.progreso} modulo={task.modulo ?? null} onGuardar={onGuardarProgreso} large={large} />}
+      {task.progreso?.mision && task.progreso.mision.veces > 1 && <MisionSemana key={task.progreso.mision.marcas.join()} progreso={task.progreso} modulo={task.modulo ?? null} onGuardar={onGuardarProgreso} large={large} />}
 
       {/* Qué tener a mano (antes de cómo va a ser) */}
       {aMano.length > 0 && (

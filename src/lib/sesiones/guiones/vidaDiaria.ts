@@ -59,7 +59,7 @@ function tarea(x: Tarea): Guion {
         items: x.tener,
         aMano: true,
         consejo: { icono: "reloj", texto: "Sin apuro: elegí un rato tranquilo." },
-        telefono: "Dejalo a la vista: los pasos van todos en una pantalla.",
+        telefono: "Dejalo a la vista: ahí van los pasos.",
       },
       {
         tipo: "elegir",
