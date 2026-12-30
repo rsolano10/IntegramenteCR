@@ -13,6 +13,7 @@ import type { Escena, Guion, Opcion, Respuestas } from "./tipos";
 import type { NutricionFlags } from "../reglasRecursos";
 import { cuidadosQueAplican } from "./cuidados";
 import { aCasa } from "./aCasa";
+import { conUmbral, partesDe } from "./partes";
 import { adaptarTextura } from "../nutricion";
 
 export type { Carta, Escena, Guion, Momento, Opcion, Parte, PasoGuia, Progreso, Respuestas, UsoSesion } from "./tipos";
@@ -129,6 +130,21 @@ export function agruparEscenas(es: Escena[]): Escena[] {
     out.push(e);
   }
   return out;
+}
+
+// Ejercicios con video: todo lo de alistarse (cómo se hace, qué tener a
+// mano, cuándo parar) va en una sola pantalla, y su «Empezar» lleva directo
+// al ejercicio, sin umbral.
+export function prepararEnUna(es: Escena[]): Escena[] {
+  // Hasta lo primero que no es de alistarse. (Sin elegir la forma todavía
+  // puede no haber «durante»: igual va todo junto.)
+  const partes = partesDe(es);
+  const k = partes.findIndex((p) => p !== "antes");
+  if (k <= 0) return conUmbral(agruparEscenas(es));
+  return [
+    { tipo: "grupo", preparacion: true, partes: es.slice(0, k), parte: "antes", momento: "vos" },
+    ...agruparEscenas(es.slice(k).map((e, i) => ({ ...e, parte: partes[k + i] }))).map((e): Escena => (e.tipo === "manosLibres" ? { ...e, directo: true } : e)),
+  ];
 }
 
 // La escena «elegir» de una clave (para buscar sus opciones).

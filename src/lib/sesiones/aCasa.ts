@@ -28,6 +28,8 @@ const MOVER = new Set<Familia>(["GER", "MOV"]);
 interface Manos {
   titulo: string;
   lados?: { primero: string; segundo: string };
+  // Cada intento es una serie, con su descanso (los de un rato seguido).
+  porSeries?: boolean;
   fases: { texto: string; segundos: number; icono: NombreIcono }[];
 }
 const pierna = { primero: "la pierna derecha", segundo: "la pierna izquierda" };
@@ -73,19 +75,24 @@ export const MANOS_LIBRES: Record<string, Manos> = {
   "MOV-005": levantarse,
   // Sostener una posición: la voz cuenta el tiempo y avisa cuándo bajar.
   "GER-005": { titulo: "Dos veces con cada pie", lados: pie, fases: [{ texto: "Despegá el pie y sostené", segundos: 5, icono: "figura-un-pie" }, { texto: "Apoyá y descansá", segundos: 5, icono: "figura-de-pie" }] },
+  // Un rato seguido, en series: el tiempo es el mínimo de la dosis.
+  "GER-015": { titulo: "2 series con cada pie", lados: pie, porSeries: true, fases: [{ texto: "Rodá la pelota, despacio", segundos: 20, icono: "figura-pelota" }] },
+  "GER-017": { titulo: "3 veces, con descansos", porSeries: true, fases: [{ texto: "Quedate firme", segundos: 15, icono: "figura-de-pie" }] },
+  "GER-018": { titulo: "3 series pasando la pelota", porSeries: true, fases: [{ texto: "Pasá la pelota de mano a mano", segundos: 30, icono: "pelota" }] },
   "GER-006": { titulo: "Dos veces con cada pie adelante", lados: pie, fases: [{ texto: "Pie adelante y sostené", segundos: 5, icono: "figura-tandem" }, { texto: "Volvé a abrir los pies", segundos: 5, icono: "figura-de-pie" }] },
 };
 
 function aManosLibres(e: Escena, m: Manos, guia?: PasoGuia[]): Escena {
   if (e.tipo !== "repeticiones" && e.tipo !== "tiempo") return e;
-  const veces = e.tipo === "repeticiones" ? e.min : e.intentos;
+  const intentos = e.tipo === "repeticiones" ? e.min : e.intentos;
+  const veces = m.porSeries ? 1 : intentos;
   return {
     tipo: "manosLibres",
     titulo: m.titulo,
     nota: "Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.",
     veces,
     ...(m.lados ? { lados: m.lados } : {}),
-    ...(e.tipo === "repeticiones" && e.series ? { series: e.series } : {}),
+    ...(m.porSeries ? { series: intentos } : e.tipo === "repeticiones" && e.series ? { series: e.series } : {}),
     ...(e.descansoEntre ? { descansoEntre: e.descansoEntre } : {}),
     fases: m.fases,
     recordatorios: e.recordatorios,

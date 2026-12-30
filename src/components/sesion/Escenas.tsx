@@ -16,6 +16,8 @@ import { Colores, DescansoEntre, Objetos, Orientacion, Reaccion, Reto } from "./
 import { Antes, Cartas, ManosLibres, Musica, Recuerdo } from "./EscenasCasa";
 import { DibujoMomento, MOMENTO } from "./Momentos";
 import { MapaPartes } from "./Partes";
+import { MovimientoEnBucle, VerMovimiento } from "./VideoMovimiento";
+import { clipDe } from "../../lib/sesiones/clips";
 import { PistaSubtitulos, conSubtitulos } from "../ui/PistaSubtitulos";
 import { CalificacionFacil } from "../ui/CalificacionFacil";
 import { esOpcional } from "../../lib/sesiones/preparar";
@@ -936,6 +938,7 @@ export function Repeticiones({ e }: { e: De<"repeticiones"> }) {
           </button>
         )}
       </div>
+      <GuiaMovimiento guia={e.guia} despues />
       <Pie etiqueta={terminado ? "Terminamos" : "Terminar acá"} tono={terminado ? "principal" : "suave"} />
     </>
   );
@@ -1076,6 +1079,7 @@ export function Tiempo({ e }: { e: De<"tiempo"> }) {
           </button>
         )}
       </div>
+      <GuiaMovimiento guia={e.guia} despues />
       <Pie etiqueta={todo ? "Terminamos" : "Terminar acá"} tono={todo ? "principal" : "suave"} />
     </>
   );
@@ -1616,13 +1620,20 @@ export function Pasos({ e }: { e: De<"pasos"> }) {
   );
 }
 
-// Mientras se hace: los dibujos del movimiento y, si hay, el video en bucle.
-export function GuiaMovimiento({ guia }: { guia?: PasoGuia[] }) {
-  const { tema, datos, respuestas } = useSesion();
+// Mientras se hace: el video en bucle, sin sonido, si sus segundos están
+// marcados (lib/sesiones/clips.ts); si no, los dibujos del movimiento.
+// Con el video marcado, va debajo de lo que hay que tocar (`despues`): el
+// movimiento ya lo vieron al alistarse.
+export function GuiaMovimiento({ guia, despues = false }: { guia?: PasoGuia[]; despues?: boolean }) {
+  const { tema, datos, respuestas, guion } = useSesion();
   const t = useTam();
   const [video, setVideo] = useState(false);
   const pasos = (guia ?? []).filter((p) => !p.si || p.si.es.includes(valorUno(respuestas, p.si.clave) ?? ""));
-  if (pasos.length === 0 && !datos.videoUrl) return null;
+  const clip = clipDe(guion.codigo, datos.videoUrl, respuestas);
+  if (clip) return despues ? <MovimientoEnBucle clip={clip} /> : null;
+  if (despues) return null;
+  const conVideo = !!datos.videoUrl && clip === undefined;
+  if (pasos.length === 0 && !conVideo) return null;
   return (
     <div className="mt-4">
       {pasos.length > 0 && (
@@ -1638,10 +1649,10 @@ export function GuiaMovimiento({ guia }: { guia?: PasoGuia[] }) {
           ))}
         </ol>
       )}
-      {datos.videoUrl && (
+      {conVideo && (
         <div className="mt-3 flex flex-col items-center">
           {video ? (
-            <video src={datos.videoUrl} poster={datos.posterUrl} autoPlay loop muted playsInline className="w-full max-w-[280px] rounded-2xl bg-tinta" style={{ maxHeight: 220 }} />
+            <video src={datos.videoUrl!} poster={datos.posterUrl} autoPlay loop muted playsInline className="w-full max-w-[280px] rounded-2xl bg-tinta" style={{ maxHeight: 220 }} />
           ) : null}
           <button type="button" onClick={() => setVideo((v) => !v)} className={`mt-2 border-0 bg-transparent p-0 min-h-11 inline-flex items-center font-semibold text-verde-profundo underline decoration-dotted cursor-pointer ${t.chico}`}>
             {video ? "Ocultar el video" : "Ver el movimiento"}
@@ -1680,6 +1691,78 @@ function OfertaDesafio() {
         </button>
       </div>
     </>
+  );
+}
+
+// Alistarse, en una sola pantalla, para los ejercicios con video: cómo se
+// hace, qué tener a mano y cuándo parar. «Empezar» va directo al ejercicio.
+function Preparacion({ e }: { e: De<"grupo"> }) {
+  const { guion, datos, respuestas, participante } = useSesion();
+  const t = useTam();
+  const clip = clipDe(guion.codigo, datos.videoUrl, respuestas);
+  const video = e.partes.find((p) => p.tipo === "video");
+  const pasos = e.partes.find((p): p is De<"pasos"> => p.tipo === "pasos");
+  const elegir = e.partes.filter((p) => p.tipo === "elegir");
+  const lugar = e.partes.filter((p) => p.tipo === "cuidados" || p.tipo === "antes" || p.tipo === "preparar");
+  const otras = e.partes.filter((p) => !["elegir", "video", "pasos", "cuidados", "antes", "preparar"].includes(p.tipo));
+  const trabajo = guion.escenas.find((x): x is De<"manosLibres"> => x.tipo === "manosLibres");
+  const falta = elegir.some((x) => !puedeSeguir(x, respuestas));
+  const quien = nombrePila(datos.nombre) ?? "la persona que acompañás";
+  const bloque = "mt-8 pt-6 border-t border-borde-suave flex flex-col";
+  return (
+    <>
+      <EnGrupo.Provider value={true}>
+        <Titulo>{pasos?.titulo ?? "Así se hace"}</Titulo>
+        {elegir.map((x, i) => (
+          <NivelTitulo.Provider key={`e${i}`} value="h2">
+            <div className="mt-5 flex flex-col">
+              <VistaEscena e={x} />
+            </div>
+          </NivelTitulo.Provider>
+        ))}
+        {clip && (
+          <div className="mt-4">
+            <VerMovimiento clip={clip} textos={trabajo?.fases.map((f) => f.texto) ?? []} />
+            {clip.aviso && <p className={`m-0 mt-3 rounded-2xl bg-aviso px-4 py-3 leading-snug font-medium text-aviso-texto ${t.chico}`}>{clip.aviso}</p>}
+          </div>
+        )}
+        {/* Un video sin segundos marcados (subieron otro) se ve entero. */}
+        {clip === undefined && video && <VistaEscena e={{ ...video, titulo: "El video" } as Escena} />}
+        {pasos && !falta && <PasosEnFila e={pasos} />}
+        <NivelTitulo.Provider value="h2">
+          {[...lugar, ...otras].map((x, i) => (
+            <div key={i} className={bloque}>
+              <VistaEscena e={x} />
+            </div>
+          ))}
+        </NivelTitulo.Provider>
+      </EnGrupo.Provider>
+      {datos.indicacionIndividual && (
+        <p className={`m-0 mt-6 rounded-2xl bg-verde-tenue border border-verde-serenidad/40 px-4 py-3 text-tinta ${t.chico}`}>
+          <strong>Indicación de {participante ? "tu" : "su"} equipo:</strong> {datos.indicacionIndividual}
+        </p>
+      )}
+      {!participante && !falta && <p className={`m-0 mt-6 text-center font-semibold text-tinta ${t.cuerpo}`}>Llamá a {quien} y, cuando estén en posición, empiecen.</p>}
+      <Pie etiqueta={falta ? "Elegí una forma" : "Empezar"} habilitado={!falta} />
+    </>
+  );
+}
+
+// Las indicaciones con su dibujo, en renglones cortos.
+function PasosEnFila({ e }: { e: De<"pasos"> }) {
+  const { tema, respuestas } = useSesion();
+  const t = useTam();
+  const pasos = e.pasos.filter((p) => !p.si || p.si.es.includes(valorUno(respuestas, p.si.clave) ?? ""));
+  if (!pasos.length) return null;
+  return (
+    <ol className="m-0 mt-5 p-0 list-none grid gap-3">
+      {pasos.map((p) => (
+        <li key={p.titulo} className={`flex items-center gap-3.5 leading-snug text-tinta ${t.cuerpo}`}>
+          <Icono nombre={p.icono} className="w-11 h-11 shrink-0 text-tinta" relleno={tema.relleno} />
+          {p.texto}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -1750,7 +1833,7 @@ export function VistaEscena({ e }: { e: Escena }) {
   if (esDesafio(e) && !valorUno(respuestas, "_reto")) return <OfertaDesafio />;
   switch (e.tipo) {
     case "grupo":
-      return <Grupo e={e} />;
+      return e.preparacion ? <Preparacion e={e} /> : <Grupo e={e} />;
     case "pasos":
       return <Pasos e={e} />;
     case "seguridad":

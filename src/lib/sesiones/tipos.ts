@@ -222,6 +222,8 @@ export type Escena = Base &
         fases: { texto: string; segundos: number; icono?: NombreIcono }[];
         recordatorios: string[];
         guia?: PasoGuia[];
+        // Arranca al llegar: ya tocaron «Empezar» en la pantalla de alistarse.
+        directo?: boolean;
       }
     // Un mazo de cartas boca abajo: la persona elige una y la da vuelta; la
     // familia tiene a la vista qué preguntar y qué hacer si no responde.
@@ -243,7 +245,9 @@ export type Escena = Base &
     // Varias pantallas cortas de antes de empezar (cuándo parar, cuidados,
     // qué preparar; o el video y cómo se hace), juntas en una sola. No se
     // escribe en los guiones: la arma agruparEscenas() al mostrar la sesión.
-    | { tipo: "grupo"; partes: Escena[] }
+    // `preparacion`: todo lo de alistarse de un ejercicio con video, en una
+    // sola pantalla (prepararEnUna).
+    | { tipo: "grupo"; partes: Escena[]; preparacion?: boolean }
     // El umbral entre «antes» y «durante»: el momento de llamar a la persona
     // y empezar. Tampoco se escribe: lo pone conUmbral() al mostrar la sesión.
     | { tipo: "umbral"; titulo: string }

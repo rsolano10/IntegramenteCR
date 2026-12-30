@@ -730,7 +730,7 @@ Podés ver el video o demostrarle estas consignas:
 2. Estirá una rodilla sin bloquearla ni elevar el muslo.
 3. Bajá despacio y cambiá de pierna.
 - **Dosis propuesta (la indicación individual del equipo manda sobre esta):** 1 serie de 5 por pierna; pausa de 30–60 s. Esfuerzo suave, respiración natural; dosis ajustada por el equipo.
-- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Puede hacer un movimiento más corto, sin peso. Si la voz va rápido, tocá «Más despacio».
+- **Si necesita ayuda:** Hacé el movimiento vos primero y esperá. No hace falta que lo recuerde. Puede hacer un movimiento más corto, sin peso. Si la voz va rápido, tocá «Más lento».
 - **Tené en cuenta:** No forzar una rodilla dolorosa ni incumplir restricciones tras cirugía. Pare ante dolor nuevo, mareo, inestabilidad o malestar; no insistir ante rechazo.
 - **Para cerrar:** Un movimiento cómodo y controlado es un buen comienzo.
 

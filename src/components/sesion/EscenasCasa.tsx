@@ -12,6 +12,8 @@ import { DibujoMomento } from "./Momentos";
 import { Repeticiones } from "./Escenas";
 import { Grabadora, type NotaDeVoz } from "./Grabadora";
 import { hayRecuerdo } from "../../lib/recuerdos";
+import { clipDe, parDe } from "../../lib/sesiones/clips";
+import { VideoMovimiento } from "./VideoMovimiento";
 
 // Escenas del formato nuevo de actividades en casa: el teléfono avisa en
 // qué momento está (solo vos, en la mesa o en la pantalla) y, cuando queda
@@ -91,7 +93,7 @@ function Control({ onClick, presionado, children, etiqueta }: { onClick: () => v
       type="button"
       onClick={onClick}
       aria-pressed={presionado}
-      className={`min-h-14 px-4 inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] font-semibold cursor-pointer transition-colors ${large ? "text-[18px]" : "text-base"} ${
+      className={`min-h-14 px-3.5 inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] font-semibold cursor-pointer transition-colors ${large ? "text-[18px]" : "text-base"} ${
         presionado ? "border-verde-profundo bg-verde-profundo text-white" : "border-borde bg-white text-tinta hover:border-verde-serenidad"
       }`}
     >
@@ -150,9 +152,10 @@ function AntesDeLaMesa({ texto }: { texto: string }) {
 
 // ─── Manos libres: el teléfono cuenta y marca el ritmo ───
 export function ManosLibres({ e }: { e: De<"manosLibres"> }) {
-  const { siguiente, datos, tema, large } = useSesion();
+  const { siguiente, datos, tema, large, guion, respuestas, participante } = useSesion();
   const t = useTam();
-  const [modo, setModo] = useState<"listo" | "voz" | "tocando">("listo");
+  // `directo`: ya tocaron «Empezar» en la pantalla de alistarse.
+  const [modo, setModo] = useState<"listo" | "voz" | "tocando">(e.directo ? "voz" : "listo");
   const [pausa, setPausa] = useState(false);
   const [lento, setLento] = useState(false);
   const { voz, setVoz, avisar } = useGuia();
@@ -200,9 +203,18 @@ export function ManosLibres({ e }: { e: De<"manosLibres"> }) {
   const r = 100;
   const c = 2 * Math.PI * r;
   const tam = large ? 260 : 236;
-  const recordatorio = tramo.rep ? e.recordatorios[(tramo.rep - 1) % e.recordatorios.length] : null;
+  const recordatorio = tramo.rep ? e.recordatorios[(tramo.rep - 1 + (e.veces === 1 ? (tramo.serie ?? 1) - 1 : 0)) % e.recordatorios.length] : null;
+  // Con el video marcado, acompaña cada repetición; si no, el dibujo.
+  const clip = clipDe(guion.codigo, datos.videoUrl, respuestas);
+  const enFase = tramo.tipo === "fase";
+  const ladoVideo = tramo.lado ?? 0;
+  const restan = Math.max(1, Math.ceil(tramo.segundos - dentro));
+  const textoAhora = fase ? fase.texto : tramo.tipo === "inicio" && e.directo ? (participante ? "Dejá el teléfono a la vista" : "Dejen el teléfono a la vista") : tramo.texto;
+  // Un rato seguido (una sola vez por serie) o una espera: cuánto falta.
+  const cuenta = tramo.tipo !== "fin" && (!enFase || e.veces === 1);
   return (
     <>
+      <Titulo className="sr-only">{e.titulo}</Titulo>
       <div className="flex flex-wrap items-center gap-2">
         {e.lados && tramo.lado !== undefined && (
           <span className={`inline-flex rounded-full px-3.5 py-1 font-semibold ${t.chico}`} style={{ background: `${tema.fuerte}26`, color: tema.tinta }}>
@@ -211,6 +223,24 @@ export function ManosLibres({ e }: { e: De<"manosLibres"> }) {
         )}
         {(e.series ?? 1) > 1 && tramo.serie && <span className={`font-semibold text-tinta-suave ${t.chico}`}>Vuelta {tramo.serie} de {e.series}</span>}
       </div>
+      {clip ? (
+        <div className="mt-3 flex flex-col items-center">
+          <VideoMovimiento
+            par={parDe(clip, tramo.fase ?? 0, ladoVideo)}
+            clave={clip.ciclo ? `${tramo.serie}-${tramo.lado}` : `${tramo.serie}-${tramo.lado}-${tramo.rep ?? 0}-${tramo.fase ?? 0}`}
+            segundos={tramo.segundos}
+            ciclo={!!clip.ciclo}
+            corriendo={corriendo && enFase}
+            texto={textoAhora}
+            cuenta={cuenta ? `${restan} s` : tramo.rep ? `${tramo.rep} de ${e.veces}` : undefined}
+            dosRenglones={clip.dosRenglones}
+            alto={large ? "clamp(200px, 100dvh - 560px, 52dvh)" : undefined}
+            icono={fase?.icono}
+          />
+          <p className="sr-only" aria-live="polite">{textoAhora}</p>
+          {recordatorio && <Nota className="mt-1.5 text-center">{recordatorio}</Nota>}
+        </div>
+      ) : (
       <div className="mt-5 flex flex-col items-center" aria-live="polite">
         <div className="relative" style={{ width: tam, height: tam }}>
           <svg viewBox="0 0 240 240" className="w-full h-full -rotate-90" aria-hidden="true">
@@ -228,18 +258,19 @@ export function ManosLibres({ e }: { e: De<"manosLibres"> }) {
             )}
           </span>
         </div>
-        {tramo.rep && (
+        {tramo.rep && e.veces > 1 && (
           <p className={`m-0 mt-5 font-semibold text-tinta-suave ${t.cuerpo}`}>
             {numeroEnPalabras(tramo.rep)} de {e.veces}
           </p>
         )}
         <p key={`${tramo.tipo}-${tramo.rep}-${tramo.fase}`} className={`ses-sube m-0 mt-1 text-center font-serif leading-tight text-tinta ${large ? "text-[38px]" : "text-[32px]"}`}>
-          {fase ? fase.texto : tramo.texto}
+          {textoAhora}
         </p>
         {recordatorio && <Nota className="mt-3 text-center">{recordatorio}</Nota>}
       </div>
+      )}
       {!fin && (
-        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+        <div className={`${clip ? "mt-3" : "mt-6"} flex flex-wrap justify-center gap-2`}>
           <Control
             etiqueta={pausa ? "Seguir" : "Pausa"}
             presionado={pausa}
@@ -250,7 +281,7 @@ export function ManosLibres({ e }: { e: De<"manosLibres"> }) {
           >
             <IconoPausa pausa={pausa} />
           </Control>
-          <Control etiqueta="Más despacio" presionado={lento} onClick={() => setLento(!lento)}>
+          <Control etiqueta="Más lento" presionado={lento} onClick={() => setLento(!lento)}>
             <Icono nombre="reloj" className="w-6 h-6" relleno={presionadoRelleno(lento)} />
           </Control>
           {lecturaDisponible && (
@@ -269,6 +300,18 @@ export function ManosLibres({ e }: { e: De<"manosLibres"> }) {
             </Control>
           )}
         </div>
+      )}
+      {e.directo && !fin && (
+        <button
+          type="button"
+          onClick={() => {
+            detenerVoz();
+            setModo("tocando");
+          }}
+          className={`mt-1 self-center min-h-11 px-4 border-0 bg-transparent text-tinta-suave underline decoration-dotted cursor-pointer ${t.chico}`}
+        >
+          Prefiero contar yo, tocando la pantalla
+        </button>
       )}
       <Pie etiqueta="Terminar acá" tono="suave" />
     </>

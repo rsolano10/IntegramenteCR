@@ -66,6 +66,13 @@ const CAMBIOS: [RegExp, string][] = [
   [/\bPreguntale a tu familiar\b/g, "Elegí la que más te guste"],
   [/\bUna canción alegre para vos puede no serlo para tu familiar\b/g, "Elegí canciones que te hagan bien"],
   [/\bque tu familiar conozca\b/g, "que conozcás"],
+  [/\bMiralo vos primero\. Después se lo vas diciendo, paso a paso\./g, "Miralo con calma antes de empezar."],
+  [/\bDespués se lo vas diciendo, paso a paso\./g, "Tenelo presente mientras lo hacés."],
+  [/\bMiralo vos primero\b/g, "Miralo primero"],
+  [/\bdonde los dos lo vean y lo escuchen\b/g, "donde lo veas y lo escuches"],
+  [/\bvos acompañás el movimiento\b/g, "vos seguís el movimiento"],
+  [/\bHacé el movimiento vos primero y esperá\. No hace falta que lo recuerde\./g, "Andá a tu ritmo. No hace falta recordar todo."],
+  [/\bHacé el movimiento vos primero y esperá\./g, "Andá a tu ritmo, sin apuro."],
   [/\b(para|de|a) tu familiar\b/g, "$1 vos"],
   // Vida diaria (guiones/vidaDiaria.ts).
   [/\belegís cuánta ayuda dar hoy\b/g, "elegís cuánta ayuda querés hoy"],

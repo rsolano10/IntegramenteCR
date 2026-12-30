@@ -55,7 +55,7 @@ Además de las escenas de `SESION_GUIADA.md`:
 | Escena | Parte | Momento | Qué hace |
 |---|---|---|---|
 | `antes` | antes | vos | Qué tener (sin casillas) y dónde apoyar el teléfono (`telefono`). Reemplaza a `preparar` en el formato nuevo. |
-| `manosLibres` | durante | mesa | Línea de tiempo con `fases` por repetición (`texto`, `segundos`, `icono`), `veces`, `lados`, `series`, `descansoEntre`. La voz cuenta («Uno. Estirá la rodilla.»); hay Pausa, «Más despacio» (×1,5) y Voz. Sin voz, suena una campanita. Botón «Prefiero contar yo, tocando la pantalla» cae en `repeticiones`. |
+| `manosLibres` | durante | mesa | Línea de tiempo con `fases` por repetición (`texto`, `segundos`, `icono`), `veces`, `lados`, `series`, `descansoEntre`. La voz cuenta («Uno. Estirá la rodilla.»); hay Pausa, «Más lento» (×1,5) y Voz. Sin voz, suena una campanita. Botón «Prefiero contar yo, tocando la pantalla» cae en `repeticiones`. |
 | `cartas` | durante | pantalla | Mazo boca abajo; la persona elige y la carta se da vuelta. `preguntas` (con `{carta}`), `siNo` (qué hacer si no responde), `final` opcional tapado («Ver el final»), `minimo`. Lo que salió se guarda en `respuestas[clave]`. |
 | `musica` | durante | mesa | La app pone la música (`lib/musica.ts`, WebAudio, sin archivos), dice cada `parte` (`titulo`, `texto`, `icono`, `segundos`) y al final hace el juego del alto `altos` veces con pausas al azar. |
 | `recuerdo` | despues | pantalla | Lo que salió en las `cartas` (`desde`) y una nota opcional, en `respuestas[clave]`. |
@@ -224,3 +224,17 @@ Recorrido de 14 actividades (todos los módulos) y análisis de las 143 con sesi
 - **Sin registro** (no es el día, o es práctica): el mapa no promete «marcan cómo salió» (`sinRegistro`).
 - **Álbum:** «Para el álbum» en toda reminiscencia y en las de conversar con cartas aunque tengan repaso (25 actividades, antes 16).
 - **Pendiente (clínica):** los planes publicados el 14 de diciembre tienen 49 actividades (7 por día) en 7 cuentas; confirmar si son de prueba. Revisar con la clínica el orden nuevo de «Cuándo parar» y los textos de A_MANO.
+
+## Ejercicios con video (2026-12-30)
+
+Los ejercicios de gerontogimnasia con video van en tres pantallas:
+
+1. **Alistarse**, una sola pantalla (`prepararEnUna`): el video con «Ver el movimiento», los pasos dibujados, lo que hay que tener a mano y cuándo parar.
+2. **Manos a la obra**: el video acompaña cada repetición, siempre sin sonido; la voz es la de la app. La barra dice la indicación y la cuenta («2 de 5», «14 s»).
+3. **Cómo nos fue**, igual que en las demás.
+
+- `src/lib/sesiones/clips.ts` tiene los segundos de cada movimiento (`CLIPS`). Si se cambia un video hay que volver a marcarlos; si la clínica sube otro archivo, la app muestra ese video entero, como antes.
+- El texto grabado en el video se difumina (`dosRenglones` si ocupa dos). Los videos nuevos conviene grabarlos sin texto y con los pies a la vista.
+- `aviso` dice en qué se diferencia el video de cómo se hace en casa (pesas, balón).
+- `SIN_VIDEO`: el video muestra algo que la ficha pide no hacer, y van los dibujos (GER-004, 005, 007, 009, 012, 025 y 028). Falta la revisión del equipo clínico.
+- GER-010 es informativo: conserva la voz del video.

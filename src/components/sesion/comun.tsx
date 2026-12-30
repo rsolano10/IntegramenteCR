@@ -91,7 +91,7 @@ export function Pie({
           type="button"
           disabled={!habilitado}
           onClick={onClick ?? siguiente}
-          className={`flex-1 min-w-0 ${alto} px-4 sm:px-6 whitespace-nowrap rounded-full font-semibold cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+          className={`flex-1 min-w-0 ${alto} max-[400px]:px-2 px-4 sm:px-6 ${large ? "max-[400px]:text-[18px]" : ""} whitespace-nowrap rounded-full font-semibold cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
             tono === "principal" ? "border-0 bg-verde-profundo text-white hover:bg-tinta" : "border-[1.5px] border-borde bg-white text-tinta hover:border-verde-serenidad"
           }`}
         >

@@ -30,12 +30,12 @@ export function lineaManosLibres(e: ManosLibres, lento = false): Tramo[] {
   const k = lento ? 1.5 : 1;
   const series = e.series ?? 1;
   const lados = e.lados ? 2 : 1;
-  const out: Tramo[] = [{ tipo: "inicio", segundos: 5, voz: e.lados ? `Empezamos. Primero, ${e.lados.primero}.` : "Empezamos.", texto: "Ya empezamos…" }];
+  const out: Tramo[] = [{ tipo: "inicio", segundos: e.directo ? 8 : 5, voz: e.lados ? `Empezamos. Primero, ${e.lados.primero}.` : "Empezamos.", texto: "Ya empezamos…" }];
   for (let serie = 1; serie <= series; serie++) {
     for (let lado = 0; lado < lados; lado++) {
       for (let rep = 1; rep <= e.veces; rep++) {
         e.fases.forEach((f, fase) => {
-          out.push({ tipo: "fase", segundos: f.segundos * k, voz: fase === 0 ? `${numeroEnPalabras(rep)}. ${f.texto}.` : `${f.texto}.`, texto: f.texto, rep, fase, lado, serie });
+          out.push({ tipo: "fase", segundos: f.segundos * k, voz: fase === 0 && e.veces > 1 ? `${numeroEnPalabras(rep)}. ${f.texto}.` : `${f.texto}.`, texto: f.texto, rep, fase, lado, serie });
         });
       }
       if (lado === 0 && e.lados) out.push({ tipo: "cambio", segundos: 6, voz: `Muy bien. Ahora, ${e.lados.segundo}.`, texto: `Ahora, ${e.lados.segundo}`, lado: 1, serie });

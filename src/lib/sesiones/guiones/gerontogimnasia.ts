@@ -74,7 +74,7 @@ export const ger001: Guion = {
   cuidado: "Si la rodilla duele, hagan un movimiento más corto. Si duele igual, paren.",
   ejercicio: true,
   sentado: true,
-  ayuda: [consejoBase, "Puede hacer un movimiento más corto, sin peso.", "Si la voz va rápido, tocá «Más despacio»."],
+  ayuda: [consejoBase, "Puede hacer un movimiento más corto, sin peso.", "Si la voz va rápido, tocá «Más lento»."],
   mapa: {
     antes: { momento: "vos", texto: "Acomodás la silla, repasás cuándo parar y mirás cómo se hace." },
     durante: { momento: "mesa", texto: "El teléfono cuenta en voz alta y vos acompañás el movimiento." },

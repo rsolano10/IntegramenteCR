@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { NivelCognitivo } from "../../lib/mediaResources";
 import { nivelCognitivoLabel } from "../../lib/mediaResources";
 import { moduloTheme } from "../../lib/modulos";
-import { aTenerAMano, agruparEscenas, conNombre, avanceDeParte, ayudaDeEtapa, conUmbral, escenasVisibles, mapaDe, sinRegistro, opcionDe, plantilla, textoDeVoz, valorUno, type Guion, type Progreso, type Respuestas, type UsoSesion } from "../../lib/sesiones";
+import { aTenerAMano, agruparEscenas, conNombre, avanceDeParte, ayudaDeEtapa, conUmbral, escenasVisibles, mapaDe, prepararEnUna, sinRegistro, opcionDe, plantilla, textoDeVoz, valorUno, type Guion, type Progreso, type Respuestas, type UsoSesion } from "../../lib/sesiones";
 import { BarraPartes, COLOR_PARTE, FilaParte } from "./Partes";
 import { detenerVoz, leerEnVoz } from "../../lib/voz";
 import { guionEnSingular } from "../../lib/sesiones/singular";
@@ -111,7 +111,10 @@ function SesionGuiadaInterna({
   const escenas = useMemo(
     // Las pantallas previas seguidas van juntas en una (agruparEscenas) y
     // entre «antes» y «durante» va el umbral (conUmbral).
-    () => conUmbral(agruparEscenas(escenasVisibles(guion, respuestas, { dobleTarea: !!datos.dobleTarea, nutricion: datos.nutricion ?? null }).filter((e) => e.tipo !== "video" || !!datos.videoUrl))),
+    () => {
+      const visibles = escenasVisibles(guion, respuestas, { dobleTarea: !!datos.dobleTarea, nutricion: datos.nutricion ?? null }).filter((e) => e.tipo !== "video" || !!datos.videoUrl);
+      return guion.ejercicio && datos.videoUrl ? prepararEnUna(visibles) : conUmbral(agruparEscenas(visibles));
+    },
     [guion, respuestas, datos.videoUrl, datos.dobleTarea, datos.nutricion],
   );
   // ¿Ya la hicieron antes en este dispositivo? Entonces se ofrece ir directo
