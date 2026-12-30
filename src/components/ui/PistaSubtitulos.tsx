@@ -28,6 +28,8 @@ const CON_TEXTO_GRABADO = new Set([
   "home/intro-terapia-ocupacional",
   "home/promocion-medicos",
   ...Array.from({ length: 30 }, (_, i) => `gerontogimnasia/ger-${String(i + 1).padStart(3, "0")}`),
+  // GER-031 a GER-035 son juegos con cámara, sin video.
+  ...Array.from({ length: 20 }, (_, i) => `gerontogimnasia/ger-0${i + 36}`),
 ]);
 
 export function tieneTextoGrabado(video?: string | null): boolean {

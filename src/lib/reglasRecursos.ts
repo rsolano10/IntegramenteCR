@@ -93,6 +93,8 @@ export function evaluarAsignacion(r: RecursoAsignable, perfil: PerfilRecursos, c
   // Baño, vestido y tareas de la casa: hasta que Terapia Ocupacional las
   // apruebe, solo las asigna una persona del equipo, a mano.
   if (r.modulo === "vida_diaria" && r.estado_clinico !== "aprobado" && !ctx.asignacionManual) return no("Falta que Terapia Ocupacional la apruebe.");
+  // Un ejercicio que el equipo todavía no revisó: tampoco se sugiere solo.
+  if (r.modulo === "gerontogimnasia" && r.estado_clinico === "en_revision" && !ctx.asignacionManual) return no("Falta que el equipo la apruebe.");
   if (requiereConsultorio(r) && !ctx.asignacionManual) return no("Requiere una sesión en el consultorio marcada «apta para casa».");
 
   if (r.niveles_cognitivos?.length && perfil.etapas.length && !r.niveles_cognitivos.some((n) => perfil.etapas.includes(n as Etapa))) {

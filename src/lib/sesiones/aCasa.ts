@@ -72,6 +72,8 @@ export const MANOS_LIBRES: Record<string, Manos> = {
   "GER-023": { titulo: "6 pasos con cada pierna", lados: pierna, fases: [{ texto: "Llevá el pie adelante", segundos: 3, icono: "figura-tandem" }, { texto: "Volvé despacio", segundos: 3, icono: "figura-de-pie" }] },
   "GER-028": { titulo: "6 veces con cada pierna", lados: pierna, fases: [{ texto: "Paso al costado", segundos: 3, icono: "figura-lado" }, { texto: "Volvé al centro", segundos: 3, icono: "figura-de-pie" }] },
   "GER-029": { titulo: "8 veces, apretando suave", fases: [{ texto: "Apretá suave", segundos: 3, icono: "aro" }, { texto: "Aflojá despacio", segundos: 3, icono: "figura-sentada" }] },
+  "GER-047": { titulo: "5 veces con cada pierna", lados: pierna, fases: [{ texto: "Estirá la pierna y sostené", segundos: 4, icono: "figura-rodilla" }, { texto: "Bajá despacio", segundos: 3, icono: "figura-sentada" }] },
+  "GER-049": { titulo: "5 pasos hacia cada lado", lados: { primero: "hacia la derecha", segundo: "hacia la izquierda" }, fases: [{ texto: "Paso en diagonal", segundos: 4, icono: "figura-lado" }, { texto: "Volvé al centro", segundos: 4, icono: "figura-de-pie" }] },
   "MOV-005": levantarse,
   // Sostener una posición: la voz cuenta el tiempo y avisa cuándo bajar.
   "GER-005": { titulo: "Dos veces con cada pie", lados: pie, fases: [{ texto: "Despegá el pie y sostené", segundos: 5, icono: "figura-un-pie" }, { texto: "Apoyá y descansá", segundos: 5, icono: "figura-de-pie" }] },

@@ -69,6 +69,13 @@ test("estado bloqueado impide asignar; en revisión no", () => {
   assert.ok(permitido(evaluarAsignacion(pre("PRE-002", { estado_clinico: "en_revision" }), perfil())));
 });
 
+test("un ejercicio en revisión solo se asigna a mano", () => {
+  const nuevo = ger(36, { estado_clinico: "en_revision" });
+  assert.equal(permitido(evaluarAsignacion(nuevo, perfil())), false);
+  assert.ok(permitido(evaluarAsignacion(nuevo, perfil(), { asignacionManual: true })));
+  assert.ok(permitido(evaluarAsignacion(ger(36, { estado_clinico: "aprobado" }), perfil())));
+});
+
 test("alergias registradas excluyen; sin dato no", () => {
   const pescado = pre("PRE-004", { alergenos: ["pescado"] });
   assert.equal(permitido(evaluarAsignacion(pescado, perfil({ nutricion: { alergias: { pescado: true } } }))), false);

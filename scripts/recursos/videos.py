@@ -8,7 +8,8 @@ Uso (desde la raíz del repo):
 Originales en assets/video-resources/ con el mismo nombre que en Drive (no se
 renombran; assets/ está en .gitignore). Salida en assets/video-out/ con
 nombres seguros: ger-0NN.mp4 y ger-0NN-poster.jpg. Del 1 al 10 se llaman
-«GER-0NN …»; del 11 al 30, «Video 0NN - …». Se detiene si dos archivos
+«GER-0NN …»; del 11 al 30, «Video 0NN - …»; del 31 al 50, el video N es
+GER-(N+5), porque GER-031 a GER-035 son los juegos con cámara. Se detiene si dos archivos
 apuntan al mismo código o si algún código queda sin video; los demás videos
 de la carpeta (intro-app, promoción…) se ignoran.
 """
@@ -24,15 +25,17 @@ DESTINO = RAIZ / "assets" / "video-out"
 SWIFT = RAIZ / "scripts" / "recursos" / "transcodificar.swift"
 BUCKET = "media-resources"
 CARPETA = "gerontogimnasia"
-CODIGOS = [f"GER-{n:03d}" for n in range(1, 31)]
+CODIGOS = [f"GER-{n:03d}" for n in (*range(1, 31), *range(36, 56))]
 INTRO = unicodedata.normalize("NFC", "Introducción Gerontogimnasia")
 
 
 def codigo_de(nombre: str):
     n = unicodedata.normalize("NFC", nombre).strip()
-    m = re.match(r"^GER-(\d{3})", n) or re.match(r"^Video (\d{3})\b", n)
-    if m:
+    if m := re.match(r"^GER-(\d{3})", n):
         return f"GER-{m.group(1)}"
+    if m := re.match(r"^Video (\d{3})\b", n):
+        v = int(m.group(1))
+        return f"GER-{v + 5 if v > 30 else v:03d}"
     if Path(n).stem.strip() == INTRO:
         return "GER-010"
     return None
@@ -58,7 +61,7 @@ def main():
         sys.exit(1)
 
     DESTINO.mkdir(parents=True, exist_ok=True)
-    for c in CODIGOS[desde - 1 :]:
+    for c in [c for c in CODIGOS if int(c[4:]) >= desde]:
         base = c.lower()
         mp4, jpg = DESTINO / f"{base}.mp4", DESTINO / f"{base}-poster.jpg"
         if not mp4.exists():

@@ -8,14 +8,14 @@ const url = (c: string) => `https://x.supabase.co/storage/v1/object/public/media
 const conVideo = LISTA_GUIONES.filter((g) => g.ejercicio && g.escenas.some((e) => e.tipo === "video"));
 
 test("clips: todo ejercicio con video está marcado o va con dibujos, nunca las dos cosas", () => {
-  assert.equal(conVideo.length, 29);
+  assert.equal(conVideo.length, 49);
   for (const { codigo } of conVideo) assert.ok(codigo in CLIPS !== codigo in SIN_VIDEO, codigo);
 });
 
 test("clips: segundos en orden y una marca por cada fase", () => {
   for (const [codigo, c] of Object.entries(CLIPS)) {
     assert.ok(!!c.ciclo !== !!c.fases, `${codigo}: ciclo o fases`);
-    for (const p of c.ciclo ? [c.ciclo] : c.fases!.flat()) if (p) assert.ok(p[0] < p[1] && p[1] < 60, `${codigo}: ${p}`);
+    for (const p of [...(c.ciclo ? [c.ciclo] : c.fases!.flat()), c.otra?.ciclo]) if (p) assert.ok(p[0] < p[1] && p[1] < 75, `${codigo}: ${p}`);
     const m = GUIONES[codigo].escenas.find((e) => e.tipo === "manosLibres");
     if (c.fases) {
       assert.ok(m?.tipo === "manosLibres", codigo);
@@ -31,6 +31,10 @@ test("clips: otro video no usa los segundos marcados, y los dudosos van con dibu
   assert.equal(clipDe("GER-009", url("GER-009"), {}), null);
   assert.equal(clipDe("GER-017", url("GER-017"), { superficie: "suelo" }), null);
   assert.ok(clipDe("GER-017", url("GER-017"), { superficie: "cojin" }));
+  // De pie y sentado son pedazos distintos; sin elegir, el principal.
+  assert.deepEqual(clipDe("GER-045", url("GER-045"), {})?.ciclo, [14, 21.2]);
+  assert.deepEqual(clipDe("GER-045", url("GER-045"), { forma: "pie" })?.ciclo, [14, 21.2]);
+  assert.deepEqual(clipDe("GER-045", url("GER-045"), { forma: "sentado" })?.ciclo, [22, 27.6]);
   assert.deepEqual(parDe(CLIPS["GER-001"], 1, 1), [19, 21.6]);
   assert.equal(parDe(CLIPS["GER-006"], 1), null);
 });

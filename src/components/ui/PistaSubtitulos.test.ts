@@ -13,6 +13,8 @@ describe("subtítulos de los videos", () => {
   it("los videos con texto grabado empiezan con la pista apagada", () => {
     assert.equal(tieneTextoGrabado(`${base}home/intro-app.mp4`), true);
     assert.equal(tieneTextoGrabado(`${base}gerontogimnasia/ger-030.mp4?t=1`), true);
+    assert.equal(tieneTextoGrabado(`${base}gerontogimnasia/ger-036.mp4`), true);
+    assert.equal(tieneTextoGrabado(`${base}gerontogimnasia/ger-055.mp4`), true);
   });
 
   it("un video nuevo sin texto grabado la muestra desde el inicio", () => {

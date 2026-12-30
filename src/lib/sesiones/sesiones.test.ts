@@ -254,6 +254,7 @@ test("ger: escenas nuevas bien armadas", () => {
     }
   // Los 20 recursos nuevos tienen sesión propia.
   for (let n = 11; n <= 30; n++) assert.ok(guionDe(`GER-0${n}`), `GER-0${n}`);
+  for (let n = 36; n <= 55; n++) assert.ok(guionDe(`GER-0${n}`), `GER-0${n}`);
 });
 
 // ─── Experiencia: cuidados y desafíos ───

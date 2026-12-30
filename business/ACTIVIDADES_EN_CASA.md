@@ -238,3 +238,14 @@ Los ejercicios de gerontogimnasia con video van en tres pantallas:
 - `aviso` dice en qué se diferencia el video de cómo se hace en casa (pesas, balón).
 - `SIN_VIDEO`: el video muestra algo que la ficha pide no hacer, y van los dibujos (GER-004, 005, 007, 009, 012, 025 y 028). Falta la revisión del equipo clínico.
 - GER-010 es informativo: conserva la voz del video.
+
+### GER-036 a GER-055 (videos 31 a 50, 2026-12-30)
+
+- **El video N es GER-(N+5)**: GER-031 a GER-035 son los juegos con cámara.
+- No traían guion ni documento clínico. La sesión (`guiones/gerontogimnasia3.ts`) sale de lo que se ve y se dice en cada video; la ficha se genera de ahí con `scripts/recursos/generar_ger_36_55.ts`.
+- Entraron «En revisión»: el equipo las puede asignar a mano, pero la app no las sugiere hasta que se aprueben en la Biblioteca (`reglasRecursos.ts` y `actividades_sugeridas`).
+- Donde el video usa equipo o ayuda de un terapeuta, la casa va distinto y el `aviso` del clip lo dice: escalón (042), banda y pesas (044), balón (047), conos en el suelo (036 y 048), ojos vendados (038 y 050), pesas de gimnasio (051), puntillas (052) y patear sin apoyo (054).
+- GER-036, 043, 045 y 052 se eligen «De pie» o «Sentado», cada una con su pedazo de video (`otra` en `CLIPS`).
+- De temporada: GER-052 (cumpleaños) y GER-053 (Navidad).
+- Los subtítulos (`ger-0XX.vtt`) se armaron leyendo el texto grabado en el video, sin ElevenLabs.
+- Pendiente: aprobación clínica, fuentes, la lista de renos de GER-053 y, después de aprobar, la base de Clara (`scripts/clara/generar-base.ts`).

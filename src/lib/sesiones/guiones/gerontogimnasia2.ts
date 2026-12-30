@@ -38,7 +38,11 @@ const conDescansos = (x: Escena) =>
   x.tipo === "objetos" ||
   x.tipo === "orientacion";
 
-function ejercicio(e: Ejercicio): Guion {
+// Cuando el trabajo depende de la forma elegida (de pie o sentado), su guía
+// son las consignas de todos y las de esa forma.
+const mismaForma = (c: Escena["si"], x: Escena["si"]) => !c || (!!x && c.clave === x.clave && c.es.some((v) => x.es.includes(v)));
+
+export function ejercicio(e: Ejercicio): Guion {
   const guia = e.consignas.filter((c) => !c.si);
   return {
     codigo: e.codigo,
@@ -57,7 +61,7 @@ function ejercicio(e: Ejercicio): Guion {
       { tipo: "video", titulo: "Mírenlo juntos", nota: "Pueden verlo las veces que quieran." },
       // Las consignas juntas y, mientras se hace, sus dibujos a la vista.
       ...(e.consignas.length ? [{ tipo: "pasos", titulo: "Así se hace", pasos: e.consignas } as Escena] : []),
-      ...e.trabajo.map((x): Escena => (x.tipo === "repeticiones" || x.tipo === "tiempo" ? { ...x, guia } : x)),
+      ...e.trabajo.map((x): Escena => (x.tipo === "repeticiones" || x.tipo === "tiempo" ? { ...x, guia: x.si ? e.consignas.filter((c) => mismaForma(c.si, x.si)) : guia } : x)),
       ...(e.reto ? [e.reto] : []),
       ...(e.trabajo.some(conDescansos)
         ? []
@@ -69,7 +73,7 @@ function ejercicio(e: Ejercicio): Guion {
 }
 
 // ─── Para el reto cognitivo ───
-const CAT: Record<string, Categoria> = {
+export const CAT: Record<string, Categoria> = {
   frutas: { id: "frutas", texto: "Frutas", icono: "fruta", ejemplos: ["mango", "piña", "banano", "papaya", "sandía", "naranja", "guayaba"] },
   animales: { id: "animales", texto: "Animales", icono: "perro", ejemplos: ["perro", "gato", "vaca", "gallina", "caballo", "mono", "perico"] },
   cocina: { id: "cocina", texto: "Cosas de la cocina", icono: "sarten", ejemplos: ["cuchara", "olla", "sartén", "plato", "taza", "colador", "tenedor"] },
@@ -83,10 +87,10 @@ const CAT: Record<string, Categoria> = {
 const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Setiembre", "Octubre", "Noviembre", "Diciembre"];
 const DE_DOS = ["2", "4", "6", "8", "10", "12", "14", "16", "18", "20"];
-const ATRAS = ["10", "9", "8", "7", "6", "5", "4", "3", "2", "1"];
+export const ATRAS = ["10", "9", "8", "7", "6", "5", "4", "3", "2", "1"];
 const PASOS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
 
-const reto = (cada: string, x: { categorias?: Categoria[]; secuencia?: string[]; titulo?: string; nota?: string }): Escena => ({
+export const reto = (cada: string, x: { categorias?: Categoria[]; secuencia?: string[]; titulo?: string; nota?: string }): Escena => ({
   tipo: "reto",
   titulo: x.titulo ?? "Un reto más",
   cada,
@@ -95,13 +99,13 @@ const reto = (cada: string, x: { categorias?: Categoria[]; secuencia?: string[];
   ...(x.secuencia ? { secuencia: x.secuencia } : {}),
 });
 
-const respirar = "Respirá con normalidad.";
-const calzado: Item = { icono: "zapato", texto: "Calzado firme y antideslizante" };
-const suelo: Item = { icono: "suelo", texto: "Espacio libre de obstáculos" };
-const sillaFirme: Item = { icono: "silla", texto: "Silla firme, sin ruedas" };
-const sillaRespaldo: Item = { icono: "silla", texto: "Silla firme con respaldo, sin ruedas" };
-const apoyoFirme: Item = { icono: "apoyo", texto: "Barra o mostrador firme al alcance" };
-const acompanante: Item = { icono: "conversar", texto: "Alguien que acompañe toda la actividad" };
+export const respirar = "Respirá con normalidad.";
+export const calzado: Item = { icono: "zapato", texto: "Calzado firme y antideslizante" };
+export const suelo: Item = { icono: "suelo", texto: "Espacio libre de obstáculos" };
+export const sillaFirme: Item = { icono: "silla", texto: "Silla firme, sin ruedas" };
+export const sillaRespaldo: Item = { icono: "silla", texto: "Silla firme con respaldo, sin ruedas" };
+export const apoyoFirme: Item = { icono: "apoyo", texto: "Barra o mostrador firme al alcance" };
+export const acompanante: Item = { icono: "conversar", texto: "Alguien que acompañe toda la actividad" };
 
 // ─── 11 a 30 ───
 

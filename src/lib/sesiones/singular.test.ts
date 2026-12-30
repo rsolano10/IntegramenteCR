@@ -16,3 +16,11 @@ test("los avisos de seguridad y lo de tener a mano le hablan a quien los lee", (
     for (const t of [s.cuidado, ...aTenerAMano(s).map((i) => i.texto)]) if (t) assert.doesNotMatch(t, otraPersona, `${g.codigo}: ${t}`);
   }
 });
+
+test("gerontogimnasia 36 a 55: los cuidados y la elección de la forma, de vos", () => {
+  for (const g of LISTA_GUIONES.filter((x) => x.codigo >= "GER-036" && x.codigo <= "GER-055")) {
+    const s = guionEnSingular(g);
+    const elegir = s.escenas.filter((e) => e.tipo === "elegir").flatMap((e) => [e.titulo, e.tipo === "elegir" ? (e.nota ?? "") : ""]);
+    for (const t of [s.cuidado ?? "", s.frase, ...elegir]) assert.doesNotMatch(t, /(^|[^\p{L}])(le|les|se ha|usa|camina|hacen|pongan|insistan|que no (la|pise))(?!\p{L})/iu, `${g.codigo}: ${t}`);
+  }
+});

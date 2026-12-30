@@ -5,6 +5,7 @@ import { COGNICION } from "./guiones/cognicion";
 import { ger003 } from "./guiones/ger003";
 import { ger001, ger002, ger004, ger005, ger006, ger007, ger008, ger009, ger010 } from "./guiones/gerontogimnasia";
 import { GERONTOGIMNASIA_2 } from "./guiones/gerontogimnasia2";
+import { GERONTOGIMNASIA_3 } from "./guiones/gerontogimnasia3";
 import { pre005 } from "./guiones/pre005";
 import { NUTRICION } from "./guiones/nutricion";
 import { VIDA_DIARIA } from "./guiones/vidaDiaria";
@@ -37,6 +38,7 @@ export const GUIONES_ORIGINALES: Guion[] = [
   ger009,
   ger010,
   ...GERONTOGIMNASIA_2,
+  ...GERONTOGIMNASIA_3,
   // Reminiscencia y cognición
   cog005,
   ...COGNICION,
