@@ -118,11 +118,11 @@ function aCartas(run: Extract<Escena, { tipo: "decir" }>[], k: number): Escena {
   return {
     tipo: "cartas",
     clave: `_cartas${k}`,
-    titulo: "Que elija una carta",
-    nota: "Cada carta es una pregunta. Pueden seguir el orden que quieran.",
+    titulo: "Conversen",
+    nota: "Una pregunta a la vez. No hace falta hacerlas todas.",
     cartas,
     preguntas: [],
-    siNo: "dale tiempo. Si no sale, preguntale de otra forma o pasen a otra carta.",
+    siNo: "dale tiempo. Si no sale, preguntale de otra forma o pasen a otra pregunta.",
     minimo: 1,
   };
 }
@@ -165,14 +165,50 @@ function juntar(es: Escena[], familia: Familia): Escena[] {
 }
 
 // ─── 4. Lo de preparar, al principio ───
+
+// No todo lo de nutrición es cocinar: también se sirve algo que no lleva
+// cocción, se comparan productos o se cuida cómo se come.
+export type TipoNutricion = "cocinar" | "servir" | "comparar" | "mesa";
+const TIPO_NUTRICION: Record<string, TipoNutricion> = {
+  ...Object.fromEntries(["002", "003", "006", "007", "012", "015", "021", "024", "026", "031", "036", "038", "039", "043", "044", "046"].map((n) => [`PRE-${n}`, "servir" as const])),
+  ...Object.fromEntries(["008", "018", "019", "034"].map((n) => [`PRE-${n}`, "comparar" as const])),
+  ...Object.fromEntries(["009", "010", "023", "027", "030"].map((n) => [`PRE-${n}`, "mesa" as const])),
+};
+export const tipoNutricion = (codigo: string): TipoNutricion | null => (codigo.startsWith("PRE-") ? (TIPO_NUTRICION[codigo] ?? "cocinar") : null);
+const NUTRICION_TEXTOS: Record<TipoNutricion, { titulo: string; telefono: string; consejo: Item; durante: string }> = {
+  cocinar: {
+    titulo: "Antes de cocinar",
+    telefono: "Dejalo en la cocina, a la vista: los pasos van todos en una pantalla.",
+    consejo: { icono: "lista", texto: "Revisá que tengan todo antes de empezar." },
+    durante: "Cocinás con los pasos a la vista, todos en una pantalla.",
+  },
+  servir: {
+    titulo: "Antes de empezar",
+    telefono: "Dejalo en la cocina, a la vista: los pasos van todos en una pantalla.",
+    consejo: { icono: "lista", texto: "Revisá que tengan todo antes de empezar." },
+    durante: "Lo preparás con los pasos a la vista, todos en una pantalla.",
+  },
+  comparar: {
+    titulo: "Antes de empezar",
+    telefono: "Tenelo a mano mientras eligen.",
+    consejo: { icono: "reloj", texto: "Sin apuro: elegí un rato tranquilo." },
+    durante: "Comparan y eligen juntos, con los pasos a la vista.",
+  },
+  mesa: {
+    titulo: "Antes de empezar",
+    telefono: "Dejalo cerca, a la vista.",
+    consejo: { icono: "reloj", texto: "Sin apuro: elegí un rato tranquilo." },
+    durante: "Lo hacen a su ritmo, siguiendo los pasos de la pantalla.",
+  },
+};
 const TELEFONO: Record<Familia, string> = {
   GER: "Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.",
   MOV: "Apoyalo donde los dos lo vean y lo escuchen. Subí el volumen.",
-  COG: "Sentate al lado, con el teléfono entre los dos. Que tu familiar toque las cartas y las opciones.",
-  REM: "Sentate al lado, con el teléfono entre los dos. Que tu familiar toque las cartas y las opciones.",
+  COG: "Sentate al lado, con el teléfono entre los dos.",
+  REM: "Sentate al lado, con el teléfono entre los dos.",
   MUS: "Sentate al lado, con el teléfono entre los dos y el volumen alto.",
   SEN: "Sentate al lado, con el teléfono entre los dos y lo que van a usar a mano.",
-  PRE: "Dejalo en la cocina, a la vista: los pasos van todos en una pantalla.",
+  PRE: NUTRICION_TEXTOS.cocinar.telefono,
   BIE: "Leelo con calma, por tu cuenta o con tu familiar.",
 };
 const CONSEJO: Record<Familia, Item> = {
@@ -182,7 +218,7 @@ const CONSEJO: Record<Familia, Item> = {
   REM: { icono: "conversar", texto: "No hay respuestas correctas: lo valioso es lo que recuerda." },
   MUS: { icono: "musica", texto: "No importa cantar bien: importa disfrutarlo." },
   SEN: { icono: "nariz", texto: "Mejor un rato corto: los sentidos se cansan rápido." },
-  PRE: { icono: "lista", texto: "Revisá que tengan todo antes de empezar." },
+  PRE: NUTRICION_TEXTOS.cocinar.consejo,
   BIE: { icono: "estrella", texto: "Es un recorrido corto, para conocer el programa." },
 };
 
@@ -209,15 +245,17 @@ function ordenarAntes(es: Escena[], familia: Familia, codigo: string): { antes: 
   const cuidados = fijas.filter((e) => e.tipo === "cuidados");
   const preparar = fijas.find((e) => e.tipo === "preparar");
   const masPreparar = fijas.filter((e) => e.tipo === "preparar" && e !== preparar);
+  const nut = tipoNutricion(codigo);
+  const consejo = nut ? NUTRICION_TEXTOS[nut].consejo : CONSEJO[familia];
   const antes: Escena = {
     tipo: "antes",
-    titulo: familia === "PRE" ? "Antes de cocinar" : familia === "BIE" ? "Antes de empezar" : "Antes de llamar a tu familiar",
+    titulo: nut ? NUTRICION_TEXTOS[nut].titulo : familia === "BIE" ? "Antes de empezar" : "Antes de llamar a tu familiar",
     ...(preparar?.tipo === "preparar"
       ? { items: preparar.items, aMano: true }
       : A_MANO[codigo]
-        ? { items: A_MANO[codigo], aMano: true, consejo: CONSEJO[familia] }
-        : { items: [CONSEJO[familia]] }),
-    telefono: TELEFONO[familia],
+        ? { items: A_MANO[codigo], aMano: true, consejo }
+        : { items: [consejo] }),
+    telefono: nut ? NUTRICION_TEXTOS[nut].telefono : TELEFONO[familia],
   };
   // Lo propio de este ejercicio primero; «cuándo parar» (igual en todos) después.
   // En nutrición, lo que se elige (cocida o cruda, en qué comida) se decide
@@ -252,12 +290,12 @@ function momentoDe(e: Escena, parte: Parte, familia: Familia): Momento {
 }
 
 // ─── 6. El mapa, por familia ───
-function mapaDeFamilia(familia: Familia, es: Escena[], antes: Escena[]): Guion["mapa"] {
+function mapaDeFamilia(codigo: string, familia: Familia, es: Escena[], antes: Escena[]): Guion["mapa"] {
   const hay = (t: Escena["tipo"]) => es.some((e) => e.tipo === t);
   const conVideo = antes.some((e) => e.tipo === "video");
   const durante = es.filter((e) => e.parte === "durante");
   const momentoDurante = durante.find((e) => DE_TRABAJO.has(e.tipo) || e.tipo === "pasos")?.momento ?? durante[0]?.momento ?? "pantalla";
-  const despues = hay("mision")
+  const despues = es.some((e) => e.tipo === "mision" && e.veces > 1)
     ? familia === "PRE" ? "Marcás cómo salió y las veces que lo hagan esta semana." : "Marcan cómo salió y las veces que lo hagan esta semana."
     : hay("recuerdo")
     ? "Si quieren, guardan algo que contó, escrito o con su voz."
@@ -273,17 +311,21 @@ function mapaDeFamilia(familia: Familia, es: Escena[], antes: Escena[]): Guion["
     if (hay("colores") || hay("orientacion") || hay("objetos") || hay("reaccion")) return "Hacen el ejercicio con un juego en pantalla.";
     if (hay("repeticiones")) return "Hacen el ejercicio y tocás la pantalla en cada vuelta.";
     if (hay("tiempo")) return "Hacen el ejercicio; la pantalla marca el tiempo.";
-    if (familia === "PRE") return "Cocinás con los pasos a la vista, todos en una pantalla.";
+    if (familia === "PRE") return codigo === "PRE-018" ? "Arman juntos la lista de compras." : NUTRICION_TEXTOS[tipoNutricion(codigo) ?? "cocinar"].durante;
     if (familia === "BIE") return "Un recorrido corto para conocer el programa.";
     if (hay("ritmo")) return "Escuchan ritmos en el teléfono y los imitan.";
-    if (hay("cartas")) return "Tu familiar elige cartas con preguntas y conversan.";
+    if (hay("cartas")) return "Conversan, con una pregunta a la vez en la pantalla.";
     if (hay("lista") || hay("ordenar")) return "Arman juntos en pantalla lo que va contando.";
     if (hay("leer")) return "Leen un texto corto en voz alta y conversan.";
     return "Siguen juntos los pasos de la pantalla.";
   };
   const textoAntes = (): string => {
     if (MOVER.has(familia)) return hay("seguridad") ? (conVideo ? "Repasás qué tener y cuándo parar, y mirás cómo se hace." : "Repasás qué tener a mano y cuándo parar.") : "Preparás el lugar y mirás cómo se hace.";
-    if (familia === "PRE") return antes.some((e) => e.tipo === "elegir") ? "Elegís qué preparar y repasás los cuidados." : "Repasás los cuidados y qué tener a mano.";
+    if (familia === "PRE") {
+      if (!antes.some((e) => e.tipo === "elegir")) return "Repasás los cuidados y qué tener a mano.";
+      const cocina = ["cocinar", "servir"].includes(tipoNutricion(codigo) ?? "");
+      return cocina ? "Elegís qué preparar y repasás los cuidados." : "Repasás los cuidados y elegís una opción.";
+    }
     if (familia === "BIE") return "Un minuto para leer de qué se trata.";
     return "Leés de qué se trata y te sentás al lado.";
   };
@@ -346,5 +388,5 @@ export function aCasa(g: Guion): Guion {
   const marcar = (xs: Escena[], parte: Parte) => xs.map((e) => ({ ...e, parte, momento: momentoDe(e, parte, familia) }) as Escena);
   const escenas = [...marcar(antes, "antes"), ...marcar(es.slice(0, k), "durante"), ...marcar(es.slice(k), "despues")];
   // 6.
-  return { ...g, escenas, mapa: g.mapa ?? mapaDeFamilia(familia, escenas, antes), invitacion: g.invitacion ?? INVITACIONES[g.codigo] };
+  return { ...g, escenas, mapa: g.mapa ?? mapaDeFamilia(g.codigo, familia, escenas, antes), invitacion: g.invitacion ?? INVITACIONES[g.codigo] };
 }

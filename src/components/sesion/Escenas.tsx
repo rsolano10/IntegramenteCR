@@ -14,6 +14,7 @@ import { IconoActividad } from "../actividad/IconoActividad";
 import { BloqueoGrupo, EnGrupo, LEER_CADA_PANTALLA, useSesion, useTam } from "./contexto";
 import { Colores, DescansoEntre, Objetos, Orientacion, Reaccion, Reto } from "./EscenasGer";
 import { Antes, Cartas, ManosLibres, Musica, Recuerdo } from "./EscenasCasa";
+import { Alistarse, ComoNosFue, ConConsigna, Juntos } from "./TresPantallas";
 import { DibujoMomento, MOMENTO } from "./Momentos";
 import { MapaPartes } from "./Partes";
 import { MovimientoEnBucle, VerMovimiento } from "./VideoMovimiento";
@@ -1238,8 +1239,9 @@ export function Repaso({ e }: { e: De<"repaso"> }) {
 }
 
 // ─── Misión de la semana ───
-export function Mision({ e }: { e: De<"mision"> }) {
-  const { guion, respuestas, marcas, marcar, participante, tema } = useSesion();
+// `chica`: dentro de la última pantalla (al decir «Sí» se marca la de hoy).
+export function Mision({ e, chica = false }: { e: De<"mision">; chica?: boolean }) {
+  const { guion, respuestas, marcas, marcar, participante, tema, registro } = useSesion();
   const t = useTam();
   // El dibujo de lo elegido antes (la hoja), si hay.
   const icono = useMemo<NombreIcono>(() => {
@@ -1253,6 +1255,30 @@ export function Mision({ e }: { e: De<"mision"> }) {
     return "estrella";
   }, [guion, respuestas, e.icono]);
   const hechas = marcas.filter(Boolean).length;
+  if (chica)
+    return (
+      <div className="flex flex-col">
+        <h2 className={`m-0 font-semibold text-tinta ${t.cuerpo}`}>{plantilla(e.texto, guion, respuestas)}</h2>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {Array.from({ length: e.veces }, (_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-pressed={!!marcas[i]}
+              aria-label={`Vez ${i + 1}${marcas[i] ? ", hecha" : ""}`}
+              onClick={() => marcar(i)}
+              className={`relative w-[52px] h-[52px] rounded-full border-2 cursor-pointer ${marcas[i] ? "border-verde-profundo" : "border-dashed border-borde-campo bg-white hover:border-verde-serenidad"}`}
+              style={marcas[i] ? { background: tema.claro } : undefined}
+            >
+              {marcas[i] ? <Icono nombre={icono} className="ses-marca absolute inset-[18%] text-tinta" relleno="#fff" /> : <span className={`font-semibold text-tinta-tenue ${t.chico}`}>{i + 1}</span>}
+            </button>
+          ))}
+        </div>
+        <p className={`m-0 mt-2 text-tinta-suave ${t.chico}`} aria-live="polite">
+          {hechas === e.veces ? "¡Misión cumplida!" : registro ? `${hechas ? `Van ${hechas} de ${e.veces}. ` : ""}Al contar que ${participante ? "la hiciste" : "la hicieron"}, se marca la de hoy.` : `Van ${hechas} de ${e.veces}.`}
+        </p>
+      </div>
+    );
   return (
     <>
       <Ceja>{e.titulo}</Ceja>
@@ -1421,7 +1447,9 @@ const AYUDAS_PROPIA = ["Me recordaron los pasos", "Ayuda para empezar", "Me acom
 // motivos opcionales (sin texto obligatorio) y «Guardar». En ejercicio,
 // antes, cómo se siente (seguridad). «¿Qué tan fácil fue?» solo a veces
 // (preguntarFacil), opcional.
-export function Cierre({ e }: { e: De<"cierre"> }) {
+// `extras`: lo que va antes de la pregunta (lo que armaron, el álbum, la
+// misión), cuando todo el cierre es una sola pantalla.
+export function Cierre({ e, extras = null, compacto = false }: { e: De<"cierre">; extras?: ReactNode; compacto?: boolean }) {
   const { datos, terminar, registro, participante, large, paradaAntes, respuestas, responder, guion, preguntarFacil } = useSesion();
   const tieneJuego = guion.escenas.some((x) => x.tipo === "juego");
   const sentir = valorUno(respuestas, "sentir") as "bien" | "cansado" | "molestia" | null;
@@ -1469,16 +1497,17 @@ export function Cierre({ e }: { e: De<"cierre"> }) {
     <>
       <div className="relative flex flex-col items-center text-center pt-4">
         {!paradaAntes && <Petalos />}
-        <div className="ses-sube w-[120px] h-[120px] rounded-full bg-white border border-borde flex items-center justify-center shadow-elevada">
-          <Icono nombre={paradaAntes ? "corazon" : "estrella"} className="w-16 h-16 text-tinta" relleno="#f4c372" />
+        <div className={`ses-sube ${compacto ? "w-[84px] h-[84px]" : "w-[120px] h-[120px]"} rounded-full bg-white border border-borde flex items-center justify-center shadow-elevada`}>
+          <Icono nombre={paradaAntes ? "corazon" : "estrella"} className={`${compacto ? "w-11 h-11" : "w-16 h-16"} text-tinta`} relleno="#f4c372" />
         </div>
         <Ceja como="h1">
-          <span className="block mt-5">{ceja}</span>
+          <span className={`block ${compacto ? "mt-3" : "mt-5"}`}>{ceja}</span>
         </Ceja>
         <p className={`m-0 max-w-md font-serif italic leading-snug text-verde-profundo ${t.grande}`}>{paradaAntes ? "Parar a tiempo también es cuidarse." : e.texto}</p>
       </div>
 
-      <section className="mt-7 w-full grid gap-5 text-left">
+      <section className={`${compacto ? "mt-6 gap-6" : "mt-7 gap-5"} w-full grid text-left`}>
+        {extras}
         {/* Ejercicio físico: cómo quedó el cuerpo (seguridad). */}
         {guion.ejercicio && (
           <>
@@ -1833,7 +1862,12 @@ export function VistaEscena({ e }: { e: Escena }) {
   if (esDesafio(e) && !valorUno(respuestas, "_reto")) return <OfertaDesafio />;
   switch (e.tipo) {
     case "grupo":
-      return e.preparacion ? <Preparacion e={e} /> : <Grupo e={e} />;
+      if (e.preparacion) return <Preparacion e={e} />;
+      if (e.forma === "alistarse") return <Alistarse e={e} />;
+      if (e.forma === "juntos") return <Juntos e={e} />;
+      if (e.forma === "trabajo") return <ConConsigna e={e} />;
+      if (e.forma === "cierre") return <ComoNosFue e={e} />;
+      return <Grupo e={e} />;
     case "pasos":
       return <Pasos e={e} />;
     case "seguridad":

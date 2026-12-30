@@ -10,10 +10,6 @@ export const A_MANO: Record<string, Item[]> = {
     { icono: "lapiz", texto: "Papel y lápiz, si quieren dibujar el camino", opcional: true },
   ],
   "COG-002": [{ icono: "foto", texto: "Fotos del barrio, de antes o de ahora, si tienen", opcional: true }],
-  "COG-003": [
-    { icono: "libreta", texto: "Unas hojas o tarjetas en blanco" },
-    { icono: "lapiz", texto: "Un lápiz" },
-  ],
   "COG-006": [
     { icono: "lista", texto: "Una lista corta de compras de antes" },
     { icono: "foto", texto: "Fotos de una pulpería o un mercado, si tienen", opcional: true },

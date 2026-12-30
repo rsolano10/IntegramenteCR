@@ -249,3 +249,21 @@ Los ejercicios de gerontogimnasia con video van en tres pantallas:
 - De temporada: GER-052 (cumpleaños) y GER-053 (Navidad).
 - Los subtítulos (`ger-0XX.vtt`) se armaron leyendo el texto grabado en el video, sin ElevenLabs.
 - Pendiente: aprobación clínica, fuentes, la lista de renos de GER-053 y, después de aprobar, la base de Clara (`scripts/clara/generar-base.ts`).
+
+## Actividades sin video: tres pantallas (2026-12-30)
+
+Las 117 actividades con sesión guiada y sin video van también en tres pantallas. Los guiones no cambian: `enTresPantallas` (`src/lib/sesiones/tresPantallas.ts`) junta sus escenas al mostrarlas.
+
+1. **Alistarse**, una sola pantalla y sin umbral: cuidados, lo que se elige, qué tener a mano, dónde va el teléfono y la frase para invitar. El botón dice «Llamá a Ana y empiecen».
+2. **Manos a la obra**: el tema queda arriba (con «Cambiar») y abajo hay una sola cosa grande a la vez (los turnos: una pregunta, una lista, ordenar, un paso). «Terminamos» está siempre: no hace falta completar todo.
+   - Preguntas: «Si no responde» y «Preguntar de otra forma», a un toque. El texto que se lee nunca queda a la vista junto con la pregunta.
+   - Vida diaria: de a un paso con «Recordarle los pasos» o «Hacerlo juntos»; todos a la vista con «Lo hace sin ayuda». Se cambia con un toque.
+   - Nutrición: todos los pasos a la vista.
+   - Ritmo y tiempo: la consigna va encima de lo que guía la app.
+3. **Cómo nos fue**, una sola pantalla: lo que armaron, el álbum (plegado; se guarda al terminar), la misión y «¿Pudieron hacer la actividad?». «Sí» marca también la vez de hoy; con una sola vez por semana no hay círculo.
+
+Tienen más de tres: COG-004 (dos mazos de cartas), MOV-005 (el ejercicio va entre recordar y preguntar) y MOV-007 (descanso). La bienvenida (BIE) queda como estaba.
+
+**Textos nuevos, por revisar con el equipo:** dónde va el teléfono, el consejo y el mapa de nutrición según el tipo (cocinar, servir, comparar, mesa: `tipoNutricion` en `aCasa.ts`); las dos opciones por tema de COG-012; «Andá a … y luego a …» de MOV-006, con los lugares elegidos; «Qué bonito recordar esto juntos» en REM-002.
+
+**Pendiente:** regenerar la base de Clara; todavía describe las pantallas anteriores.
