@@ -30,7 +30,7 @@ export function EjesRojosSinRevisar() {
   if (!data || data.length === 0) return aviso ? <CajaAviso texto={aviso} onCerrar={() => setAviso(null)} /> : null;
 
   return (
-    <Caja nivel={2} eyebrow="Valoración" titulo="Valoraciones en rojo sin confirmar" descripcion="El cuestionario marcó un área en rojo y nadie del equipo la confirmó todavía. Pedile la revisión a quien corresponde.">
+    <Caja nivel={2} titulo="Áreas en rojo sin confirmar">
       {aviso && <CajaAviso texto={aviso} onCerrar={() => setAviso(null)} />}
       <CajaCuerpo>
         <ul className="m-0 p-0 list-none rounded-[20px] border border-borde bg-white divide-y divide-borde-suave overflow-hidden">
@@ -40,6 +40,7 @@ export function EjesRojosSinRevisar() {
                 {f.nombre}
               </Link>
               <span className="flex flex-wrap gap-1.5">
+                <span aria-hidden="true" className="self-center text-[12.5px] text-tinta-suave">Pedir revisión:</span>
                 {f.ejes.map((e) => (
                   <button
                     key={e}
@@ -48,7 +49,8 @@ export function EjesRojosSinRevisar() {
                     className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-full border-[1.5px] border-borde bg-white text-[12.5px] font-semibold text-tinta cursor-pointer font-sans hover:border-verde-serenidad"
                   >
                     <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full bg-semaforo-rojo" />
-                    {ejeLabel(e)} · Pedir revisión
+                    <span className="sr-only">Pedir revisión: </span>
+                    {ejeLabel(e)}
                   </button>
                 ))}
               </span>

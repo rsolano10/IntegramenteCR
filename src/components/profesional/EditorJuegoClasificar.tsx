@@ -33,8 +33,7 @@ export function EditorJuegoClasificar({
           Configuración del juego
         </p>
         <p className="m-0 text-[13px] text-tinta-suave">
-          Números, rondas y textos de las cajas. La persona toca un número y la
-          caja donde va.
+          Números, rondas y textos de las cajas.
         </p>
       </div>
 

@@ -90,7 +90,7 @@ export function EquipoInicio() {
           {isLoading ? (
             <p className="m-0 text-[14px] text-tinta-tenue">Cargando…</p>
           ) : lista.length === 0 ? (
-            <p className="m-0 text-[14.5px] text-tinta-suave">{vista === "abiertas" ? "Cuando la coordinación te pida una revisión, aparece acá y te llega un correo." : "Todavía no resolviste revisiones."}</p>
+            <p className="m-0 text-[14.5px] text-tinta-suave">{vista === "abiertas" ? "Te avisamos por correo cuando haya una." : "Todavía no resolviste revisiones."}</p>
           ) : (
             <ul className="m-0 p-0 list-none grid gap-2">
               {lista.map((t) => {

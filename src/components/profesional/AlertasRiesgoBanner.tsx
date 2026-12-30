@@ -109,7 +109,7 @@ export function AlertasRiesgoBanner({ patientId }: { patientId?: string }) {
         ))}
       </div>
       {patientId && (
-        <p className="m-0 mt-3 text-[13px] text-alerta-texto-suave">Contactá a la familia por WhatsApp (botón de arriba) o por teléfono y marcá el aviso como atendido.</p>
+        <p className="m-0 mt-3 text-[13px] text-alerta-texto-suave">Contactá a la familia y marcalo como atendido.</p>
       )}
     </section>
   );

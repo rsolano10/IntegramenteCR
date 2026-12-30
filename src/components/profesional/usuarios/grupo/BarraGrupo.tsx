@@ -8,6 +8,7 @@ import type { PatientRow } from "../../../../lib/patients";
 import { useEsAdmin } from "../../../../lib/useEsAdmin";
 import { PAGABLE } from "../../useAccionesCuenta";
 import { AccionGrupoModal, type PersonaGrupo } from "./AccionGrupoModal";
+import { ResponsableModal } from "../GestionFamilia";
 import { PublicarPlantillaGrupo } from "./PublicarPlantillaGrupo";
 
 export interface Elegida {
@@ -46,7 +47,7 @@ const ACCIONES: Accion[] = [
     id: "aprobar",
     label: "Aprobar cuentas",
     titulo: "Aprobar cuentas",
-    descripcion: "Empieza la semana gratis de cada familia, recibe los recursos de bienvenida y le avisamos.",
+    descripcion: "Empieza la semana gratis y avisamos a cada familia.",
     motivo: ({ f }) => (f?.estado !== "pendiente_aprobacion" ? "No está esperando aprobación." : f.requiere_contacto ? "Está marcada como «requiere contacto»: resolvelo antes de aprobar." : null),
     avisos: ({ p, f }, c) => (f ? validacionesCuenta(f, c.respuestas.get(p.id) ?? null) : []),
     hacer: async ({ p }) => {
@@ -61,7 +62,7 @@ const ACCIONES: Accion[] = [
     id: "pagar",
     label: "Marcar pagadas",
     titulo: "Marcar pagadas",
-    descripcion: "Las cuentas quedan activas. La nota se guarda en cada una.",
+    descripcion: "Quedan activas.",
     conNota: "Nota del pago (opcional)",
     motivo: ({ f }) => (!f?.estado || !PAGABLE.includes(f.estado) ? "Falta aprobar la cuenta." : f.pagada_desde ? "Ya está pagada." : null),
     hacer: async ({ p }, c) => {
@@ -73,7 +74,7 @@ const ACCIONES: Accion[] = [
     id: "nutricion",
     label: "Activar Nutrición",
     titulo: "Activar Nutrición",
-    descripcion: "A cada familia le aparece el área de Nutrición en su menú.",
+    descripcion: "Les aparece Nutrición en el menú.",
     motivo: ({ p, f }, c) => (c.nutricion.has(p.id) ? "Ya la tiene activa." : !f?.estado || !PAGABLE.includes(f.estado) ? "Falta aprobar la cuenta." : null),
     hacer: async ({ p }) => {
       await rpc("activar_nutricion", { p_patient: p.id, p_activa: true });
@@ -84,7 +85,7 @@ const ACCIONES: Accion[] = [
     id: "prueba",
     label: "Marcar de prueba",
     titulo: "Marcar como cuentas de prueba",
-    descripcion: "Dejan de contar en las métricas. No cambia nada para la familia.",
+    descripcion: "Dejan de contar en las métricas.",
     soloAdmin: true,
     motivo: ({ p }, c) => (c.prueba.has(p.id) ? "Ya es cuenta de prueba." : null),
     hacer: async ({ p }) => {
@@ -200,6 +201,9 @@ export function BarraGrupo({ elegidas, prueba, onQuitar, onChanged }: { elegidas
               >
                 Asignar plantilla
               </button>
+              <button type="button" onClick={() => setAbierta("responsable")} className={chico}>
+                Responsable
+              </button>
               {acciones.map((a) => (
                 <button key={a.id} type="button" onClick={() => setAbierta(a.id)} className={chico}>
                   {a.label}
@@ -210,6 +214,17 @@ export function BarraGrupo({ elegidas, prueba, onQuitar, onChanged }: { elegidas
         </div>
       )}
       {abierta === "plantilla" && <PublicarPlantillaGrupo elegidas={elegidas.map((e) => e.p)} onTerminado={terminado} onClose={() => setAbierta(null)} />}
+      {abierta === "responsable" && (
+        <ResponsableModal
+          patientIds={elegidas.map((e) => e.p.id)}
+          nombre={elegidas.length === 1 ? elegidas[0].p.nombre : `${elegidas.length} familias`}
+          onClose={() => setAbierta(null)}
+          onListo={(m) => {
+            setAbierta(null);
+            terminado(m);
+          }}
+        />
+      )}
       {actual && <AccionSimple key={actual.id} accion={actual} elegidas={elegidas} base={base} onTerminado={terminado} onClose={() => setAbierta(null)} />}
     </>
   );

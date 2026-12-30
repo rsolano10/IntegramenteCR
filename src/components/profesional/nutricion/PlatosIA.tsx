@@ -10,7 +10,7 @@ export function PlatosIA({ patientId }: { patientId: string }) {
     <section className={seccion}>
       <div>
         <h3 className={titulo}>Platos que miró la IA</h3>
-        <p className="m-0 mt-0.5 text-[14px] text-tinta-suave">Estimados a ojo desde una foto: sirven para conversar, no para calcular. La familia no ve calorías.</p>
+        <p className="m-0 mt-0.5 text-[14px] text-tinta-suave">Estimación desde una foto: no sirve para calcular. La familia no ve calorías.</p>
       </div>
       <ul className="m-0 grid list-none gap-2 p-0">
         {data.map((p) => (

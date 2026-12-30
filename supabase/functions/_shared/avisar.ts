@@ -8,7 +8,7 @@ import { enviarPush, type Push } from "./push.ts";
 
 export const CR_OFFSET_HOURS = 6; // America/Costa_Rica, fijo todo el año
 export const MAX_INTENTOS = 3;
-export type TipoPush = "semana" | "cambio" | "ayuda" | "mensaje" | "demo" | "cuenta" | "recordatorio";
+export type TipoPush = "semana" | "cambio" | "ayuda" | "mensaje" | "demo" | "cuenta" | "recordatorio" | "pago";
 export type Resultado = "enviado" | "en_cola" | "fallido" | "sin_telefono" | "ya";
 
 export interface AvisoServidor {

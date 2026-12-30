@@ -15,7 +15,8 @@ export interface CargaPlantilla {
   drafts: DraftTask[];
   cambios: CambioVisible[];
   aviso: string | null;
-  plantillaId: string;
+  // null: no salió de una plantilla (semana preparada o repetida).
+  plantillaId: string | null;
   iaId: string | null;
 }
 
@@ -99,7 +100,7 @@ export function DesdePlantilla({ patientId, days, conIA, onCargar }: { patientId
     onCargar({ drafts, cambios: visibles, aviso: [aviso, ...extras].filter(Boolean).join(" ") || null, plantillaId: plantilla.id, iaId });
   }
 
-  if (plantillas && activas.length === 0) return <p className="m-0 text-base text-tinta-suave">Todavía no hay plantillas. Se crean en Plantillas, en el menú.</p>;
+  if (plantillas && activas.length === 0) return <p className="m-0 text-base text-tinta-suave">No hay plantillas todavía.</p>;
   return (
     <div className="rounded-fila bg-campo border border-borde-suave p-4 sm:p-5 grid gap-3">
       <div className="grid gap-2">
@@ -121,14 +122,13 @@ export function DesdePlantilla({ patientId, days, conIA, onCargar }: { patientId
         </label>
         {conIA && (
           <p className="m-0 text-base leading-snug text-tinta-suave">
-            La IA cambia como máximo el {cfg?.max_cambios_ia_pct ?? 30} % de la semana, con recursos de la misma área y permitidos para su perfil. Ves cada cambio antes
-            de publicar.
+            Cambia hasta el {cfg?.max_cambios_ia_pct ?? 30} % de la semana. Ves cada cambio antes de publicar.
           </p>
         )}
         {error && <p role="alert" className="m-0 text-base text-alerta-texto">{error}</p>}
       </div>
       <Button dense onClick={cargar} disabled={!plantilla || !catalogo || cargando} className="justify-self-start">
-        {cargando ? (conIA ? "Personalizando…" : "Cargando…") : "Usar esta plantilla"}
+        {cargando ? (conIA ? "Personalizando…" : "Cargando…") : "Usar plantilla"}
       </Button>
     </div>
   );

@@ -149,8 +149,7 @@ export function FichaJuego({ r, onClose, onAjustes, menu }: { r: MediaResource; 
           <section className="rounded-2xl bg-campo border border-borde-suave p-4">
             <h3 className="m-0 mb-1 text-[13px] font-extrabold tracking-[0.06em] uppercase text-tinta-suave">Al asignarlo</h3>
             <p className="m-0 text-[13.5px] leading-relaxed text-tinta-suave">
-              El nivel se propone solo: el de la última vez que se le dio a esa persona o, si es la primera, el de su etapa (suave con demencia, medio con
-              deterioro cognitivo leve, retador en preventivo). Al terminar, la familia cuenta cómo le resultó y te sugerimos cuándo subir o bajar.
+              Se propone el último nivel que usó o, la primera vez, el de su etapa.
             </p>
             {(r.niveles_cognitivos ?? []).length > 0 && (
               <p className="m-0 mt-2 text-[13px] text-tinta-suave">

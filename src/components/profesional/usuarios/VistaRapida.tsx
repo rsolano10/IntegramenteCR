@@ -137,7 +137,7 @@ export function VistaRapida({
                 </ul>
               )}
               {paso.tipo === "aprobar" && validaciones.length === 0 && answers !== undefined && (
-                <p className="m-0 text-[13.5px] text-semaforo-verde-texto">El cuestionario está completo: no hay nada para revisar.</p>
+                <p className="m-0 text-[13.5px] text-semaforo-verde-texto">Nada para revisar.</p>
               )}
               {paso.tipo === "aprobar" && f?.requiere_contacto_nota && <p className="m-0 text-[13.5px] text-aviso-texto">Nota: {f.requiere_contacto_nota}</p>}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

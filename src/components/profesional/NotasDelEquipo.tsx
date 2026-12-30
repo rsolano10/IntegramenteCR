@@ -16,8 +16,11 @@ const CAMPOS: { key: Exclude<keyof ResourceInterno, "fuentes">; label: string }[
 
 // Notas internas del recurso (media_resources_interno). Solo la clínica las
 // puede leer; la familia nunca recibe estos campos.
-export function NotasDelEquipo({ resourceId }: { resourceId: string }) {
-  const { data: interno } = useQuery({ queryKey: ["recurso-interno", resourceId], queryFn: () => fetchResourceInterno(resourceId) });
+export function NotasDelEquipo({ resourceId, datos }: { resourceId: string; datos?: ResourceInterno | null }) {
+  // El equipo recibe las notas con su tarea (`datos`) y las lee sin marcar fuentes.
+  const soloLeer = datos !== undefined;
+  const { data } = useQuery({ queryKey: ["recurso-interno", resourceId], enabled: !soloLeer, queryFn: () => fetchResourceInterno(resourceId) });
+  const interno = soloLeer ? datos : data;
   if (!interno) return null;
   const filas = CAMPOS.map(({ key, label }) => {
     const v = interno[key];
@@ -28,7 +31,7 @@ export function NotasDelEquipo({ resourceId }: { resourceId: string }) {
   if (filas.length === 0 && fuentes.length === 0) return null;
   return (
     <div className="mt-5 pt-4 border-t border-borde grid gap-3">
-      <p className="m-0 text-[12px] tracking-[0.1em] uppercase text-tinta-tenue">Notas del equipo · solo visible para la clínica</p>
+      <p className="m-0 text-[12px] tracking-[0.1em] uppercase text-tinta-tenue">Notas del equipo</p>
       {filas.map((f) => (
         <p key={f.label} className="m-0 text-[14px] leading-relaxed text-tinta-suave whitespace-pre-line">
           <strong className="text-tinta">{f.label}:</strong> {f.texto}
@@ -42,14 +45,14 @@ export function NotasDelEquipo({ resourceId }: { resourceId: string }) {
           )}
         </p>
       ))}
-      {fuentes.length > 0 && <Fuentes resourceId={resourceId} fuentes={fuentes} />}
+      {fuentes.length > 0 && <Fuentes resourceId={resourceId} fuentes={fuentes} soloLeer={soloLeer} />}
     </div>
   );
 }
 
 // Fuentes científicas: el equipo las lee y las marca como revisadas. Una
 // fuente directa revisada suma el enlace en «La ciencia detrás».
-function Fuentes({ resourceId, fuentes }: { resourceId: string; fuentes: FuenteCientifica[] }) {
+function Fuentes({ resourceId, fuentes, soloLeer }: { resourceId: string; fuentes: FuenteCientifica[]; soloLeer: boolean }) {
   const qc = useQueryClient();
   const revisar = useMutation({
     mutationFn: (x: { url: string; ok: boolean }) => revisarFuente(resourceId, x.url, x.ok),
@@ -69,12 +72,12 @@ function Fuentes({ resourceId, fuentes }: { resourceId: string; fuentes: FuenteC
             </a>
             <span>{f.nota}</span>
             <span className="text-[13px] text-tinta-tenue">
-              {f.alcance === "directa" ? "Directa: al marcarla como revisada, la familia ve el enlace." : "General: respalda el enfoque, no esta actividad. Queda solo para el equipo."}
+              {f.alcance === "directa" ? "Directa: al revisarla, la familia ve el enlace." : "General: solo para el equipo."}
             </span>
-            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 justify-self-start font-semibold text-tinta">
+            {!soloLeer && <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 justify-self-start font-semibold text-tinta">
               <input type="checkbox" checked={!!f.revisada_en} disabled={revisar.isPending} onChange={(e) => revisar.mutate({ url: f.url, ok: e.target.checked })} className="h-5 w-5 accent-[#3f6a70]" />
-              Revisada por el equipo
-            </label>
+              Revisada
+            </label>}
           </li>
         ))}
       </ul>

@@ -11,6 +11,7 @@ import type { Nivel } from "../../lib/actividades/contrato";
 import type { DraftTask } from "../profesional/paciente/TaskEditorModal";
 import { ResumenSeguimiento, type ResumenDatos } from "../resumen/ResumenSeguimiento";
 import { CalendarioRevision, type ActividadCal } from "./CalendarioRevision";
+import { RevisarRecursos } from "./RevisarRecursos";
 import { PanelRevision } from "./PanelRevision";
 import { SugerirModal, type Objetivo } from "./SugerirModal";
 import { ValoracionCard } from "./ValoracionCard";
@@ -136,6 +137,7 @@ export function RevisionTarea({ t, onTerminada }: { t: TareaEquipo; onTerminada?
   }
   const conCalendario = obj && obj.objeto !== "valoracion";
   // Valorar un eje: el expediente de ese eje, con su propia decisión.
+  const conRecursos = t.tipo === "revisar_recursos";
   const conExpediente = t.tipo === "valorar_paciente" && !!t.eje && !!t.patient_id;
   // El lente del área de quien revisa: sus actividades resaltadas y los
   // criterios de su eje al costado.
@@ -166,8 +168,8 @@ export function RevisionTarea({ t, onTerminada }: { t: TareaEquipo; onTerminada?
             {obj && <EstadoRevisionChip estado={estado} />}
           </div>
           {abierta && conExpediente ? (
-            <p className="m-0 text-[14px] text-[#e1ecec]">Revisá las respuestas y lo que pasó en casa, y decidí en el recuadro «Tu decisión».</p>
-          ) : abierta ? (
+            <p className="m-0 text-[14px] text-[#e1ecec]">Decidí en «Tu decisión».</p>
+          ) : abierta && conRecursos ? null : abierta ? (
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -216,6 +218,8 @@ export function RevisionTarea({ t, onTerminada }: { t: TareaEquipo; onTerminada?
       )}
       {isLoading && <p className="m-0 text-[15px] text-tinta-tenue">Cargando…</p>}
 
+      {conRecursos && <RevisarRecursos t={t} onTerminar={terminar} terminando={responder.isPending} />}
+
       {conCalendario && obj && (
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start">
           <div className="grid gap-3 min-w-0">
@@ -224,18 +228,18 @@ export function RevisionTarea({ t, onTerminada }: { t: TareaEquipo; onTerminada?
                 {ctx?.plantilla ? `Plantilla «${ctx.plantilla.nombre}»` : ctx?.semana ? `Semana del ${rangoSemana(ctx.semana.inicio)}` : "Semana en preparación"}
               </h3>
               <p className="m-0 text-[13px] text-tinta-tenue">
-                {paraProxima ? "Ya publicada: lo que sugieras queda para la próxima semana." : abierta ? "Tocá una actividad o una celda para sugerir." : ""}
+                {paraProxima ? "Ya publicada: las sugerencias van a la próxima." : abierta ? "Tocá una actividad o una celda para sugerir." : ""}
               </p>
             </div>
             {ctx?.plantilla?.perfil_objetivo && <p className="m-0 text-[14px] text-tinta-suave">Para: {ctx.plantilla.perfil_objetivo}</p>}
             {(t.tipo === "revisar_borrador" || t.tipo === "armar_semana") && !ctx?.borrador && (
               <p className="m-0 rounded-2xl bg-campo px-4 py-3 text-[14px] text-tinta-suave">
-                {t.tipo === "armar_semana" ? "La semana está vacía: tocá las celdas para proponer las actividades." : "La clínica todavía no guardó el borrador de esta semana."}
+                {t.tipo === "armar_semana" ? "Semana vacía: tocá las celdas para proponer." : "Todavía no hay borrador."}
               </p>
             )}
             {conFoco && (
               <div className="flex flex-wrap items-center gap-2 text-[13.5px] text-tinta-suave">
-                <span>{verTodo ? "Se ven todas las actividades por igual." : `Resaltadas: las actividades de ${area}. Las demás se ven tenues.`}</span>
+                <span>{verTodo ? "Se ven todas las actividades por igual." : `Resaltado: ${area}.`}</span>
                 <button type="button" onClick={() => setVerTodo((v) => !v)} className="min-h-9 rounded-full border-[1.5px] border-borde-control bg-white px-3 text-[13.5px] font-semibold text-tinta cursor-pointer font-sans">
                   {verTodo ? `Resaltar ${area}` : "Ver todo igual"}
                 </button>

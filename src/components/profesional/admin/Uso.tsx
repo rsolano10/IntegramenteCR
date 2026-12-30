@@ -5,6 +5,7 @@ import { PillToggle } from "../../ui/PillToggle";
 import { Indicador, Seccion } from "./Piezas";
 import { useCatalogo } from "../../../lib/plantillas";
 import { TIPOS, tipoLabel, type ResourceTipo } from "../../../lib/mediaResources";
+import { MOTIVOS_BAJA, useMotivosBaja, type MotivoBaja } from "../../../lib/panelEstado";
 
 // Uso (Administración): cómo les va a las familias con las actividades.
 //   - Finalización: de las actividades de días que ya pasaron, cuántas se
@@ -61,6 +62,7 @@ const TIPO_AVISO: Record<string, string> = {
   demo: "Fin de la semana gratis",
   cuenta: "Cuenta aprobada",
   ayuda: "«Necesito ayuda»",
+  pago: "Mensualidad por vencer",
 };
 interface AvisoMedido {
   tipo: string;
@@ -85,9 +87,7 @@ export function Uso() {
   return (
     <div className="grid gap-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="m-0 max-w-[60ch] text-[14px] leading-relaxed text-tinta-suave">
-          Cómo les va a las familias con las actividades. Mientras haya pocas familias, los números se mueven mucho: miralos como tendencia.
-        </p>
+        <p className="m-0 text-base text-tinta-suave">Con pocas familias, miralo como tendencia.</p>
         <PillToggle
           value={dias}
           onChange={setDias}
@@ -130,7 +130,7 @@ export function Uso() {
           </Seccion>
 
           <Seccion titulo="Adopción por semana">
-            <p className="m-0 -mt-1 text-[13.5px] text-tinta-suave">Personas con semana publicada que registraron al menos una actividad.</p>
+            <p className="m-0 -mt-1 text-[13.5px] text-tinta-suave">Registraron al menos una actividad.</p>
             <ul className="list-none m-0 p-0 rounded-2xl border border-borde bg-white divide-y divide-borde-suave overflow-hidden">
               {m.adopcion.slice(-8).map((s) => {
                 const p = s.con_semana > 0 ? s.con_registro / s.con_semana : 0;
@@ -149,14 +149,15 @@ export function Uso() {
             </ul>
           </Seccion>
 
+          <PorQueSeFueron />
+
           <ComidaYPeso dias={dias} />
 
           <PorTipo filas={m.por_actividad} />
 
           <Seccion titulo="Por actividad">
-            <p className="m-0 -mt-1 text-[13.5px] text-tinta-suave">Primero las que más se dejan a mitad. «Salen en» dice en qué pantalla quedaron.</p>
             {m.por_actividad.length === 0 ? (
-              <p className="m-0 text-[14px] text-tinta-tenue">Todavía no hay sesiones en este período.</p>
+              <p className="m-0 text-[14px] text-tinta-tenue">Sin sesiones en este período.</p>
             ) : (
               <div className="overflow-x-auto rounded-2xl border border-borde bg-white">
                 <table className="w-full border-collapse text-[14px]">
@@ -203,6 +204,25 @@ export function Uso() {
         </>
       )}
     </div>
+  );
+}
+
+// Por qué dejaron el programa (se anota en el menú de cada familia).
+function PorQueSeFueron() {
+  const { data } = useMotivosBaja();
+  if (!data?.length) return null;
+  const cuenta = (Object.keys(MOTIVOS_BAJA) as MotivoBaja[]).map((m) => ({ m, n: data.filter((x) => x.motivo === m).length })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+  return (
+    <Seccion titulo="Por qué se fueron">
+      <ul className="list-none m-0 p-0 rounded-2xl border border-borde bg-white divide-y divide-borde-suave overflow-hidden">
+        {cuenta.map(({ m, n }) => (
+          <li key={m} className="flex items-center justify-between gap-3 px-4 py-2.5 text-base">
+            <span className="text-tinta">{MOTIVOS_BAJA[m]}</span>
+            <span className="font-semibold text-tinta">{n}</span>
+          </li>
+        ))}
+      </ul>
+    </Seccion>
   );
 }
 
@@ -277,7 +297,7 @@ function ComidaYPeso({ dias }: { dias: string }) {
   const sinRevisar = n.recetas.pedidos - n.recetas.bloqueadas - n.recetas.errores - n.recetas.revisadas;
   return (
     <Seccion titulo="Comida y peso">
-      <p className="m-0 -mt-1 text-[13.5px] text-tinta-suave">De las {n.personas_activas} personas con semana en el período: cuántas anotan medidas, comida y agua, y cómo va la IA de cocina.</p>
+      <p className="m-0 -mt-1 text-[13.5px] text-tinta-suave">De {n.personas_activas} {n.personas_activas === 1 ? "persona" : "personas"} con semana.</p>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Indicador
           valor={pct(n.medidas.personas, n.personas_activas)}
@@ -327,14 +347,14 @@ function AvisosMedidos({ dias }: { dias: number }) {
     },
   });
   if (isPending) return <p className="m-0 text-[14px] text-tinta-tenue">Cargando…</p>;
-  if (error) return <p className="m-0 text-[14px] text-alerta-texto">No pudimos cargar los avisos. Probá de nuevo.</p>;
-  if (!data.length) return <p className="m-0 text-[14px] text-tinta-tenue">Todavía no hay avisos en este período.</p>;
+  if (error) return <p className="m-0 text-[14px] text-alerta-texto">No se pudo cargar.</p>;
+  if (!data.length) return <p className="m-0 text-[14px] text-tinta-tenue">Sin avisos en este período.</p>;
   return (
     <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Avisos del teléfono, por tipo">
       <table className="w-full border-collapse text-[14px] text-tinta">
         <thead>
           <tr className="text-left text-tinta-suave">
-            {["Aviso", "Programados que ya sonaron", "Tocados", "Actividad hecha en 3 horas"].map((t) => (
+            {["Aviso", "Sonaron", "Tocados", "Hecha en 3 horas"].map((t) => (
               <th key={t} scope="col" className="py-2 pr-4 font-semibold border-b border-borde">
                 {t}
               </th>

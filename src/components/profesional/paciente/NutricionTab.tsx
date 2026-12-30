@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { Button } from "../../ui/Button";
 import { AplicarModal } from "../../revision/ValoracionesClinicas";
 import { formatoPuntaje, tendencia } from "../../../lib/instrumentos";
-import { useValoracionesClinicas } from "../../../lib/valoracionesClinicas";
+import { usePendientesClinicos, useValoracionesClinicas, type TipoPendienteClinico } from "../../../lib/valoracionesClinicas";
+import { SeccionesPlegadas, type SeccionPlegada } from "./SeccionesPlegadas";
 import { usePerfilRecursos } from "../../../lib/usePerfilRecursos";
 import { COMIDAS, PORCIONES, SENAL_INGESTA_DIAS, diasIngestaBaja, interpretarMna, leerTextura, metaVasos, perdidaPeso, prellenarMna } from "../../../lib/nutricion";
 import {
@@ -66,21 +67,47 @@ export function NutricionTab({ patientId, patientNombre, answers, onAviso }: { p
   const [mna, mnaAnt] = mnas;
   const t = mna && mnaAnt ? tendencia("mna_sf", Number(mnaAnt.puntaje), Number(mna.puntaje)) : null;
   const textura = leerTextura(perfil?.nutricion?.textura_prescrita);
+  const { data: pendientes } = usePendientesClinicos();
+  const tipos = new Set((pendientes ?? []).find((p) => p.patient_id === patientId)?.motivos.map((m) => m.tipo) ?? []);
+  const hay = (...t: TipoPendienteClinico[]) => t.some((x) => tipos.has(x));
 
   if (isLoading || buscando) return <p className="m-0 text-[15px] text-tinta-tenue">Cargando…</p>;
+
+  const secciones: SeccionPlegada[] = [
+    { id: "medidas", titulo: "Peso y pantorrilla", pendiente: !!perdida.alerta || hay("nutricion_peso", "nutricion_medida"), contenido: <Medidas patientId={patientId} medidas={medidas} onAviso={onAviso} /> },
+    {
+      id: "comidas",
+      titulo: "Comidas y agua",
+      pendiente: bajos >= SENAL_INGESTA_DIAS || hay("nutricion_ingesta"),
+      contenido: <SemanaComidas ingesta={datos?.ingesta ?? []} agua={datos?.agua ?? []} meta={metaVasos(perfil?.nutricion, answers ?? undefined)} />,
+    },
+    ...(activa
+      ? [
+          { id: "menu", titulo: "Menú", pendiente: hay("menu_falta"), contenido: <MenuSemanal patientId={patientId} primer={primer} onAviso={onAviso} /> },
+          { id: "informes", titulo: "Composición corporal", pendiente: hay("composicion", "nutricion_musculo"), contenido: <Informes patientId={patientId} primer={primer} onAviso={onAviso} /> },
+          { id: "resumenes", titulo: "Resumen para la familia", pendiente: hay("resumen_nutricion"), contenido: <Resumenes patientId={patientId} onAviso={onAviso} /> },
+          {
+            id: "ia",
+            titulo: "Lo que propuso la IA",
+            pendiente: hay("receta_ia", "menu_ia"),
+            contenido: (
+              <>
+                <RecetasIA patientId={patientId} onAviso={onAviso} />
+                <PlatosIA patientId={patientId} />
+                <Etiquetas patientId={patientId} />
+              </>
+            ),
+          },
+        ]
+      : []),
+  ];
 
   return (
     <div className="grid grid-cols-1 gap-5">
       <IndicacionesContadas key={patientId} patientId={patientId} answers={answers} onAviso={onAviso} />
-      <Activacion patientId={patientId} primer={primer} area={area ?? null} onAviso={onAviso} />
       <section className={seccion}>
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-verde-profundo">Nutrición</p>
-            <h3 className="m-0 mt-0.5 font-serif font-normal text-[24px] leading-tight text-tinta">Cómo viene comiendo {primer}</h3>
-          </div>
-          <p className="m-0 text-[12.5px] text-tinta-tenue">Solo para el equipo · la familia no ve puntajes</p>
-        </div>
+        <h3 className={titulo}>Cómo viene comiendo {primer}</h3>
+        {!perdida.alerta && bajos < SENAL_INGESTA_DIAS && <p className="m-0 text-base text-tinta-suave">Sin señales de alerta.</p>}
         {(perdida.alerta || bajos >= SENAL_INGESTA_DIAS) && (
           <ul className="m-0 grid list-none gap-1.5 p-0">
             {perdida.alerta && (
@@ -112,8 +139,8 @@ export function NutricionTab({ patientId, patientNombre, answers, onAviso }: { p
                 </>
               ) : (
                 <span className="text-tinta-suave">
-                  Sin aplicar. Con lo que ya sabemos quedan {prellenado.faltan.length} {prellenado.faltan.length === 1 ? "pregunta" : "preguntas"} por hacer
-                  {prellenado.faltan.includes("F") ? " (incluida la pantorrilla)" : ""}.
+                  Sin aplicar. {prellenado.faltan.length === 1 ? "Falta 1 pregunta" : `Faltan ${prellenado.faltan.length} preguntas`}
+                  {prellenado.faltan.includes("F") ? ", con la pantorrilla" : ""}.
                 </span>
               )}
             </span>
@@ -126,29 +153,14 @@ export function NutricionTab({ patientId, patientNombre, answers, onAviso }: { p
             <span className="text-tinta-suave">
               {textura.alimento || textura.liquido || textura.libre
                 ? `Textura: ${[textura.alimento?.nombre, textura.liquido?.nombre, textura.libre].filter(Boolean).join(" · ")}.`
-                : "Sin textura indicada."}{" "}
-              Se cargan en Planificar → Perfil para recursos.
+                : "Sin textura indicada."}
             </span>
           </li>
         </ul>
       </section>
 
-      {activa && (
-        <>
-          <Informes patientId={patientId} primer={primer} onAviso={onAviso} />
-          <Resumenes patientId={patientId} onAviso={onAviso} />
-          <MenuSemanal patientId={patientId} primer={primer} onAviso={onAviso} />
-        </>
-      )}
-      <Medidas patientId={patientId} primer={primer} medidas={medidas} onAviso={onAviso} />
-      <SemanaComidas ingesta={datos?.ingesta ?? []} agua={datos?.agua ?? []} meta={metaVasos(perfil?.nutricion, answers ?? undefined)} />
-      {activa && (
-        <>
-          <PlatosIA patientId={patientId} />
-          <Etiquetas patientId={patientId} />
-          <RecetasIA patientId={patientId} onAviso={onAviso} />
-        </>
-      )}
+      <SeccionesPlegadas secciones={secciones} />
+      <Activacion patientId={patientId} primer={primer} area={area ?? null} onAviso={onAviso} />
 
       {aplicar && (
         <AplicarModal
@@ -168,7 +180,7 @@ export function NutricionTab({ patientId, patientNombre, answers, onAviso }: { p
   );
 }
 
-function Medidas({ patientId, primer, medidas, onAviso }: { patientId: string; primer: string; medidas: { id?: string; fecha: string; peso_kg: number | null; pantorrilla_cm: number | null; nota?: string | null }[]; onAviso?: (m: string, e?: boolean) => void }) {
+function Medidas({ patientId, medidas, onAviso }: { patientId: string; medidas: { id?: string; fecha: string; peso_kg: number | null; pantorrilla_cm: number | null; nota?: string | null }[]; onAviso?: (m: string, e?: boolean) => void }) {
   const registrar = useRegistrarMedida();
   const borrar = useBorrarMedida();
   const [peso, setPeso] = useState("");
@@ -197,7 +209,6 @@ function Medidas({ patientId, primer, medidas, onAviso }: { patientId: string; p
   return (
     <section className={seccion}>
       <h3 className={titulo}>Peso y pantorrilla</h3>
-      <p className="m-0 text-[14px] text-tinta-suave">La familia anota el peso una vez al mes desde casa. Acá podés anotar el peso y la pantorrilla cuando {primer} viene a la clínica.</p>
       {conPeso.length >= 2 && <Tendencia medidas={conPeso.slice(0, 12).reverse()} />}
       {medidas.length ? (
         <ul className="m-0 grid list-none gap-1.5 p-0">
@@ -274,7 +285,7 @@ function SemanaComidas({ ingesta, agua, meta }: { ingesta: { fecha: string; comi
     <section className={seccion}>
       <h3 className={titulo}>Comidas y agua de la semana</h3>
       {!hay ? (
-        <p className="m-0 text-[14px] text-tinta-tenue">La familia todavía no anotó comidas ni agua esta semana.</p>
+        <p className="m-0 text-[14px] text-tinta-tenue">Sin registros esta semana.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] border-collapse text-[14px]">
@@ -321,9 +332,8 @@ function RecetasIA({ patientId, onAviso }: { patientId: string; onAviso?: (m: st
   return (
     <section className={seccion}>
       <h3 className={titulo}>Lo que escribió la IA</h3>
-      <p className="m-0 text-[14px] text-tinta-suave">Ideas de cocina que pidió la familia y los pasos para preparar los platos de su menú. Revisalas: si algo no conviene, marcá «Corregir» y anotá qué; en una idea, la familia ve tu comentario; en un plato del menú, los pasos se escriben de nuevo con tu corrección.</p>
       {!lista.length ? (
-        <p className="m-0 text-[14px] text-tinta-tenue">Todavía no pidieron ideas.</p>
+        <p className="m-0 text-[14px] text-tinta-tenue">Sin ideas todavía.</p>
       ) : (
         <ul className="m-0 grid list-none gap-2.5 p-0">
           {lista.slice(0, 8).map((p) => (

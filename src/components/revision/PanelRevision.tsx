@@ -167,7 +167,7 @@ export function PanelRevision({
       {pestana === "sugerencias" && (
         <>
           {abiertas.length === 0 ? (
-            <p className="m-0 text-[13.5px] text-tinta-tenue">{modo === "duena" ? "No hay sugerencias pendientes." : "Tocá una actividad o una celda del calendario para sugerir un cambio."}</p>
+            <p className="m-0 text-[13.5px] text-tinta-tenue">{modo === "duena" ? "No hay sugerencias pendientes." : "Tocá una actividad o una celda para sugerir un cambio."}</p>
           ) : (
             <ul className="m-0 p-0 list-none grid gap-2.5">
               {abiertas.map((i, n) => (

@@ -50,26 +50,9 @@ export const participanteTourSteps: TourStep[] = [
 ];
 
 export const profesionalTourSteps: TourStep[] = [
-  {
-    title: "Bienvenida al panel clínico",
-    body: "Este es el panel de IntegraMente en Casa. Te mostramos rápido cómo está organizado. Son solo unos segundos.",
-  },
-  {
-    title: "Lo que necesita atención hoy",
-    body: "Esta tarjeta agrupa lo pendiente en cuatro listas: pacientes por evaluar, conversaciones del asistente para revisar, semanas esperando tu revisión, y pacientes esperando que les asignes la próxima semana. Tocá cualquier fila para abrir el detalle. Con las familias se habla por WhatsApp, desde la ficha de cada paciente.",
-  },
-  {
-    title: "El programa en conjunto",
-    body: "Acá ves un resumen general: cuántos pacientes están activos, la distribución de los 4 ejes clínicos (cognitivo, físico, funcional y nutricional, siempre por separado y nunca combinados) y la adherencia al plan.",
-  },
-  {
-    title: "Usuarios y Biblioteca",
-    body: "En el menú, Usuarios tiene la lista completa de pacientes y cuentas vinculadas, y Biblioteca es el catálogo de recursos y actividades disponibles para armar los planes.",
-  },
-  {
-    title: "Ya podés empezar",
-    body: "Eso es todo por ahora. Cualquier paciente pendiente lo vas a ver reflejado acá mismo.",
-  },
+  { title: "Panel", body: "Todo lo pendiente, lo más urgente primero. Con «Atender» pasás de una familia a otra sin volver acá." },
+  { title: "Buscar", body: "Familias, recursos y plantillas desde cualquier pantalla: botón «Buscar» o Ctrl/Cmd + K." },
+  { title: "Usuarios y Biblioteca", body: "En Usuarios está cada familia con su ficha. En Biblioteca, las actividades para armar las semanas." },
 ];
 
 // El recorrido de Nutrición: la primera vez que se entra al área. `vos`: la

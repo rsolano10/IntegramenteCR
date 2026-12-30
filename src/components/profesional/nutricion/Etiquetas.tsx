@@ -11,7 +11,7 @@ export function Etiquetas({ patientId }: { patientId: string }) {
     <section className={seccion}>
       <div>
         <h3 className={titulo}>Etiquetas que leyó la familia</h3>
-        <p className="m-0 mt-0.5 text-[14px] text-tinta-suave">La IA transcribe los números y el color sale de los umbrales acordados. La familia puede corregirlos.</p>
+        <p className="m-0 mt-0.5 text-[14px] text-tinta-suave">La IA lee los números; el color sale de los umbrales acordados.</p>
       </div>
       <ul className="m-0 grid list-none gap-2 p-0">
         {data.map((e) => {

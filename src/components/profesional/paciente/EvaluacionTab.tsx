@@ -1,4 +1,7 @@
 import { useMemo, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { preguntasIngreso } from "../../../lib/iaClinica";
+import { CambiosCuestionario } from "./CambiosCuestionario";
 import { describeAnswer, questions, resolveText, type Answers } from "../../../lib/onboardingSchema";
 import { respuestasPorTema } from "../../../lib/momentosCuestionario";
 import { sinEvaluar } from "../../../lib/sinEvaluar";
@@ -41,19 +44,20 @@ export function EvaluacionTab({
         {loadingAnswers ? (
           <div className="bg-white border border-borde rounded-3xl p-8 text-center text-tinta-tenue text-[15px]">Cargando el cuestionario…</div>
         ) : !hasAnswers && readOnly ? (
-          <div className="bg-white border border-borde rounded-3xl p-7 text-[15px] text-tinta-suave">Este paciente no tiene cuestionario registrado.</div>
+          <div className="bg-white border border-borde rounded-3xl p-7 text-[15px] text-tinta-suave">Sin cuestionario.</div>
         ) : !hasAnswers ? (
           <div className="bg-white border border-borde rounded-3xl p-7">
             <h3 className="font-serif font-normal text-[22px] m-0 mb-2">Todavía no hay cuestionario</h3>
             <p className="m-0 mb-4 text-[15px] leading-relaxed text-tinta-suave">
-              Este paciente lo creó la clínica y nadie completó el perfil todavía. Podés llenarlo junto con la persona en consulta.
+              Podés llenarlo en consulta con la persona.
             </p>
             <Button variant="ink" dense onClick={onStartAssisted}>
-              Llenar el cuestionario con el paciente
+              Llenarlo ahora
             </Button>
           </div>
         ) : (
           <>
+            {readOnly && <CambiosCuestionario patientId={patient.id} answers={answers!} />}
             <ResumenPerfil answers={answers!} />
             <AlertasActivas answers={answers!} />
             <SinEvaluar answers={answers!} />
@@ -65,19 +69,16 @@ export function EvaluacionTab({
       {!readOnly && (
       <aside className="lg:sticky lg:top-24 grid gap-4">
         <div className="bg-white border border-borde rounded-3xl p-5 sm:p-6 shadow-elevada">
-          <p className="m-0 mb-1 text-[12px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Tu decisión</p>
           {!rejecting ? (
             <>
               <h3 className="font-serif font-normal text-[22px] m-0 mb-2">¿Aceptamos a {patient.nombre.split(" ")[0]}?</h3>
-              <p className="m-0 mb-5 text-[14px] leading-relaxed text-tinta-suave">
-                Al aceptar armás su primera semana en el planificador. La familia recibe el aviso por correo y WhatsApp, y lo ve al entrar a la app.
-              </p>
+              {hasAnswers && <ParaDecidirIngreso patientId={patient.id} answers={answers!} />}
               <div className="grid gap-2.5">
                 <Button variant="ink" fullWidth onClick={onAccept} disabled={!hasAnswers}>
-                  Aceptar y armar el plan
+                  Aceptar y armar la semana
                 </Button>
                 <Button variant="secondary" fullWidth onClick={() => setRejecting(true)} className="text-alerta-texto">
-                  Rechazar solicitud
+                  Rechazar
                 </Button>
               </div>
             </>
@@ -91,12 +92,59 @@ export function EvaluacionTab({
   );
 }
 
+const tituloDe = (id: string, answers: Answers) => resolveText(questions.find((q) => q.id === id)?.title, answers) ?? id;
+
+// Lo justo para decidir: cuánto hay para mirar y qué preguntar en la llamada.
+function ParaDecidirIngreso({ patientId, answers }: { patientId: string; answers: Answers }) {
+  const alertas = useMemo(() => computeActiveAlerts(answers), [answers]);
+  const ejes = useMemo(() => sinEvaluar(answers), [answers]);
+  const preguntas = useMutation({
+    mutationFn: () =>
+      preguntasIngreso(patientId, {
+        resumen: buildResumenClinico(answers),
+        alertas: alertas.map((a) => a.etiqueta),
+        sin_responder: ejes.flatMap((e) => e.claves.map((k) => tituloDe(k, answers))),
+      }),
+  });
+  const n = (k: number, uno: string, varios: string) => `${k} ${k === 1 ? uno : varios}`;
+  return (
+    <div className="mb-5 grid gap-2">
+      <p className="m-0 text-base text-tinta">
+        {alertas.length ? n(alertas.length, "alerta", "alertas") : "Sin alertas"}
+        {" · "}
+        {ejes.length ? n(ejes.length, "tema sin evaluar", "temas sin evaluar") : "nada sin evaluar"}
+      </p>
+      {preguntas.data ? (
+        <div role="status">
+          <p className="m-0 text-base font-bold text-tinta">Para preguntar</p>
+          <ol className="m-0 grid gap-1.5 pl-5 text-base leading-snug text-tinta">
+            {preguntas.data.datos.preguntas.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ol>
+          <p className="m-0 mt-1 text-nota text-tinta-suave">Con IA. Revisalas.</p>
+        </div>
+      ) : (
+        <button
+          type="button"
+          disabled={preguntas.isPending}
+          onClick={() => preguntas.mutate()}
+          className="min-h-11 justify-self-start border-0 bg-transparent p-0 font-sans text-base font-semibold text-verde-profundo underline underline-offset-4 cursor-pointer disabled:opacity-60"
+        >
+          {preguntas.isPending ? "Preparando…" : "Qué preguntar antes (IA)"}
+        </button>
+      )}
+      {preguntas.isError && <p role="alert" className="m-0 text-base text-alerta-texto">{(preguntas.error as Error).message}</p>}
+    </div>
+  );
+}
+
 function ResumenPerfil({ answers }: { answers: Answers }) {
   const resumen = useMemo(() => buildFinalSummary(answers), [answers]);
   const clinico = useMemo(() => buildResumenClinico(answers), [answers]);
   return (
     <section className="bg-verde-tenue border border-borde rounded-3xl p-5 sm:p-7">
-      <p className="m-0 mb-3 text-[12px] tracking-[0.14em] uppercase text-verde-profundo font-semibold">Resumen del perfil</p>
+      <h3 className="m-0 mb-3 text-lectura font-bold text-tinta">Resumen</h3>
       <dl className="m-0 grid gap-2.5 sm:grid-cols-[150px_1fr] sm:gap-x-5">
         {clinico.map((f) => (
           <div key={f.etiqueta} className="contents">
@@ -106,7 +154,7 @@ function ResumenPerfil({ answers }: { answers: Answers }) {
         ))}
       </dl>
       <details className="mt-4">
-        <summary className="cursor-pointer text-[13.5px] font-semibold text-verde-profundo">Lo que leyó la familia al terminar el cuestionario</summary>
+        <summary className="cursor-pointer text-[13.5px] font-semibold text-verde-profundo">Lo que leyó la familia</summary>
         <p className="m-0 mt-2 text-[14.5px] leading-relaxed text-tinta-suave">{resumen}</p>
       </details>
     </section>
@@ -121,20 +169,17 @@ function AlertasActivas({ answers }: { answers: Answers }) {
     return (
       <section className="flex items-center gap-3 bg-white border border-borde rounded-2xl px-5 py-4">
         <span className="w-8 h-8 rounded-full bg-fila-fria text-semaforo-verde-texto flex items-center justify-center shrink-0">✓</span>
-        <p className="m-0 text-[15px] text-tinta-suave">Sin alertas activas en el cuestionario.</p>
+        <p className="m-0 text-[15px] text-tinta-suave">Sin alertas.</p>
       </section>
     );
   }
   return (
     <section className="bg-white border-[1.5px] border-riesgo-borde rounded-3xl p-5 sm:p-6">
-      <p className="m-0 mb-3.5 text-[12px] tracking-[0.14em] uppercase text-riesgo-texto font-semibold">
-        Alertas activas · {activas.length}
-      </p>
+      <h3 className="m-0 mb-3 text-lectura font-bold text-riesgo-texto">Alertas ({activas.length})</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         {activas.map((alerta) => (
           <div key={alerta.codigo} className="rounded-2xl bg-riesgo border border-riesgo-borde p-4">
             <p className="m-0 mb-1 text-[15px] font-bold text-riesgo-texto">{alerta.etiqueta}</p>
-            <p className="m-0 mb-2 text-[12px] text-riesgo-texto" title={`Pantalla ${alerta.origenPantalla}`}>Detectada en el cuestionario</p>
             <ul className="m-0 pl-4 text-[13.5px] text-riesgo-texto leading-relaxed">
               {alerta.acciones.map((accion) => (
                 <li key={accion}>{accion}</li>
@@ -153,13 +198,13 @@ function SinEvaluar({ answers }: { answers: Answers }) {
   const ejes = sinEvaluar(answers);
   const pendientes = todasLasPendientes(answers).length;
   if (ejes.length === 0 && pendientes === 0) return null;
-  const titulo = (id: string) => resolveText(questions.find((q) => q.id === id)?.title, answers) ?? id;
+  const titulo = (id: string) => tituloDe(id, answers);
   return (
     <section className="bg-white border border-borde rounded-3xl p-5 sm:p-6">
-      <p className="m-0 mb-2 text-[12px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Sin evaluar todavía</p>
+      <h3 className="m-0 mb-2 text-lectura font-bold text-tinta">Sin evaluar</h3>
       {ejes.length > 0 && (
         <>
-          <p className="m-0 mb-3 text-[14.5px] leading-relaxed text-tinta-suave">Sin respuesta o «No lo sé». Preguntalo antes de subir el nivel.</p>
+          <p className="m-0 mb-3 text-[14.5px] leading-relaxed text-tinta-suave">Preguntalo antes de subir el nivel.</p>
           <dl className="m-0 grid gap-3">
             {ejes.map((e) => (
               <div key={e.eje}>
@@ -178,7 +223,7 @@ function SinEvaluar({ answers }: { answers: Answers }) {
       )}
       {pendientes > 0 && (
         <p className="m-0 mt-3 text-[14px] leading-relaxed text-tinta-suave">
-          La familia tiene {pendientes === 1 ? "1 pregunta corta" : `${pendientes} preguntas cortas`} por responder. La app se las ofrece de a tres por día.
+          {pendientes === 1 ? "1 pregunta corta" : `${pendientes} preguntas cortas`} por responder en la app.
         </p>
       )}
     </section>
@@ -215,15 +260,14 @@ function Cuestionario({ answers }: { answers: Answers }) {
     <section className="bg-white border border-borde rounded-3xl overflow-hidden">
       <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-borde-suave flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="m-0 text-[12px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Cuestionario completo</p>
-          <p className="m-0 mt-0.5 text-[13.5px] text-tinta-tenue">Respuestas de la familia, tal como las dieron.</p>
+          <h3 className="m-0 text-lectura font-bold text-tinta">Cuestionario completo</h3>
         </div>
         <div className="flex items-center gap-2.5 w-full sm:w-auto">
           <input aria-label="Buscar en las respuestas"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar en las respuestas…"
+            placeholder="Buscar…"
             className="flex-1 sm:w-56 min-h-10 px-3.5 rounded-full border-[1.5px] border-borde-campo bg-campo font-sans text-[14px] text-tinta"
           />
           <button
@@ -235,7 +279,7 @@ function Cuestionario({ answers }: { answers: Answers }) {
           </button>
         </div>
       </div>
-      {filtered.length === 0 && <p className="m-0 px-6 py-6 text-[14px] text-tinta-tenue">Ninguna respuesta coincide con "{query}".</p>}
+      {filtered.length === 0 && <p className="m-0 px-6 py-6 text-[14px] text-tinta-tenue">Sin resultados.</p>}
       {filtered.map((g) => {
         const isOpen = open.has(g.module) || !!q;
         return (

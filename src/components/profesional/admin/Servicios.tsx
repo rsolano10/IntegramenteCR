@@ -25,6 +25,10 @@ interface Control {
   app_cierre: boolean;
   app_comida: boolean;
   app_semana: boolean;
+  aviso_pago: boolean;
+  correo_panel: boolean;
+  correo_referidor: boolean;
+  notas_dictadas: boolean;
 }
 type Campo = keyof Control;
 
@@ -35,7 +39,7 @@ export interface CostoFuncion {
   veces: number;
 }
 
-const IA_CLINICA = ["personalizar_semana", "seguimiento", "mensaje_semana"];
+const IA_CLINICA = ["personalizar_semana", "seguimiento", "mensaje_semana", "revision_semana", "ingreso", "nota_dictada", "recurso_previa"];
 
 function Interruptor({ titulo, detalle, activo, onCambiar, disabled = false, costo, children }: { titulo: string; detalle: string; activo: boolean; onCambiar: (v: boolean) => void; disabled?: boolean; costo?: string; children?: ReactNode }) {
   return (
@@ -115,13 +119,10 @@ export function Servicios({ detalle, tc, etiquetaMes, onAviso }: { detalle: Cost
 
   return (
     <Seccion titulo="Servicios">
-      <p className="m-0 text-[14px] leading-relaxed text-tinta-suave max-w-[66ch]">
-        Lo que tiene costo, en un solo lugar. Al apagar algo se deja de usar de inmediato y la app sigue funcionando sin ese servicio.
-      </p>
       <ul className="list-none m-0 p-0 rounded-[20px] border border-borde bg-white overflow-hidden">
         <Interruptor
           titulo="WhatsApp a las familias"
-          detalle="Recordatorios y avisos de semana nueva. Elegí qué mensajes salen y cuántos como máximo por día."
+          detalle="Recordatorios y semana nueva."
           activo={c.wa_activo}
           onCambiar={onOff("wa_activo", "WhatsApp")}
           costo={costo((d) => d.servicio === "whatsapp", "mensajes")}
@@ -150,48 +151,57 @@ export function Servicios({ detalle, tc, etiquetaMes, onAviso }: { detalle: Cost
         </Interruptor>
         <Interruptor
           titulo="Avisos en la app del teléfono"
-          detalle="Para quien instaló la app. Cada teléfono avisa a su hora; como mucho cuatro por día, y menos si pasan días sin abrir la app. El servidor avisa lo que cambia. Mientras la app avise, a esa familia no le llega WhatsApp. «Necesito ayuda» sale siempre, aunque esto esté apagado. Sin costo por mensaje."
+          detalle="Hasta cuatro por día, sin costo. Quien los recibe no recibe WhatsApp. «Necesito ayuda» sale siempre."
           activo={c.push_activo ?? true}
           onCambiar={onOff("push_activo", "Avisos en la app")}
         >
           <div className="mt-2 ml-0 sm:ml-1 grid sm:grid-cols-2 gap-x-8 border-t border-borde-suave pt-1">
-            {app("app_resumen", "Resumen de la mañana, 7:30 a.m. (si hay actividades sin hora)", "Resumen de la mañana")}
-            {app("app_actividad", "Actividades del día (más de tres, agrupadas)", "Aviso de cada actividad")}
-            {app("app_cierre", "Cierre del día (qué preparar y qué falta anotar)", "Cierre del día")}
-            {app("app_comida", "Comida y agua (si la familia lo pide o hay riesgo nutricional)", "Comida y agua")}
-            {app("app_semana", "Semana nueva y cambios de la clínica", "Semana nueva y cambios")}
+            {app("app_resumen", "Resumen de la mañana, 7:30 a.m.", "Resumen de la mañana")}
+            {app("app_actividad", "Actividades del día", "Aviso de cada actividad")}
+            {app("app_cierre", "Cierre del día", "Cierre del día")}
+            {app("app_comida", "Comida y agua", "Comida y agua")}
+            {app("app_semana", "Semana nueva y cambios", "Semana nueva y cambios")}
           </div>
         </Interruptor>
         <Interruptor
           titulo="Correos a las familias"
-          detalle="Semana publicada y respuesta a la solicitud. Los correos para entrar a la cuenta y los avisos de riesgo al equipo salen siempre."
+          detalle="Semana publicada y respuesta a la solicitud. Los de acceso y riesgo salen siempre."
           activo={c.correos_activo}
           onCambiar={onOff("correos_activo", "Correos a las familias")}
         />
+        <Interruptor titulo="Aviso de pago" detalle="A la familia, tres días antes de que venza." activo={c.aviso_pago} onCambiar={onOff("aviso_pago", "Aviso de pago")} />
+        <Interruptor titulo="Correo de la mañana" detalle="A la clínica, lo pendiente del Panel. Lunes a viernes, 7:00 a.m." activo={c.correo_panel} onCambiar={onOff("correo_panel", "Correo de la mañana")} />
+        <Interruptor titulo="Informe a quien refiere" detalle="Por correo, el día 1. Solo cantidades." activo={c.correo_referidor} onCambiar={onOff("correo_referidor", "Informe a quien refiere")} />
+        <Interruptor
+          titulo="Notas dictadas"
+          detalle="Google pasa la voz a texto; el audio no se guarda. Encendelo después de la revisión legal."
+          activo={c.notas_dictadas}
+          onCambiar={onOff("notas_dictadas", "Notas dictadas")}
+        />
         <Interruptor
           titulo="IA para la clínica"
-          detalle="Personalizar la semana desde una plantilla, el panorama del caso y el mensaje para la familia. Apagada, el equipo arma todo a mano."
+          detalle="Semana, resumen del caso, revisiones y recursos."
           activo={c.ia_clinica}
           onCambiar={onOff("ia_clinica", "IA para la clínica")}
           costo={costo((d) => d.servicio === "gemini" && IA_CLINICA.includes(d.funcion), "usos")}
         />
         <Interruptor
           titulo="IA para las familias"
-          detalle="El resumen que recibe la familia al terminar el registro. Apagada, se usa un resumen armado sin IA."
+          detalle="El resumen al terminar el registro. Sin IA, sale uno automático."
           activo={c.ia_familia}
           onCambiar={onOff("ia_familia", "IA para las familias")}
           costo={costo((d) => d.servicio === "gemini" && !IA_CLINICA.includes(d.funcion), "usos")}
         />
         <Interruptor
           titulo="Clara"
-          detalle="La asistente de las familias (chat y voz). Apagada, en Ayuda queda solo el contacto con el equipo por WhatsApp."
+          detalle="Chat y voz para las familias. Apagada, queda el contacto por WhatsApp."
           activo={c.clara_activa}
           onCambiar={onOff("clara_activa", "Clara")}
           costo={costo((d) => d.funcion === "clara", "conversaciones")}
         />
         <li className="px-4 py-3.5">
           <span className="block text-[15px] font-semibold text-tinta">Voz que lee las actividades</span>
-          <span className="block mt-0.5 mb-2.5 text-[13.5px] leading-snug text-tinta-suave">ElevenLabs suena más natural y usa créditos. La del teléfono o la computadora no tiene costo.</span>
+          <span className="block mt-0.5 mb-2.5 text-[13.5px] leading-snug text-tinta-suave">ElevenLabs usa créditos; la del dispositivo es gratis.</span>
           <PillToggle
             value={c.voz_proveedor}
             onChange={(v) => set("voz_proveedor", v, v === "elevenlabs" ? "Voz: ElevenLabs." : "Voz: la del teléfono o la computadora.")}

@@ -76,7 +76,7 @@ export function Informes({ patientId, primer, onAviso }: { patientId: string; pr
           </Button>
         </div>
       </div>
-      <p className="m-0 text-[14px] text-tinta-suave">Foto, captura o PDF del informe de la máquina. La IA llena los valores, los revisás al lado del original y, al confirmar, la familia ve el informe y el progreso.</p>
+      <p className="m-0 text-[14px] text-tinta-suave">Foto o PDF. La IA llena los valores; la familia los ve cuando confirmás.</p>
       <span role="status" className="sr-only">{paso === "leyendo" ? "Leyendo el informe" : ""}</span>
 
       {borradores.map((b) => (
@@ -244,7 +244,7 @@ function Revision({ a, primer, otras, onAviso, onClose }: { a: Abierta; primer: 
       <div className="grid gap-4">
         <div>
           <h2 className="m-0 font-serif text-[25px] font-normal leading-tight text-tinta">{nuevo ? "Revisar el informe" : "Corregir la medición"}</h2>
-          <p className="m-0 mt-1 text-[14.5px] text-tinta-suave">{a.leida ? `La IA leyó ${Object.keys(a.valores).length} valores. Comparalos con el original antes de confirmar.` : "Completá los valores que tengas; el peso y la fecha son necesarios."}</p>
+          <p className="m-0 mt-1 text-[14.5px] text-tinta-suave">{a.leida ? `La IA leyó ${Object.keys(a.valores).length} valores. Comparalos con el original.` : "El peso y la fecha son necesarios."}</p>
         </div>
         <div className={`grid gap-5 ${url ? "lg:grid-cols-2" : ""}`}>
           {url && (
@@ -260,7 +260,7 @@ function Revision({ a, primer, otras, onAviso, onClose }: { a: Abierta; primer: 
               Fecha de la medición
               <input type="date" max={hoyLocal()} value={dia} onChange={(e) => setDia(e.target.value)} className={campo} />
             </label>
-            {repetida && <p role="status" className="m-0 rounded-2xl bg-aviso px-4 py-2.5 text-[14.5px] text-aviso-texto">Ya hay una medición confirmada con esa fecha. Revisá que no sea el mismo informe.</p>}
+            {repetida && <p role="status" className="m-0 rounded-2xl bg-aviso px-4 py-2.5 text-[14.5px] text-aviso-texto">Ya hay una medición confirmada con esa fecha.</p>}
             {avisos.length > 0 && (
               <div role="status">
                 <ul className="m-0 grid list-none gap-1 rounded-2xl bg-aviso px-4 py-3 text-[14.5px] text-aviso-texto">

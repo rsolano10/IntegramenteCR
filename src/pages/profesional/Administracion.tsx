@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
-import { useSession } from "../../lib/useSession";
 import { useEsAdmin } from "../../lib/useEsAdmin";
 import { usePatients } from "../../lib/patients";
 import { ORDEN_ESTADOS, useCuentaPorPaciente } from "../../lib/usePanelCuentas";
@@ -22,6 +21,7 @@ import { Indicador, Seccion } from "../../components/profesional/admin/Piezas";
 import { Gastos } from "../../components/profesional/admin/Gastos";
 import { Uso } from "../../components/profesional/admin/Uso";
 import { Referidos } from "../../components/profesional/admin/Referidos";
+import { leerSinpe } from "../../lib/leerSinpe";
 
 // Administración: la vista de negocio del administrador (una persona de
 // administración, no de salud). Ve todo lo de la clínica y además:
@@ -108,17 +108,15 @@ function situacion(f: FilaCuenta, c: EstadoCobro | undefined, hoy: string): { ti
 
 export function Administracion() {
   const esAdmin = useEsAdmin();
-  const session = useSession();
-  const [pestana, setPestana] = useState<Pestana>("resumen");
+  const [pestana, setPestana] = useState<Pestana>(() => (window.location.hash === "#solicitudes-datos" ? "cumplimiento" : "resumen"));
   const [aviso, setAviso] = useState<{ text: string; error?: boolean } | null>(null);
-  const nombre = session.status === "authed" ? session.profile.nombre.split(" ")[0] : "";
 
   if (!esAdmin) {
     return (
       <Pagina>
         <Caja
           titulo="Administración"
-          descripcion="Esta sección es solo para la administración del programa. Si necesitás algo de acá, pedíselo a quien administra."
+          descripcion="Solo para la administración."
           acciones={
             <Link to="/app/profesional/panel" className="inline-flex items-center min-h-11 px-4 rounded-full bg-tinta text-white font-semibold text-[15px] no-underline hover:bg-verde-profundo">
               Volver al panel
@@ -143,13 +141,7 @@ export function Administracion() {
   return (
     <Pagina>
       <Caja
-        eyebrow={
-          <>
-            Administración <BadgeRol texto="Administrador" />
-          </>
-        }
-        titulo={`Hola${nombre ? `, ${nombre}` : ""}`}
-        descripcion="Cómo va el programa: familias, cobros, gastos, uso, equipo y cumplimiento."
+        titulo="Administración"
         pie={<CajaPestanas etiqueta="Administración" pestanas={pestanas} activa={pestana} onCambiar={setPestana} />}
       >
         {aviso && <CajaAviso texto={aviso.text} error={aviso.error} onCerrar={() => setAviso(null)} />}
@@ -216,10 +208,10 @@ function Resumen({ onIr }: { onIr: (p: Pestana) => void }) {
   return (
     <div className="grid gap-8">
       <Seccion titulo="Familias e ingresos">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Indicador valor={String(r.pagandoAlDia)} etiqueta="Pagando al día" detalle={r.vencePronto ? `${r.vencePronto} ${r.vencePronto === 1 ? "vence" : "vencen"} esta semana` : "Con su mensualidad vigente"} tono="bien" onClick={() => onIr("cobros")} />
-          <Indicador valor={String(r.vencidos)} etiqueta="Por cobrar" detalle="Venció su mes o terminó la semana gratis" tono={r.vencidos ? "aviso" : "normal"} onClick={() => onIr("cobros")} />
-          <Indicador valor={String(r.enPrueba)} etiqueta="En semana gratis" detalle="Todavía no pagan" onClick={() => onIr("cobros")} />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Indicador valor={String(r.pagandoAlDia)} etiqueta="Pagando al día" detalle={r.vencePronto ? `${r.vencePronto} ${r.vencePronto === 1 ? "vence" : "vencen"} esta semana` : undefined} tono="bien" onClick={() => onIr("cobros")} />
+          <Indicador valor={String(r.vencidos)} etiqueta="Por cobrar" tono={r.vencidos ? "aviso" : "normal"} onClick={() => onIr("cobros")} />
+          <Indicador valor={String(r.enPrueba)} etiqueta="En semana gratis" onClick={() => onIr("cobros")} />
           <Indicador
             valor={colones(r.ingresosMes)}
             etiqueta={`Ingresos de ${mes}`}
@@ -227,19 +219,19 @@ function Resumen({ onIr }: { onIr: (p: Pestana) => void }) {
             onClick={() => onIr("cobros")}
           />
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Indicador
             valor={r.conversion === null ? "Sin datos" : `${r.conversion} %`}
             etiqueta="De prueba a pago"
-            detalle={r.terminadas ? `De ${r.terminadas} ${r.terminadas === 1 ? "semana gratis terminada" : "semanas gratis terminadas"} en 90 días` : "Todavía no terminó ninguna semana gratis"}
+            detalle={r.terminadas ? `De ${r.terminadas} en 90 días` : undefined}
           />
-          <Indicador valor={String(r.bajasMes)} etiqueta={`Bajas de ${mes}`} detalle="Cuentas inactivas o rechazadas este mes" tono={r.bajasMes ? "aviso" : "normal"} onClick={() => navigate("/app/profesional/usuarios")} />
-          <Indicador valor={String(sinSemana)} etiqueta="Familias sin semana" detalle="Hoy no tienen actividades" tono={sinSemana ? "aviso" : "bien"} onClick={() => navigate("/app/profesional/panel")} />
-          <Indicador valor={String(r.sinPeriodo)} etiqueta="Pagadas sin período" detalle="Registrá su próximo pago para saber cuándo vencen" onClick={() => onIr("cobros")} />
+          <Indicador valor={String(r.bajasMes)} etiqueta={`Bajas de ${mes}`} tono={r.bajasMes ? "aviso" : "normal"} onClick={() => navigate("/app/profesional/usuarios")} />
+          <Indicador valor={String(sinSemana)} etiqueta="Familias sin semana" tono={sinSemana ? "aviso" : "bien"} onClick={() => navigate("/app/profesional/panel")} />
+          <Indicador valor={String(r.sinPeriodo)} etiqueta="Pagadas sin período" onClick={() => onIr("cobros")} />
         </div>
       </Seccion>
 
-      <Seccion titulo="Recorrido de las familias" accion={<span className="text-[13.5px] text-tinta-suave">{r.total} familias en total</span>}>
+      <Seccion titulo="Recorrido de las familias" accion={<span className="text-[13.5px] text-tinta-suave">{r.total} en total</span>}>
         <ul className="list-none m-0 p-0 grid gap-2">
           {r.embudo.map(({ e, n }) => (
             <li key={e} className="grid grid-cols-[170px_1fr_40px] sm:grid-cols-[210px_1fr_40px] items-center gap-3">
@@ -251,7 +243,6 @@ function Resumen({ onIr }: { onIr: (p: Pestana) => void }) {
             </li>
           ))}
         </ul>
-        <p className="m-0 text-[13px] text-tinta-tenue">Dónde está cada familia hoy: desde que se registra hasta que paga.</p>
       </Seccion>
     </div>
   );
@@ -422,6 +413,23 @@ function RegistrarPago({ fila, onClose, onListo }: { fila: FilaCuenta; onClose: 
   const [fecha, setFecha] = useState(isoDia(hoyCR()));
   const [meses, setMeses] = useState("1");
   const [nota, setNota] = useState("");
+  // El mensaje del banco llena el formulario. Se lee acá, no se guarda.
+  const [leido, setLeido] = useState<string | null>(null);
+  const [dePago, setDePago] = useState<string | null>(null);
+  function pegar(texto: string) {
+    if (!texto.trim()) return setLeido(null);
+    const s = leerSinpe(texto);
+    if (s.monto) setMonto(String(s.monto));
+    if (s.referencia) setReferencia(s.referencia);
+    if (s.fecha) setFecha(s.fecha);
+    setDePago(s.de);
+    const que = [s.monto && "monto", s.fecha && "fecha", s.referencia && "comprobante"].filter(Boolean);
+    setLeido(que.length ? `Se llenó: ${que.join(", ")}.` : "No se reconoció. Llenalo a mano.");
+    if (que.length) setMedio("sinpe");
+  }
+  const precio = precioPrograma(fila.modalidad);
+  const pagado = Number(monto.replace(/\D/g, ""));
+  const distinto = !!precio && !!pagado && pagado !== precio * Number(meses);
   const guardar = useMutation({
     mutationFn: async () => {
       const n = Number(monto.replace(/\D/g, ""));
@@ -448,6 +456,16 @@ function RegistrarPago({ fila, onClose, onListo }: { fila: FilaCuenta; onClose: 
         {fila.paciente_nombre ?? fila.nombre} · {fila.nombre}
       </p>
       <div className="grid gap-4">
+        <label className="grid gap-1.5 text-[14px] font-semibold text-tinta">
+          Pegar el mensaje del SINPE (opcional)
+          <textarea rows={2} onChange={(e) => pegar(e.target.value)} className={`${campo} py-2.5 font-normal resize-y`} />
+          {leido && (
+            <span role="status" className="text-[13.5px] font-normal text-tinta-suave">
+              {leido}
+              {dePago ? ` De: ${dePago}.` : ""}
+            </span>
+          )}
+        </label>
         <div className="grid gap-1.5">
           <span className="text-[14px] font-semibold text-tinta">Medio</span>
           <PillToggle
@@ -488,7 +506,11 @@ function RegistrarPago({ fila, onClose, onListo }: { fila: FilaCuenta; onClose: 
           Nota
           <input value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Opcional" className={campo} />
         </label>
-        <p className="m-0 text-[13px] text-tinta-tenue">El período empieza al día siguiente del último mes pagado (o en la fecha del pago, si ya venció). La cuenta queda activa.</p>
+        {distinto && (
+          <p role="status" className="m-0 rounded-xl bg-aviso px-3.5 py-2.5 text-[14px] text-aviso-texto">
+            El programa cuesta {colones(precio! * Number(meses))} por {meses === "1" ? "1 mes" : `${meses} meses`}.
+          </p>
+        )}
         {guardar.isError && <p className="m-0 text-[14px] text-alerta-texto">{(guardar.error as Error).message}</p>}
         <Button variant="principal" onClick={() => guardar.mutate()} disabled={guardar.isPending}>
           {guardar.isPending ? "Guardando…" : "Registrar pago"}
@@ -524,11 +546,8 @@ function Equipo() {
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="m-0 text-[14.5px] leading-relaxed text-tinta-suave max-w-[60ch]">
-          Cada profesional entra con su propia cuenta: así queda registrado quién vio o cambió qué, y cada quien acepta su compromiso de confidencialidad.
-        </p>
         <Button dense onClick={() => navigate("/app/profesional/usuarios?tab=equipo")}>
-          Agregar o desactivar profesionales
+          Agregar o desactivar
         </Button>
       </div>
       <ul className="list-none m-0 p-0 rounded-[20px] border border-borde bg-white overflow-hidden">
@@ -563,23 +582,13 @@ function Configuracion() {
   );
   return (
     <div className="grid gap-8">
-      <Seccion titulo="Cuentas e inteligencia artificial" accion={<Button dense onClick={() => setAjustes(true)}>Cambiar</Button>}>
-        <p className="m-0 text-[14.5px] text-tinta-suave">Días de la semana gratis, días sin actividad para que una cuenta pase a inactiva y cuánto puede cambiar la IA de una semana.</p>
+      <Seccion titulo="Cuentas e IA" accion={<Button dense onClick={() => setAjustes(true)}>Cambiar</Button>}>
+        <p className="m-0 text-base text-tinta-suave">Semana gratis, inactividad y límite de la IA.</p>
       </Seccion>
       <Seccion titulo="Programas y precios">
         <ul className="list-none m-0 p-0 rounded-[20px] border border-borde bg-white overflow-hidden">
           {planTiers.filter((t) => t.id !== "clinico").map((t) => fila(t.nombre, `${t.precio} ${t.periodo ?? ""}`.trim()))}
         </ul>
-      </Seccion>
-      <Seccion titulo="Recordatorios por WhatsApp">
-        <ul className="list-none m-0 p-0 rounded-[20px] border border-borde bg-white overflow-hidden">
-          {fila("Mañana", "8:00 a.m. · la próxima actividad del día")}
-          {fila("Tarde", "2:45 p.m. · antes del café")}
-          {fila("Noche anterior", "7:00 p.m. · qué preparar para mañana")}
-          {fila("Semana nueva", "El día en que empieza, desde las 7:00 a.m.")}
-          {fila("Tope", "3 mensajes por día y por familia, de 7:00 a.m. a 9:00 p.m.")}
-        </ul>
-        <p className="m-0 text-[13px] text-tinta-tenue">Solo para familias que dieron el permiso de WhatsApp. Cada mensaje se enciende, se apaga o se limita en Gastos → Servicios.</p>
       </Seccion>
       {ajustes && <AjustesCuentasModal onClose={() => setAjustes(false)} />}
     </div>
@@ -613,7 +622,6 @@ function Cumplimiento() {
             </li>
           ))}
         </ul>
-        <p className="m-0 text-[13px] text-tinta-tenue">Sobre las cuentas activas de familias y participantes. Las que no aceptaron la versión vigente la aceptan al entrar.</p>
       </Seccion>
       <SolicitudesDatos />
     </div>

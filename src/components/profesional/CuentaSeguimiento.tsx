@@ -147,7 +147,7 @@ export function AjustesCuentasModal({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       )}
-      <p className="m-0 mt-3 text-[13px] text-tinta-tenue">Los días de semana gratis aplican a las cuentas que se aprueben desde ahora.</p>
+      <p className="m-0 mt-3 text-[13px] text-tinta-tenue">Los días gratis aplican a las próximas aprobaciones.</p>
       {error && <p className="m-0 mt-2 text-[14px] text-alerta-texto">{error}</p>}
       <div className="flex gap-2 mt-5">
         <Button dense onClick={guardar} disabled={guardando}>

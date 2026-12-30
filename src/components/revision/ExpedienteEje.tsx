@@ -102,9 +102,9 @@ function Expediente({ t, x, onAviso }: { t: TareaEquipo; x: Datos; onAviso: (tex
         <section className="rounded-[22px] border border-borde bg-white px-5 py-4 grid gap-3">
           <h4 className="m-0 font-serif font-normal text-[20px] text-tinta">{eje === "etapa" ? "De dónde sale la etapa" : `Por qué el cuestionario da ${motor ? textoValor(eje, motor).toLowerCase() : "este valor"}`}</h4>
           {eje === "etapa" ? (
-            <p className="m-0 text-[14.5px] leading-relaxed text-tinta-suave">La etapa no se calcula con reglas de color: sale del diagnóstico que informó la familia. Revisá abajo las respuestas de diagnóstico y de cognición.</p>
+            <p className="m-0 text-[14.5px] leading-relaxed text-tinta-suave">Sale del diagnóstico que informó la familia.</p>
           ) : motivos.length === 0 ? (
-            <p className="m-0 text-[14.5px] text-tinta-suave">Ninguna respuesta cumple un criterio amarillo o rojo: por eso es verde.</p>
+            <p className="m-0 text-[14.5px] text-tinta-suave">Ninguna respuesta cumple un criterio amarillo o rojo.</p>
           ) : (
             <ul className="m-0 grid list-none gap-2 p-0">
               {motivos.map((m, i) => (
@@ -183,7 +183,7 @@ function EnCasa({ x }: { x: Datos }) {
   return (
     <section className="rounded-[22px] border border-borde bg-white px-5 py-4 grid gap-3">
       <h4 className="m-0 font-serif font-normal text-[20px] text-tinta">Lo que pasó en casa</h4>
-      {!hay && <p className="m-0 text-[14px] text-tinta-suave">Todavía no hay actividades de esta área ni avisos en las últimas semanas.</p>}
+      {!hay && <p className="m-0 text-[14px] text-tinta-suave">Sin actividades ni avisos recientes.</p>}
       {act && act.total > 0 && (
         <div className="grid gap-1.5">
           <p className="m-0 text-[14.5px] text-tinta">
@@ -259,7 +259,7 @@ function Criterios({ eje, actual }: { eje: Eje; actual: string | null }) {
           {n}
         </p>
       ))}
-      <p className="m-0 mt-2 text-[12px] text-tinta-tenue">Fuente: reglas clínicas del programa (general_rules).</p>
+      <p className="m-0 mt-2 text-[12px] text-tinta-tenue">Fuente: reglas clínicas del programa.</p>
     </details>
   );
 }
@@ -349,7 +349,7 @@ function Decision({ t, eje, actual, abierta, onAviso }: { t: TareaEquipo; eje: E
             value={motivo}
             onChange={(e) => setMotivo(e.target.value)}
             rows={3}
-            placeholder={tipo === "confirma" ? "Una nota para la coordinación (opcional)" : tipo === "cambia" ? "Por qué: qué respuesta, qué viste en casa o en una sesión…" : "Qué necesitás ver o preguntar"}
+            placeholder={tipo === "confirma" ? "Una nota para la coordinación (opcional)" : tipo === "cambia" ? "Por qué" : "Qué necesitás ver o preguntar"}
             className="w-full resize-y rounded-xl border-[1.5px] border-borde-campo bg-white px-3 py-2 font-sans text-[14.5px] text-tinta"
           />
           {tipo !== "presencial" && (

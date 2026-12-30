@@ -163,7 +163,7 @@ function EditorPlantilla({ inicial, onCerrar }: { inicial: Plantilla | null; onC
       <div className="rounded-[22px] border border-borde overflow-hidden min-w-0">
         <p className="m-0 px-5 py-3 bg-[#fcfbf6] border-b border-borde-suave text-[14px] text-tinta-suave">
           <strong className="text-tinta">{tareas.length}</strong> {tareas.length === 1 ? "actividad" : "actividades"} ·{" "}
-          <strong className="text-tinta">{7 - diasVacios.length}</strong> de 7 días con actividades · Tocá una celda para agregar un recurso.
+          <strong className="text-tinta">{7 - diasVacios.length}</strong> de 7 días · Tocá una celda para agregar.
         </p>
         <CalendarioSemana
           etiqueta="Semana de la plantilla"
@@ -343,9 +343,6 @@ function EditorTareaPlantilla({
 function SemanaMini({ p }: { p: Plantilla }) {
   return (
     <div className="relative h-32 shrink-0 overflow-hidden bg-[linear-gradient(135deg,#6a969c,#3f6a70)] px-4 pt-3.5 pb-3 flex flex-col">
-      <span className="self-start inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/18 text-white text-[14px] font-semibold uppercase tracking-[0.06em] backdrop-blur-sm">
-        Semana tipo
-      </span>
       <div className="mt-auto grid grid-cols-7 gap-1.5 items-end" aria-hidden="true">
         {DIAS.map((d, i) => {
           const del = p.tareas.filter((t) => t.dia_idx === i);
@@ -365,6 +362,29 @@ function SemanaMini({ p }: { p: Plantilla }) {
   );
 }
 
+interface ResultadoPlantilla {
+  plantilla_id: string;
+  usos: number;
+  total: number;
+  hechas: number;
+  dificiles: number;
+  mas_quitada: string | null;
+  veces_quitada: number | null;
+}
+function Resultado({ r }: { r?: ResultadoPlantilla }) {
+  if (!r || r.usos === 0 || r.total === 0) return null;
+  return (
+    <p className="m-0 text-[13.5px] leading-snug text-tinta-suave">
+      <strong className="text-tinta">
+        {Math.round((r.hechas / r.total) * 100)} % hechas en {r.usos} {r.usos === 1 ? "semana" : "semanas"}
+      </strong>
+      {r.dificiles > 0 && ` · ${r.dificiles} ${r.dificiles === 1 ? "resultó difícil" : "resultaron difíciles"}`}
+      {/* Una sola vez puede ser casualidad. */}
+      {r.mas_quitada && (r.veces_quitada ?? 0) >= 2 && ` · «${r.mas_quitada}» se quitó ${r.veces_quitada} veces`}
+    </p>
+  );
+}
+
 function ListaPlantillas({ verArchivadas, busqueda, onEditar, onAviso }: { verArchivadas: boolean; busqueda: string; onEditar: (p: Plantilla | "nueva") => void; onAviso: (texto: string, error?: boolean) => void }) {
   const queryClient = useQueryClient();
   const { data: plantillas, isLoading } = usePlantillas();
@@ -372,6 +392,15 @@ function ListaPlantillas({ verArchivadas, busqueda, onEditar, onAviso }: { verAr
   const [filtroRev, setFiltroRev] = useState<EstadoRev | "todas">("todas");
   const { data: estados } = useEstadosRevision("plantilla", (plantillas ?? []).map((p) => p.id));
   const estadoDe = (id: string): EstadoRev => estados?.get(id)?.estado ?? "sin_revisar";
+  // Cómo salieron las semanas que se armaron con cada plantilla.
+  const { data: resultados } = useQuery({
+    queryKey: ["resultado-plantillas"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("resultado_plantillas");
+      if (error) throw error;
+      return new Map(((data ?? []) as ResultadoPlantilla[]).map((r) => [r.plantilla_id, r]));
+    },
+  });
 
   async function duplicar(p: Plantilla) {
     const { error: e } = await supabase.rpc("duplicar_plantilla", { p_id: p.id });
@@ -432,7 +461,7 @@ function ListaPlantillas({ verArchivadas, busqueda, onEditar, onAviso }: { verAr
     return (
       <div className="rounded-[22px] border-[1.5px] border-dashed border-borde-campo bg-campo/50 py-12 px-6 text-center">
         <p className="m-0 font-serif text-[22px] text-tinta">{q ? "Ninguna plantilla coincide" : verArchivadas ? "No hay plantillas archivadas" : "Todavía no hay plantillas"}</p>
-        <p className="m-0 mt-1 text-[14px] text-tinta-suave">{q ? "Probá con otra búsqueda." : verArchivadas ? "Las que archives aparecen acá." : "Creá la primera con los recursos de una semana tipo."}</p>
+        <p className="m-0 mt-1 text-[14px] text-tinta-suave">{q ? "Probá con otra búsqueda." : ""}</p>
         {!q && !verArchivadas && (
           <div className="mt-5">
             <Button dense onClick={() => onEditar("nueva")}>
@@ -479,13 +508,14 @@ function ListaPlantillas({ verArchivadas, busqueda, onEditar, onAviso }: { verAr
               <div>
                 <EstadoRevisionChip estado={estados?.get(p.id)} compacto />
               </div>
-              {p.descripcion && <p className="m-0 text-[14px] leading-relaxed text-tinta-suave line-clamp-3">{p.descripcion}</p>}
+              <Resultado r={resultados?.get(p.id)} />
+              {p.descripcion && <p className="m-0 text-[14px] leading-relaxed text-tinta-suave line-clamp-2">{p.descripcion}</p>}
               <div className="mt-auto pt-2 flex flex-wrap gap-1.5">
                 <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-campo border border-borde-suave text-[12px] font-bold text-tinta-suave">
                   {p.tareas.length} {p.tareas.length === 1 ? "recurso" : "recursos"} · {dias} {dias === 1 ? "día" : "días"}
                 </span>
                 {[...porModulo.entries()].map(([m, n]) => (
-                  <span key={m} className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-[12px] font-bold" style={{ background: `${moduloTheme[m]?.from}55`, color: moduloTheme[m]?.ink }}>
+                  <span key={m} className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-[12px] font-bold" style={{ background: `${moduloTheme[m]?.from}33`, color: moduloTheme[m]?.ink }}>
                     <span className="w-1.5 h-1.5 rounded-full" style={{ background: moduloTheme[m]?.to }} />
                     {moduloLabel[m]} {n}
                   </span>
@@ -531,33 +561,33 @@ const DISPARADORES: { id: Disparador; titulo: string; detalle: string; dia: stri
   {
     id: "cuenta_creada",
     titulo: "Al crear la cuenta",
-    detalle: "Cuando la familia termina el cuestionario, sin esperar la aprobación. Arman un plan de bienvenida para conocer la app.",
-    dia: "Día 1 = el día en que termina el cuestionario.",
+    detalle: "Al terminar el cuestionario, sin esperar la aprobación.",
+    dia: "Día 1: ese día.",
   },
   {
     id: "cuenta_aprobada",
     titulo: "Al aprobar la cuenta",
-    detalle: "Cuando la clínica aprueba la cuenta (empieza la semana gratis). Se suman a la semana en curso o, si no hay, a una de bienvenida.",
-    dia: "Día 1 = el día de la aprobación.",
+    detalle: "Se suman a la semana en curso o a una de bienvenida.",
+    dia: "Día 1: ese día.",
   },
   {
     id: "primera_semana",
     titulo: "Al asignar la primera semana",
-    detalle: "Se suman a la primera semana que publica la clínica para esa cuenta.",
-    dia: "Día 1 = el primer día de esa semana.",
+    detalle: "Solo en la primera semana.",
+    dia: "Día 1: cuando empieza.",
   },
   {
     id: "cada_semana",
     titulo: "Al asignar cualquier semana",
-    detalle: "Se suman a cada semana que publica la clínica, también la primera.",
-    dia: "Día 1 = el primer día de cada semana.",
+    detalle: "También la primera.",
+    dia: "Día 1: cuando empieza.",
   },
   {
     id: "inmediato",
     titulo: "Aplicación inmediata",
     detalle:
-      "Se agregan una sola vez, cuando tocás «Aplicar ahora», a todas las cuentas con una semana en curso (no rechazadas). Después el recurso queda desactivado.",
-    dia: "Día 1 = hoy. Nunca pasan del final de la semana de cada cuenta.",
+      "Una sola vez, a todas las semanas en curso.",
+    dia: "Día 1: hoy.",
   },
 ];
 
@@ -620,7 +650,7 @@ function RecursosAutomaticos() {
     refrescar();
   }
   async function aplicarAhora(f: FilaAutomatico, titulo: string) {
-    if (!window.confirm(`¿Agregar «${titulo}» ahora a todas las cuentas con una semana en curso? Se aplica una sola vez y después queda desactivado.`)) return;
+    if (!window.confirm(`¿Agregar «${titulo}» a todas las cuentas con semana en curso?`)) return;
     setError("");
     setAviso("");
     setAplicando(f.id);
@@ -652,8 +682,9 @@ function RecursosAutomaticos() {
                   {d.titulo}
                   <span className="ml-2 align-middle rounded-full bg-campo border border-borde px-2.5 py-0.5 text-[12.5px] font-extrabold text-tinta-suave">{grupo.length}</span>
                 </h3>
-                <p className="m-0 mt-1 text-[14px] leading-relaxed text-tinta-suave">{d.detalle}</p>
-                <p className="m-0 mt-0.5 text-[13px] text-tinta-tenue">{d.dia}</p>
+                <p className="m-0 mt-1 text-[14px] leading-relaxed text-tinta-suave">
+                  {d.detalle} {d.dia}
+                </p>
               </div>
               <Button dense variant="secondary" onClick={() => setAgregarEn(d.id)}>
                 + Agregar recurso
@@ -661,7 +692,7 @@ function RecursosAutomaticos() {
             </div>
 
             {grupo.length === 0 ? (
-              <p className="m-0 rounded-2xl border border-dashed border-borde-campo px-4 py-3 text-[14px] text-tinta-tenue">Ningún recurso todavía.</p>
+              <p className="m-0 rounded-2xl border border-dashed border-borde-campo px-4 py-3 text-[14px] text-tinta-tenue">Ninguno.</p>
             ) : (
               <ul className="list-none m-0 p-0 grid gap-2">
                 {grupo.map((f) => {
@@ -790,9 +821,9 @@ export function Plantillas() {
     return (
       <Pagina>
         <Caja
-          eyebrow="Plantillas · semana tipo"
+          eyebrow="Plantilla"
           titulo={editando === "nueva" ? "Nueva plantilla" : editando.nombre}
-          descripcion="Elegí los recursos de cada día. En el planificador del paciente se puede partir de esta semana."
+          descripcion="Elegí los recursos de cada día."
           acciones={
             <Button dense variant="secondary" onClick={() => setEditando(null)}>
               ← Volver a las plantillas
@@ -814,12 +845,12 @@ export function Plantillas() {
   return (
     <Pagina>
       <Caja
-        eyebrow="Plantillas"
-        titulo="Semanas tipo y recursos automáticos"
+
+        titulo="Plantillas"
         descripcion={
           tab === "plantillas"
-            ? "Semanas armadas para un perfil, listas para usar como punto de partida al planificar."
-            : "Recursos que se agregan solos al plan de cada cuenta: al crearla, al aprobarla, al asignar sus semanas o una sola vez, cuando vos decidas. Un recurso que ya está en esa semana no se repite."
+            ? undefined
+            : "Se agregan solos al plan de cada cuenta, sin repetirse."
         }
         acciones={
           tab === "plantillas" ? (

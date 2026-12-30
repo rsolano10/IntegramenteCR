@@ -8,9 +8,11 @@ export interface ServiciosActivos {
   clara: boolean;
   voz: "elevenlabs" | "dispositivo";
   ia_clinica: boolean;
+  // Notas del equipo dictadas (apagadas hasta la revisión legal).
+  notas_dictadas: boolean;
 }
 
-const POR_DEFECTO: ServiciosActivos = { clara: true, voz: "elevenlabs", ia_clinica: true };
+const POR_DEFECTO: ServiciosActivos = { clara: true, voz: "elevenlabs", ia_clinica: true, notas_dictadas: false };
 
 export function useServiciosActivos() {
   const q = useQuery({

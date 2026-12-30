@@ -41,11 +41,11 @@ export function ValoracionesClinicas({ patientId, patientNombre, puedeBorrar = t
           <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.14em] text-verde-profundo">Seguimiento clínico</p>
           <h3 className="m-0 mt-0.5 font-serif font-normal text-[24px] leading-tight text-tinta">Valoraciones de {primer}</h3>
         </div>
-        <p className="m-0 text-[12.5px] text-tinta-tenue">Solo para el equipo · la familia no ve puntajes</p>
+        <p className="m-0 text-[12.5px] text-tinta-tenue">La familia no ve puntajes</p>
       </div>
       <p className={`m-0 rounded-2xl px-4 py-2.5 text-[14px] ${!ultimaBase || vencido ? "bg-aviso text-aviso-texto" : "bg-campo text-tinta-suave"}`}>
         {!ultimaBase
-          ? "Falta la línea base: aplicá IQCODE, Lawton y GDS-15 para tener con qué comparar."
+          ? "Falta la línea base: IQCODE, Lawton y GDS-15."
           : vencido
             ? `Toca el control de los ${MESES_CONTROL} meses (la última valoración fue el ${fecha(ultimaBase)}).`
             : `Próximo control: ${proximo!.toLocaleDateString("es-CR", { month: "long", year: "numeric" })}.`}
@@ -77,7 +77,7 @@ export function ValoracionesClinicas({ patientId, patientNombre, puedeBorrar = t
                   </span>
                 </>
               ) : (
-                <span className="text-tinta-suave">Sin confirmar: hoy es la que informó la familia.</span>
+                <span className="text-tinta-suave">Sin confirmar: la informó la familia.</span>
               )}
             </span>
             <span className="flex flex-wrap gap-1.5">
@@ -124,7 +124,7 @@ export function ValoracionesClinicas({ patientId, patientNombre, puedeBorrar = t
                   <button
                     type="button"
                     onClick={() =>
-                      window.confirm("¿Borrar esta valoración? Usalo solo si se cargó por error.") &&
+                      window.confirm("¿Borrar esta valoración?") &&
                       borrar.mutate(v.id, { onSuccess: () => onAviso?.("Valoración borrada."), onError: (e) => onAviso?.((e as Error).message, true) })
                     }
                     className="border-0 bg-transparent p-0 text-[13px] font-semibold text-tinta-tenue underline decoration-dotted cursor-pointer"

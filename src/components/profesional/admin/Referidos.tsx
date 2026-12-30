@@ -86,10 +86,10 @@ export function Referidos({ onAviso }: { onAviso: (t: string, error?: boolean) =
 
   return (
     <div className="grid gap-8">
-      <Seccion titulo="En números">
+      <Seccion titulo="En total">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Indicador valor={String(m.length)} etiqueta="Profesionales referidores" detalle={`${tot.activos} ya refirieron a alguien`} />
-          <Indicador valor={String(tot.referidos)} etiqueta="Personas referidas" detalle="Con enlace o asignadas por la clínica" />
+          <Indicador valor={String(tot.referidos)} etiqueta="Personas referidas" />
           <Indicador valor={String(tot.pagando)} etiqueta="Pasaron a pagar" detalle={`${tot.auto} autoguiado · ${tot.ses} con sesiones`} tono="bien" />
           <Indicador valor={pct(tot.pagando, tot.referidos)} etiqueta="Conversión a pago" detalle="De las personas referidas" />
         </div>
@@ -98,7 +98,7 @@ export function Referidos({ onAviso }: { onAviso: (t: string, error?: boolean) =
       <Seccion titulo="Por profesional">
         {m.length === 0 ? (
           <p className="m-0 text-[14.5px] text-tinta-suave max-w-[62ch]">
-            Todavía no hay profesionales referidores. Creá su cuenta en Usuarios › Equipo y referidores, con el tipo «Referidor»: cada uno recibe un enlace propio para referir.
+            Todavía no hay. Creá su cuenta en Usuarios, en Equipo.
           </p>
         ) : (
           <div className="overflow-x-auto rounded-[20px] border border-borde bg-white">
@@ -158,7 +158,7 @@ export function Referidos({ onAviso }: { onAviso: (t: string, error?: boolean) =
 
       <Seccion titulo={nuevos ? `Recomendados por contactar (${nuevos})` : "Recomendados por los referidores"}>
         {(leads ?? []).length === 0 ? (
-          <p className="m-0 text-[14.5px] text-tinta-suave">Cuando un referidor deja el contacto de alguien desde su perfil, aparece acá para que el equipo lo llame.</p>
+          <p className="m-0 text-[14.5px] text-tinta-suave">Nadie por contactar.</p>
         ) : (
           <ul className="list-none m-0 p-0 rounded-[20px] border border-borde bg-white overflow-hidden divide-y divide-borde-suave">
             {(leads ?? []).map((l) => (

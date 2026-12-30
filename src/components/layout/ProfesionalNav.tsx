@@ -3,7 +3,10 @@ import { usePendientesClinicos } from "../../lib/valoracionesClinicas";
 import { useMemo } from "react";
 import { usePatients } from "../../lib/patients";
 import { useCuentaPorPaciente } from "../../lib/usePanelCuentas";
-import { siguientePaso } from "../../lib/siguientePaso";
+import { pasosDe } from "../../lib/siguientePaso";
+import { claveFamilia, sinPospuestos } from "../../lib/pospuestos";
+import { usePospuestos } from "../../lib/panelEstado";
+import { abrirBuscador } from "./BuscadorClinica";
 import { useTareasEquipo } from "../../lib/tareasEquipo";
 import { tareasParaCoordinar, usePanelSenales, useSolicitudesPendientes } from "../../lib/panelClinica";
 import { usePendientesAsistente } from "../../lib/asistenteRevision";
@@ -23,16 +26,17 @@ function usePendientes(esAdmin: boolean): number {
   const { data: asistente } = usePendientesAsistente();
   const { data: chequeos } = useChequeosClinica();
   const { data: clinicos } = usePendientesClinicos();
+  const { ocultos } = usePospuestos();
   return useMemo(
     () =>
-      (patients ?? []).filter((p) => siguientePaso(p, porPaciente.get(p.id)) !== null).length +
+      (patients ?? []).filter((p) => sinPospuestos(pasosDe(p, porPaciente.get(p.id)), p.id, ocultos).length > 0).length +
       (senales ?? []).filter((s) => s.pedidos_sin_ver > 0).length +
       (solicitudes?.length ?? 0) +
       tareasParaCoordinar(tareas ?? []).length +
       (asistente?.length ?? 0) +
       chequeosPorAtender(chequeos).length +
-      (clinicos?.length ?? 0),
-    [patients, porPaciente, senales, solicitudes, tareas, asistente, chequeos, clinicos],
+      (clinicos ?? []).filter((c) => !ocultos.has(claveFamilia(c.patient_id, "clinica"))).length,
+    [patients, porPaciente, senales, solicitudes, tareas, asistente, chequeos, clinicos, ocultos],
   );
 }
 
@@ -154,6 +158,14 @@ export function ProfesionalNav() {
     <>
       {/* Desktop / large tablet: fixed left rail */}
       <nav className="hidden lg:flex flex-col gap-1 w-[220px] shrink-0 px-3 py-6 border-r border-borde bg-white">
+        <button type="button" onClick={abrirBuscador} className="mb-3 flex min-h-11 items-center gap-2.5 rounded-full border-[1.5px] border-borde-control bg-white px-3.5 font-sans text-[15px] text-tinta-suave cursor-pointer hover:border-verde-profundo">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5" />
+            <path d="m17 17-4-4" />
+          </svg>
+          Buscar
+          <kbd aria-hidden="true" className="ml-auto font-sans text-[12.5px] text-tinta-tenue">⌘K</kbd>
+        </button>
         {menu.map((item) => {
           const active = item.match(pathname);
           return (

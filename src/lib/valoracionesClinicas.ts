@@ -78,7 +78,7 @@ export function useBorrarValoracionClinica() {
 export type TipoPendienteClinico =
   | "cognitivo_a_revisar" | "valoracion_inicial" | "valoracion_control" | "etapa_sin_confirmar" | "perfil_cambio" | "nivel"
   // Nutrición (pendientes_nutricion, migración 20261225000000_nutricion.sql).
-  | "nutricion_peso" | "nutricion_ingesta" | "nutricion_medida" | "mna_sf" | "receta_ia" | "menu_ia"
+  | "nutricion_indicacion" | "nutricion_peso" | "nutricion_ingesta" | "nutricion_medida" | "mna_sf" | "receta_ia" | "menu_ia"
   // El área de Nutrición (pendientes_nutricion_area, migración 20261230000000).
   | "composicion" | "resumen_nutricion" | "nutricion_musculo" | "menu_falta"
   // Lo físico (pendientes_fisicos, migración 20261227000000).

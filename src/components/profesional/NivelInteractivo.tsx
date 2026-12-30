@@ -86,7 +86,7 @@ export function NivelInteractivo({
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <p className="m-0 flex-1 min-w-[12rem] text-[13px] leading-relaxed text-tinta-suave">
           {perfilElegido ? (
-            "Cada paciente recibe el nivel de su etapa: suave con demencia, medio con deterioro cognitivo leve, retador en preventivo."
+            "Por etapa: suave con demencia, medio con deterioro leve, retador en preventivo."
           ) : (
             <>
               {resumenNivel(extras, actual)}

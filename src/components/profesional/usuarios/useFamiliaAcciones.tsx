@@ -12,6 +12,7 @@ import type { FilaCuenta } from "../../../lib/cuentas";
 import type { RowMenuItem } from "../../ui/RowMenu";
 import { DeleteConfirmModal } from "../DeleteConfirmModal";
 import { useAccionesCuenta } from "../useAccionesCuenta";
+import { MotivoBajaModal, ResponsableModal } from "./GestionFamilia";
 import { VistaRapida } from "./VistaRapida";
 
 // Lo que se puede hacer con una familia desde la clínica (lista de Usuarios
@@ -36,6 +37,7 @@ export function useFamiliaAcciones({
   const marcarPrueba = useMarcarPrueba(onChanged);
   const [abierto, setAbierto] = useState<string | null>(null);
   const [borrar, setBorrar] = useState<PatientRow | null>(null);
+  const [gestion, setGestion] = useState<{ que: "responsable" | "baja"; p: PatientRow } | null>(null);
   const { data: accounts } = useQuery({
     queryKey: ["managed-accounts"],
     queryFn: async () => {
@@ -71,7 +73,9 @@ export function useFamiliaAcciones({
 
   const menuDe = (p: PatientRow, f: FilaCuenta | undefined): RowMenuItem[] => [
     { label: "Vista rápida", onClick: () => setAbierto(p.id) },
-    { label: "Abrir la ficha completa", onClick: () => navigate(patientPath(p.id)) },
+    { label: "Abrir la ficha", onClick: () => navigate(patientPath(p.id)) },
+    { label: "Responsable", onClick: () => setGestion({ que: "responsable", p }) },
+    { label: "Por qué dejó el programa", hidden: f?.estado !== "inactiva" && f?.estado !== "demo_finalizada", onClick: () => setGestion({ que: "baja", p }) },
     ...acciones.menu(f),
     {
       label: prueba?.has(p.id) ? "Quitar la marca de prueba" : "Marcar como cuenta de prueba",
@@ -91,7 +95,7 @@ export function useFamiliaAcciones({
           p={pAbierto}
           f={fAbierta}
           cuentas={cuentasPorId}
-          menu={menuDe(pAbierto, fAbierta).filter((m) => m.label !== "Vista rápida" && m.label !== "Abrir la ficha completa")}
+          menu={menuDe(pAbierto, fAbierta).filter((m) => m.label !== "Vista rápida" && m.label !== "Abrir la ficha")}
           ocupado={acciones.ocupado === pAbierto.id}
           onAccion={(paso) => accion(paso, pAbierto, fAbierta, true)}
           onAbrirCuenta={(a) => {
@@ -103,6 +107,28 @@ export function useFamiliaAcciones({
       )}
 
       {acciones.modalHistorial}
+      {gestion?.que === "responsable" && (
+        <ResponsableModal
+          patientIds={[gestion.p.id]}
+          nombre={gestion.p.nombre}
+          onClose={() => setGestion(null)}
+          onListo={(m) => {
+            setGestion(null);
+            onChanged(m);
+          }}
+        />
+      )}
+      {gestion?.que === "baja" && (
+        <MotivoBajaModal
+          patientId={gestion.p.id}
+          nombre={gestion.p.nombre}
+          onClose={() => setGestion(null)}
+          onListo={(m) => {
+            setGestion(null);
+            onChanged(m);
+          }}
+        />
+      )}
 
       {borrar && (
         <DeleteConfirmModal

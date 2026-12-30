@@ -231,7 +231,7 @@ export function TaskEditorModal({
   return (
     <Modal onClose={onClose} size="lg">
       <h2 className="font-serif font-normal text-2xl m-0 mb-1">{editing ? "Editar actividad" : "Nueva actividad"}</h2>
-      <p className="m-0 mb-5 text-[14px] text-tinta-tenue">Elegí cuándo y qué. La familia la ve en su día, con recordatorio a la hora indicada.</p>
+      <p className="m-0 mb-5 text-[14px] text-tinta-tenue">La familia la ve en su día, con recordatorio.</p>
 
       <div className="grid grid-cols-2 gap-3 mb-5">
         <label className="grid gap-1.5 text-[13px] font-semibold text-tinta-suave">
@@ -302,7 +302,7 @@ export function TaskEditorModal({
                   <strong className="font-semibold">Ofrecer el reto cognitivo (doble tarea)</strong>
                   <span className="block text-[12.5px] text-tinta-tenue">
                     {dobleSeleccionado.permitido
-                      ? "Al final del ejercicio, la familia ve «¿Quieren sumarle un reto?». Sin marcar, no aparece."
+                      ? "Al final se ofrece «¿Quieren sumarle un reto?»."
                       : `No disponible: ${dobleSeleccionado.motivo}`}
                   </span>
                 </span>
@@ -342,8 +342,8 @@ export function TaskEditorModal({
                 />
                 <span className="font-normal text-[12.5px] text-tinta-tenue">
                   {selected.requiere_plan_individual
-                    ? "Esta ficha usa cantidades del plan individual: si la persona tiene plan, cargá la porción. Si no, la familia ve la ficha tal cual."
-                    : "Si la dejás vacía, la familia ve la dosis propuesta del terapeuta."}
+                    ? "Si tiene plan individual, cargá la porción."
+                    : "Vacía: se usa la dosis propuesta del terapeuta."}
                 </span>
               </label>
             )}
@@ -489,7 +489,7 @@ export function TaskEditorModal({
           value={notaClinica}
           onChange={(e) => setNotaClinica(e.target.value)}
           rows={2}
-          placeholder="Se destaca en la vista de la familia. Ej.: Empiecen despacio, sin apuro."
+          placeholder="Ej.: Empiecen despacio, sin apuro."
           className={`${inputCls} py-2.5 resize-y`}
         />
       </label>

@@ -207,7 +207,7 @@ function TexturaIddsi({ valor, onCambiar, clase }: { valor: string | null; onCam
         </label>
       </div>
       {t.libre && <p className="m-0 text-[13px] text-aviso-texto">Indicación anterior en texto: «{t.libre}». Elegí el nivel IDDSI que corresponde.</p>}
-      <p className="m-0 text-[12.5px] text-tinta-tenue">Las recetas le muestran a la familia cómo adaptar cada preparación a esta textura.</p>
+      <p className="m-0 text-[12.5px] text-tinta-tenue">Las recetas se adaptan a esta textura.</p>
     </div>
   );
 }

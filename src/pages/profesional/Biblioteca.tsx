@@ -1,4 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { HuecosCatalogo } from "../../components/profesional/biblioteca/HuecosCatalogo";
+import { MesaAprobacion } from "../../components/profesional/biblioteca/MesaAprobacion";
 import { RevisionDietas } from "../../components/profesional/RevisionDietas";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
@@ -37,6 +40,14 @@ import { SesionGuiada } from "../../components/sesion/SesionGuiada";
 import { NotasDelEquipo } from "../../components/profesional/NotasDelEquipo";
 
 const modulos = Object.keys(moduloLabel) as ResourceModulo[];
+type Pestana = "recursos" | "juegos" | "aprobar" | "dietas" | "falta";
+type Estado = "aprobado" | "en_revision" | "bloqueado" | "inactivo";
+const ESTADOS: { value: Estado; label: string }[] = [
+  { value: "aprobado", label: "Aprobado" },
+  { value: "en_revision", label: "En revisión" },
+  { value: "bloqueado", label: "Bloqueado" },
+  { value: "inactivo", label: "Inactivo" },
+];
 const nivelesCognitivos = Object.keys(nivelCognitivoLabel) as NivelCognitivo[];
 
 type DuracionBucket = "corta" | "media" | "larga";
@@ -91,7 +102,11 @@ export function Biblioteca() {
   const [previewing, setPreviewing] = useState<MediaResource | null>(null);
   const [statusMsg, setStatusMsg] = useState<{ text: string; error?: boolean } | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
-  const [pestana, setPestana] = useState<"recursos" | "juegos" | "dietas">("recursos");
+  const [params, setParams] = useSearchParams();
+  const pedida = params.get("ver");
+  const pestana: Pestana = pedida === "juegos" || pedida === "aprobar" || pedida === "dietas" || pedida === "falta" ? pedida : "recursos";
+  const setPestana = (p: Pestana) => setParams(p === "recursos" ? {} : { ver: p }, { replace: true });
+  const [estadoFilter, setEstadoFilter] = useState<Estado | "">("");
   const [juegoAbierto, setJuegoAbierto] = useState<MediaResource | null>(null);
   // Probar la sesión guiada tal como la recorre la familia (sin guardar nada).
   const [probando, setProbando] = useState<MediaResource | null>(null);
@@ -111,13 +126,15 @@ export function Biblioteca() {
       if (moduloFilter && r.modulo !== moduloFilter) return false;
       if (tipoFilter && r.tipo !== tipoFilter) return false;
       if (videoFilter && tieneVideo(r) !== (videoFilter === "con")) return false;
+      if (estadoFilter && (estadoFilter === "inactivo" ? r.activo : !r.activo || r.estado_clinico !== estadoFilter)) return false;
       if (nivelFilter && !(r.niveles_cognitivos ?? []).includes(nivelFilter)) return false;
       if (duracionFilter && !matchesDuracionBucket(r, duracionFilter)) return false;
       if (q && !r.titulo.toLowerCase().includes(q) && !(r.detalle ?? "").toLowerCase().includes(q) && !(r.codigo ?? "").toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [resources, search, moduloFilter, tipoFilter, videoFilter, nivelFilter, duracionFilter, pestana]);
+  }, [resources, search, moduloFilter, tipoFilter, videoFilter, nivelFilter, duracionFilter, estadoFilter, pestana]);
   const nJuegos = (resources ?? []).filter((r) => esInteractivo(r.extras)).length;
+  const porAprobar = (resources ?? []).filter((r) => r.activo && r.estado_clinico === "en_revision");
   const sinRevisarDietas = (resources ?? []).filter((r) => r.modulo === "nutricion" && !esInteractivo(r.extras) && r.activo && !r.apto_dietas_revisado).length;
   const menuDe = (r: MediaResource) => [
     { label: "Vista previa", onClick: () => (esInteractivo(r.extras) ? setJuegoAbierto(r) : setPreviewing(r)) },
@@ -127,6 +144,16 @@ export function Biblioteca() {
     { label: r.activo ? "Desactivar" : "Activar", onClick: () => toggleActivo(r) },
     { label: deleting === r.id ? "Eliminando…" : "Eliminar", danger: true, onClick: () => deleteResource(r) },
   ];
+
+  // ?recurso=: abrir uno (desde el buscador).
+  const recursoPedido = params.get("recurso");
+  useEffect(() => {
+    if (!recursoPedido || !resources) return;
+    const r = resources.find((x) => x.id === recursoPedido);
+    if (r) (esInteractivo(r.extras) ? setJuegoAbierto : setPreviewing)(r);
+    setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recursoPedido, resources]);
 
   function invalidate() {
     queryClient.invalidateQueries({ queryKey: ["media-resources"] });
@@ -160,6 +187,7 @@ export function Biblioteca() {
     pestana === "recursos" && tipoFilter && { nombre: "Tipo", valor: tipoLabel[tipoFilter], quitar: () => setTipoFilter("") },
     pestana === "recursos" && videoFilter && { nombre: "Video", valor: videoFilter === "con" ? "Con video" : "Sin video", quitar: () => setVideoFilter("") },
     pestana === "recursos" && moduloFilter && { nombre: "Módulo", valor: moduloLabel[moduloFilter], quitar: () => setModuloFilter("") },
+    estadoFilter && { nombre: "Estado", valor: ESTADOS.find((e) => e.value === estadoFilter)!.label, quitar: () => setEstadoFilter("") },
     nivelFilter && { nombre: "Nivel cognitivo", valor: nivelCognitivoLabel[nivelFilter], quitar: () => setNivelFilter("") },
     pestana === "recursos" && duracionFilter && { nombre: "Duración", valor: duracionBucketLabel[duracionFilter], quitar: () => setDuracionFilter("") },
   ].filter((f): f is { nombre: string; valor: string; quitar: () => void } => !!f);
@@ -167,17 +195,7 @@ export function Biblioteca() {
   return (
     <Pagina>
       <Caja
-        eyebrow="Biblioteca"
-        titulo="Recursos multimedia"
-        descripcion={
-          pestana === "juegos"
-            ? "Juegos en pantalla, cada uno en un lugar del pueblo. Elegís cuál y en qué nivel para cada persona."
-            : pestana === "dietas"
-              ? "Para qué indicaciones sirve cada receta. Con dieta renal o restricción de líquidos solo se asignan las revisadas."
-            : resources
-              ? `${resources.length - nJuegos} recursos para armar las semanas de las familias.`
-              : null
-        }
+        titulo="Biblioteca"
         pie={
           <CajaPestanas
             etiqueta="Biblioteca"
@@ -185,8 +203,10 @@ export function Biblioteca() {
             onCambiar={setPestana}
             pestanas={[
               { id: "recursos", label: "Recursos", n: resources ? resources.length - nJuegos : undefined },
-              { id: "juegos", label: "Juegos del pueblo", n: resources ? nJuegos : undefined },
-              { id: "dietas", label: "Recetas por dieta", n: sinRevisarDietas || undefined },
+              { id: "juegos", label: "Juegos", n: resources ? nJuegos : undefined },
+              { id: "aprobar", label: "Por aprobar", n: porAprobar.length || undefined, aviso: porAprobar.length > 0 },
+              { id: "dietas", label: "Dietas", n: sinRevisarDietas || undefined },
+              { id: "falta", label: "Qué falta" },
             ]}
           />
         }
@@ -196,11 +216,21 @@ export function Biblioteca() {
           </Button>
         }
       >
+        {statusMsg && <CajaAviso texto={statusMsg.text} error={statusMsg.error} onCerrar={() => setStatusMsg(null)} />}
         {pestana === "dietas" ? (
           <RevisionDietas onAviso={(text, error) => setStatusMsg({ text, error })} />
+        ) : pestana === "aprobar" || pestana === "falta" ? (
+          <CajaCuerpo>
+            {isLoading ? (
+              <p className="m-0 text-sm text-tinta-tenue">Cargando…</p>
+            ) : pestana === "aprobar" ? (
+              <MesaAprobacion recursos={porAprobar} onAviso={(text, error) => setStatusMsg({ text, error })} onEditar={setEditing} onProbar={setProbando} />
+            ) : (
+              <HuecosCatalogo recursos={resources ?? []} onAbrir={(r) => (esInteractivo(r.extras) ? setJuegoAbierto(r) : setPreviewing(r))} />
+            )}
+          </CajaCuerpo>
         ) : (
           <>
-        {statusMsg && <CajaAviso texto={statusMsg.text} error={statusMsg.error} onCerrar={() => setStatusMsg(null)} />}
         <CajaBarra>
             <input aria-label="Buscar"
               type="text"
@@ -209,6 +239,7 @@ export function Biblioteca() {
               placeholder={pestana === "juegos" ? "Buscar juego" : "Buscar recurso o código"}
               className="flex-1 min-w-[220px] basis-full sm:basis-auto min-h-11 px-4 rounded-full border-[1.5px] border-borde-control bg-white font-sans text-[15px] text-tinta focus:border-verde-profundo"
             />
+            <div className="grid w-full grid-cols-2 gap-2 sm:contents max-sm:[&_select]:w-full max-sm:[&_select]:!pl-3.5 max-sm:[&_select]:!pr-3 max-sm:[&_select]:!text-[13.5px]">
             {pestana === "recursos" && (
             <FilterDropdown
               label="Tipo"
@@ -233,8 +264,9 @@ export function Biblioteca() {
               onChange={(v) => setModuloFilter(v as ResourceModulo | "")}
             />
             )}
+            <FilterDropdown label="Estado" options={ESTADOS} value={estadoFilter} onChange={(v) => setEstadoFilter(v as Estado | "")} />
             <FilterDropdown
-              label="Nivel cognitivo"
+              label="Nivel"
               options={nivelesCognitivos.map((n) => ({ value: n, label: nivelCognitivoLabel[n] }))}
               value={nivelFilter}
               onChange={(v) => setNivelFilter(v as NivelCognitivo | "")}
@@ -247,10 +279,10 @@ export function Biblioteca() {
               onChange={(v) => setDuracionFilter(v as DuracionBucket | "")}
             />
             )}
+            </div>
         </CajaBarra>
         {filtrosActivos.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 px-5 sm:px-8 py-3 border-b border-borde-suave">
-            <span className="text-[13.5px] text-tinta-suave">Filtrando por:</span>
             {filtrosActivos.map((f) => (
               <button
                 key={f.nombre}
@@ -264,7 +296,7 @@ export function Biblioteca() {
               </button>
             ))}
             <button type="button" onClick={() => filtrosActivos.forEach((f) => f.quitar())} className="min-h-9 px-2 bg-transparent border-0 text-[13.5px] font-bold text-verde-profundo underline underline-offset-4 cursor-pointer">
-              Limpiar filtros
+              Limpiar
             </button>
           </div>
         )}
@@ -276,7 +308,7 @@ export function Biblioteca() {
             !isLoading && <GrillaJuegos juegos={filtered} onAbrir={setJuegoAbierto} menu={menuDe} />
           ) : (
             <>
-              {filtered.length === 0 && !isLoading && <p className="m-0 text-sm text-tinta-tenue">Ningún recurso coincide con estos filtros.</p>}
+              {filtered.length === 0 && !isLoading && <p className="m-0 text-sm text-tinta-tenue">Sin resultados.</p>}
               {filtered.length > 0 && (
                 <div className="mb-4 flex justify-end">
                   <PillToggle
@@ -352,7 +384,7 @@ export function Biblioteca() {
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-verde-tenue border border-verde-serenidad/40 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <p className="m-0 text-[14.5px] leading-snug text-tinta">
-                  <strong>Tiene sesión guiada.</strong> La familia la recorre paso a paso; esta ficha queda plegada como «Ver la ficha completa».
+                  <strong>Con sesión guiada</strong>
                 </p>
                 {previewing.codigo && metricas?.get(previewing.codigo) && (
                   <p className="m-0 mt-1.5 text-[13px] leading-snug text-tinta-suave">
@@ -376,7 +408,7 @@ export function Biblioteca() {
           {esMovimiento(previewing.extras) && conSesionConsultorio(previewing.extras) && (
             <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-verde-tenue border border-verde-serenidad/40 px-4 py-3">
               <p className="m-0 min-w-0 basis-full text-[14.5px] leading-snug text-tinta">
-                <strong>Con cámara.</strong> Podés probarlo como lo vive la familia o como en una sesión del consultorio. En las dos pruebas no se guarda nada.
+                <strong>Con cámara.</strong> Al probar no se guarda nada.
               </p>
               <button
                 type="button"

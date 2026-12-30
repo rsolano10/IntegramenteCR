@@ -33,7 +33,7 @@ export function PermisosPaciente({ patientId }: { patientId: string }) {
       <div>
         <h2 className="m-0 font-serif font-normal text-[22px]">Autorizaciones</h2>
         <p className="m-0 mt-1 text-[14.5px] text-tinta-suave">
-          Las decide cada cuenta en Mis datos y permisos. Sin «IA para el equipo», el panorama y los ajustes de la semana se hacen sin IA.
+          Los decide cada cuenta. Sin «IA para el equipo», acá no se usa IA.
         </p>
       </div>
       {cuentas.length === 0 ? (

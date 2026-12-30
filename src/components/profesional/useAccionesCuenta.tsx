@@ -28,7 +28,7 @@ export function useAccionesCuenta(onChanged: (message: string, isError?: boolean
   }
 
   const aprobar = (f: FilaCuenta) => {
-    if (!window.confirm(`¿Aprobar la cuenta de ${f.paciente_nombre ?? f.nombre}? Empieza su semana gratis y recibe los recursos de bienvenida.`)) return;
+    if (!window.confirm(`¿Aprobar la cuenta de ${f.paciente_nombre ?? f.nombre}? Empieza su semana gratis.`)) return;
     correr(
       f,
       async () => {
@@ -37,7 +37,7 @@ export function useAccionesCuenta(onChanged: (message: string, isError?: boolean
         if (!r.error) void callAdminAccounts("notify_cuenta_aprobada", { patientId: f.patient_id }).catch(() => {});
         return r;
       },
-      "Cuenta aprobada: empezó la semana gratis y le avisamos a la familia.",
+      "Cuenta aprobada. Le avisamos a la familia.",
     );
   };
   const pagar = (f: FilaCuenta, pagada: boolean) => {

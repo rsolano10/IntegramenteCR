@@ -54,7 +54,7 @@ export function CuidadosPersonaCard({ patientId, nombre, answers }: { patientId:
       {cambios && (
         <div className="grid gap-1 rounded-2xl bg-aviso px-4 py-3">
           <p className="m-0 text-[14.5px] font-semibold text-aviso-texto">
-            {cambios.temprano ? "Cambio temprano en sus actividades, todavía sin necesitar ayuda" : "Cambió la forma de hacer sus actividades"}
+            {cambios.temprano ? "Cambio temprano, todavía sin ayuda" : "Cambió la forma de hacer sus actividades"}
           </p>
           <p className="m-0 text-[14px] leading-snug text-tinta">{textoCambios(cambios)}</p>
           <p className="m-0 text-[13.5px] leading-snug text-tinta-suave">No cambia el semáforo. Conviene buscar la causa: dolor, ánimo, vista, memoria o la casa.</p>
@@ -79,8 +79,8 @@ export function CuidadosPersonaCard({ patientId, nombre, answers }: { patientId:
           {riesgo.nivel === "alto" && (
             <p className="m-0 text-[13.5px] leading-snug text-tinta-suave">
               {rutaFijada
-                ? "La ruta física ya la fijó un profesional en «Perfil para recursos»."
-                : "Por eso la ruta física quedó en rojo: solo actividades sentadas. Si un profesional lo valoró, fijá la ruta a mano en «Perfil para recursos»."}
+                ? "Un profesional ya fijó la ruta física."
+                : "Ruta física en rojo: solo actividades sentadas. Se cambia en «Perfil para recursos»."}
             </p>
           )}
           {sinMedicamentos && <p className="m-0 text-[13.5px] leading-snug text-tinta-suave">Falta saber qué medicamentos toma: la familia puede responderlo en el perfil de {primer}.</p>}
@@ -134,7 +134,7 @@ export function CuidadosPersonaCard({ patientId, nombre, answers }: { patientId:
       <div className="grid gap-2 border-t border-borde-suave pt-3">
         <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.1em] text-tinta-tenue">Cómo está quien cuida (último mes)</p>
         {deEsta.length === 0 ? (
-          <p className="m-0 text-[14px] text-tinta-suave">Todavía no respondió «¿Cómo estás vos?» este mes. Se lo pregunta la app una vez por mes.</p>
+          <p className="m-0 text-[14px] text-tinta-suave">Sin respuesta este mes a «¿Cómo estás vos?».</p>
         ) : (
           deEsta.map((c) => (
             <div key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-2">

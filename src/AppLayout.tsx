@@ -61,7 +61,6 @@ import { ParticipanteActividadPasos } from "./pages/participante/ActividadPasos"
 import { Ayuda } from "./pages/participante/Ayuda";
 
 import { Panel } from "./pages/profesional/Panel";
-import { ProfesionalAlerta } from "./pages/profesional/Alerta";
 import { Usuarios } from "./pages/profesional/Usuarios";
 import { Administracion } from "./pages/profesional/Administracion";
 import { Consentimiento } from "./pages/Consentimiento";
@@ -441,7 +440,7 @@ export default function AppLayout() {
           {/* Las pantallas de demostración /ficha y /editor ya no existen: la ficha real es paciente/:id. */}
           <Route path="ficha" element={<Navigate to="/app/profesional/usuarios" replace />} />
           <Route path="editor" element={<Navigate to="/app/profesional/usuarios" replace />} />
-          <Route path="alerta" element={<ProfesionalAlerta />} />
+          <Route path="alerta" element={<Navigate to="/app/profesional" replace />} />
         </Route>
 
         {/* Fuera de FamiliarShell/ParticipantShell a propósito: el modo paso

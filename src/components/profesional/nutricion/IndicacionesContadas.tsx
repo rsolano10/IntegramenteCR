@@ -42,7 +42,7 @@ export function IndicacionesContadas({ patientId, answers, onAviso }: { patientI
     <section className={seccion} aria-labelledby="contadas">
       <div>
         <h3 id="contadas" className={titulo}>Lo que contó la familia</h3>
-        {pend.length > 0 && <p className="m-0 mt-0.5 text-[14px] text-tinta-suave">Viene del cuestionario y falta tu confirmación. Mientras tanto se aplica lo más prudente.</p>}
+        {pend.length > 0 && <p className="m-0 mt-0.5 text-[14px] text-tinta-suave">Falta tu confirmación. Mientras tanto se aplica lo más prudente.</p>}
       </div>
       <ul className="m-0 grid list-none gap-2.5 p-0">
         {pend.map((k) =>

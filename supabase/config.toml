@@ -458,3 +458,7 @@ verify_jwt = false
 # Avisos push de la app: la llama pg_cron con x-cron-secret (sin sesión).
 [functions.push-notify-tick]
 verify_jwt = false
+
+# Correos de la mañana para la clínica: la llama pg_cron con x-cron-secret.
+[functions.clinica-diario]
+verify_jwt = false

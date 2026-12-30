@@ -51,8 +51,7 @@ export function AsistenteTab({ patientId }: { patientId: string }) {
     <section className="max-w-[860px] grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="m-0 text-[14.5px] leading-relaxed text-tinta-suave max-w-[560px]">
-          Conversaciones de la familia con el asistente que tienen algo para revisar: derivaciones al equipo, emergencias, respuestas que el filtro de
-          seguridad reemplazó o que no les sirvieron. Lo demás es privado.
+          Solo las conversaciones con algo para revisar. Lo demás es privado.
         </p>
         {sinRevisar > 0 && (
           <Button variant="secondary" size="sm" onClick={marcarRevisadas}>

@@ -35,6 +35,9 @@ import { ValoracionCard } from "../../components/revision/ValoracionCard";
 import { PermisosPaciente } from "../../components/profesional/paciente/PermisosPaciente";
 import { textoEdad } from "../../lib/edad";
 import { MARCA } from "../../lib/tituloPagina";
+import { useResponsables } from "../../lib/panelEstado";
+import { useEquipoClinico } from "../../lib/tareasEquipo";
+import { ResponsableModal } from "../../components/profesional/usuarios/GestionFamilia";
 
 type Tab = "evaluacion" | "semana" | "planificar" | "asistente" | "movimiento" | "nutricion" | "cuentas";
 
@@ -60,7 +63,10 @@ export function Paciente() {
   const myUserId = session.status === "authed" ? session.session.user.id : null;
   const resetOnboardingForNewAccount = useAppStore((s) => s.resetOnboardingForNewAccount);
   const [statusMsg, setStatusMsg] = useState<{ text: string; error?: boolean } | null>(null);
-  const [ventana, setVentana] = useState<null | "resumen" | "tarea">(null);
+  const [ventana, setVentana] = useState<null | "resumen" | "tarea" | "responsable">(null);
+  const responsableId = useResponsables().get(id);
+  const { data: equipo } = useEquipoClinico();
+  const responsable = equipo?.find((m) => m.profile_id === responsableId)?.nombre.split(" ")[0];
 
   const { data: patients, isLoading: loadingPatients } = usePatients();
   const { data: pendientesAsistente } = usePendientesAsistente();
@@ -114,7 +120,7 @@ export function Paciente() {
   if (!patient) {
     return (
       <div className="max-w-[700px] mx-auto px-5 py-16 text-center">
-        <p className="m-0 mb-4 text-[16px] text-tinta-suave">No encontramos este paciente. Puede que la solicitud ya se haya resuelto.</p>
+        <p className="m-0 mb-4 text-[16px] text-tinta-suave">No encontramos a esta persona.</p>
         <Link to="/app/profesional/panel" className="text-verde-profundo">
           ‹ Volver al panel
         </Link>
@@ -167,8 +173,7 @@ export function Paciente() {
       {patient.posible_duplicado_de && (
         <div className="border-[1.5px] border-riesgo-borde bg-riesgo rounded-2xl px-5 py-3.5">
           <p className="m-0 text-[14px] text-riesgo-texto">
-            <strong>Posible duplicado:</strong> la familia indicó que podría ser la misma persona que{" "}
-            <strong>{patient.posible_duplicado_nombre ?? "otro registro"}</strong>. No se combinó nada automáticamente. Revisá ambos registros.
+            <strong>Posible duplicado</strong> de <strong>{patient.posible_duplicado_nombre ?? "otro registro"}</strong>, según la familia. Revisá los dos registros.
           </p>
         </div>
       )}
@@ -183,6 +188,7 @@ export function Paciente() {
           textoEdad(patient.edad),
           // Con cuenta propia no hace falta un familiar: la persona es el paciente.
           familiar ? `Familiar: ${familiar.nombre}` : patient.links.some((l) => l.relation === "participante") ? "Con cuenta propia" : "Sin cuenta vinculada",
+          responsable ? `Responsable: ${responsable}` : null,
           // El programa y el registro están en Cuentas (menú «Programa y registro»).
           pendiente && !extra?.programa_elegido_en ? "Programa sin elegir" : null,
         ]
@@ -202,6 +208,7 @@ export function Paciente() {
             <RowMenu
               items={[
                 { label: "Resumen para el médico", onClick: () => setVentana("resumen") },
+                { label: "Responsable", onClick: () => setVentana("responsable") },
                 { label: "Pedir revisión al equipo", onClick: () => setVentana("tarea") },
                 { label: "Programa y registro", onClick: () => setTab("cuentas") },
               ]}
@@ -214,6 +221,17 @@ export function Paciente() {
       </Caja>
 
       {ventana === "resumen" && <ResumenModal patientId={patient.id} nombre={patient.nombre} onClose={() => setVentana(null)} />}
+      {ventana === "responsable" && (
+        <ResponsableModal
+          patientIds={[patient.id]}
+          nombre={patient.nombre}
+          onClose={() => setVentana(null)}
+          onListo={(m) => {
+            setVentana(null);
+            changed(m);
+          }}
+        />
+      )}
       {ventana === "tarea" && (
         <NuevaTareaModal
           contexto={{ patientId: patient.id, patientNombre: patient.nombre }}
@@ -262,7 +280,7 @@ export function Paciente() {
       {tab === "planificar" &&
         (pendiente && !(answers && Object.keys(answers).length > 0) && !loadingAnswers ? (
           <div className="bg-white border border-borde rounded-3xl p-7 max-w-[640px]">
-            <p className="m-0 text-[15px] text-tinta-suave">Primero hace falta el cuestionario de {patient.nombre.split(" ")[0]}. Completalo desde Evaluación inicial.</p>
+            <p className="m-0 text-[15px] text-tinta-suave">Primero hace falta el cuestionario, en Evaluación inicial.</p>
           </div>
         ) : (
           !pendiente && loadingPlans ? (
@@ -293,7 +311,7 @@ export function Paciente() {
       {tab === "nutricion" && <NutricionTab patientId={patient.id} patientNombre={patient.nombre} answers={answers ?? null} onAviso={(m, e) => changed(m, e)} />}
       {tab === "cuentas" && (
         <>
-          <Caja nivel={2} eyebrow="Programa" titulo="Programa y referido" descripcion={`El programa lo elige la familia; la clínica lo puede ajustar. Registro: ${new Date(patient.created_at).toLocaleDateString("es-CR", { day: "numeric", month: "long", year: "numeric" })}${rol ? `, respondió ${respondenteLabel[rol] ?? rol}` : ""}.`}>
+          <Caja nivel={2} titulo="Programa y referido" descripcion={`Registro: ${new Date(patient.created_at).toLocaleDateString("es-CR", { day: "numeric", month: "long", year: "numeric" })}${rol ? `, respondió ${respondenteLabel[rol] ?? rol}` : ""}.`}>
             <CajaCuerpo className="flex flex-wrap items-center gap-3">
               <ProgramaSelector
                 patientId={patient.id}

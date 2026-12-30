@@ -6,6 +6,7 @@
 //   - el día en que empieza una semana: que ya está lista;
 //   - un mensaje del equipo sobre la semana;
 //   - la semana gratis: dos días antes y el último día;
+//   - la mensualidad: tres días antes de que venza;
 //   - una semana nueva que el teléfono todavía no conoce (nadie abrió la
 //     app): un recordatorio por día, a la hora de la primera actividad.
 // Lo de la semana gratis, el mensaje del equipo y el pedido de ayuda van por
@@ -170,6 +171,31 @@ Deno.serve(async (req) => {
             "demo",
             await avisarOCorreo(
               { profileId: q.id, patientId: p.id as string, tipo: "demo", clave: `${p.id}|${p.demo_fin}|${ultimo ? 1 : 2}`, push: { titulo, cuerpo: texto, ruta: `${q.propia ? "/app/participante/hoy" : "/app/hoy"}?avisos=1` } },
+              !conTelefono.has(q.id),
+              { asunto: titulo, titulo, html: `<p style="margin:0;">${texto}</p>`, boton: "Abrir la app" },
+            ),
+          );
+      }
+    });
+
+  // La mensualidad vence en los próximos tres días: un aviso por período.
+  if (ctl.aviso_pago && hora >= 10 && hora < 20)
+    await parte("pago", async () => {
+      const { data } = await admin
+        .from("patients")
+        .select("id, pagado_hasta")
+        .is("rechazada_en", null)
+        .gte("pagado_hasta", hoy)
+        .lte("pagado_hasta", fechaCR(new Date(ahora.getTime() + 3 * DIA)));
+      for (const p of data ?? []) {
+        const dia = new Date(`${p.pagado_hasta}T12:00:00Z`).toLocaleDateString("es-CR", { day: "numeric", month: "long", timeZone: "UTC" });
+        const titulo = p.pagado_hasta === hoy ? "Tu mensualidad vence hoy" : `Tu mensualidad vence el ${dia}`;
+        const texto = "Podés pagarla por SINPE Móvil o transferencia. Si ya la pagaste, no hace falta hacer nada.";
+        for (const q of await responsables(p.id as string))
+          contar(
+            "pago",
+            await avisarOCorreo(
+              { profileId: q.id, patientId: p.id as string, tipo: "pago", clave: `${p.id}|${p.pagado_hasta}`, push: { titulo, cuerpo: texto, ruta: q.propia ? "/app/participante/hoy" : "/app/hoy" } },
               !conTelefono.has(q.id),
               { asunto: titulo, titulo, html: `<p style="margin:0;">${texto}</p>`, boton: "Abrir la app" },
             ),

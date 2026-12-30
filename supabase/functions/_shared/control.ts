@@ -22,6 +22,13 @@ export interface ControlServicios {
   app_actividad: boolean;
   app_cierre: boolean;
   app_semana: boolean;
+  // Trabajo de la clínica (2026-12-30): correo de la mañana, aviso de pago,
+  // correo mensual a quien refiere y notas dictadas (apagadas hasta la
+  // revisión legal).
+  correo_panel: boolean;
+  aviso_pago: boolean;
+  correo_referidor: boolean;
+  notas_dictadas: boolean;
 }
 
 const POR_DEFECTO: ControlServicios = {
@@ -41,6 +48,10 @@ const POR_DEFECTO: ControlServicios = {
   app_actividad: true,
   app_cierre: true,
   app_semana: true,
+  correo_panel: true,
+  aviso_pago: true,
+  correo_referidor: true,
+  notas_dictadas: false,
 };
 
 export async function controlServicios(): Promise<ControlServicios> {

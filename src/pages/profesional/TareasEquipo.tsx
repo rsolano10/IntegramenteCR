@@ -54,9 +54,9 @@ export function TareasEquipo() {
   return (
     <Pagina>
       <Caja
-        eyebrow="Clínica y coordinación"
+
         titulo="Tareas del equipo"
-        descripcion="Pedile al equipo clínico que revise un paciente, una semana o una plantilla. Cada respuesta queda registrada."
+        descripcion="Lo que le pediste al equipo clínico."
         acciones={
           <Button dense onClick={() => setNueva(true)}>
             + Pedir revisión

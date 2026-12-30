@@ -37,6 +37,8 @@ import { agregadosEn, areasDeModulos, claveAct, describirCambio, marcasPorActivi
 import { aplicarEnBorrador } from "../../../lib/aplicarRevision";
 import { usePerfilRecursos } from "../../../lib/usePerfilRecursos";
 import { evaluarAsignacion, gruposDeLaSemana } from "../../../lib/reglasRecursos";
+import { useBorradorDe, useSemanaPreparada } from "../../../lib/useSemanaPreparada";
+import type { SemanaPreparada } from "../../../lib/prepararSemana";
 
 interface ExistingTask {
   id: string;
@@ -249,6 +251,18 @@ export function PlanificadorTab({
     setBorrador({ cambios: c.cambios, aviso: c.aviso, plantillaId: c.plantillaId, iaId: c.iaId });
     irA(2);
   }
+  // La próxima semana ya preparada, o la anterior repetida.
+  const preparada = useSemanaPreparada(patientId, plans, days);
+  const borradorDe = useBorradorDe();
+  function cargarPreparada(s: SemanaPreparada) {
+    cargarPlantilla({
+      drafts: borradorDe(s),
+      cambios: s.cambios.map((c) => ({ tipo: "reemplazar" as const, quitado: c.quitado, puesto: c.puesto, diaDe: -1, diaA: -1, justificacion: c.motivo, obligatorio: false })),
+      aviso: null,
+      plantillaId: null,
+      iaId: null,
+    });
+  }
   async function descartarBorrador() {
     if (!window.confirm("Se borran las actividades nuevas que todavía no publicaste. ¿Seguimos?")) return;
     setDrafts([]);
@@ -407,11 +421,11 @@ export function PlanificadorTab({
       } else {
         setIa({
           estado: "sin_ia",
-          nota: data.motivo === "sin_consentimiento" ? "La familia no autorizó el uso de IA: el mensaje es el de siempre." : "La IA no pudo redactarlo esta vez: quedó el mensaje de siempre.",
+          nota: data.motivo === "sin_consentimiento" ? "La familia no autorizó la IA: queda el mensaje de siempre." : "Sin respuesta de la IA: queda el mensaje de siempre.",
         });
       }
     } catch {
-      setIa({ estado: "error", nota: "La IA no respondió: quedó el mensaje de siempre." });
+      setIa({ estado: "error", nota: "Sin respuesta de la IA: queda el mensaje de siempre." });
     }
   }
 
@@ -429,7 +443,7 @@ export function PlanificadorTab({
   async function publish() {
     setError("");
     if (!aprobada) {
-      setError("Primero aprobá la cuenta: solo las cuentas aprobadas reciben recursos de la clínica.");
+      setError("Primero aprobá la cuenta.");
       return;
     }
     if (draftsInWeek.length === 0) {
@@ -438,7 +452,7 @@ export function PlanificadorTab({
     }
     const conMensaje = target.kind === "nueva" || avisar;
     if (conMensaje && !mensaje.trim()) {
-      setError("Escribí el mensaje para la familia: es lo que reciben por correo y WhatsApp.");
+      setError("Escribí el mensaje para la familia.");
       return;
     }
     setSaving(true);
@@ -594,9 +608,9 @@ export function PlanificadorTab({
       {!aprobada && (
         <section className="rounded-3xl border-[1.5px] border-mostaza-vital bg-fila-calida p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex-1">
-            <p className="m-0 text-[16px] font-bold text-tinta">Esta cuenta todavía no está aprobada</p>
+            <p className="m-0 text-[16px] font-bold text-tinta">Cuenta sin aprobar</p>
             <p className="m-0 mt-1 text-[14px] leading-relaxed text-tinta-suave">
-              Podés armar el borrador, pero para publicar hay que aprobarla. Al aprobar empieza su semana gratis.
+              Aprobala para poder publicar. Ahí empieza su semana gratis.
             </p>
           </div>
           <Button dense onClick={aprobar} disabled={aprobando}>
@@ -628,7 +642,7 @@ export function PlanificadorTab({
           <div className="grid gap-7 px-4 py-6 sm:px-7">
             {sinSemanaHoy && (
               <p className="m-0 rounded-fila bg-alerta border border-alerta-borde px-4 py-3 text-base leading-relaxed text-alerta-texto">
-                <strong>{nombre} no tiene semana en curso:</strong> hoy no tiene actividades. Conviene publicar desde hoy.
+                <strong>{nombre} no tiene actividades hoy.</strong> Conviene publicar desde hoy.
               </p>
             )}
             <div>
@@ -636,7 +650,7 @@ export function PlanificadorTab({
               {opciones.length > 1 ? (
                 <div role="group" aria-label="Semana" className="mt-3 grid gap-3 sm:grid-cols-2">
                   {opciones.map((o) => (
-                    <Opcion key={o.key} titulo={o.label} detalle={o.detalle} nota={o.target.kind === "plan" ? "Ya publicada: podés agregar o quitar." : "Todavía sin publicar."} elegida={activa === o.key} onClick={() => activa !== o.key && elegir(o.target)} />
+                    <Opcion key={o.key} titulo={o.label} detalle={o.detalle} nota={o.target.kind === "plan" ? "Publicada" : "Sin publicar"} elegida={activa === o.key} onClick={() => activa !== o.key && elegir(o.target)} />
                   ))}
                 </div>
               ) : (
@@ -644,7 +658,7 @@ export function PlanificadorTab({
               )}
               <p className="m-0 mt-3 text-base text-tinta-suave">
                 {visibleDesde ? `La familia la ve desde el ${fechaLarga(visibleDesde)}.` : publicada ? "La familia ya la está viendo." : "La familia la ve apenas la publiqués."}
-                {days.length < 7 && ` Cubre de ${days[0].dia.toLowerCase()} a ${days[days.length - 1].dia.toLowerCase()} (los planes van de domingo a domingo).`}
+                {days.length < 7 && ` Cubre de ${days[0].dia.toLowerCase()} a ${days[days.length - 1].dia.toLowerCase()}.`}
               </p>
               {target.kind === "nueva" &&
                 (otraFecha ? (
@@ -664,12 +678,30 @@ export function PlanificadorTab({
             </div>
             <div>
               <h3 className="m-0 font-serif font-normal text-seccion text-tinta">¿Cómo querés empezar?</h3>
+              {preparada && preparada.ajustada.tareas.length > 0 && target.kind === "nueva" && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 rounded-fila border-2 border-verde-profundo bg-verde-tenue px-4 py-3.5">
+                  <div className="min-w-0">
+                    <p className="m-0 text-lectura font-bold text-tinta">Ya preparada</p>
+                    <p className="m-0 text-base text-tinta">
+                      {n(preparada.ajustada.tareas.length, "actividad", "actividades")}
+                      {preparada.ajustada.cambios.length > 0 ? `, ${n(preparada.ajustada.cambios.length, "cambio", "cambios")} según cómo le fue.` : ", igual que la anterior."}
+                      {preparada.ajustada.sinRegistrar > 0 && ` La anterior tiene ${preparada.ajustada.sinRegistrar} sin registrar.`}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <Button dense onClick={() => cargarPreparada(preparada.ajustada)}>
+                      Usarla
+                    </Button>
+                    {preparada.ajustada.cambios.length > 0 && <Enlace onClick={() => cargarPreparada(preparada.repetir)}>Repetir la anterior</Enlace>}
+                  </div>
+                </div>
+              )}
               <div className="mt-3 grid gap-3 lg:grid-cols-3">
-                <Opcion titulo="Plantilla adaptada con IA" detalle={`Elegís una plantilla y la IA la ajusta a ${nombre}.`} elegida={inicio === "ia"} onClick={() => setInicio("ia")} />
-                <Opcion titulo="Plantilla tal cual" detalle="Se copia completa y después la cambiás a tu gusto." elegida={inicio === "plantilla"} onClick={() => setInicio("plantilla")} />
+                <Opcion titulo="Plantilla con IA" detalle={`La IA la ajusta a ${nombre}.`} elegida={inicio === "ia"} onClick={() => setInicio("ia")} />
+                <Opcion titulo="Plantilla tal cual" detalle="Se copia completa." elegida={inicio === "plantilla"} onClick={() => setInicio("plantilla")} />
                 <Opcion
                   titulo={draftsInWeek.length > 0 ? "Seguir con el borrador" : "Una por una"}
-                  detalle={draftsInWeek.length > 0 ? `Ya tiene ${n(draftsInWeek.length, "actividad nueva", "actividades nuevas")}.` : "Agregás vos cada actividad, el día y la hora."}
+                  detalle={draftsInWeek.length > 0 ? `Ya tiene ${n(draftsInWeek.length, "actividad nueva", "actividades nuevas")}.` : "Elegís cada actividad."}
                   onClick={() => irA(2)}
                 />
               </div>
@@ -696,7 +728,7 @@ export function PlanificadorTab({
                 <div className="min-w-0">
                   <TituloPaso>Semana del {formatWeekRange(days).replace(" – ", " al ")}</TituloPaso>
                   <p className="m-0 text-base text-tinta-suave">
-                    {publicada ? "Semana publicada: podés agregar o quitar actividades." : borrador?.plantillaId ? "Viene de una plantilla. Tocá una actividad para cambiarla." : "Tocá una actividad para cambiarla."}
+                    {publicada ? "Ya publicada: podés agregar o quitar." : "Tocá una actividad para cambiarla."}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -806,7 +838,7 @@ export function PlanificadorTab({
                 // Con algo por decidir se muestra abierto.
                 <details key={abiertasRev > 0 ? "abierto" : "cerrado"} open={abiertasRev > 0} className="border-t border-borde-suave pt-2">
                   <summary className="min-h-11 py-2 cursor-pointer text-base font-bold text-tinta">
-                    {borrador?.iaId ? (borrador.cambios.length ? `Cambios de la IA (${borrador.cambios.length}) y opiniones del equipo` : "La IA no propuso cambios. Opiniones del equipo") : "Opiniones del equipo"}
+                    {borrador?.cambios.length ? `Cambios (${borrador.cambios.length}) y opiniones` : borrador?.iaId ? "La IA no propuso cambios" : "Opiniones del equipo"}
                     {abiertasRev > 0 && <span className="ml-2 rounded-full bg-aviso px-2.5 py-0.5 text-nota font-semibold text-aviso-texto">{n(abiertasRev, "sin decidir", "sin decidir")}</span>}
                   </summary>
                   <div className="grid gap-4 pt-2">
@@ -819,21 +851,18 @@ export function PlanificadorTab({
             arriba={
               borrador && borrador.cambios.length > 0 ? (
                 <div className="grid gap-2">
-                  <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.12em] text-tinta-tenue">Cambios de la IA · ya aplicados</p>
+                  <p className="m-0 text-base font-bold text-tinta">{borrador.iaId ? "Cambios de la IA" : "Cambios desde la semana anterior"}</p>
                   <ul className="list-none m-0 p-0 grid gap-2">
                     {borrador.cambios.map((c, i) => (
                       <li key={i} className="rounded-2xl border border-borde bg-white px-3 py-2.5 text-[13.5px] leading-relaxed">
-                        <span className="flex items-center gap-2 text-[12.5px] text-tinta-tenue">
-                          <span aria-hidden="true" className="w-6 h-6 rounded-full bg-verde-serenidad text-white text-[14px] font-bold inline-flex items-center justify-center">IA</span>
-                          Sugerencia de la IA
-                          {c.obligatorio && <span className="rounded-full bg-riesgo px-2 py-0.5 text-[14px] font-semibold text-riesgo-texto">por seguridad</span>}
-                        </span>
-                        <span className="mt-1.5 grid gap-0.5 rounded-xl bg-campo px-2.5 py-2">
+                        {c.obligatorio && <span className="mb-1.5 inline-block rounded-full bg-riesgo px-2 py-0.5 text-[14px] font-semibold text-riesgo-texto">por seguridad</span>}
+                        <span className="grid gap-0.5 rounded-xl bg-campo px-2.5 py-2">
                           {c.tipo === "reemplazar" ? (
                             <>
                               <span className="text-tinta-tenue line-through">{c.quitado}</span>
                               <span className="font-semibold text-tinta">
-                                {c.puesto} ({nombreDia(c.diaA)})
+                                {c.puesto ?? "Sin reemplazo"}
+                                {c.diaA >= 0 && ` (${nombreDia(c.diaA)})`}
                               </span>
                             </>
                           ) : (
@@ -870,7 +899,7 @@ export function PlanificadorTab({
               )}
               {(target.kind === "nueva" || avisar) && (
                 <>
-                  <p className="m-0 -mt-2 text-base text-tinta-suave">Lo reciben por {isFirstAssignment && target.kind === "nueva" ? "la app (como bienvenida), " : ""}correo y WhatsApp cuando publicás.</p>
+                  <p className="m-0 -mt-2 text-base text-tinta-suave">Sale por correo y WhatsApp al publicar.</p>
                   <textarea
                     id="mensaje-familia"
                     aria-label="Mensaje para la familia"
@@ -890,11 +919,11 @@ export function PlanificadorTab({
                     {ia.estado === "cargando"
                       ? "Redactando con IA…"
                       : ia.estado === "ok"
-                        ? "Sugerido con IA a partir de esta semana y de cómo les fue. Revisalo antes de publicar."
+                        ? "Sugerido con IA. Revisalo antes de publicar."
                         : ia.estado === "sin_ia" || ia.estado === "error"
                           ? ia.nota
                           : draftsInWeek.length === 0
-                            ? "Al agregar actividades, la IA propone un mensaje personalizado."
+                            ? "Con actividades, la IA propone un mensaje."
                             : ""}
                   </p>
                   <Enlace onClick={() => sugerirMensaje(true)} disabled={ia.estado === "cargando" || draftsInWeek.length === 0}>
@@ -906,7 +935,7 @@ export function PlanificadorTab({
                 <label className="flex items-start gap-3 bg-fila-fria rounded-fila p-4 cursor-pointer">
                   <input type="checkbox" checked={vistaCompleta} onChange={(e) => setVistaCompleta(e.target.checked)} className="mt-1" />
                   <span className="text-base leading-relaxed text-tinta">
-                    <strong>{patientNombre} no tiene familiar vinculado.</strong> Darle vista completa (ve todo lo que vería un familiar, no solo «Hoy»).
+                    <strong>Sin familiar vinculado.</strong> Darle la vista completa, no solo «Hoy».
                   </span>
                 </label>
               )}
@@ -1077,7 +1106,7 @@ function AjustesDeNivel({ patientId }: { patientId: string }) {
       <p className="m-0 text-base font-bold text-tinta">Según cómo le resultaron</p>
       {textos.map((t) => (
         <p key={t} className="m-0 mt-1 text-[14px] leading-relaxed text-tinta-suave">
-          {t} Si no es un juego con niveles, cambiala por una más sencilla o con más apoyo (o más retadora).
+          {t}
         </p>
       ))}
     </section>

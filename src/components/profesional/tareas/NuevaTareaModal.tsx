@@ -134,7 +134,7 @@ export function NuevaTareaModal({ contexto = {}, onClose, onCreada }: { contexto
   return (
     <Modal onClose={onClose} size="lg">
       <h3 className="m-0 mb-1 pr-10 font-serif font-normal text-[24px] text-tinta">Pedir revisión al equipo</h3>
-      <p className="m-0 mb-5 text-[14.5px] text-tinta-suave">Le llega a su perfil de equipo clínico. Cuando responda, lo ves en Tareas del equipo.</p>
+      <p className="m-0 mb-5 text-[14.5px] text-tinta-suave">La respuesta llega a Tareas del equipo.</p>
       <div className="grid gap-4">
         <label className="grid gap-1.5 text-[14px] font-semibold text-tinta">
           Qué necesitás
@@ -174,7 +174,7 @@ export function NuevaTareaModal({ contexto = {}, onClose, onCreada }: { contexto
                 </option>
               ))}
             </select>
-            <span className="text-[12.5px] font-normal text-tinta-tenue">Define qué ve: en una semana se resaltan las actividades de esa área y sus criterios.</span>
+            <span className="text-[12.5px] font-normal text-tinta-tenue">Resalta lo de esa área.</span>
           </label>
         )}
         {tipo === "valorar_paciente" && (

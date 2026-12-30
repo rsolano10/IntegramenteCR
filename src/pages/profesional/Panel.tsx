@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePendientesClinicos, type PendienteClinico } from "../../lib/valoracionesClinicas";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "../../lib/useSession";
 import { useEsAdmin } from "../../lib/useEsAdmin";
@@ -17,12 +17,19 @@ import { TIPO_TAREA, resumenDecision, useTareasEquipo, type TareaEquipo } from "
 import { chequeosPorAtender, useChequeosClinica, type ChequeoClinica } from "../../lib/useChequeoCuidador";
 import { resumenChequeo } from "../../lib/chequeoCuidador";
 import { AlertasRiesgoBanner } from "../../components/profesional/AlertasRiesgoBanner";
+import { resumenMotivos } from "../../lib/resumenMotivos";
 import { EjesRojosSinRevisar } from "../../components/revision/EjesRojosSinRevisar";
 import { AccountDetailModal } from "../../components/profesional/AccountDetailModal";
+import { Button } from "../../components/ui/Button";
+import { PillToggle } from "../../components/ui/PillToggle";
 import { Avatar, BotonPaso } from "../../components/profesional/usuarios/piezas";
 import { useFamiliaAcciones } from "../../components/profesional/usuarios/useFamiliaAcciones";
 import { BadgeRol } from "../../components/ui/AccountMenu";
-import { RowMenu } from "../../components/ui/RowMenu";
+import { abrirBuscador } from "../../components/layout/BuscadorClinica";
+import { PosponerModal } from "../../components/profesional/usuarios/GestionFamilia";
+import { useAtender, usePosponer, usePospuestos, useResponsables, type Parada } from "../../lib/panelEstado";
+import { claveFamilia, sePuedePosponer, sinPospuestos } from "../../lib/pospuestos";
+import { RowMenu, type RowMenuItem } from "../../components/ui/RowMenu";
 import { Caja, CajaAviso, CajaCuerpo, Pagina } from "../../components/profesional/Caja";
 
 // Pendientes de nutrición: se abren en la pestaña Nutrición de la persona.
@@ -46,16 +53,44 @@ type Item =
 const nombreDe = (it: Item) =>
   it.kind === "familia" ? it.p.nombre : it.kind === "asistente" ? it.r.patient_nombre : it.kind === "ayuda" ? it.s.nombre : it.kind === "datos" ? (it.sol.nombre ?? "Una solicitud") : it.kind === "cuidador" ? (it.c.cuidador ?? `quien cuida a ${it.paciente}`) : it.kind === "clinica" ? it.pc.nombre : (it.t.paciente ?? it.t.titulo);
 
+const deNutricion = (pc: PendienteClinico) => pc.motivos.every((m) => NUTRICION_PC.has(m.tipo));
+
+// Dónde se resuelve cada pendiente. Lo de la cuenta (aprobar, cobrar,
+// escribir) se hace en la vista rápida, que se abre sobre el Panel.
+function urlDe(it: Item): string {
+  switch (it.kind) {
+    case "familia": {
+      const t = it.paso.tipo;
+      if (t === "aprobar" || t === "pagar" || t === "contactar") return `/app/profesional/panel?abrir=${it.p.id}`;
+      return patientPath(it.p.id, t === "duplicado" ? undefined : t === "evaluar" ? "evaluacion" : t === "revisar" ? "semana" : "planificar");
+    }
+    case "asistente":
+      return patientPath(it.r.patient_id, "asistente");
+    case "ayuda":
+      return patientPath(it.s.patient_id);
+    case "cuidador":
+      return patientPath(it.c.patient_id, "planificar");
+    case "clinica":
+      return patientPath(it.pc.patient_id, it.pc.motivos.every((m) => m.tipo === "nivel" || m.tipo === "perfil_cambio") ? "planificar" : deNutricion(it.pc) ? "nutricion" : "evaluacion");
+    case "datos":
+      return "/app/profesional/admin#solicitudes-datos";
+    case "equipo":
+      return it.motivo === "vencida" ? "/app/profesional/tareas" : "/app/profesional/tareas?vista=decidir";
+  }
+}
+
+const pacienteDe = (it: Item): string | null =>
+  it.kind === "familia" ? it.p.id : it.kind === "asistente" ? it.r.patient_id : it.kind === "ayuda" ? it.s.patient_id : it.kind === "cuidador" ? it.c.patient_id : it.kind === "clinica" ? it.pc.patient_id : it.kind === "equipo" ? it.t.patient_id : null;
+
 // Orden de la cola: lo de la familia por urgencia, con los pedidos de ayuda
 // y quien cuida con mucha carga (chequeo mensual) después de aprobar y las solicitudes de datos (con plazo legal) después de
 // cobrar. Si el asistente marcó algo urgente, eso va primero.
 const ORDEN_COLA: GrupoId[] = ["aprobar", "ayuda", "cuidador", "duplicado", "sin_semana", "pagar", "datos", "evaluar", "revisar", "asignar", "clinica", "equipo", "asistente", "contactar"];
 
-const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vista?: Vista; icono: ReactNode; tinta: string }> = {
+const GRUPOS: Record<GrupoId, { titulo: string; corto: string; vista?: Vista; icono: ReactNode; tinta: string }> = {
   aprobar: {
     titulo: "Cuentas por aprobar",
     corto: "Por aprobar",
-    desc: "Completaron el cuestionario y esperan tu aprobación para empezar la semana gratis.",
     vista: "aprobar",
     tinta: "bg-verde-profundo text-white",
     icono: <path d="M5 12.5l4.2 4.2L19 7" />,
@@ -63,7 +98,6 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
   duplicado: {
     titulo: "Posibles duplicados",
     corto: "Duplicados",
-    desc: "Revisá si es la misma persona antes de seguir.",
     vista: "accion",
     tinta: "bg-aviso text-aviso-texto",
     icono: (
@@ -76,7 +110,6 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
   sin_semana: {
     titulo: "Familias sin semana",
     corto: "Sin semana",
-    desc: "Su última semana terminó y no tienen otra publicada: hoy no tienen actividades.",
     vista: "sin_semana",
     tinta: "bg-alerta text-alerta-texto border border-alerta-borde",
     icono: (
@@ -87,9 +120,8 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
     ),
   },
   pagar: {
-    titulo: "Semana gratis por terminar",
+    titulo: "Por cobrar",
     corto: "Cobros",
-    desc: "Confirmá el pago para que la familia siga sin interrupciones.",
     vista: "gratis",
     tinta: "bg-aviso text-aviso-texto",
     icono: (
@@ -100,16 +132,14 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
     ),
   },
   asistente: {
-    titulo: "Conversaciones del asistente",
-    corto: "Asistente",
-    desc: "Lo que el asistente marcó para que lo leás.",
+    titulo: "Conversaciones con Clara",
+    corto: "Clara",
     tinta: "bg-[#e6eeef] text-verde-profundo",
     icono: <path d="M5 18.5V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5L5 18.5Z" />,
   },
   evaluar: {
     titulo: "Pacientes por evaluar",
     corto: "Por evaluar",
-    desc: "Falta su evaluación inicial para armar el plan.",
     vista: "evaluar",
     tinta: "bg-[#e6eeef] text-verde-profundo",
     icono: (
@@ -122,7 +152,6 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
   revisar: {
     titulo: "Semanas por revisar",
     corto: "Revisar semana",
-    desc: "Su semana terminó y falta tu revisión: mirá cómo les fue.",
     vista: "revisar",
     tinta: "bg-aviso text-aviso-texto",
     icono: (
@@ -135,7 +164,6 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
   asignar: {
     titulo: "Semanas por asignar",
     corto: "Asignar semana",
-    desc: "Su semana termina pronto o ya la registraron, y todavía no tienen la próxima.",
     vista: "asignar",
     tinta: "bg-[#e6eeef] text-verde-profundo",
     icono: (
@@ -148,7 +176,6 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
   clinica: {
     titulo: "Revisión clínica",
     corto: "Clínica",
-    desc: "Valoraciones de base o de control, etapas sin confirmar, ejes a revisar, perfiles que cambiaron, actividades para ajustar y señales de nutrición (peso, comidas, MNA-SF, lo que propuso la IA).",
     tinta: "bg-[#e6eeef] text-verde-profundo",
     icono: (
       <>
@@ -159,16 +186,14 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
     ),
   },
   cuidador: {
-    titulo: "Quien cuida necesita apoyo",
+    titulo: "Cuidadores con mucha carga",
     corto: "Cuidadores",
-    desc: "Contaron en «¿Cómo estás vos?» que este mes les pesó mucho. Escribiles en estos días.",
     tinta: "bg-aviso text-aviso-texto",
     icono: <path d="M12 19.5s-7-4.3-7-9.3A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.2c0 5-7 9.3-7 9.3z" />,
   },
   ayuda: {
     titulo: "Pedidos de ayuda",
     corto: "Ayuda",
-    desc: "Tocaron «Necesito ayuda» durante una actividad y nadie lo marcó como visto.",
     tinta: "bg-alerta text-alerta-texto border border-alerta-borde",
     icono: (
       <>
@@ -178,9 +203,8 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
     ),
   },
   datos: {
-    titulo: "Solicitudes sobre datos personales",
-    corto: "Datos (Ley 8968)",
-    desc: "Pedidos manuales que necesitan respuesta en 5 días hábiles.",
+    titulo: "Datos personales (Ley 8968)",
+    corto: "Datos",
     tinta: "bg-aviso text-aviso-texto",
     icono: (
       <>
@@ -190,9 +214,8 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
     ),
   },
   equipo: {
-    titulo: "Del equipo",
+    titulo: "Respuestas y tareas vencidas",
     corto: "Equipo",
-    desc: "Revisiones que ya vencieron y respuestas con cambios o comentarios para leer.",
     tinta: "bg-[#e6eeef] text-verde-profundo",
     icono: (
       <>
@@ -205,7 +228,6 @@ const GRUPOS: Record<GrupoId, { titulo: string; corto: string; desc: string; vis
   contactar: {
     titulo: "Familias inactivas",
     corto: "Inactivas",
-    desc: "Llevan tiempo sin registrar actividad. Un mensaje a tiempo ayuda.",
     vista: "inactivas",
     tinta: "bg-campo text-tinta-suave border border-borde",
     icono: (
@@ -268,6 +290,14 @@ export function Panel() {
   const [filtro, setFiltro] = useState<GrupoId | null>(null);
   const [openAccount, setOpenAccount] = useState<ManagedAccount | null>(null);
 
+  const [soloMio, setSoloMio] = useState(false);
+  const [posponiendo, setPosponiendo] = useState<{ clave: string; patientId: string; nombre: string; que: string } | null>(null);
+  const { lista: pospuestos, ocultos } = usePospuestos();
+  const quitarPosponer = usePosponer();
+  const responsables = useResponsables();
+  const yo = session.status === "authed" ? session.session.user.id : "";
+  const empezarAtender = useAtender((s) => s.empezar);
+
   const { data: patients, isLoading: cargandoPacientes } = usePatients();
   // Lo que no carga no frena la cola: se avisa y se muestra el resto.
   const asistenteQ = usePendientesAsistente();
@@ -287,17 +317,27 @@ export function Panel() {
     queryClient.invalidateQueries({ queryKey: ["panel-senales"] });
   }
   const fam = useFamiliaAcciones({ patients, cuentas, onChanged: handleChanged, onOpenAccount: setOpenAccount });
+  // ?abrir=: la vista rápida de una familia (desde «Atender»).
+  const [params, setParams] = useSearchParams();
+  const abrir = params.get("abrir");
+  const hayPacientes = !!patients;
+  useEffect(() => {
+    if (!abrir || !hayPacientes) return;
+    fam.abrir(abrir);
+    setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [abrir, hayPacientes]);
 
   // La cola: cada familia con su siguiente paso (y los demás al lado), las
   // conversaciones del asistente, los pedidos de ayuda, las solicitudes de
   // datos y lo del equipo, agrupados. En cada grupo, el que más espera primero.
-  const { grupos, alDia, total } = useMemo(() => {
+  const { grupos: todos, alDia } = useMemo(() => {
     const porGrupo = new Map<GrupoId, Item[]>();
     const sumar = (g: GrupoId, it: Item) => porGrupo.set(g, [...(porGrupo.get(g) ?? []), it]);
     let alDia = 0;
     for (const p of patients ?? []) {
       const f = cuentas.get(p.id);
-      const [paso, ...otros] = pasosDe(p, f);
+      const [paso, ...otros] = sinPospuestos(pasosDe(p, f), p.id, ocultos);
       if (!paso) {
         alDia++;
         continue;
@@ -322,7 +362,7 @@ export function Panel() {
     // Lo clínico: primero ejes a revisar y perfiles que cambiaron.
     const PESO: Record<string, number> = { nutricion_indicacion: 0, nutricion_peso: 0, cognitivo_a_revisar: 0, nutricion_ingesta: 1, perfil_cambio: 1, nivel: 2, receta_ia: 2, menu_ia: 2, nutricion_musculo: 1, composicion: 2, resumen_nutricion: 2, menu_falta: 3, valoracion_control: 3, mna_sf: 3, nutricion_medida: 4, etapa_sin_confirmar: 4, valoracion_inicial: 5, esfuerzo_alto: 1, silla30: 4 };
     const pesoDe = (pc: PendienteClinico) => Math.min(...pc.motivos.map((m) => PESO[m.tipo] ?? 9));
-    for (const pc of [...(clinicosQ.data ?? [])].sort((a, b) => pesoDe(a) - pesoDe(b))) sumar("clinica", { kind: "clinica", id: `clinica-${pc.patient_id}`, pc });
+    for (const pc of (clinicosQ.data ?? []).filter((x) => !ocultos.has(claveFamilia(x.patient_id, "clinica"))).sort((a, b) => pesoDe(a) - pesoDe(b))) sumar("clinica", { kind: "clinica", id: `clinica-${pc.patient_id}`, pc });
 
     const conv = (pendientesAsistente ?? []).map<Item>((r) => ({ kind: "asistente", id: r.patient_id, r, urgente: r.motivos.includes("emergencia") || r.motivos.includes("riesgo") }));
     conv.sort((a, b) => (a.kind === "asistente" && b.kind === "asistente" ? Number(b.urgente) - Number(a.urgente) || +new Date(b.r.ultimo_at) - +new Date(a.r.ultimo_at) : 0));
@@ -331,29 +371,36 @@ export function Panel() {
     const hayUrgente = conv.some((c) => c.kind === "asistente" && c.urgente);
     const orden: GrupoId[] = hayUrgente ? ["asistente", ...ORDEN_COLA.filter((g) => g !== "asistente")] : ORDEN_COLA;
     const grupos = orden.filter((id) => porGrupo.has(id)).map((id) => ({ id, items: porGrupo.get(id)! }));
-    return { grupos, alDia, total: grupos.reduce((n, g) => n + g.items.length, 0) };
-  }, [patients, cuentas, pendientesAsistente, senalesQ.data, solicitudesQ.data, tareasQ.data, chequeosQ.data, clinicosQ.data]);
+    return { grupos, alDia };
+  }, [patients, cuentas, pendientesAsistente, senalesQ.data, solicitudesQ.data, tareasQ.data, chequeosQ.data, clinicosQ.data, ocultos]);
 
+  const hayMias = [...responsables.values()].includes(yo);
+  const grupos = useMemo(
+    () => (soloMio ? todos.map((g) => ({ ...g, items: g.items.filter((it) => responsables.get(pacienteDe(it) ?? "") === yo) })).filter((g) => g.items.length > 0) : todos),
+    [todos, soloMio, responsables, yo],
+  );
+  const total = grupos.reduce((n, g) => n + g.items.length, 0);
   const filtroActivo = filtro && grupos.some((g) => g.id === filtro) ? filtro : null;
   const visibles = filtroActivo ? grupos.filter((g) => g.id === filtroActivo) : grupos;
   const cargando = cargandoPacientes || asistenteQ.isLoading;
   const fallo = [asistenteQ.isError && "las conversaciones del asistente", senalesQ.isError && "los pedidos de ayuda y las señales de la semana", tareasQ.isError && "las tareas del equipo", solicitudesQ.isError && "las solicitudes de datos", chequeosQ.isError && "cómo están quienes cuidan", clinicosQ.isError && "la revisión clínica"].filter(Boolean) as string[];
   const conFiltros = grupos.length > 1;
-  const primero = grupos[0];
+  const atender = () => {
+    const cola: Parada[] = visibles.flatMap((g) => g.items.map((it) => ({ id: it.id, nombre: nombreDe(it), que: it.kind === "familia" ? it.paso.label : GRUPOS[g.id].corto, url: urlDe(it) })));
+    if (!cola.length) return;
+    empezarAtender(cola);
+    navigate(cola[0].url);
+  };
+  const posponerDe = (id: GrupoId, patientId: string, nombre: string) =>
+    sePuedePosponer(id) ? [{ label: "Posponer", onClick: () => setPosponiendo({ clave: claveFamilia(patientId, id), patientId, nombre, que: GRUPOS[id].corto }) }] : [];
 
   return (
     <Pagina>
       <AlertasRiesgoBanner />
-      <EjesRojosSinRevisar />
 
       <Caja
         id="pendientes"
-        eyebrow={
-          <>
-            {fechaLarga()}
-            {esAdmin && <BadgeRol texto="Administrador" />}
-          </>
-        }
+        eyebrow={fechaLarga()}
         titulo={
           <>
             {saludo()}
@@ -361,35 +408,31 @@ export function Panel() {
             {nombre && !/integramente/i.test(nombre) ? `, ${nombre.split(" ")[0]}` : ""}
           </>
         }
-        descripcion={
-          cargando ? null : total > 0 ? (
-            <>
-              Empezá por {GRUPOS[primero.id].titulo.toLowerCase()}:{" "}
-              <strong className="text-tinta">{nombreDe(primero.items[0])}</strong>
-              {primero.items.length > 1 ? ` y ${primero.items.length - 1} más.` : "."}
-            </>
-          ) : (
-            "No hay nada pendiente. Las familias están avanzando con su semana."
-          )
-        }
         acciones={
           <>
-            <BuscarFamilia patients={patients ?? []} />
-            {esAdmin && (
-              <button
-                type="button"
-                onClick={() => document.getElementById("metricas")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                className="h-9 px-3.5 rounded-full border-[1.5px] border-borde-campo bg-white/80 font-sans text-[13px] font-bold text-verde-profundo cursor-pointer hover:border-verde-profundo"
-              >
-                Métricas generales ↓
-              </button>
+            <button type="button" onClick={abrirBuscador} className="lg:hidden min-h-11 px-4 rounded-full border-[1.5px] border-borde-control bg-white font-sans text-[14.5px] font-semibold text-tinta cursor-pointer">
+              Buscar
+            </button>
+            {hayMias && (
+              <PillToggle
+                value={soloMio ? "mio" : "todo"}
+                onChange={(v) => setSoloMio(v === "mio")}
+                options={[
+                  { value: "todo", label: "Todo" },
+                  { value: "mio", label: "Lo mío" },
+                ]}
+              />
             )}
-            {!cargando && total > 0 && <Medallon total={total} alDia={alDia} />}
+            {!cargando && total > 0 && (
+              <Button dense onClick={atender}>
+                Atender ({filtroActivo ? visibles[0].items.length : total})
+              </Button>
+            )}
           </>
         }
       >
         {statusMsg && <CajaAviso texto={statusMsg.text} error={statusMsg.error} onCerrar={() => setStatusMsg(null)} />}
-        {fallo.length > 0 && <CajaAviso error texto={`No se pudieron cargar ${fallo.join(", ")}. Lo demás está al día; probá recargar en un rato.`} />}
+        {fallo.length > 0 && <CajaAviso error texto={`No se pudieron cargar ${fallo.join(", ")}. Probá recargar.`} />}
         {cargando ? (
           <Esqueleto />
         ) : total === 0 ? (
@@ -399,7 +442,6 @@ export function Panel() {
             {/* Filtros: columna en escritorio, fila deslizable en celular. Con un solo grupo no hacen falta. */}
             {conFiltros && <nav aria-label="Filtrar pendientes" className="min-w-0 bg-[#faf7ee] border-b lg:border-b-0 lg:border-r border-borde-suave">
               <div className="lg:sticky lg:top-4 lg:p-4">
-                <p className="hidden lg:block m-0 mb-2 px-2 text-[14px] font-extrabold tracking-[0.14em] uppercase text-tinta-tenue">Ver</p>
                 <div className="flex lg:grid gap-2 lg:gap-1 overflow-x-auto px-4 py-3 lg:p-0 [scrollbar-width:none]">
                   <Filtro activo={!filtroActivo} onClick={() => setFiltro(null)} n={total} label="Todo" />
                   {grupos.map((g) => (
@@ -421,7 +463,7 @@ export function Panel() {
                   >
                     <Chequecito />
                     <span>
-                      <strong>{alDia === 1 ? "1 familia" : `${alDia} familias`}</strong> al día, sin nada pendiente
+                      <strong>{alDia}</strong> al día
                     </span>
                   </Link>
                 )}
@@ -437,14 +479,13 @@ export function Panel() {
                 const resto = g.items.length - items.length;
                 return (
                   <section key={g.id} aria-labelledby={`grupo-${g.id}`} className={gi > 0 ? "border-t-[6px] border-[#f6f2e6]" : ""}>
-                    <div className="flex items-start gap-3.5 px-5 pt-5 pb-3.5 sm:px-7">
+                    <div className="flex items-center gap-3.5 px-5 pt-5 pb-3.5 sm:px-7">
                       <Icono id={g.id} />
                       <div className="min-w-0 flex-1">
                         <h3 id={`grupo-${g.id}`} className="m-0 text-[17px] font-extrabold text-tinta">
                           {meta.titulo}{" "}
                           <span className="ml-1 align-[2px] min-w-[24px] h-[22px] px-1.5 rounded-full bg-campo border border-borde text-[12.5px] font-extrabold text-tinta-suave inline-flex items-center justify-center">{g.items.length}</span>
                         </h3>
-                        <p className="m-0 mt-0.5 text-[13.5px] text-tinta-suave leading-snug">{meta.desc}</p>
                       </div>
                       {meta.vista && !enTodo && (
                         <Link to={`/app/profesional/usuarios?vista=${meta.vista}`} className="hidden sm:inline shrink-0 mt-1 text-[13px] font-bold text-verde-profundo no-underline hover:underline">
@@ -463,18 +504,18 @@ export function Panel() {
                               ocupado={fam.ocupado === it.p.id}
                               onAbrir={() => fam.abrir(it.p.id)}
                               onAccion={(paso) => fam.accion(paso, it.p, it.f)}
-                              menu={fam.menuDe(it.p, it.f)}
+                              menu={[...posponerDe(it.paso.tipo, it.p.id, it.p.nombre), ...fam.menuDe(it.p, it.f)]}
                             />
                           ) : it.kind === "asistente" ? (
-                            <FilaAsistente it={it} primero={enTodo && gi === 0 && i === 0} onAbrir={() => navigate(patientPath(it.r.patient_id, "asistente"))} />
+                            <FilaAsistente it={it} primero={enTodo && gi === 0 && i === 0} onAbrir={() => navigate(urlDe(it))} />
                           ) : it.kind === "ayuda" ? (
                             <FilaSimple
                               avatarId={it.s.patient_id}
                               nombre={it.s.nombre}
                               detalle={`${it.s.pedidos_sin_ver === 1 ? "Pidió ayuda" : `Pidió ayuda ${it.s.pedidos_sin_ver} veces`}${it.s.ultimo_pedido ? ` · ${haceCuanto(it.s.ultimo_pedido)}` : ""}`}
-                              boton="Ver el pedido"
+                              boton="Ver"
                               primero={enTodo && gi === 0 && i === 0}
-                              onAbrir={() => navigate(patientPath(it.s.patient_id))}
+                              onAbrir={() => navigate(urlDe(it))}
                             />
                           ) : it.kind === "cuidador" ? (
                             <FilaSimple
@@ -482,26 +523,20 @@ export function Panel() {
                               nombre={it.c.cuidador ?? `Quien cuida a ${it.paciente}`}
                               detalle={`Cuida a ${it.paciente.split(" ")[0]} · ${resumenChequeo(it.c.respuestas)} · ${haceCuanto(it.c.created_at)}`}
                               alerta
-                              boton="Ver y escribirle"
+                              boton="Ver"
                               primero={enTodo && gi === 0 && i === 0}
-                              onAbrir={() => navigate(patientPath(it.c.patient_id, "planificar"))}
+                              onAbrir={() => navigate(urlDe(it))}
                             />
                           ) : it.kind === "clinica" ? (
                             <FilaSimple
                               avatarId={it.pc.patient_id}
                               nombre={it.pc.nombre}
-                              detalle={it.pc.motivos.map((m) => m.texto).join(" ")}
+                              detalle={resumenMotivos(it.pc.motivos)}
                               alerta={it.pc.motivos.some((m) => m.tipo === "cognitivo_a_revisar" || m.tipo === "nutricion_peso" || m.tipo === "nutricion_musculo" || m.tipo === "nutricion_ingesta")}
-                              boton={it.pc.motivos.every((m) => m.tipo === "nivel") ? "Ajustar" : it.pc.motivos.every((m) => NUTRICION_PC.has(m.tipo)) ? "Abrir nutrición" : "Abrir valoración"}
+                              boton={it.pc.motivos.every((m) => m.tipo === "nivel") ? "Ajustar" : "Abrir"}
                               primero={enTodo && gi === 0 && i === 0}
-                              onAbrir={() =>
-                                navigate(
-                                  patientPath(
-                                    it.pc.patient_id,
-                                    it.pc.motivos.every((m) => m.tipo === "nivel" || m.tipo === "perfil_cambio") ? "planificar" : it.pc.motivos.every((m) => NUTRICION_PC.has(m.tipo)) ? "nutricion" : "evaluacion",
-                                  ),
-                                )
-                              }
+                              onAbrir={() => navigate(urlDe(it))}
+                              menu={posponerDe("clinica", it.pc.patient_id, it.pc.nombre)}
                             />
                           ) : it.kind === "datos" ? (
                             <FilaSimple
@@ -511,7 +546,7 @@ export function Panel() {
                               alerta={it.vencida}
                               boton="Responder"
                               primero={enTodo && gi === 0 && i === 0}
-                              onAbrir={() => navigate("/app/profesional/admin#solicitudes-datos")}
+                              onAbrir={() => navigate(urlDe(it))}
                             />
                           ) : (
                             <FilaSimple
@@ -523,9 +558,9 @@ export function Panel() {
                                   : `${it.t.asignada_nombre} respondió: ${resumenDecision(it.t) ?? (it.t.resultado === "con_cambios" ? "con cambios sugeridos" : it.t.resultado === "aprobado" ? "aprobado" : "con comentarios")}${it.t.por_decidir ? ` · ${it.t.por_decidir} sin decidir` : ""}`
                               }
                               alerta={it.motivo === "vencida"}
-                              boton={it.motivo === "vencida" ? "Ver la tarea" : "Decidir"}
+                              boton={it.motivo === "vencida" ? "Ver" : "Decidir"}
                               primero={enTodo && gi === 0 && i === 0}
-                              onAbrir={() => navigate(it.motivo === "vencida" ? "/app/profesional/tareas" : "/app/profesional/tareas?vista=decidir")}
+                              onAbrir={() => navigate(urlDe(it))}
                             />
                           )}
                         </li>
@@ -551,6 +586,37 @@ export function Panel() {
         )}
       </Caja>
 
+      {posponiendo && (
+        <PosponerModal
+          {...posponiendo}
+          onClose={() => setPosponiendo(null)}
+          onListo={(text) => {
+            setPosponiendo(null);
+            setStatusMsg({ text });
+          }}
+        />
+      )}
+      {pospuestos.length > 0 && (
+        <details className="rounded-[20px] border border-borde bg-white">
+          <summary className="flex min-h-12 cursor-pointer items-center px-5 text-[15px] font-semibold text-tinta">Pospuestos ({pospuestos.length})</summary>
+          <ul className="m-0 list-none divide-y divide-borde-suave border-t border-borde-suave p-0">
+            {pospuestos.map((x) => (
+              <li key={x.clave} className="flex flex-wrap items-center justify-between gap-2 px-5 py-2 text-[14.5px] text-tinta">
+                <span>
+                  <strong>{patients?.find((p) => p.id === x.patient_id)?.nombre}</strong> · {GRUPOS[x.clave.split(":")[2] as GrupoId]?.corto} · hasta el {fechaCorta(x.hasta)}
+                  {x.motivo ? ` · ${x.motivo}` : ""}
+                </span>
+                <button type="button" onClick={() => quitarPosponer.mutate({ clave: x.clave, patientId: x.patient_id ?? "", hasta: null })} className="min-h-11 border-0 bg-transparent px-2 font-sans text-[14px] font-bold text-verde-profundo underline underline-offset-4 cursor-pointer">
+                  Traer ya
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <EjesRojosSinRevisar />
+
       {!cargando && <ComoVaLaSemana senales={senalesQ.data ?? []} />}
 
       {esAdmin && <MetricasGenerales patients={patients ?? []} prueba={fam.prueba} />}
@@ -568,26 +634,6 @@ export function Panel() {
         />
       )}
     </Pagina>
-  );
-}
-
-// El total de pendientes, en una píldora oscura con el número en mostaza.
-function Medallon({ total, alDia }: { total: number; alDia: number }) {
-  return (
-    <span className="flex items-center gap-3">
-      {alDia > 0 && (
-        <span className="max-sm:hidden inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-white/80 border border-borde-suave text-[13px] font-semibold text-verde-profundo">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 12.5l4.2 4.2L19 7" />
-          </svg>
-          {alDia} al día
-        </span>
-      )}
-      <span className="flex items-center gap-2.5 h-12 pl-1.5 pr-4 rounded-full bg-tinta text-white">
-        <span className="min-w-9 h-9 px-1.5 rounded-full bg-mostaza-vital text-tinta font-serif text-[20px] leading-none inline-flex items-center justify-center">{total}</span>
-        <span className="text-[14px] font-bold">{total === 1 ? "pendiente" : "pendientes"}</span>
-      </span>
-    </span>
   );
 }
 
@@ -624,10 +670,6 @@ function Filtro({ activo, onClick, n, label, icono, urgente }: { activo: boolean
   );
 }
 
-function EmpezaPorAca() {
-  return <span className="inline-flex items-center h-[20px] px-2 rounded-full bg-mostaza-vital text-tinta text-[14px] font-extrabold tracking-[0.04em] uppercase shrink-0">Empezá por acá</span>;
-}
-
 function FilaFamilia({
   it,
   primero,
@@ -654,7 +696,6 @@ function FilaFamilia({
           <span className="min-w-0">
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="font-serif text-[18px] leading-tight text-tinta group-hover:text-verde-profundo group-hover:underline decoration-1 underline-offset-4">{p.nombre}</span>
-              {primero && <EmpezaPorAca />}
               {prueba && <span className="inline-flex items-center h-[20px] px-2 rounded-full bg-campo border border-borde text-[12px] font-bold text-tinta-suave">Prueba</span>}
             </span>
             <span className="block mt-0.5 text-[13.5px] text-tinta-suave leading-snug">{paso.porque}</span>
@@ -687,7 +728,7 @@ function FilaFamilia({
 }
 
 // Una fila con una sola acción: pedidos de ayuda, solicitudes de datos y lo del equipo.
-function FilaSimple({ avatarId, nombre, detalle, boton, primero, alerta = false, onAbrir }: { avatarId: string; nombre: string; detalle: string; boton: string; primero: boolean; alerta?: boolean; onAbrir: () => void }) {
+function FilaSimple({ avatarId, nombre, detalle, boton, primero, alerta = false, onAbrir, menu }: { avatarId: string; nombre: string; detalle: string; boton: string; primero: boolean; alerta?: boolean; onAbrir: () => void; menu?: RowMenuItem[] }) {
   return (
     <div className={`flex flex-wrap sm:flex-nowrap items-center gap-x-3.5 gap-y-3 px-5 py-3.5 sm:px-6 ${primero ? "bg-[#fffaf0]" : "hover:bg-[#fcfbf6]"}`}>
       <button type="button" onClick={onAbrir} className="flex flex-1 items-center gap-3.5 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer font-sans group">
@@ -695,7 +736,6 @@ function FilaSimple({ avatarId, nombre, detalle, boton, primero, alerta = false,
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-serif text-[18px] leading-tight text-tinta group-hover:underline decoration-1 underline-offset-4">{nombre}</span>
-            {primero && <EmpezaPorAca />}
           </span>
           <span className={`block mt-0.5 text-[13.5px] leading-snug ${alerta ? "text-alerta-texto font-semibold" : "text-tinta-suave"}`}>{detalle}</span>
         </span>
@@ -708,7 +748,7 @@ function FilaSimple({ avatarId, nombre, detalle, boton, primero, alerta = false,
         >
           {boton}
         </button>
-        <span className="w-9 shrink-0" aria-hidden="true" />
+        {menu?.length ? <RowMenu items={menu} /> : <span className="w-9 shrink-0" aria-hidden="true" />}
       </div>
     </div>
   );
@@ -718,54 +758,6 @@ const TIPO_SOLICITUD: Record<SolicitudPendiente["tipo"], string> = { acceso: "Ac
 
 function fechaCorta(iso: string) {
   return new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString("es-CR", { day: "numeric", month: "short" }).replace(".", "");
-}
-
-// Buscar una familia y abrir su ficha sin pasar por Usuarios. Los resultados
-// van debajo del campo, en el flujo (la caja recorta lo que sobresale).
-function BuscarFamilia({ patients }: { patients: PatientRow[] }) {
-  const navigate = useNavigate();
-  const [q, setQ] = useState("");
-  const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const hallados = q.trim().length < 2 ? [] : patients.filter((p) => norm(p.nombre).includes(norm(q.trim()))).slice(0, 6);
-  return (
-    <div>
-      <label htmlFor="buscar-familia" className="sr-only">
-        Buscar una familia
-      </label>
-      <input
-        id="buscar-familia"
-        type="search"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && hallados[0]) navigate(patientPath(hallados[0].id));
-          if (e.key === "Escape") setQ("");
-        }}
-        placeholder="Buscar una familia"
-        autoComplete="off"
-        className="h-9 w-[min(15rem,70vw)] rounded-full border-[1.5px] border-borde-campo bg-white/90 px-3.5 font-sans text-[14px] text-tinta placeholder:text-tinta-tenue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde-profundo"
-      />
-      <p className="sr-only" aria-live="polite">
-        {q.trim().length >= 2 ? (hallados.length ? `${hallados.length} resultados` : "Ninguna familia con ese nombre") : ""}
-      </p>
-      {q.trim().length >= 2 && (
-        <ul className="mt-1.5 w-[min(18rem,80vw)] list-none m-0 p-1.5 rounded-2xl border border-borde bg-white shadow-elevada">
-          {hallados.length === 0 ? (
-            <li className="px-3 py-2 text-[14px] text-tinta-suave">Ninguna familia con ese nombre.</li>
-          ) : (
-            hallados.map((p) => (
-              <li key={p.id}>
-                <Link to={patientPath(p.id)} className="flex items-center gap-2.5 min-h-11 px-2.5 rounded-xl text-[15px] font-semibold text-tinta no-underline hover:bg-campo focus-visible:outline-2 focus-visible:outline-verde-profundo">
-                  <Avatar id={p.id} nombre={p.nombre} size={28} />
-                  {p.nombre}
-                </Link>
-              </li>
-            ))
-          )}
-        </ul>
-      )}
-    </div>
-  );
 }
 
 // Antes de que una familia se pierda: lo que pasó en la semana.
@@ -778,9 +770,7 @@ function ComoVaLaSemana({ senales }: { senales: SenalFamilia[] }) {
     <Caja
       id="semana-familias"
       nivel={2}
-      eyebrow="Esta semana"
-      titulo="Cómo va la semana"
-      descripcion="Señales para escribirle a una familia antes de que deje las actividades. No son pendientes: miralas cuando puedas."
+      titulo="Señales de esta semana"
     >
       <CajaCuerpo>
         <ul className="m-0 p-0 list-none rounded-[20px] border border-borde bg-white divide-y divide-borde-suave overflow-hidden">
@@ -817,7 +807,6 @@ function FilaAsistente({ it, primero, onAbrir }: { it: Extract<Item, { kind: "as
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-serif text-[18px] leading-tight text-tinta group-hover:underline decoration-1 underline-offset-4">{r.patient_nombre}</span>
-            {primero && !urgente && <EmpezaPorAca />}
             {urgente && <span className="inline-flex items-center h-[20px] px-2 rounded-full bg-semaforo-rojo text-white text-[14px] font-extrabold tracking-[0.04em] uppercase">Urgente</span>}
           </span>
           <span className={`block mt-0.5 text-[13.5px] leading-snug ${urgente ? "text-alerta-texto" : "text-tinta-suave"}`}>
@@ -833,7 +822,7 @@ function FilaAsistente({ it, primero, onAbrir }: { it: Extract<Item, { kind: "as
           urgente ? "border-0 bg-semaforo-rojo-texto text-white hover:bg-tinta" : "border-[1.5px] border-[#c9d8d9] bg-white text-verde-profundo hover:border-verde-profundo"
         }`}
       >
-        Leer conversación
+        Leer
       </button>
       <span className="w-9 shrink-0" aria-hidden="true" />
       </div>
@@ -861,7 +850,7 @@ function TodoAlDia({ alDia }: { alDia: number }) {
       </span>
       <p className="m-0 font-serif text-[26px] text-tinta">Todo al día</p>
       <p className="m-0 mt-1.5 text-[15px] text-tinta-suave">
-        {alDia > 0 ? `${alDia === 1 ? "La familia está" : `Las ${alDia} familias están`} al día. Cuando alguna necesite algo, aparece acá.` : "Cuando una familia necesite algo, aparece acá."}
+{alDia > 0 ? `${alDia} ${alDia === 1 ? "familia" : "familias"} sin pendientes.` : "Sin pendientes."}
       </p>
       <Link to="/app/profesional/usuarios?vista=todas" className="inline-block mt-5 text-[14px] font-bold text-verde-profundo">
         Ver todas las familias →
@@ -917,25 +906,16 @@ function MetricasGenerales({ patients, prueba }: { patients: PatientRow[]; prueb
       id="metricas"
       nivel={2}
       eyebrow={<BadgeRol texto="Solo administrador" />}
-      titulo="Métricas generales"
-      descripcion={
-        m
-          ? conPrueba
-            ? `El programa en conjunto, incluidas ${m.de_prueba === 1 ? "la cuenta" : `las ${m.de_prueba} cuentas`} de prueba.`
-            : m.de_prueba > 0
-              ? `El programa en conjunto, sin ${m.de_prueba === 1 ? "la cuenta" : `las ${m.de_prueba} cuentas`} de prueba. El resto del equipo no ve esta sección.`
-              : "El programa en conjunto. Marcá las cuentas de prueba desde el menú ⋯ de cada familia para dejarlas afuera. El resto del equipo no ve esta sección."
-          : "El programa en conjunto. El resto del equipo no ve esta sección."
-      }
+      titulo="Métricas"
       acciones={
         <label className="inline-flex items-center gap-2 min-h-11 cursor-pointer text-[14px] font-semibold text-tinta">
           <input type="checkbox" checked={conPrueba} onChange={(e) => setConPrueba(e.target.checked)} className="h-5 w-5 accent-[#3f6a70]" />
-          Incluir cuentas de prueba
+          Incluir cuentas de prueba{m?.de_prueba ? ` (${m.de_prueba})` : ""}
         </label>
       }
     >
       <CajaCuerpo>
-        {isError && <p className="m-0 mb-4 text-[14px] text-alerta-texto">No se pudieron cargar las métricas. Probá recargar.</p>}
+        {isError && <p className="m-0 mb-4 text-[14px] text-alerta-texto">No se pudieron cargar.</p>}
         <div className="grid gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className={tarjeta}>
@@ -950,13 +930,13 @@ function MetricasGenerales({ patients, prueba }: { patients: PatientRow[]; prueb
             </div>
             <div className={tarjeta}>
               <div className={`font-serif text-[40px] leading-none ${m && m.embudo.perdidas > 0 ? "text-alerta-texto" : "text-verde-profundo"}`}>{m ? m.embudo.perdidas : "…"}</div>
-              <p className="m-0 mt-2 text-[14px] text-tinta-suave">{m && m.embudo.perdidas === 1 ? "familia perdida" : "familias perdidas"} · aprobadas y sin actividad hace más de 30 días</p>
+              <p className="m-0 mt-2 text-[14px] text-tinta-suave">{m && m.embudo.perdidas === 1 ? "familia perdida" : "familias perdidas"} · más de 30 días sin actividad</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className={tarjeta}>
-              <p className="m-0 mb-3 text-[14px] font-bold text-tinta">Adherencia de las últimas 4 semanas</p>
+              <p className="m-0 mb-3 text-[14px] font-bold text-tinta">Adherencia, 4 semanas</p>
               {m && <Adherencia semanas={m.semanas} />}
             </div>
             <div className={tarjeta}>
@@ -966,7 +946,7 @@ function MetricasGenerales({ patients, prueba }: { patients: PatientRow[]; prueb
           </div>
 
           <div className={tarjeta}>
-            <p className="m-0 mb-3 text-[14px] text-tinta-suave">Evaluación por eje · 4 ejes independientes</p>
+            <p className="m-0 mb-3 text-[14px] text-tinta-suave">Evaluación por eje</p>
             <div className="grid grid-cols-1 min-[440px]:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-2.5">
               {ejes.map(({ eje, counts }) => {
                 const n = counts.verde + counts.amarillo + counts.rojo;

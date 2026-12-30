@@ -15,7 +15,7 @@ export function Activacion({ patientId, primer, area, onAviso }: { patientId: st
     if (!v && !window.confirm(`¿Desactivar Nutrición para ${primer}? La familia deja de ver el menú y las mediciones. No se borra nada.`)) return;
     activar.mutate(
       { patientId, activa: v },
-      { onSuccess: () => onAviso?.(v ? "Nutrición activada: ya aparece en Herramientas, en el menú de la cuenta." : "Nutrición desactivada."), onError: (e) => onAviso?.((e as Error).message, true) },
+      { onSuccess: () => onAviso?.(v ? "Nutrición activada." : "Nutrición desactivada."), onError: (e) => onAviso?.((e as Error).message, true) },
     );
   };
   return (
@@ -24,7 +24,7 @@ export function Activacion({ patientId, primer, area, onAviso }: { patientId: st
         <div className="min-w-0">
           <h3 className={titulo}>{activa ? "Área de Nutrición activa" : "Área de Nutrición sin activar"}</h3>
           <p className="m-0 mt-0.5 text-[14px] text-tinta-suave">
-            {activa ? `Desde el ${area?.activada_en ? fecha(area.activada_en) : "inicio"}. La familia y ${primer} la abren desde Herramientas.` : `Al activarla, la familia y ${primer} ven Mi menú, Mediciones y Ayuda, y acá se habilitan los informes, el resumen y el menú.`}
+            {activa ? `Desde el ${area?.activada_en ? fecha(area.activada_en) : "inicio"}.` : `La familia y ${primer} ven Mi menú, Mediciones y Ayuda.`}
           </p>
         </div>
         <Button dense variant={activa ? "secondary" : "primary"} onClick={() => cambiar(!activa)} disabled={activar.isPending}>
@@ -76,7 +76,7 @@ function Datos({ patientId, area, onAviso }: { patientId: string; area: AreaNutr
         <label className={`${rotulo} sm:col-start-2`}>
           Hora de la consulta
           <input type="time" value={v.proxima ? v.hora : ""} disabled={!v.proxima} onChange={(e) => setV({ ...v, hora: e.target.value })} className={campo} />
-          <span className="text-[13px] font-normal text-tinta-suave">La familia recibe un aviso tres días antes y el mismo día.</span>
+          <span className="text-[13px] font-normal text-tinta-suave">Avisamos tres días antes y el mismo día.</span>
         </label>
       </div>
       <Button

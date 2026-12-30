@@ -2,7 +2,7 @@ import { textoAyuda } from "../../../lib/desempeno";
 import { textoEsfuerzo } from "../../../lib/esfuerzo";
 import { dificultadLabel } from "../../../lib/actividades/nivelSugerido";
 import { useEffect, useMemo, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../../lib/supabase";
 import { DIAS, formatHora, semanaTerminada, weekDays } from "../../../lib/planWeek";
 import { Button } from "../../ui/Button";
@@ -11,6 +11,8 @@ import { EstadoRevisionChip } from "../../revision/EstadoRevision";
 import { Tarjeta } from "../../revision/PanelRevision";
 import { useDecidirItem, useEstadoRevision, useItemsRevision } from "../../../lib/revisiones";
 import { estadoMeta, moodMeta, weekStats, type PlanSummary, type TaskRow } from "../../../lib/seguimiento";
+import { borradorRevision } from "../../../lib/iaClinica";
+import { Modal } from "../../ui/Modal";
 
 export type { PlanSummary, TaskRow };
 
@@ -150,28 +152,32 @@ export function EvaluacionFamilia({ plan, stats }: { plan: PlanSummary; stats: R
         {/* Misma regla que la familia: puede evaluar cuando registró todo o
             cuando la semana terminó. */}
         {stats.total > 0 && stats.abiertas === 0
-          ? "Ya registraron todo; tienen la evaluación disponible pero todavía no la enviaron."
+          ? "La familia registró todo, pero no evaluó la semana."
           : semanaTerminada(plan.publish_at)
-            ? "La semana terminó y la familia todavía no la evaluó (ya la tiene disponible)."
-            : `La familia la puede evaluar cuando registre ${stats.abiertas === 1 ? "la actividad que falta" : `las ${stats.abiertas} actividades que faltan`} o cuando termine la semana.`}
+            ? "La familia no evaluó la semana."
+            : "La familia todavía no evaluó la semana."}
       </p>
     );
+  const preocupo = preocupacionReal(plan.review_preocupacion);
   return (
     <div className="grid gap-2">
       <h3 className="m-0 text-lectura font-bold text-tinta">Lo que contó la familia</h3>
-      {plan.review_preocupacion && (
+      {preocupo && (
         <p className="m-0 rounded-campo border border-riesgo-borde bg-riesgo px-4 py-3 text-base leading-relaxed text-riesgo-texto">
-          <strong>Les preocupó:</strong> «{plan.review_preocupacion}»
+          <strong>Les preocupó:</strong> «{preocupo}»
         </p>
       )}
       <p className="m-0 text-base leading-relaxed text-tinta">
         {mood && `Ánimo: ${mood.label.toLowerCase()}. `}
-        {plan.review_favorita ? `Lo que más le gustó: «${plan.review_favorita}». ` : "No indicaron qué le gustó más. "}
-        {!plan.review_preocupacion && "Nada les preocupó en particular."}
+        {plan.review_favorita && `Le gustó: «${plan.review_favorita}». `}
+        {!preocupo && "Sin preocupaciones."}
       </p>
     </div>
   );
 }
+
+// «No» o «nada» en la pregunta por preocupaciones no es una preocupación.
+const preocupacionReal = (t: string | null) => (t && !/^\s*(no|nada|ningun[ao])\s*[.!]*\s*$/i.test(t) ? t : null);
 
 function RevisionClinica({
   plan,
@@ -193,6 +199,12 @@ function RevisionClinica({
   const [error, setError] = useState("");
   const [pedir, setPedir] = useState(false);
   const [pedido, setPedido] = useState("");
+  const [comoPlantilla, setComoPlantilla] = useState(false);
+  // Lectura de la semana y mensaje propuestos con IA: solo si se piden.
+  const borrador = useMutation({
+    mutationFn: () => borradorRevision(plan.id),
+    onSuccess: (r) => r.datos.mensaje && setFeedback(r.datos.mensaje),
+  });
 
   const sugerido = useMemo(() => {
     const nombre = patientNombre.split(" ")[0];
@@ -205,7 +217,7 @@ function RevisionClinica({
         : registradas === 0
           ? `Vimos que esta semana no quedaron registros de ${nombre}. Si algo les dificultó hacer las actividades, contanos por WhatsApp y lo ajustamos.`
           : `Gracias por contarnos cómo fue la semana de ${nombre}. Para la próxima vamos a ajustar las actividades para que sea más fácil hacerlas.`;
-    return `${base}${plan.review_preocupacion ? " Leímos lo que nos contaste y lo tomamos en cuenta para la próxima semana." : ""} `;
+    return `${base}${preocupacionReal(plan.review_preocupacion) ? " Leímos lo que nos contaste y lo tomamos en cuenta para la próxima semana." : ""} `;
   }, [stats, plan.review_preocupacion, patientNombre]);
 
   useEffect(() => {
@@ -236,7 +248,7 @@ function RevisionClinica({
     );
   return (
     <div className="border-t border-borde pt-4">
-      <h3 className="m-0 mb-1 text-lectura font-bold text-tinta">Tu respuesta a la familia</h3>
+      <h3 className="m-0 mb-2 text-lectura font-bold text-tinta">Tu respuesta a la familia</h3>
       {plan.reviewed_at ? (
         <div className="grid gap-2">
           <p className="m-0 text-base font-semibold text-[#22663f]">
@@ -246,7 +258,27 @@ function RevisionClinica({
         </div>
       ) : (
         <div className="grid gap-2.5">
-          <p className="m-0 text-base text-tinta-suave">La lee en el resumen de la semana. Podés dejarla vacía.</p>
+          {borrador.data ? (
+            <div className="grid gap-1.5 rounded-campo bg-campo px-4 py-3 text-base leading-snug text-tinta" role="status">
+              <p className="m-0">{borrador.data.datos.que_paso}</p>
+              {borrador.data.datos.cambios.length > 0 && (
+                <>
+                  <p className="m-0 mt-1 font-bold">Para la próxima</p>
+                  <ul className="m-0 pl-5 list-disc">
+                    {borrador.data.datos.cambios.map((c) => (
+                      <li key={c}>{c}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {borrador.data.fuente === "ia" ? <p className="m-0 text-nota text-tinta-suave">Con IA. Revisalo antes de enviar.</p> : <p className="m-0 text-nota text-tinta-suave">Sin IA: resumen de los registros.</p>}
+            </div>
+          ) : (
+            <button type="button" onClick={() => borrador.mutate()} disabled={borrador.isPending} className={`justify-self-start ${enlace}`}>
+              {borrador.isPending ? "Preparando…" : "Preparar la revisión con IA"}
+            </button>
+          )}
+          {borrador.isError && <p role="alert" className="m-0 text-base text-alerta-texto">{(borrador.error as Error).message}</p>}
           <textarea
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
@@ -260,11 +292,27 @@ function RevisionClinica({
           </Button>
         </div>
       )}
-      {/* Pedirle a alguien del equipo clínico que mire esta semana. */}
-      <button type="button" onClick={() => setPedir(true)} className="mt-1 min-h-11 border-0 bg-transparent p-0 text-base font-semibold text-verde-profundo cursor-pointer underline underline-offset-4">
-        Pedir opinión al equipo sobre esta semana
-      </button>
-      {pedido && <p className="m-0 mt-1.5 text-[12.5px] text-[#22663f]">{pedido}</p>}
+      <div className="mt-1 flex flex-wrap gap-x-5">
+        <button type="button" onClick={() => setPedir(true)} className={enlace}>
+          Pedir opinión al equipo
+        </button>
+        {stats.total > 0 && (
+          <button type="button" onClick={() => setComoPlantilla(true)} className={enlace}>
+            Guardar como plantilla
+          </button>
+        )}
+      </div>
+      {pedido && <p role="status" className="m-0 mt-1 text-nota text-[#22663f]">{pedido}</p>}
+      {comoPlantilla && (
+        <PlantillaDesdeSemana
+          planId={plan.id}
+          onClose={() => setComoPlantilla(false)}
+          onLista={(m) => {
+            setComoPlantilla(false);
+            setPedido(m);
+          }}
+        />
+      )}
       <DelEquipo planId={plan.id} />
       {pedir && (
         <NuevaTareaModal
@@ -280,6 +328,51 @@ function RevisionClinica({
   );
 }
 
+const enlace = "min-h-11 border-0 bg-transparent p-0 font-sans text-base font-semibold text-verde-profundo cursor-pointer underline underline-offset-4 disabled:opacity-60";
+
+// Una semana que funcionó, guardada como plantilla para otras personas.
+function PlantillaDesdeSemana({ planId, onClose, onLista }: { planId: string; onClose: () => void; onLista: (m: string) => void }) {
+  const queryClient = useQueryClient();
+  const [nombre, setNombre] = useState("");
+  const [perfil, setPerfil] = useState("");
+  const [soloHechas, setSoloHechas] = useState(true);
+  const guardar = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc("plantilla_desde_semana", { p_plan: planId, p_nombre: nombre.trim(), p_perfil: perfil.trim() || null, p_solo_hechas: soloHechas });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["plantillas-semana"] });
+      onLista(`Plantilla «${nombre.trim()}» guardada.`);
+    },
+  });
+  const campo = "w-full min-h-11 px-3.5 rounded-campo border border-borde-control bg-white font-sans text-base font-normal text-tinta";
+  return (
+    <Modal onClose={onClose}>
+      <h3 className="m-0 mb-4 pr-10 font-serif text-seccion font-normal text-tinta">Guardar como plantilla</h3>
+      <div className="grid gap-4">
+        <label className="grid gap-1.5 text-base font-semibold text-tinta">
+          Nombre
+          {/* Las plantillas las ve todo el equipo y se usan con otras familias. */}
+          <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Sin nombres de personas" className={campo} />
+        </label>
+        <label className="grid gap-1.5 text-base font-semibold text-tinta">
+          Para quién (opcional)
+          <input value={perfil} onChange={(e) => setPerfil(e.target.value)} className={campo} />
+        </label>
+        <label className="flex min-h-11 items-center gap-2.5 text-base text-tinta cursor-pointer">
+          <input type="checkbox" checked={soloHechas} onChange={(e) => setSoloHechas(e.target.checked)} />
+          Solo lo que se hizo
+        </label>
+        {guardar.isError && <p role="alert" className="m-0 text-base text-alerta-texto">{(guardar.error as Error).message}</p>}
+        <Button disabled={nombre.trim().length < 3 || guardar.isPending} onClick={() => guardar.mutate()}>
+          {guardar.isPending ? "Guardando…" : "Guardar"}
+        </Button>
+      </div>
+    </Modal>
+  );
+}
+
 // Lo que dejó el equipo sobre esta semana: comentarios sobre los registros y
 // sugerencias para la próxima (esas esperan en el próximo borrador).
 function DelEquipo({ planId }: { planId: string }) {
@@ -292,10 +385,10 @@ function DelEquipo({ planId }: { planId: string }) {
   return (
     <div className="mt-4 pt-3 border-t border-borde-suave grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="m-0 text-[14px] tracking-[0.14em] uppercase text-tinta-tenue font-semibold">Del equipo</p>
+        <p className="m-0 text-base font-bold text-tinta">Del equipo</p>
         <EstadoRevisionChip estado={estado} compacto />
       </div>
-      {sugerencias > 0 && <p className="m-0 text-[12.5px] text-[#6e521c]">{sugerencias} {sugerencias === 1 ? "sugerencia te espera" : "sugerencias te esperan"} al armar la próxima semana.</p>}
+      {sugerencias > 0 && <p className="m-0 text-[12.5px] text-[#6e521c]">{sugerencias} {sugerencias === 1 ? "sugerencia" : "sugerencias"} para la próxima semana.</p>}
       <ul className="m-0 p-0 list-none grid gap-2">
         {abiertos
           .filter((i) => i.clase === "comentario")

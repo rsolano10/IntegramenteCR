@@ -129,7 +129,7 @@ export function ValoracionCard({
           <button type="button" onClick={pedirTodas} disabled={crear.isPending} className={`${btn} min-h-10 border-0 bg-verde-profundo text-white text-[13.5px]`}>
             {crear.isPending ? "Pidiendo…" : "Pedir valoración a todas las áreas"}
           </button>
-          <span className="text-[13px] text-tinta-suave">Cada eje a su área ({faltan.map((e) => `${e.label}: ${sugeridoPara(e.id, equipo)?.nombre.split(" ")[0]}`).join(" · ")}), para dentro de 3 días.</span>
+          <span className="text-[13px] text-tinta-suave">Cada eje a su área, en 3 días.</span>
         </div>
       )}
       <ul className="m-0 p-0 list-none grid gap-2.5">
@@ -338,7 +338,7 @@ function Fila({
             ) : sugerido ? (
               <>
                 <button type="button" onClick={() => onPedirA(sugerido)} disabled={pidiendo} className={`${btn} border-[1.5px] border-verde-profundo bg-white text-verde-profundo hover:bg-verde-tenue`}>
-                  Pedir a {sugerido.nombre.split(" ")[0]} ({sugerido.especialidad})
+                  Pedir a {sugerido.nombre.split(" ")[0]}
                 </button>
                 <button type="button" onClick={onPedir} className={`${btn} border-0 bg-transparent text-tinta-tenue underline decoration-dotted`}>
                   Otra persona…
@@ -388,7 +388,7 @@ function Fila({
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
               rows={2}
-              placeholder={forma === "comentar" ? "Tu comentario" : "Por qué (lo que viste en las semanas, en el cuestionario…)"}
+              placeholder={forma === "comentar" ? "Tu comentario" : "Por qué"}
               className="w-full rounded-xl border-[1.5px] border-borde-campo bg-white px-3 py-2 font-sans text-[14px] text-tinta resize-y"
             />
           )}

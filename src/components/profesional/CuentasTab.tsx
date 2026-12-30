@@ -118,8 +118,8 @@ export function CuentasTab({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="m-0 text-[14px] text-tinta-suave max-w-[60ch]">
           {seccion === "sin_paciente"
-            ? "Cuentas que todavía no terminaron el registro: el familiar aún no registró a su familiar, o el participante no completó su cuestionario. Si la clínica ya tiene el registro del paciente, abrí la cuenta para vincularla."
-            : "Clínica / Coordinación ve y atiende a las familias; el equipo clínico revisa lo que le asignan; los referidores ven a quién refirieron. El administrador además ve la administración del programa."}
+            ? "No terminaron el registro. Si el paciente ya existe, abrí la cuenta para vincularla."
+            : "Clínica, equipo clínico y referidores."}
         </p>
         <Button variant="secondary" size="sm" onClick={() => setCreateFor(seccion === "sin_paciente" ? "familiar_admin" : "profesional")} className="shrink-0">
           {seccion === "sin_paciente" ? "+ Crear cuenta" : "+ Agregar cuenta"}
@@ -154,7 +154,7 @@ export function CuentasTab({
       {deleteFor && (
         <DeleteConfirmModal
           title={`¿Desactivar la cuenta de ${deleteFor.nombre}?`}
-          message="No va a poder ingresar hasta que se reactive. Su historial (mensajes, notas, cambios de estado) se conserva intacto."
+          message="No puede entrar hasta que se reactive. Su historial se conserva."
           confirmLabel="Sí, desactivar"
           confirmLoadingLabel="Desactivando…"
           onCancel={() => setDeleteFor(null)}
@@ -174,7 +174,7 @@ export function CuentasTab({
       {permanentDeleteFor && (
         <DeleteConfirmModal
           title={`¿Eliminar por completo la cuenta de ${permanentDeleteFor.nombre}?`}
-          message="Esto borra la cuenta de la base de datos. No se puede deshacer ni reactivar después. Sus mensajes y notas de auditoría quedan sin autor, pero no se borran."
+          message="No se puede deshacer. Sus mensajes y notas quedan, sin autor."
           warningNote='Solo hacé esto si estás limpiando el sistema de cuentas que ya no van a volver. Para un descanso temporal, usá "Desactivar" en vez de esto.'
           confirmLabel="Sí, eliminar por completo"
           confirmLoadingLabel="Eliminando…"
@@ -243,15 +243,15 @@ function CreateAccountModal({
   const ayudaPaciente =
     patientMode === "none"
       ? esParticipante
-        ? "La persona completa el cuestionario al entrar y ahí se crea su registro de paciente."
-        : "La familia completa el cuestionario al entrar y ahí registra a su familiar."
+        ? "Completa el cuestionario al entrar."
+        : "Registra a su familiar al entrar."
       : patientMode === "existing"
         ? esParticipante
-          ? "Para cuando la familia ya registró a la persona y ahora ella tiene su propia cuenta."
-          : "La cuenta se suma a un paciente que ya está en el programa."
+          ? "La familia ya registró a esta persona."
+          : "Se suma a un paciente del programa."
         : esParticipante
-          ? "La cuenta es de la propia persona: se crea su registro de paciente con su nombre."
-          : "Se crea el registro de la persona que va a hacer el programa.";
+          ? "Se crea su registro de paciente."
+          : "Se crea el registro de la persona.";
 
   async function submit() {
     setLocalError("");
@@ -307,8 +307,8 @@ function CreateAccountModal({
       <h2 className="font-serif font-normal text-2xl m-0 mb-1.5">Crear cuenta</h2>
       <p className="m-0 mb-5 text-sm text-tinta-tenue">
         {metodo === "generic"
-          ? "Se crea con una contraseña provisional generada al momento. Te la mostramos acá al confirmar, para que se la compartas en persona."
-          : "Le enviamos un correo de invitación. Va a poder entrar en cuanto confirme y elija una contraseña."}
+          ? "Te la mostramos al confirmar, para compartirla en persona."
+          : "Confirma el correo y elige su contraseña."}
       </p>
 
       <div className="grid grid-cols-1 gap-4.5">
@@ -333,10 +333,10 @@ function CreateAccountModal({
           {isStaff && (
             <p className="m-0 mt-2 text-[13px] leading-snug text-tinta-tenue">
               {accountType === "profesional"
-                ? "Ve y hace todo: pacientes, semanas, plantillas y tareas del equipo. La clínica y la coordinación tienen los mismos permisos."
+                ? "Ve y hace todo."
                 : accountType === "equipo"
-                  ? "Trabaja por tareas: revisa los pacientes, semanas y plantillas que le pide la coordinación."
-                  : "Profesional externo que refiere personas: ve a quién refirió y, con permiso de la familia, su seguimiento."}
+                  ? "Revisa lo que le asignan."
+                  : "Ve a quién refirió y, con permiso de la familia, su seguimiento."}
             </p>
           )}
         </div>
@@ -431,7 +431,7 @@ function CreateAccountModal({
               placeholder="8888 8888"
               className="w-full min-w-0 min-h-13 px-4 rounded-xl border-[1.5px] border-borde-campo bg-campo font-sans text-[17px] text-tinta"
             />
-            <span className="text-[13px] font-normal text-tinta-tenue">Ahí le llegan los recordatorios de las actividades asignadas.</span>
+            <span className="text-[13px] font-normal text-tinta-tenue">Para los recordatorios.</span>
           </label>
         )}
 

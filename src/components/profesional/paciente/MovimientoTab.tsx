@@ -3,6 +3,7 @@ import { enlaceGrabacion, GRUPOS_EVITAR, gruposDe, reintentarPendientes, sesione
 import type { Adherencia } from "../../../lib/movimiento/adherencia";
 import { SesionConsultorio } from "../../actividades/movimiento/SesionConsultorio";
 import { ResumenSimon } from "../../actividades/movimiento/ResumenSimon";
+import { Button } from "../../ui/Button";
 
 // Pestaña «Movimiento» de la ficha (y panel de una tarea sesion_movimiento):
 // iniciar una sesión de Simón dice en el consultorio, la última calibración
@@ -38,25 +39,26 @@ export function MovimientoTab({ patientId, patientNombre, tareaId }: { patientId
     return (
       <div className="grid gap-5">
         {enCasa && <EnCasa a={enCasa} />}
-        <p className="m-0 text-[15px] text-tinta-suave">Las sesiones de movimiento con cámara las dirige la clínica o la persona de gerontogimnasia con una tarea para este paciente.</p>
+        <p className="m-0 text-[15px] text-tinta-suave">Las sesiones con cámara las dirige la clínica o gerontogimnasia, con una tarea.</p>
       </div>
     );
 
   const k = baseline?.valores.kneeLift;
   return (
     <div className="grid gap-5">
+      {pendientes > 0 && (
+        <p role="status" className="m-0 rounded-fila bg-aviso px-4 py-3 text-base text-aviso-texto">
+          {pendientes === 1 ? "1 sesión sin guardar" : `${pendientes} sesiones sin guardar`}: se guardan al volver la conexión.
+        </p>
+      )}
+      {enCasa && <EnCasa a={enCasa} />}
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-borde bg-white p-5">
         <div className="grid gap-1">
           <h3 className="m-0 font-serif text-[22px] font-normal text-tinta">Juegos de movimiento con cámara</h3>
-          <p className="m-0 text-[14px] text-tinta-suave">Simón dice o El yigüirro canta en el consultorio. La sesión marcada «apta para casa» habilita también El desfile de carretas y La lluvia en el zinc.</p>
-          <p className="m-0 text-[14px] text-tinta-suave">
-            {baseline
-              ? `Calibración de rodillas (v${baseline.version}, ${new Date(baseline.created_at).toLocaleDateString("es-CR")}${baseline.ajustado_a_mano ? ", ajustada a mano" : ""}): derecha ${k?.right ?? "-"}, izquierda ${k?.left ?? "-"} anchos de hombro.`
-              : "Todavía no hay calibración de rodillas: se hace al empezar la primera sesión."}
-          </p>
+          {!baseline && <p className="m-0 text-base text-tinta-suave">La primera sesión empieza con la calibración.</p>}
           {!!baseline?.valores.evitar?.length && (
             <p className="m-0 text-[14px] text-tinta-suave">
-              Movimientos a evitar (también en casa):{" "}
+              Evitar:{" "}
               {gruposDe(baseline.valores.evitar)
                 .map((id) => GRUPOS_EVITAR.find((g) => g.id === id)?.etiqueta.toLowerCase())
                 .filter(Boolean)
@@ -64,20 +66,23 @@ export function MovimientoTab({ patientId, patientNombre, tareaId }: { patientId
               .
             </p>
           )}
-          {pendientes > 0 && <p className="m-0 text-[14px] font-semibold text-tinta">{pendientes === 1 ? "1 sesión pendiente de guardar" : `${pendientes} sesiones pendientes de guardar`} (sin conexión).</p>}
+          {baseline && (
+            <details>
+              <summary className="min-h-11 py-2 cursor-pointer text-base font-semibold text-verde-profundo">Calibración</summary>
+              <p className="m-0 text-base text-tinta-suave">
+                {`Rodillas: derecha ${k?.right ?? "-"}, izquierda ${k?.left ?? "-"} anchos de hombro (v${baseline.version}, ${new Date(baseline.created_at).toLocaleDateString("es-CR")}${baseline.ajustado_a_mano ? ", a mano" : ""}).`}
+              </p>
+            </details>
+          )}
         </div>
-        <button type="button" onClick={() => setAbierta(true)} className="min-h-12 rounded-full border-0 bg-verde-profundo px-6 text-[16px] font-bold text-white cursor-pointer hover:bg-tinta">
-          Iniciar sesión en consultorio
-        </button>
+        <Button onClick={() => setAbierta(true)}>Iniciar sesión</Button>
       </section>
 
-      {enCasa && <EnCasa a={enCasa} />}
-
       <section className="grid gap-2">
-        <h3 className="m-0 text-[13px] font-semibold uppercase tracking-[0.14em] text-tinta-tenue">Sesiones en el consultorio</h3>
+        <h3 className="m-0 text-lectura font-bold text-tinta">En el consultorio</h3>
         {!!sesiones && sesiones.length >= 2 && <Evolucion sesiones={sesiones} />}
         {!sesiones?.length ? (
-          <p className="m-0 text-[15px] text-tinta-suave">Todavía no hay sesiones guardadas.</p>
+          <p className="m-0 text-[15px] text-tinta-suave">Sin sesiones todavía.</p>
         ) : (
           <ul className="m-0 grid list-none gap-2 p-0">
             {sesiones.map((s: SesionMovimiento) => {
@@ -135,22 +140,22 @@ function EnCasa({ a }: { a: Adherencia }) {
   const partes = [a.hechas && `${a.hechas} ${a.hechas === 1 ? "hecho" : "hechos"}`, a.enParte && `${a.enParte} en parte`, a.hoyNo && `${a.hoyNo} «hoy no»`, a.sinRegistro && `${a.sinRegistro} sin registrar`].filter(Boolean);
   return (
     <section className="grid gap-2">
-      <h3 className="m-0 text-[13px] font-semibold uppercase tracking-[0.14em] text-tinta-tenue">En casa, últimas 4 semanas</h3>
+      <h3 className="m-0 text-lectura font-bold text-tinta">En casa, últimas 4 semanas</h3>
       <div className="grid gap-2 rounded-[18px] border border-borde bg-white px-4 py-3">
+        {a.alertaDias !== null && (
+          <p className="m-0 rounded-xl bg-aviso px-3 py-2 text-base font-semibold text-aviso-texto" role="status">
+            {a.ultimaVez ? `Hace ${a.alertaDias} días que no juega.` : "Tiene juegos asignados y todavía no jugó."}
+          </p>
+        )}
         {a.asignadas === 0 ? (
-          <p className="m-0 text-[15px] text-tinta-suave">No tuvo juegos de movimiento asignados en las últimas 4 semanas.</p>
+          <p className="m-0 text-[15px] text-tinta-suave">Sin juegos de movimiento asignados.</p>
         ) : (
           <p className="m-0 text-[15px] text-tinta">
             {a.asignadas === 1 ? "1 juego asignado" : `${a.asignadas} juegos asignados`}
             {partes.length ? `: ${partes.join(", ")}.` : "."}
           </p>
         )}
-        <p className="m-0 text-[14px] text-tinta-suave">{a.ultimaVez ? `Última vez que jugó: ${new Date(a.ultimaVez).toLocaleDateString("es-CR", { weekday: "long", day: "numeric", month: "long" })}.` : "Todavía no registra ningún juego de movimiento hecho."} Sale del registro de la familia; la cámara no guarda nada en casa.</p>
-        {a.alertaDias !== null && (
-          <p className="m-0 rounded-xl bg-mostaza-vital/60 px-3 py-2 text-[15px] font-semibold text-tinta" role="status">
-            {a.ultimaVez ? `Hace ${a.alertaDias} días que no juega en casa.` : "Tiene juegos asignados y todavía no jugó."} Puede ser buen momento para escribirle o agendar una sesión en el consultorio.
-          </p>
-        )}
+        {a.ultimaVez && <p className="m-0 text-base text-tinta-suave">Última vez: {new Date(a.ultimaVez).toLocaleDateString("es-CR", { weekday: "long", day: "numeric", month: "long" })}.</p>}
       </div>
     </section>
   );
@@ -177,7 +182,7 @@ function DescargarPuntos({ ruta }: { ruta?: string }) {
   if (!ruta) return null;
   return (
     <p className="m-0 mb-4 text-[14px] text-tinta-suave">
-      Se guardaron los puntos del cuerpo de esta sesión (sin video).{" "}
+      Puntos del cuerpo guardados, sin video.{" "}
       <button
         type="button"
         disabled={estado === "buscando"}

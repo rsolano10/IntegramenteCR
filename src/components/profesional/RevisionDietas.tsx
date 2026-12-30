@@ -20,7 +20,7 @@ export function RevisionDietas({ onAviso }: { onAviso: (m: string, error?: boole
     <div className="grid gap-3 px-5 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="m-0 text-[14.5px] text-tinta-suave">
-          {pendientes ? `${pendientes} ${pendientes === 1 ? "receta espera" : "recetas esperan"} tu revisión.` : "Todas las recetas están revisadas."} Marcá las indicaciones para las que la receta sirve tal como está.
+          {pendientes ? `${pendientes} por revisar.` : "Todo revisado."} Marcá para qué dietas sirve cada receta.
         </p>
         <label className="flex items-center gap-2 text-[14px] text-tinta">
           <input type="checkbox" checked={solo} onChange={(e) => setSolo(e.target.checked)} className="h-4 w-4 accent-[#3f6a70]" />
@@ -47,7 +47,7 @@ function Fila({ r, onAviso }: { r: RecetaDietas; onAviso: (m: string, error?: bo
           <span className="text-tinta-tenue">{r.codigo}</span> {r.titulo}
         </p>
         <span className={`text-[12.5px] font-semibold ${r.apto_dietas_revisado ? "text-verde-profundo" : "text-aviso-texto"}`}>
-          {r.apto_dietas_revisado ? `Revisada${r.apto_dietas_revisado_en ? ` el ${fecha(r.apto_dietas_revisado_en)}` : ""}` : "Propuesta sin revisar"}
+          {r.apto_dietas_revisado ? `Revisada${r.apto_dietas_revisado_en ? ` el ${fecha(r.apto_dietas_revisado_en)}` : ""}` : "Sin revisar"}
         </span>
       </div>
       <fieldset className="m-0 flex flex-wrap gap-1.5 border-0 p-0">

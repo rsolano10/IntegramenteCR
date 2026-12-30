@@ -40,7 +40,7 @@ export function NewPatientModal({ onClose, onCreated, onError }: { onClose: () =
   return (
     <Modal onClose={onClose}>
       <h2 className="font-serif font-normal text-2xl m-0 mb-1.5">Nuevo paciente</h2>
-      <p className="m-0 mb-5 text-sm text-tinta-tenue">Podés vincular cuentas (familiar/participante) después, desde su ficha, en Cuentas.</p>
+      <p className="m-0 mb-5 text-sm text-tinta-tenue">Las cuentas se vinculan después, desde su ficha.</p>
       <div className="grid grid-cols-1 gap-4.5">
         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3">
           <FormField label="Nombre" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} />

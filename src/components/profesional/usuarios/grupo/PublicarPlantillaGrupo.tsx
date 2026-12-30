@@ -136,7 +136,7 @@ export function PublicarPlantillaGrupo({ elegidas, onTerminado, onClose }: { ele
   return (
     <AccionGrupoModal
       titulo="Asignar plantilla y publicar"
-      descripcion="Todas reciben la misma semana. A cada persona se le quitan las actividades que no son para su perfil."
+      descripcion="A cada persona se le quitan las actividades que no son para su perfil."
       opciones={
         <>
           <label className="grid gap-1.5 text-[14px] font-semibold text-tinta">
@@ -177,7 +177,7 @@ export function PublicarPlantillaGrupo({ elegidas, onTerminado, onClose }: { ele
             <textarea value={mensaje} onChange={(e) => setMensaje(e.target.value)} rows={3} className={`${campo} py-2.5 font-normal leading-relaxed`} />
             <span className="text-[13.5px] font-normal text-tinta-suave">
               Donde dice {"{nombre}"} va el nombre de cada persona.
-              {primeras > 0 && " Quienes reciben su primera semana reciben el mensaje de bienvenida de siempre."}
+              {primeras > 0 && " En la primera semana va el mensaje de bienvenida."}
             </span>
           </label>
         </>

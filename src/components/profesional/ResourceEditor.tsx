@@ -229,7 +229,7 @@ function camposDeFicha(r: MediaResource | null | undefined) {
     alergenos: r?.alergenos ?? null,
     exclusiones: r?.exclusiones ?? null,
     grupo_rotacion: r?.grupo_rotacion ?? null,
-    estado_clinico: r?.estado_clinico ?? "aprobado",
+    estado_clinico: r?.estado_clinico ?? "en_revision",
     orden: r?.orden ?? null,
   } satisfies Partial<MediaResource>;
 }
@@ -676,7 +676,7 @@ export function ResourceEditor({
                       <ModuloIcon modulo={f.modulo} className="w-6 h-6" />
                     </span>
                     <p className="m-0 text-[15px] font-semibold text-tinta">Video, imagen o enlace</p>
-                    <p className="m-0 mt-0.5 mb-3.5 text-[13px] text-tinta-tenue">Arrastralo acá, o elegí una opción. Si no hay, la familia ve una imagen del módulo.</p>
+                    <p className="m-0 mt-0.5 mb-3.5 text-[13px] text-tinta-tenue">Arrastralo acá o elegí una opción.</p>
                     {source === "link" ? (
                       <div className="flex gap-2 max-w-[460px] mx-auto">
                         <input aria-label="Enlace del recurso" type="url" value={externalUrl} onChange={(e) => setExternalUrl(e.target.value)} placeholder="https://youtube.com/…" autoFocus className={fieldCls} />
@@ -879,7 +879,7 @@ export function ResourceEditor({
             ) : (
               <div className="grid gap-4 rounded-3xl bg-white border border-borde p-5">
                 <p className="m-0 text-[13px] leading-relaxed text-tinta-tenue">
-                  Solo lo ve el equipo clínico. Se usa para filtrar qué actividades se le sugieren a cada paciente.
+                  Filtra a quién se le sugiere.
                 </p>
                 <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-3">
                   <label className={labelCls}>

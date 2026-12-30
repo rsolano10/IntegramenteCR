@@ -44,7 +44,7 @@ export function Resumenes({ patientId, onAviso }: { patientId: string; onAviso?:
           </div>
         )}
       </div>
-      <p className="m-0 text-[14px] text-tinta-suave">Cómo está, qué cambió y qué sigue, con las mediciones confirmadas y lo que se anota en casa. Lo ve la familia solo cuando lo aprobás.</p>
+      <p className="m-0 text-[14px] text-tinta-suave">La familia lo ve cuando lo aprobás.</p>
       {borrador && <Borrador key={borrador.id} r={borrador} onAviso={onAviso} />}
       {aprobados.length > 0 && (
         <details open={!borrador}>

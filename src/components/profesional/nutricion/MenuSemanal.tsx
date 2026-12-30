@@ -40,7 +40,7 @@ export function MenuSemanal({ patientId, primer, onAviso }: { patientId: string;
     <section className={seccion}>
       <div>
         <h3 className={titulo}>Menú de la semana</h3>
-        <p className="m-0 mt-0.5 text-[14px] text-tinta-suave">La familia lo ve por día en Mi menú, solo cuando lo aprobás. El último aprobado sigue valiendo hasta que haya otro.</p>
+        <p className="m-0 mt-0.5 text-[14px] text-tinta-suave">La familia lo ve cuando lo aprobás. Vale hasta que haya otro.</p>
       </div>
       {!borrador && menus && (
         <div className="grid gap-3 rounded-2xl bg-campo px-4 py-4">
@@ -54,7 +54,7 @@ export function MenuSemanal({ patientId, primer, onAviso }: { patientId: string;
               ))}
             </select>
           </label>
-          {tiene(elegida) && <p className="m-0 text-[14px] text-aviso-texto">Al aprobar el nuevo, reemplaza al que ya ve la familia esa semana.</p>}
+          {tiene(elegida) && <p className="m-0 text-[14px] text-aviso-texto">Al aprobarlo, reemplaza al que ve la familia.</p>}
           <div className="flex flex-wrap gap-2">
             <Button dense onClick={() => void proponer()} disabled={pidiendo || guardar.isPending}>
               {pidiendo ? "Preparando…" : "Proponer con IA"}

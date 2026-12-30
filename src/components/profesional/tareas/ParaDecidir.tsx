@@ -11,7 +11,7 @@ const cuando = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("
 
 export function ParaDecidir({ tareas, onAviso }: { tareas: TareaEquipo[]; onAviso: (texto: string, error?: boolean) => void }) {
   const vistas = useMarcarVistas();
-  if (tareas.length === 0) return <p className="m-0 text-[15px] text-tinta-suave">No hay respuestas nuevas del equipo. Cuando alguien responda, aparece acá.</p>;
+  if (tareas.length === 0) return <p className="m-0 text-[15px] text-tinta-suave">No hay respuestas nuevas.</p>;
   const soloMirar = tareas.filter((t) => t.por_decidir === 0);
   return (
     <div className="grid gap-3">

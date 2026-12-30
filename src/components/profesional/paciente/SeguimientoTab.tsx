@@ -1,6 +1,6 @@
 import { useHistorialJuegos } from "../../../lib/useHistorialJuegos";
 import { useCatalogo } from "../../../lib/plantillas";
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { loQueSigue } from "../../../lib/loQueSigue";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../../lib/supabase";
@@ -8,6 +8,11 @@ import { useSession } from "../../../lib/useSession";
 import { addDays, formatHora, weekDays } from "../../../lib/planWeek";
 import { Button } from "../../ui/Button";
 import { SemanaDetalle } from "./SemanaTab";
+import { Flecha, Pliegue } from "./seguimiento/Pliegue";
+import { LineaTiempo } from "./seguimiento/LineaTiempo";
+import { Objetivos } from "./seguimiento/Objetivos";
+import { Dictar } from "./seguimiento/Dictar";
+import { useServiciosActivos } from "../../../lib/servicios";
 import { nivelLabel } from "../../../lib/actividades/contrato";
 import { estadoMeta, moodMeta, weekStats, type PlanSummary, type TaskRow } from "../../../lib/seguimiento";
 
@@ -130,7 +135,7 @@ export function SeguimientoTab({
   if (plans.length === 0) {
     return (
       <div className="bg-white border border-borde rounded-3xl p-8 text-center">
-        <p className="m-0 mb-4 text-[15px] text-tinta-suave">Todavía no hay semanas publicadas para este paciente.</p>
+        <p className="m-0 mb-4 text-[15px] text-tinta-suave">Todavía no hay semanas publicadas.</p>
         <Button variant="ink" dense onClick={onPlanNext}>
           Armar la primera semana
         </Button>
@@ -204,11 +209,13 @@ export function SeguimientoTab({
             {anteriores.length > 0 && (
               <Pliegue
                 titulo="Semanas anteriores"
-                resumen={`${anteriores.length} ${anteriores.length === 1 ? "semana" : "semanas"}, ${sinRevisar ? `${sinRevisar} sin revisar` : "con todo su detalle"}`}
+                resumen={`${anteriores.length} ${anteriores.length === 1 ? "semana" : "semanas"}, ${sinRevisar ? `${sinRevisar} sin revisar` : "todas revisadas"}`}
               >
                 <Historial semanas={anteriores} patientId={patientId} patientNombre={patientNombre} />
               </Pliegue>
             )}
+            <Objetivos patientId={patientId} />
+            <LineaTiempo patientId={patientId} />
           </section>
         </div>
 
@@ -231,7 +238,6 @@ function SemanaPorRevisar({ semana, patientId, patientNombre }: { semana?: Seman
     return (
       <section className="order-1 xl:order-none rounded-caja border border-borde bg-white p-5 sm:p-7">
         <h2 className="m-0 font-serif font-normal text-seccion text-tinta">Todavía no terminó ninguna semana</h2>
-        <p className="m-0 mt-1 text-base text-tinta-suave">Cuando termine la primera, acá vas a ver cómo salió y a responderle a la familia.</p>
       </section>
     );
   const s = semana.stats;
@@ -261,37 +267,6 @@ function SemanaPorRevisar({ semana, patientId, patientNombre }: { semana?: Seman
       <p className="m-0 mb-5 text-base text-tinta-suave">{partes.join(", ")}.</p>
       <SemanaDetalle plan={semana.plan} tasks={semana.tasks} patientId={patientId} patientNombre={patientNombre} />
     </section>
-  );
-}
-
-function Pliegue({ titulo, resumen, abiertoAlInicio = false, children }: { titulo: string; resumen: string; abiertoAlInicio?: boolean; children: ReactNode }) {
-  const [abierto, setAbierto] = useState(abiertoAlInicio);
-  const id = useId();
-  return (
-    <div className="border-t border-borde-suave">
-      <h3 className="m-0">
-        <button type="button" aria-expanded={abierto} aria-controls={id} onClick={() => setAbierto((v) => !v)} className="w-full min-h-16 py-3 border-0 bg-transparent font-sans text-left flex items-center gap-3 cursor-pointer">
-          <span className="flex-1 min-w-0">
-            <span className="block text-lectura font-bold text-tinta">{titulo}</span>
-            <span className="block text-base font-normal text-tinta-suave">{resumen}</span>
-          </span>
-          <Flecha abierta={abierto} />
-        </button>
-      </h3>
-      {abierto && (
-        <div id={id} className="pb-6">
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Flecha({ abierta }: { abierta: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" className={`w-5 h-5 shrink-0 text-tinta-suave motion-safe:transition-transform ${abierta ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 9l7 7 7-7" />
-    </svg>
   );
 }
 
@@ -373,8 +348,8 @@ function PanoramaIA({ patientId, juegos, onPlanificar }: { patientId: string; ju
       </h2>
       <p className="m-0 mt-0.5 text-nota leading-snug text-tinta-suave">
         {guardado
-          ? `${guardado.fuente === "llm" ? "Resumen con IA" : "Resumen automático"} de ${guardado.semanas_incluidas} ${guardado.semanas_incluidas === 1 ? "semana" : "semanas"}, ${haceCuanto(guardado.generado_at)}. Verificalo antes de decidir.`
-          : "Resumen con IA. Verificalo antes de decidir."}
+          ? `${guardado.fuente === "llm" ? "Con IA" : "Automático"}, ${guardado.semanas_incluidas} ${guardado.semanas_incluidas === 1 ? "semana" : "semanas"}, ${haceCuanto(guardado.generado_at)}. Verificalo.`
+          : "Con IA. Verificalo."}
       </p>
 
       {!p && (isPending || refreshing) && (
@@ -385,12 +360,12 @@ function PanoramaIA({ patientId, juegos, onPlanificar }: { patientId: string; ju
         </div>
       )}
       {!p && !isPending && !refreshing && (
-        <p className="m-0 mt-3 text-base text-tinta-suave">{error ? "No pudimos preparar el resumen ahora. Probá con Actualizar." : "Todavía no hay resumen."}</p>
+        <p className="m-0 mt-3 text-base text-tinta-suave">{error ? "No se pudo preparar. Probá con Actualizar." : "Sin resumen todavía."}</p>
       )}
 
       {p && (
         <>
-          <p className="m-0 mt-3 text-base leading-relaxed text-tinta">{p.resumen}</p>
+          <p className={`m-0 mt-3 text-base leading-relaxed text-tinta ${completo ? "" : "line-clamp-4"}`}>{p.resumen}</p>
           <Puntos titulo="Para observar" items={atencion.map((t) => t.texto)} />
         </>
       )}
@@ -405,11 +380,10 @@ function PanoramaIA({ patientId, juegos, onPlanificar }: { patientId: string; ju
           <Puntos titulo="Va bien" items={positivos.map((t) => t.texto)} />
           <Puntos titulo="Lo que dice la familia" items={p.voz_familia.map((v) => `«${v.texto}» (${v.semana})`)} />
           <Puntos titulo="Falta información" items={p.datos_faltantes} />
-          <p className="m-0 mt-4 text-nota leading-snug text-tinta-suave">Sale de los registros, las evaluaciones, los mensajes de la familia y las notas del equipo.</p>
         </>
       )}
       <div className="flex flex-wrap items-center gap-x-5 mt-1">
-        {p && positivos.length + p.voz_familia.length + p.datos_faltantes.length > 0 && (
+        {p && (
           <button type="button" aria-expanded={completo} onClick={() => setCompleto((v) => !v)} className={enlace}>
             {completo ? "Ver menos" : "Ver el resumen completo"}
           </button>
@@ -531,7 +505,7 @@ function Evolucion({ semanas }: { semanas: SemanaInfo[] }) {
           ))}
         </div>
       </div>
-      <p className="m-0 mt-3 text-nota text-tinta-suave">↗ → ↘ = ánimo según la familia. Pasá el cursor por una semana, o tocala, para ver el detalle.</p>
+      <p className="m-0 mt-3 text-nota text-tinta-suave">↗ → ↘: ánimo según la familia. Tocá una semana para ver el detalle.</p>
     </div>
   );
 }
@@ -591,6 +565,7 @@ function NotasClinicas({ patientId, planActualId, semanas }: { patientId: string
   const [asociar, setAsociar] = useState(true);
   const [saving, setSaving] = useState(false);
   const [escribiendo, setEscribiendo] = useState(false);
+  const { servicios } = useServiciosActivos();
 
   const { data: notas } = useQuery({
     queryKey: ["notas-clinicas", patientId],
@@ -616,6 +591,7 @@ function NotasClinicas({ patientId, planActualId, semanas }: { patientId: string
     if (error) return;
     setTexto("");
     setEscribiendo(false);
+    queryClient.invalidateQueries({ queryKey: ["linea-tiempo", patientId] });
     queryClient.invalidateQueries({ queryKey: ["notas-clinicas", patientId] });
   }
 
@@ -629,7 +605,7 @@ function NotasClinicas({ patientId, planActualId, semanas }: { patientId: string
       <h2 id="notas-equipo" className="m-0 text-tarjeta font-bold text-tinta">
         Notas del equipo
       </h2>
-      <p className="m-0 mt-0.5 mb-3 text-nota leading-snug text-tinta-suave">La familia no las ve. También alimentan el resumen con IA.</p>
+      <p className="m-0 mt-0.5 mb-3 text-nota leading-snug text-tinta-suave">La familia no las ve.</p>
       {escribiendo ? (
         <div className="grid gap-2 mb-4">
           <textarea
@@ -638,9 +614,9 @@ function NotasClinicas({ patientId, planActualId, semanas }: { patientId: string
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             rows={4}
-            placeholder="Ej.: Llamé a la familia, el cansancio del jueves coincidió con una mala noche…"
             className="w-full rounded-campo border border-borde-control bg-white px-3.5 py-3 font-sans text-base leading-relaxed text-tinta resize-y focus:border-verde-profundo"
           />
+          {servicios.notas_dictadas && <Dictar patientId={patientId} onTexto={(t) => setTexto((x) => (x.trim() ? `${x.trim()}\n${t}` : t))} />}
           {planActualId && (
             <label className="flex items-center gap-2 min-h-11 text-base text-tinta cursor-pointer">
               <input type="checkbox" checked={asociar} onChange={(e) => setAsociar(e.target.checked)} />

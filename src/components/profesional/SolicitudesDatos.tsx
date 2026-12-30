@@ -60,7 +60,7 @@ export function SolicitudesDatos() {
       nivel={2}
       eyebrow="Ley 8968"
       titulo="Solicitudes sobre datos personales"
-      descripcion="Las familias las resuelven solas desde Mis datos y permisos; acá queda la constancia. Solo las manuales anteriores necesitan respuesta (5 días hábiles)."
+      descripcion="Se resuelven solas. Las manuales se responden en 5 días hábiles."
       acciones={pendientes.length > 0 ? <span className="text-[14px] font-semibold text-alerta-texto">{pendientes.length} en trámite</span> : undefined}
     >
       {aviso && <CajaAviso texto={aviso} onCerrar={() => setAviso(null)} />}
@@ -86,7 +86,7 @@ function Fila({ s, onListo }: { s: Solicitud; onListo: (t: string) => void }) {
       if (error) throw error;
     },
     onSuccess: () => {
-      onListo("Solicitud resuelta. La persona ve la respuesta en Mis datos y permisos.");
+      onListo("Solicitud resuelta. La persona ya ve la respuesta.");
       qc.invalidateQueries({ queryKey: ["solicitudes-datos"] });
     },
   });
@@ -132,7 +132,7 @@ function Fila({ s, onListo }: { s: Solicitud; onListo: (t: string) => void }) {
             <label className="flex items-start gap-2 text-[14px] text-tinta-suave">
               <input type="checkbox" checked={borrar} onChange={(e) => setBorrar(e.target.checked)} className="mt-1" />
               <span>
-                Borrar lo no clínico de la cuenta: conversaciones y memoria de Clara y del asistente, el álbum de la familia, avisos de WhatsApp, borradores y teléfono. También se retiran los permisos opcionales (Clara, IA para el equipo, voz natural y WhatsApp). Para cerrar la cuenta, desactivala desde Cuentas.
+                Borra lo no clínico: conversaciones con Clara, álbum, avisos de WhatsApp, borradores y teléfono. También retira los permisos opcionales. No cierra la cuenta.
               </span>
             </label>
           )}

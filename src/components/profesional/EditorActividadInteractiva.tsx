@@ -74,7 +74,7 @@ export function EditorActividadInteractiva({ valor, onChange }: { valor: ExtrasI
             ))}
           </div>
           <span className="text-[12.5px] leading-snug text-tinta-tenue">
-            Solo se usa si no hay otro dato: al asignar, el nivel sale de la última vez que se le dio a esa persona o de su etapa.
+            Se usa solo si no hay nivel previo ni etapa.
           </span>
         </fieldset>
         {!def.cantidadFija && (
@@ -100,7 +100,7 @@ export function EditorActividadInteractiva({ valor, onChange }: { valor: ExtrasI
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="m-0 text-[12.5px] leading-relaxed text-tinta-tenue">Los campos vacíos usan el valor del nivel (en gris). Nada se guarda del juego: la familia registra la actividad como siempre.</p>
+        <p className="m-0 text-[12.5px] leading-relaxed text-tinta-tenue">Los campos vacíos usan el valor del nivel (en gris).</p>
         {Object.keys(config).length > 0 && (
           <button type="button" onClick={() => onChange({ ...valor, config: {} })} className="text-[13px] font-semibold text-verde-profundo bg-transparent border-none cursor-pointer p-0 hover:underline">
             Volver a los valores del nivel
@@ -118,7 +118,7 @@ export function EditorActividadInteractiva({ valor, onChange }: { valor: ExtrasI
 
       {probando && (
         <Modal onClose={() => setProbando(false)} size="lg">
-          <p className="m-0 mb-3 pr-10 text-[13px] text-tinta-suave">Vista de prueba con la configuración actual, sin guardar.</p>
+          <p className="m-0 mb-3 pr-10 text-[13px] text-tinta-suave">Prueba con lo actual, sin guardar.</p>
           <Suspense fallback={<div className="min-h-[240px]" />}>
             <ActividadInteractiva extras={valor} />
           </Suspense>

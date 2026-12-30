@@ -8,7 +8,7 @@ import { textoValor, type Eje } from "./revisiones";
 // paciente, una semana, una plantilla) a alguien del equipo, que responde
 // desde su perfil. Así queda registrado que todo lo revisa el equipo.
 
-export type TipoTarea = "revisar_paciente" | "revisar_semana" | "armar_semana" | "revisar_plantilla" | "revisar_borrador" | "valorar_paciente" | "sesion_movimiento" | "otra";
+export type TipoTarea = "revisar_paciente" | "revisar_semana" | "armar_semana" | "revisar_plantilla" | "revisar_borrador" | "valorar_paciente" | "sesion_movimiento" | "revisar_recursos" | "otra";
 export type EstadoTarea = "pendiente" | "en_curso" | "resuelta" | "cancelada";
 export type ResultadoTarea = "aprobado" | "con_cambios" | "comentario";
 
@@ -20,6 +20,7 @@ export const TIPO_TAREA: Record<TipoTarea, string> = {
   revisar_borrador: "Revisar la semana antes de publicar",
   valorar_paciente: "Valorar un eje",
   sesion_movimiento: "Sesiones de movimiento con cámara",
+  revisar_recursos: "Revisar recursos",
   otra: "Consulta",
 };
 
@@ -67,6 +68,8 @@ export interface TareaEquipo {
   vista_en: string | null;
   // Propuestas o comentarios de esta tarea que siguen abiertos.
   por_decidir: number;
+  // Revisar recursos: cuáles.
+  recursos: string[] | null;
 }
 
 export interface DecisionValoracion {
@@ -163,6 +166,21 @@ export function useCrearTarea() {
     },
   });
 }
+// Pedir opinión sobre varios recursos de una vez.
+export function useCrearTareaRecursos() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (x: { asignadaA: string; recursos: string[]; vence?: string | null; detalle?: string }) => {
+      const { error } = await supabase.rpc("crear_tarea_recursos", { p_asignada_a: x.asignadaA, p_recursos: x.recursos, p_vence: x.vence || null, p_detalle: x.detalle?.trim() || null });
+      if (error) throw error;
+      callAdminAccounts("avisar_tarea_equipo", { asignadaA: x.asignadaA, titulo: x.recursos.length === 1 ? "Revisar 1 recurso" : `Revisar ${x.recursos.length} recursos`, vence: x.vence || null }).catch(() => {});
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["tareas-equipo"] });
+      qc.invalidateQueries({ queryKey: ["equipo-clinico"] });
+    },
+  });
+}
 export const enDias = (n: number) => {
   const d = new Date();
   d.setDate(d.getDate() + n);
@@ -252,6 +270,10 @@ export function useResponderTarea() {
 
 // Sobre qué es la tarea, en una línea.
 export function sobreQue(t: TareaEquipo): string {
+  if (t.tipo === "revisar_recursos") {
+    const n = t.recursos?.length ?? 0;
+    return `${n} ${n === 1 ? "recurso" : "recursos"} de la biblioteca`;
+  }
   if (t.plantilla) return `Plantilla «${t.plantilla}»`;
   if (t.tipo === "revisar_borrador" && t.paciente) return `${t.paciente} · semana en borrador`;
   if (t.tipo === "valorar_paciente" && t.paciente) return `${t.paciente} · ${t.eje ? { etapa: "etapa", cognitivo: "eje cognitivo", fisico: "eje físico", funcional: "eje funcional", nutricional: "eje nutricional" }[t.eje] : "valoración"}`;
@@ -262,6 +284,7 @@ export function sobreQue(t: TareaEquipo): string {
 // Dónde vive lo que se revisa (para abrirlo desde la lista de la clínica).
 export function dondeVive(t: TareaEquipo): string | null {
   if (t.tipo === "revisar_plantilla" && t.plantilla_id) return `/app/profesional/plantillas?editar=${t.plantilla_id}`;
+  if (t.tipo === "revisar_recursos") return "/app/profesional/biblioteca?ver=aprobar";
   if (!t.patient_id) return null;
   const base = `/app/profesional/paciente/${t.patient_id}`;
   if (t.tipo === "revisar_borrador" || t.tipo === "armar_semana") return `${base}?tab=planificar`;

@@ -7,6 +7,7 @@ import { RowMenu } from "../../ui/RowMenu";
 import { PillToggle } from "../../ui/PillToggle";
 import { Indicador, Seccion } from "./Piezas";
 import { Servicios } from "./Servicios";
+import { SaldoGemini } from "./SaldoGemini";
 
 // Gastos (Administración): cuánto cuesta operar la app cada mes, y los
 // interruptores de cada servicio con costo (Servicios.tsx).
@@ -71,6 +72,10 @@ const FUNCION: Record<string, string> = {
   seguimiento: "Panorama del caso (Seguimiento)",
   resumen_final: "Resumen del registro de la familia",
   mensaje_semana: "Mensaje para la familia al publicar",
+  revision_semana: "Revisión de la semana",
+  ingreso: "Qué preguntar antes de aceptar",
+  nota_dictada: "Notas dictadas",
+  recurso_previa: "Lectura previa de recursos",
   voz: "Voz que lee las actividades",
   clara: "Conversaciones con Clara",
   start: "Recordatorio de la próxima actividad",
@@ -203,29 +208,31 @@ export function Gastos({ onAviso }: { onAviso: (t: string, error?: boolean) => v
         </Button>
       </div>
 
-      <Seccion titulo="El mes en números">
+      <Seccion titulo="El mes">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Indicador
             valor={colones(total * tc)}
             etiqueta={esMesActual ? "Gastado en lo que va del mes" : "Gastado en el mes"}
             detalle={`${dolares(total)}${anterior ? ` · mes anterior: ${colones(totalMes(anterior) * tc)}` : ""}`}
           />
-          <Indicador valor={colones(consumo * tc)} etiqueta="Consumo de IA y WhatsApp" detalle="Estimado con las tarifas de abajo" />
-          <Indicador valor={colones(actual?.ingresos_crc ?? 0)} etiqueta="Ingresos del mes" detalle={`Pagos registrados en Cobros (${dolares(ingresosUsd)})`} />
+          <Indicador valor={colones(consumo * tc)} etiqueta="Consumo de IA y WhatsApp" detalle="Estimado" />
+          <Indicador valor={colones(actual?.ingresos_crc ?? 0)} etiqueta="Ingresos del mes" detalle={dolares(ingresosUsd)} />
           <Indicador
             valor={`${resultadoCrc < 0 ? "−" : ""}${colones(Math.abs(resultadoCrc))}`}
             etiqueta="Resultado"
-            detalle={porFamilia !== null ? `Costo por familia pagando: ${colones(porFamilia * tc)}` : "Ingresos menos gastos"}
+            detalle={porFamilia !== null ? `Por familia pagando: ${colones(porFamilia * tc)}` : "Ingresos menos gastos"}
             tono={resultadoCrc < 0 ? "aviso" : "bien"}
           />
         </div>
       </Seccion>
 
+      <SaldoGemini onAviso={onAviso} />
+
       <Servicios detalle={r.detalle} tc={tc} etiquetaMes={esMesActual ? "Este mes" : `En ${nombreMes(mes, false)}`} onAviso={onAviso} />
 
       <Seccion titulo="Por servicio">
         {barras.length === 0 ? (
-          <p className="m-0 text-[14.5px] text-tinta-suave">Todavía no hay gastos en este mes.</p>
+          <p className="m-0 text-[14.5px] text-tinta-suave">Sin gastos este mes.</p>
         ) : (
           <ul className="list-none m-0 p-0 grid gap-2.5">
             {barras.map((b) => (
@@ -243,7 +250,7 @@ export function Gastos({ onAviso }: { onAviso: (t: string, error?: boolean) => v
 
       <Seccion titulo="Consumo en detalle">
         {r.detalle.length === 0 ? (
-          <p className="m-0 text-[14.5px] text-tinta-suave">Sin consumo registrado en este mes. El registro de IA y voz empezó el 26 de noviembre de 2026; los WhatsApp se cuentan desde el primer envío.</p>
+          <p className="m-0 text-[14.5px] text-tinta-suave">Sin consumo este mes.</p>
         ) : (
           <ul className="list-none m-0 p-0 rounded-[20px] border border-borde bg-white overflow-hidden">
             {r.detalle.map((d) => (
@@ -272,7 +279,7 @@ export function Gastos({ onAviso }: { onAviso: (t: string, error?: boolean) => v
       <Seccion titulo="Gastos registrados">
         {r.gastos.length === 0 ? (
           <p className="m-0 text-[14.5px] leading-relaxed text-tinta-suave max-w-[62ch]">
-            Anotá acá lo que se paga aparte: Supabase, Vercel, el plan de ElevenLabs, el dominio, el correo. Los mensuales se anotan una vez y se cuentan solos cada mes.
+            Anotá lo que se paga aparte. Los mensuales se anotan una vez.
           </p>
         ) : (
           <ul className="list-none m-0 p-0 rounded-[20px] border border-borde bg-white overflow-hidden">
@@ -378,7 +385,7 @@ function Tarifas({ onAviso }: { onAviso: (t: string, error?: boolean) => void })
       return t;
     },
     onSuccess: (t) => {
-      onAviso(`Tarifa «${t.etiqueta}» actualizada. Los montos se recalcularon.`);
+      onAviso(`Tarifa «${t.etiqueta}» actualizada.`);
       setValores((x) => {
         const { [t.clave]: _, ...resto } = x;
         return resto;
@@ -391,9 +398,7 @@ function Tarifas({ onAviso }: { onAviso: (t: string, error?: boolean) => void })
   const campo = "w-28 min-h-10 px-3 rounded-xl border-[1.5px] border-borde-control bg-white font-sans text-[15px] text-tinta tabular-nums focus:border-verde-profundo";
   return (
     <Seccion titulo="Tarifas">
-      <p className="m-0 text-[14px] leading-relaxed text-tinta-suave max-w-[66ch]">
-        Con estas tarifas se calcula el consumo. Si la factura de un proveedor dice otra cosa, cambiala acá y se recalcula todo, también los meses anteriores.
-      </p>
+      <p className="m-0 text-base text-tinta-suave">Al cambiar una, se recalculan todos los meses.</p>
       <ul className="list-none m-0 p-0 rounded-[20px] border border-borde bg-white overflow-hidden">
         {(data ?? []).map((t) => {
           const cambiado = valores[t.clave] !== undefined && Number(valores[t.clave].replace(",", ".")) !== Number(t.valor);
