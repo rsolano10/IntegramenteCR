@@ -186,7 +186,7 @@ ${contexto}`,
         [
           { inlineData: { mimeType: mime, data: audio } },
           {
-            text: `Es una nota dictada por una profesional después de hablar con una familia. Ordenala sin agregar nada.
+            text: `Es una nota dictada por una profesional después de hablar con una familia. Ordenala sin agregar nada y con sus mismas palabras: no cambies quién habló, quién llamó ni quién hace cada cosa.
 Devolvé: {"observacion": "lo que vio o le contaron", "acuerdo": "lo que acordaron, o vacío", "proximo_paso": "qué sigue, quién y cuándo, o vacío"}
 Si no se entiende, devolvé los tres vacíos.
 ${REGLAS}`,
@@ -222,8 +222,8 @@ ${REGLAS}`,
 Devolvé: {"avisos": [{"tipo": "contraindicacion" | "ficha" | "lenguaje" | "fuente", "texto": "una oración"}]}
 - contraindicacion: para quién podría ser riesgosa y la ficha no lo dice.
 - ficha: pasos que se contradicen, faltan o no coinciden con la dosis o los materiales.
-- lenguaje: texto confuso, que infantiliza o que no trata de vos.
-- fuente: afirmación de salud sin respaldo en las notas.
+- lenguaje: texto confuso o que infantiliza. Está bien que alterne «vos» con «ustedes» (la familia y la persona) y que hable de la persona en tercera persona: no lo señales.
+- fuente: solo si promete un efecto concreto en la salud (prevenir, curar, mejorar una enfermedad). No señales que falta una referencia ni un beneficio general.
 Máximo 5, de la más importante a la menos. Si no hay nada, lista vacía. No digas si aprobarla.
 Español claro. No menciones nombres de campos. Devolvé solo el JSON.
 

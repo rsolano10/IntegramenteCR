@@ -49,9 +49,16 @@ function nombreConTratamiento(a: Answers | null, fallback: string): string {
 // Lo que nunca puede decir un mensaje a la familia.
 const PROHIBIDO = /(—|–|sem[aá]foro|\bverde\b|\bamarillo\b|\brojo\b|diagn[oó]stic|demencia|deterioro|alzheimer|puntaje|\d+\s*%|medicamento|dosis)/i;
 
+// Se le escapan imperativos de «usted» aunque se le pida voseo.
+const A_VOS: [RegExp, string][] = [
+  [/\b(e)scr[ií]banos\b/gi, "$1scribinos"],
+  [/\b(c)u[eé]ntenos\b/gi, "$1ontanos"],
+  [/\b(a)v[ií]senos\b/gi, "$1visanos"],
+];
+
 function validar(m: unknown): string | null {
   if (typeof m !== "string") return null;
-  const t = m.replace(/\s+/g, " ").trim();
+  const t = A_VOS.reduce((x, [de, a]) => x.replace(de, a), m).replace(/\s+/g, " ").trim();
   if (t.length < 60 || t.length > 480) return null;
   if (PROHIBIDO.test(t)) return null;
   if (/\busted\b|\btú\b|\btienes\b|\bpuedes\b/i.test(t)) return null; // voseo
