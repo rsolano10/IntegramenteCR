@@ -187,7 +187,8 @@ ${contexto}`,
           { inlineData: { mimeType: mime, data: audio } },
           {
             text: `Es una nota dictada por una profesional después de hablar con una familia. Ordenala sin agregar nada y con sus mismas palabras: no cambies quién habló, quién llamó ni quién hace cada cosa.
-Devolvé: {"observacion": "lo que vio o le contaron", "acuerdo": "lo que acordaron, o vacío", "proximo_paso": "qué sigue, quién y cuándo, o vacío"}
+Primero transcribila palabra por palabra y después repartí esas mismas palabras. Cuidá la persona del verbo: «llamé» (la profesional) no es «llamó» (otra persona).
+Devolvé: {"transcripcion": "literal, completa", "observacion": "lo que vio o le contaron", "acuerdo": "lo que acordaron, o vacío", "proximo_paso": "qué sigue, quién y cuándo, o vacío"}
 Si no se entiende, devolvé los tres vacíos.
 ${REGLAS}`,
           },
@@ -197,7 +198,7 @@ ${REGLAS}`,
       );
       // Es lo que dijo la profesional: no se filtra por palabras.
       const t = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 1500) : "");
-      const nota = { observacion: t(r.observacion), acuerdo: t(r.acuerdo), proximo_paso: t(r.proximo_paso) };
+      const nota = { observacion: t(r.observacion), acuerdo: t(r.acuerdo), proximo_paso: t(r.proximo_paso), transcripcion: t(r.transcripcion) };
       if (!nota.observacion && !nota.acuerdo && !nota.proximo_paso) return json({ error: "No se entendió el audio. Probá de nuevo." }, 422);
       return json({ datos: nota, fuente: "ia" });
     } catch (e) {
