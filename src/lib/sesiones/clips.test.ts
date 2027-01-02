@@ -28,7 +28,11 @@ test("clips: otro video no usa los segundos marcados, y los dudosos van con dibu
   assert.ok(clipDe("GER-003", url("GER-003"), {}));
   assert.equal(clipDe("GER-003", "https://x/otro.mp4", {}), undefined);
   assert.equal(clipDe("GER-003", null, {}), undefined);
-  assert.equal(clipDe("GER-009", url("GER-009"), {}), null);
+  // Los siete que se diferencian de la ficha: se ven, siempre con su aviso.
+  for (const c of ["GER-004", "GER-005", "GER-007", "GER-009", "GER-012", "GER-025", "GER-028"]) assert.ok(clipDe(c, url(c), { forma: "pie" })?.aviso, c);
+  // GER-025: nunca el pedazo con los ojos vendados (desde el segundo 19).
+  assert.ok(CLIPS["GER-025"].ciclo![1] < 19);
+  assert.equal(clipDe("GER-025", url("GER-025"), { forma: "sentado" }), null);
   assert.equal(clipDe("GER-017", url("GER-017"), { superficie: "suelo" }), null);
   assert.ok(clipDe("GER-017", url("GER-017"), { superficie: "cojin" }));
   // De pie y sentado son pedazos distintos; sin elegir, el principal.
@@ -61,10 +65,8 @@ test("series seguidas: sin contar «Uno», con el mínimo de la dosis y sus desc
   assert.equal(l.filter((t) => t.tipo === "descanso").length, 1);
 });
 
-test("«Con video» solo cuando el video se ve: los que van con dibujos no la llevan", () => {
-  assert.equal(muestraVideo("GER-005", "gerontogimnasia/ger-005.mp4"), false);
+test("«Con video» solo cuando hay un video para ver", () => {
+  assert.equal(muestraVideo("GER-005", "gerontogimnasia/ger-005.mp4"), true);
   assert.equal(muestraVideo("GER-008", "gerontogimnasia/ger-008.mp4"), true);
-  // Si la clínica sube otro video, ese sí se ve.
-  assert.equal(muestraVideo("GER-005", "nuevo.mp4"), true);
   assert.equal(muestraVideo("GER-008", null), false);
 });

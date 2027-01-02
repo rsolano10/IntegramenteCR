@@ -31,9 +31,15 @@ export const CLIPS: Record<string, Clip> = {
   "GER-001": { fases: [[[15.8, 18.6], [19, 21.6]]], texto: "Estirá y bajá despacio", aviso: SIN_PESO },
   "GER-002": { fases: [[[11.6, 13.4], [14, 16.2]]], texto: "Levantá la rodilla y apoyá", aviso: SIN_PESO },
   "GER-003": { fases: [[[11.4, 13.4], [13.6, 16.9], [16.9, 17.2]]], texto: "Levantate y sentate despacio", aviso: SIN_PESO },
+  "GER-004": { ciclo: [11, 14.6], texto: "Subí y bajá despacio", aviso: "En el video sube sin agarrarse y con pesas. En casa, siempre con la mano en el pasamanos y sin pesas." },
+  "GER-005": { fases: [[[17.3, 21], [21.1, 25]]], texto: "Despegá el pie y sostené", aviso: "En el video suelta la silla. En casa, las dos manos siempre en el apoyo, y el pie apenas despegado del suelo." },
   "GER-006": { fases: [[[22, 27], null]], texto: "Pie adelante y sostené", aviso: "En el video los pies casi se tocan. En casa, un poco separados y con las dos manos en el apoyo." },
+  "GER-007": { ciclo: [10, 18.4], texto: "Rodeá las marcas, sin apuro", aviso: "En el video lleva una pelota y pesas. En casa, sin peso, y con su bastón o andador si lo usa." },
   "GER-008": { fases: [[[17.5, 19], [19.8, 20.9]]], texto: "Separá la pierna y volvé" },
+  // Solo hasta que apoya el pie: después lo hace rodar en círculos.
+  "GER-009": { fases: [[[18.3, 19.9], [17.2, 18.2]]], texto: "Tocá la pelota y volvé", aviso: "En el video suelta la silla y apoya el pie en la pelota. En casa, bien agarrado y solo un toque: sin pisarla ni hacerla rodar." },
   "GER-011": { ciclo: [11.5, 17], texto: "Toques suaves, alternando las manos" },
+  "GER-012": { fases: [[[8.4, 9.6], [9.6, 10.4]], [[11.6, 12.6], [12.6, 13.3]]], texto: "Tocá la marca y volvé", aviso: "En el video lo hace sin agarrarse. En casa, siempre con una mano en el apoyo." },
   "GER-013": { fases: [[[10, 11.7], [12, 13]], [[13, 14], [14.4, 15.5]]], texto: "Girá despacio y volvé", aviso: "En el video usa balón y pesa. En casa, en una silla firme, y empezá sin peso." },
   "GER-014": { ciclo: [7, 17], texto: "Un pie sobre cada color", aviso: "En el video pisa piezas altas. En casa, hojas de colores bien pegadas al suelo." },
   "GER-015": { ciclo: [14.9, 18], texto: "Rodá la pelota, despacio" },
@@ -46,8 +52,11 @@ export const CLIPS: Record<string, Clip> = {
   "GER-022": { fases: [[[7.2, 8.2], [8.3, 9.3]], [[21, 21.6], [21.7, 22.4]]], texto: "Paso al costado, sin cruzar" },
   "GER-023": { fases: [[[10.5, 12], [15, 17]]], texto: "Paso adelante y volvé" },
   "GER-024": { ciclo: [20.5, 25.4], texto: "Extendé los brazos y volvé" },
+  // Solo cuando mira los colores: después le vendan los ojos.
+  "GER-025": { ciclo: [9.5, 18.8], texto: "Mirá dónde está cada color", si: { clave: "forma", es: ["pie"] }, aviso: "En casa, siempre con los ojos abiertos y con alguien al lado." },
   "GER-026": { ciclo: [17, 24.2], texto: "Tocá cada color y volvé" },
   "GER-027": { ciclo: [20.4, 33.3], texto: "Un toque suave con cada mano" },
+  "GER-028": { fases: [[[15.7, 17.5], [19.8, 21]], [[23.3, 25], [27.5, 29]]], texto: "Paso al costado y volvé", aviso: "En el video usa escalón y pesas, y suelta las barras. En casa, en el suelo o con escalón, las dos manos siempre en el apoyo y sin pesas." },
   "GER-029": { fases: [[[24.4, 26.2], [26.4, 27.6]]], texto: "Apretá suave y aflojá" },
   "GER-030": { ciclo: [25.5, 28.8], texto: "Atrapala con las dos manos" },
   // GER-036 a GER-055 (videos 31 a 50).
@@ -87,19 +96,10 @@ export const CLIPS: Record<string, Clip> = {
   "GER-055": { ciclo: [7.8, 15.4], texto: "Cada aro a su color" },
 };
 
-// Videos que muestran justo lo que la ficha pide no hacer. Mientras el
-// equipo los revisa (o se graban de nuevo), esas actividades van con los
-// dibujos en vez del video. Para volver a mostrar uno: sacarlo de acá y
-// marcar sus segundos en CLIPS.
-export const SIN_VIDEO: Record<string, string> = {
-  "GER-004": "Sube al escalón sin pasamanos y con tobilleras; la ficha pide pasamanos y sin pesos por cuenta propia.",
-  "GER-005": "Suelta la silla para sostenerse en un pie; la ficha pide las dos manos en el apoyo.",
-  "GER-007": "Camina con peso en brazos y piernas; la ficha dice sin pesos si no están indicados.",
-  "GER-009": "Hace círculos con el pie sobre la pelota; la ficha dice no pisarla ni hacerla rodar.",
-  "GER-012": "Toca las marcas sin agarrarse; la ficha pide siempre una mano en el apoyo.",
-  "GER-025": "Le vendan los ojos; la ficha dice sin ojos vendados.",
-  "GER-028": "Suelta las barras al bajar del escalón y usa tobilleras; la ficha pide las dos manos en el apoyo.",
-};
+// Videos que no se muestran (van los dibujos), con el porqué. Hoy ninguno:
+// los siete que se diferenciaban de la ficha se muestran desde el 2027-01-02
+// (decisión del usuario), cada uno con su `aviso` y solo el pedazo que sirve.
+export const SIN_VIDEO: Record<string, string> = {};
 
 // El video del recurso es el que se marcó (la clínica puede subir otro).
 const esElMarcado = (codigo: string, url: string) => `/${url.split("?")[0]}`.endsWith(`/gerontogimnasia/${codigo.toLowerCase()}.mp4`);
