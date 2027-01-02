@@ -3,8 +3,10 @@ import type { Clip, Par } from "../../lib/sesiones/clips";
 import type { NombreIcono } from "../../lib/sesiones/iconos";
 import { Icono } from "./Icono";
 import { useSesion } from "./contexto";
+import { detenerVoz } from "../../lib/voz";
+import { PistaSubtitulos, conSubtitulos } from "../ui/PistaSubtitulos";
 
-// El video del ejercicio como guía del movimiento: siempre sin sonido (la
+// El video del ejercicio mientras se hace, como guía del movimiento: siempre sin sonido (la
 // que habla es la app) y solo el pedazo donde se ve lo que hay que hacer.
 // Se ve el cuadro casi entero (los pies son lo que importa); la barra de
 // abajo dice la indicación y la cuenta. El texto grabado en el video queda a
@@ -20,7 +22,6 @@ export function VideoMovimiento({
   icono,
   alto = "clamp(260px, 100dvh - 460px, 56dvh)",
   alLlegar,
-  children,
 }: {
   // Qué pedazo mostrar; null, el dibujo.
   par: Par | null;
@@ -36,8 +37,6 @@ export function VideoMovimiento({
   icono?: NombreIcono;
   alto?: string;
   alLlegar?: () => void;
-  // En la barra, en vez del texto (el botón para verlo).
-  children?: React.ReactNode;
 }) {
   const { datos, large, tema } = useSesion();
   const ref = useRef<HTMLVideoElement>(null);
@@ -129,9 +128,9 @@ export function VideoMovimiento({
           !visible && corriendo && <span className="absolute inset-x-0 top-1/2 mx-auto w-fit rounded-full bg-white px-4 py-2 font-semibold text-base text-tinta">Cargando el video…</span>
         )}
       </div>
-      <div className={`mt-2.5 min-h-[60px] flex items-center gap-3 rounded-[20px] bg-tinta px-5 py-2 font-semibold leading-tight text-white ${children || !cuenta ? "justify-center text-center" : "justify-between"} ${large ? "text-[24px]" : "text-[21px]"}`}>
-        {children ?? <span>{texto}</span>}
-        {!children && cuenta && <span className={`shrink-0 font-serif font-normal ${large ? "text-[30px]" : "text-[26px]"}`}>{cuenta}</span>}
+      <div className={`mt-2.5 min-h-[60px] flex items-center gap-3 rounded-[20px] bg-tinta px-5 py-2 font-semibold leading-tight text-white ${!cuenta ? "justify-center text-center" : "justify-between"} ${large ? "text-[24px]" : "text-[21px]"}`}>
+        <span>{texto}</span>
+        {cuenta && <span className={`shrink-0 font-serif font-normal ${large ? "text-[30px]" : "text-[26px]"}`}>{cuenta}</span>}
       </div>
     </div>
   );
@@ -145,27 +144,65 @@ const IconoVer = () => (
 
 const BOTON = "min-h-12 px-5 inline-flex items-center gap-2 rounded-full border-0 bg-white text-tinta font-semibold text-[17px] cursor-pointer hover:bg-campo";
 
-// Antes de empezar: el movimiento una vez, al tocarlo.
-export function VerMovimiento({ clip, textos }: { clip: Clip; textos: string[] }) {
-  const pares = clip.ciclo ? [clip.ciclo] : (clip.fases?.[0] ?? []).filter((p): p is Par => !!p);
-  const [k, setK] = useState(-1);
-  const viendo = k >= 0;
+// Al alistarse: el video entero, con su voz. Está pensado para las familias y
+// es el centro de ese paso (decisión del usuario, 2027-01-02); los pedacitos
+// sin sonido son solo para acompañar las repeticiones.
+// `conAviso`: un poco más bajo, para que el aviso se lea sin deslizar.
+export function VideoCompleto({ conAviso = false }: { conAviso?: boolean }) {
+  const { datos } = useSesion();
+  const ref = useRef<HTMLVideoElement>(null);
+  const [estado, setEstado] = useState<"antes" | "viendo" | "visto">("antes");
+  const [falla, setFalla] = useState(false);
+  // Los nuestros son verticales; otro video se acomoda a su forma.
+  const [forma, setForma] = useState(9 / 16);
+  const [segundos, setSegundos] = useState(0);
+  if (!datos.videoUrl) return null;
+  if (falla) return <p className="m-0 rounded-2xl bg-white border border-borde px-4 py-4 text-[17px] leading-snug text-tinta">El video no cargó. Revisá la conexión, o seguí con los pasos de abajo.</p>;
+  const ver = () => {
+    // Una sola voz a la vez.
+    detenerVoz();
+    void ref.current?.play().catch(() => {});
+  };
   return (
-    <VideoMovimiento
-      par={pares[Math.max(0, k)] ?? null}
-      clave={`${k}`}
-      corriendo={viendo}
-      alto="42dvh"
-      texto={(clip.ciclo ? null : textos[Math.max(0, k)]) ?? clip.texto}
-      alLlegar={() => setK((x) => (x + 1 < pares.length ? x + 1 : -1))}
-    >
-      {viendo ? undefined : (
-        <button type="button" onClick={() => setK(0)} className={BOTON}>
-          <IconoVer />
-          Ver el movimiento
+    <div className="relative mx-auto overflow-hidden rounded-[24px] bg-tinta shadow-elevada" style={{ aspectRatio: forma, width: `min(100%, calc(${conAviso ? "clamp(300px, 100dvh - 400px, 600px)" : "clamp(360px, 100dvh - 290px, 680px)"} * ${forma}))` }}>
+      <video
+        ref={ref}
+        src={datos.videoUrl}
+        poster={datos.posterUrl}
+        controls={estado === "viendo"}
+        playsInline
+        preload="metadata"
+        {...conSubtitulos(datos.videoUrl)}
+        aria-label={`Video completo, con sonido: ${datos.titulo}`}
+        onLoadedMetadata={(e) => {
+          const v = e.currentTarget;
+          if (v.videoWidth && v.videoHeight) setForma(v.videoWidth / v.videoHeight);
+          if (Number.isFinite(v.duration)) setSegundos(Math.round(v.duration));
+        }}
+        onPlay={() => {
+          detenerVoz();
+          setEstado("viendo");
+        }}
+        onEnded={() => setEstado("visto")}
+        onError={() => setFalla(true)}
+        className="absolute inset-0 w-full h-full object-contain"
+      >
+        <PistaSubtitulos video={datos.videoUrl} />
+      </video>
+      {estado !== "viendo" && (
+        <button type="button" onClick={ver} className="absolute inset-0 w-full border-0 bg-tinta/25 cursor-pointer flex flex-col items-center justify-center gap-3">
+          <span aria-hidden="true" className="w-20 h-20 rounded-full bg-white text-verde-profundo flex items-center justify-center shadow-elevada">
+            <svg viewBox="0 0 24 24" className="w-10 h-10 ml-1" fill="currentColor">
+              <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+            </svg>
+          </span>
+          <span className="rounded-full bg-white px-4 py-2 font-semibold text-[17px] text-tinta">
+            {estado === "visto" ? "Verlo de nuevo" : "Ver el video"}
+            {segundos > 0 && estado === "antes" && ` · ${segundos} s`}
+          </span>
         </button>
       )}
-    </VideoMovimiento>
+    </div>
   );
 }
 

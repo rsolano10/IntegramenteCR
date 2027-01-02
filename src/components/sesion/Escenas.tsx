@@ -17,8 +17,8 @@ import { Antes, Cartas, ManosLibres, Musica, Recuerdo } from "./EscenasCasa";
 import { Alistarse, ComoNosFue, ConConsigna, Juntos } from "./TresPantallas";
 import { DibujoMomento, MOMENTO } from "./Momentos";
 import { MapaPartes } from "./Partes";
-import { MovimientoEnBucle, VerMovimiento } from "./VideoMovimiento";
-import { clipDe } from "../../lib/sesiones/clips";
+import { MovimientoEnBucle, VideoCompleto } from "./VideoMovimiento";
+import { avisoDe, clipDe } from "../../lib/sesiones/clips";
 import { PistaSubtitulos, conSubtitulos } from "../ui/PistaSubtitulos";
 import { CalificacionFacil } from "../ui/CalificacionFacil";
 import { esOpcional } from "../../lib/sesiones/preparar";
@@ -1723,18 +1723,16 @@ function OfertaDesafio() {
   );
 }
 
-// Alistarse, en una sola pantalla, para los ejercicios con video: cómo se
-// hace, qué tener a mano y cuándo parar. «Empezar» va directo al ejercicio.
+// Alistarse, en una sola pantalla, para los ejercicios con video: el video
+// completo con su voz, qué tener a mano y cuándo parar. «Empezar» va directo al ejercicio.
 function Preparacion({ e }: { e: De<"grupo"> }) {
   const { guion, datos, respuestas, participante } = useSesion();
   const t = useTam();
-  const clip = clipDe(guion.codigo, datos.videoUrl, respuestas);
-  const video = e.partes.find((p) => p.tipo === "video");
+  const aviso = avisoDe(guion.codigo, datos.videoUrl, respuestas);
   const pasos = e.partes.find((p): p is De<"pasos"> => p.tipo === "pasos");
   const elegir = e.partes.filter((p) => p.tipo === "elegir");
   const lugar = e.partes.filter((p) => p.tipo === "cuidados" || p.tipo === "antes" || p.tipo === "preparar");
   const otras = e.partes.filter((p) => !["elegir", "video", "pasos", "cuidados", "antes", "preparar"].includes(p.tipo));
-  const trabajo = guion.escenas.find((x): x is De<"manosLibres"> => x.tipo === "manosLibres");
   const falta = elegir.some((x) => !puedeSeguir(x, respuestas));
   const quien = nombrePila(datos.nombre) ?? "la persona que acompañás";
   const bloque = "mt-8 pt-6 border-t border-borde-suave flex flex-col";
@@ -1742,6 +1740,12 @@ function Preparacion({ e }: { e: De<"grupo"> }) {
     <>
       <EnGrupo.Provider value={true}>
         <Titulo>{pasos?.titulo ?? "Así se hace"}</Titulo>
+        {datos.videoUrl && (
+          <div className="mt-4">
+            <VideoCompleto conAviso={!!aviso} />
+            {aviso && <p className={`m-0 mt-3 rounded-2xl bg-aviso px-4 py-3 leading-snug font-medium text-aviso-texto ${t.chico}`}>{aviso}</p>}
+          </div>
+        )}
         {elegir.map((x, i) => (
           <NivelTitulo.Provider key={`e${i}`} value="h2">
             <div className="mt-5 flex flex-col">
@@ -1749,14 +1753,6 @@ function Preparacion({ e }: { e: De<"grupo"> }) {
             </div>
           </NivelTitulo.Provider>
         ))}
-        {clip && (
-          <div className="mt-4">
-            <VerMovimiento clip={clip} textos={trabajo?.fases.map((f) => f.texto) ?? []} />
-            {clip.aviso && <p className={`m-0 mt-3 rounded-2xl bg-aviso px-4 py-3 leading-snug font-medium text-aviso-texto ${t.chico}`}>{clip.aviso}</p>}
-          </div>
-        )}
-        {/* Un video sin segundos marcados (subieron otro) se ve entero. */}
-        {clip === undefined && video && <VistaEscena e={{ ...video, titulo: "El video" } as Escena} />}
         {pasos && !falta && <PasosEnFila e={pasos} />}
         <NivelTitulo.Provider value="h2">
           {[...lugar, ...otras].map((x, i) => (

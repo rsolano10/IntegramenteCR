@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CLIPS, SIN_VIDEO, clipDe, parDe, muestraVideo } from "./clips.ts";
+import { CLIPS, SIN_VIDEO, avisoDe, clipDe, parDe, muestraVideo } from "./clips.ts";
 import { GUIONES, LISTA_GUIONES, escenasVisibles, prepararEnUna } from "./index.ts";
 import { lineaManosLibres } from "./manosLibres.ts";
 
@@ -69,4 +69,11 @@ test("«Con video» solo cuando hay un video para ver", () => {
   assert.equal(muestraVideo("GER-005", "gerontogimnasia/ger-005.mp4"), true);
   assert.equal(muestraVideo("GER-008", "gerontogimnasia/ger-008.mp4"), true);
   assert.equal(muestraVideo("GER-008", null), false);
+});
+
+test("el aviso sale con el video completo, aunque esa forma vaya con dibujos", () => {
+  assert.match(avisoDe("GER-025", url("GER-025"), { forma: "sentado" })!, /ojos abiertos/);
+  assert.match(avisoDe("GER-025", url("GER-025"), {})!, /ojos abiertos/);
+  assert.match(avisoDe("GER-036", url("GER-036"), { forma: "sentado" })!, /con el pie/);
+  assert.equal(avisoDe("GER-025", "https://x/otro.mp4", {}), undefined);
 });

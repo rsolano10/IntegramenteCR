@@ -1,6 +1,6 @@
 # Base de conocimiento de Clara: las actividades de IntegraMente en Casa
 
-Generada el 30 de diciembre de 2026 con `scripts/clara/generar-base.ts`, a partir de los guiones de la app y del contenido validado de cada recurso. No editar a mano: se regenera.
+Generada el 2 de enero de 2027 con `scripts/clara/generar-base.ts`, a partir de los guiones de la app y del contenido validado de cada recurso. No editar a mano: se regenera.
 
 Total: 183 actividades en 9 categorías.
 
@@ -13,7 +13,7 @@ Total: 183 actividades en 9 categorías.
   2. **Manos a la obra**: una sola cosa grande a la vez, sea una pregunta, una lista o un paso. Debajo de una pregunta pueden estar **Si no responde** (qué hacer) y **Preguntar de otra forma**. Para avanzar, el botón dice **Otra pregunta**, **Lo que sigue** o **El que sigue**; el último dice **Terminamos**. No hace falta completar todo.
   3. **Cómo nos fue**: una sola pantalla para contar cómo salió. Ahí también se puede tocar **Guardar algo que contó en el álbum**; se guarda al terminar.
 - En **Vida diaria**, si hay que recordarle los pasos o hacerlos juntos, los pasos salen de a uno. Con **Ver todos los pasos** se ven juntos, y con **Ver los pasos de a uno** se vuelve.
-- En los **ejercicios con video**, Alistarse trae **Ver el movimiento**, los pasos y los cuidados. Al tocar **Empezar**, el video acompaña cada repetición, **siempre sin sonido**: la app dice qué hacer y lleva la cuenta. Hay botones de **Pausa**, **Más lento** y **Voz**; con **Prefiero contar yo, tocando la pantalla** la cuenta la lleva la familia, y **Terminar acá** lleva al final. Algunos ejercicios muestran un dibujo en lugar del video.
+- En los **ejercicios con video**, Alistarse empieza con **Ver el video**: el video completo, **con sonido**, que se puede pausar y ver de nuevo. Debajo están los pasos y los cuidados. Al tocar **Empezar**, partes del video acompañan cada repetición, **sin sonido**: la app dice qué hacer y lleva la cuenta. Hay botones de **Pausa**, **Más lento** y **Voz**; con **Prefiero contar yo, tocando la pantalla** la cuenta la lleva la familia, y **Terminar acá** lleva al final. Algunos ejercicios muestran un dibujo en lugar del video.
 - En todas las pantallas: arriba, la **X** para salir y **Escuchar**, que lee lo que se ve; abajo, la flecha para volver atrás y **Ayuda** (consejos de la actividad, cómo adaptarla y Clara).
 - En los ejercicios físicos hay un botón **Parar** arriba: muestra las señales para detenerse y permite terminar por hoy.
 - Para registrar, la última pantalla pregunta **¿Pudieron hacer la actividad?**. **Sí, la hicimos** guarda con ese toque; con **En parte** u **Hoy no** se puede contar por qué y se toca **Guardar y terminar**. En los ejercicios se pregunta también cómo se siente la persona. Un «Hoy no» no es un fracaso: queda registrado sin penalizar.
@@ -803,7 +803,7 @@ Total: 183 actividades en 9 categorías.
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Una silla firme con respaldo, Buena luz y el suelo despejado. El teléfono: Buscá dónde apoyarlo frente a la silla, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Sentate con la espalda cómoda. 2. Estirá una rodilla sin trabarla ni levantar el muslo. 3. Bajá despacio y cambiá de pierna. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 5 veces con cada pierna. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Estirá la rodilla, Bajá despacio), 5 veces con la pierna derecha y después con la pierna izquierda. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono frente a la silla. La app cuenta en voz alta; vos acompañás el movimiento, sin tocar la pantalla.
@@ -830,7 +830,7 @@ Podés ver el video o demostrarle estas consignas:
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Silla firme, Los dos pies en el suelo, Buena luz. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Mantené el tronco firme. 2. Levantá un poco una rodilla, sin echarte hacia atrás. 3. Apoyá el pie y cambiá de lado. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 5 veces con cada rodilla. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Levantá la rodilla, Apoyá el pie), 5 veces con la rodilla derecha y después con la rodilla izquierda. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -857,7 +857,7 @@ Podés ver el video o demostrarle estas consignas:
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Silla firme, sin ruedas, Apoyo fijo delante, si le da más seguridad, Calzado firme, Suelo despejado, Buena luz, Su bastón o andador cerca. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Sentate con los pies apoyados y un poco separados. 2. Inclinate un poco hacia adelante y levantate con tus apoyos. 3. Sentate despacio hasta tocar el asiento, sin dejarte caer. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 3 veces, con calma. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Inclinate y levantate, Sentate despacio, Descansá), 3 veces. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -884,7 +884,7 @@ Podés ver el video o demostrarle estas consignas:
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Escalón fijo y antideslizante, Pasamanos firme, Calzado firme, Suelo despejado. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. El movimiento se muestra con un dibujo.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Acercá los pies al escalón y tomá el pasamanos. 2. Subí un pie y después el otro. 3. Bajá despacio, primero la pierna que más cuesta. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. De 2 a 3 subidas: de 2 a 3 repeticiones. Tocá el círculo en cada subida. Descansen después de cada una. Recordatorios: Primero, la estabilidad, Bien agarrado del pasamanos, Despacio al bajar, Descansen antes de la siguiente.
@@ -911,7 +911,7 @@ Podés ver el video o demostrarle estas consignas:
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Baranda fija, Una silla para descansar, Calzado firme, Suelo despejado. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. El movimiento se muestra con un dibujo.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Sostenete con las dos manos del apoyo. 2. Despegá un pie apenas del suelo. 3. Apoyalo y cambiá de lado. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. Dos veces con cada pie. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Despegá el pie y sostené, Apoyá y descansá), 2 veces con el pie derecho y después con el pie izquierdo. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -938,7 +938,7 @@ Podés ver el video o demostrarle estas consignas:
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Baranda fija, Espacio despejado, Calzado firme, Una silla para descansar. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Sujetá el apoyo con las dos manos. 2. Adelantá un pie, con los pies un poco separados. 3. Sostené la posición y volvé a abrir los pies. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. Dos veces con cada pie adelante. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Pie adelante y sostené, Volvé a abrir los pies), 2 veces con el pie derecho y después con el pie izquierdo. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -965,7 +965,7 @@ Podés ver el video o demostrarle estas consignas:
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Marcas visibles, fuera del camino, Recorrido amplio y plano, Calzado firme, Su bastón o andador, si lo usa. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. El movimiento se muestra con un dibujo.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Miren juntos dónde empieza y dónde termina. 2. Caminá rodeando las marcas, con giros amplios. 3. Al terminar, descansá antes de repetir. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. Un recorrido: hacer el recorrido unos 60 segundos, 1 intento. De 30 a 60 segundos. Tocá el círculo al llegar. Recordatorios: Giros amplios, Sin apuro, Mirá el camino.
@@ -992,7 +992,7 @@ Podés ver el video o demostrarle estas consignas:
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Apoyo fijo, Banda elástica suave, si la tienen, Calzado firme, Suelo despejado. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Sujetá el apoyo y mantené el tronco derecho. 2. Separá un poco una pierna, sin inclinarte. 3. Volvé despacio y cambiá de lado. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 5 veces con cada pierna. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Separá la pierna, Volvé despacio), 5 veces con la pierna derecha y después con la pierna izquierda. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -1020,7 +1020,7 @@ Podés ver el video o demostrarle estas consignas:
     1. Antes de este ejercicio: Vos al lado todo el tiempo, con las manos libres para sostener, No pisar la pelota ni hacerla rodar, Nunca una silla con ruedas como soporte, Si el material se mueve, paren. Nota en pantalla: Este ejercicio no se hace a solas.
     2. Tené a mano: Apoyo fijo: una mesa pesada o el mostrador, Pelota blanda, quieta contra la pared, Suelo antideslizante. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     3. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    4. El movimiento se muestra con un dibujo.
+    4. «Ver el video»: el video completo, con sonido.
     5. Así se hace. Los pasos: 1. Sujetate del apoyo fijo, con la pelota quieta contra la pared. 2. Un pie firme; con el otro, tocá la pelota suavemente. 3. Apoyá los dos pies antes de cambiar. Sin hacer círculos. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 3 toques con cada pie. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Tocá la pelota suave, Apoyá el pie), 3 veces con el pie derecho y después con el pie izquierdo. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -1047,7 +1047,7 @@ Podés ver el video o demostrarle estas consignas:
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Silla firme, sin ruedas, Un globo inflado, Espacio libre de obstáculos, Calzado firme y antideslizante. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Levantate con el globo en las dos manos y quedate firme. 2. Caminá despacio dando toques suaves al globo, alternando las manos. 3. Sujetá el globo y sentate con calma. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 3 series caminando: hacer el recorrido unos 30 segundos, 3 intentos. De 20 a 30 segundos cada una. Tocá el círculo al terminar. Recordatorios: Ritmo cómodo, Mejor firme que rápido, Si el globo se aleja, dejalo ir.
@@ -1071,7 +1071,7 @@ Podés ver el video o demostrarle estas consignas:
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Barra, mostrador o pared firme, Marcas de colores bien pegadas al suelo, Calzado firme y antideslizante. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. El movimiento se muestra con un dibujo.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Una mano en el apoyo y los dos pies firmes. 2. Llevá un pie hacia una marca y tocala suavemente. 3. Volvé al centro despacio antes del siguiente toque. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 6 toques con cada pie. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Tocá la marca, Volvé al centro), 6 veces con el pie derecho y después con el pie izquierdo. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -1096,7 +1096,7 @@ Podés ver el video o demostrarle estas consignas:
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Silla firme, sin ruedas, Mancuerna liviana o botella pequeña de agua, Balón grande, solo si ya lo usan. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Sentate con los pies apoyados y un poco separados. 2. Con el peso al frente, girá el tronco despacio hacia un lado. 3. Volvé al centro y girá hacia el otro lado. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 6 giros hacia cada lado. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Girá despacio, Volvé al centro), 6 veces con hacia un lado y después con hacia el otro lado. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -1120,7 +1120,7 @@ Podés ver el video o demostrarle estas consignas:
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Seis hojas de colores, bien pegadas al suelo, Espacio amplio y despejado, Un apoyo firme, si lo necesita, Calzado firme y antideslizante. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Miren juntos el recorrido de colores antes de empezar. 2. Poné un pie sobre cada color, a un ritmo cómodo. 3. Al final, los dos pies firmes antes de volver. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. El camino de colores. Secuencia de colores en pantalla (rojo, celeste, azul, verde, naranja, amarillo): Pisá cada color en este orden. Nota en pantalla: Descansen cada dos recorridos. Reto: que diga cada color antes de pisarlo.
@@ -1144,7 +1144,7 @@ Podés ver el video o demostrarle estas consignas:
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Barra o mostrador firme al alcance, Pelota pequeña, liviana y fácil de controlar, Silla firme, para la versión sentada. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Una mano en el apoyo y el peso en una pierna. 2. Con el otro pie, rodá la pelota adelante y atrás, despacio. 3. Apoyá los dos pies antes de cambiar de pierna. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 2 series con cada pie. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Rodá la pelota, despacio), 1 veces con el pie derecho y después con el pie izquierdo. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -1168,7 +1168,7 @@ Podés ver el video o demostrarle estas consignas:
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Barra o mostrador firme al alcance, Dos conos bajos o marcas de colores, Calzado firme y antideslizante. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Las dos manos en el apoyo, un cono a cada lado. 2. Tocá con el pie el cono de su mismo lado y volvé. 3. Ahora tocá el cono del otro lado y volvé al centro. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 4 secuencias con cada pie. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Tocá el cono de este lado, Ahora el del otro lado, Volvé al centro), 4 veces con el pie derecho y después con el pie izquierdo. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -1193,7 +1193,7 @@ Podés ver el video o demostrarle estas consignas:
     1. Tené a mano: Una barra o un mueble firme, Cojín firme y delgado o balancín, que no se deslice, Calzado firme y antideslizante. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
     3. Elegir: ¿Sobre qué lo hacen hoy? Opciones: En el suelo, Cojín firme o balancín. Nota en pantalla: Si se ha caído antes o le cuesta el equilibrio, sin cojín.
-    4. «Ver el movimiento»: el video, sin sonido, una vez.
+    4. «Ver el video»: el video completo, con sonido.
     5. Así se hace. Los pasos: 1. Las dos manos en el apoyo, pies al ancho de la cadera. 2. Subí al cojín un pie a la vez, con alguien al lado. 3. Rodillas un poco flojas y la mirada al frente. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 3 veces, con descansos. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Quedate firme), 1 veces. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -1218,7 +1218,7 @@ Si tenés antecedentes de caídas o dificultades de equilibrio, priorizá la ver
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Silla firme, sin ruedas, Pelota liviana o medias enrolladas. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Sentate cómodo, con los dos pies apoyados. 2. Pasá la pelota de una mano a la otra, frente al cuerpo. 3. Si sale fácil, un lanzamiento corto de mano a mano. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 3 series pasando la pelota. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Pasá la pelota de mano a mano), 1 veces. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -1243,7 +1243,7 @@ Detené el ejercicio si experimentás dolor, fatiga excesiva o molestias en las 
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Silla firme con respaldo, contra la pared, Pelota liviana o medias enrolladas. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Sentate con los dos pies apoyados. 2. Levantá un poco una pierna y pasá la pelota por debajo. 3. Alterná las piernas, como dibujando un ocho. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 6 pases con cada pierna. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Levantá la pierna, Pasá la pelota por debajo, Bajá la pierna), 6 veces con la pierna derecha y después con la pierna izquierda. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -1270,7 +1270,7 @@ Si tenés dificultades para mantener el equilibrio mientras estás sentado, real
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Escalerilla, o 4 a 6 cuadros de cinta bien pegada, Espacio amplio y despejado, Calzado firme y antideslizante, Sus apoyos para caminar, si los usa. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Miren el recorrido y dónde termina. 2. Poné los dos pies dentro de cada cuadro antes de seguir. 3. Al final, girá con calma para volver. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. De 4 a 6 recorridos: de 4 a 6 repeticiones. Tocá el círculo en cada recorrido completo. Descansen cada dos. Recordatorios: Despacio, Los dos pies en cada cuadro, Sin saltar, Girá con calma.
@@ -1298,7 +1298,7 @@ Suspendé el reto cognitivo si afecta tu estabilidad o la precisión de tus paso
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Escalón bajo de ejercicio, firme y que no se deslice, Dos aros o marcas de colores que no se deslicen, Barra lateral o superficie fija, Calzado firme y antideslizante. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Poné los dos pies dentro del primer color. 2. Agarrado del apoyo, subí al escalón un pie a la vez. 3. Una pausa, mirá el otro color y bajá un pie a la vez. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. De 4 a 6 recorridos: de 4 a 6 repeticiones. Tocá el círculo en cada recorrido. Al terminar, giren con calma y vuelvan. Recordatorios: Bien agarrado al subir y al bajar, Una pausa arriba, Un pie a la vez, Sin apuro.
@@ -1328,7 +1328,7 @@ Detené el ejercicio si experimentás dolor, mareos o inestabilidad.
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Banda circular ligera, si la usan, Barra o mostrador firme al alcance, Espacio libre para caminar de lado, Calzado firme y antideslizante. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Poné la banda sobre las rodillas y aflojá un poco las rodillas. 2. Dá un paso hacia un lado y acercá el otro pie. 3. Repetí hacia el otro lado, lento y sin cruzar. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 6 pasos hacia cada lado. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Paso al costado, Acercá el otro pie), 6 veces con hacia un lado y después con hacia el otro lado. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -1358,7 +1358,7 @@ Practicar estos movimientos de manera consciente nos permite trabajar la precisi
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Barras paralelas o mostrador firme, Espacio libre de obstáculos, Calzado firme y antideslizante. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Elevá un poco el talón y despegá la punta del pie. 2. Llevá el pie adelante y apoyá primero el talón. 3. Volvé despacio al inicio, sin cruzar los pies. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 6 pasos con cada pierna. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Llevá el pie adelante, Volvé despacio), 6 veces con la pierna derecha y después con la pierna izquierda. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -1393,7 +1393,7 @@ Suspendé el reto cognitivo si afecta la estabilidad o la coordinación del movi
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Una mesa, Tres objetos pequeños de la casa, Pelota con peso ligero o botella con un poco de agua, Alguien que acompañe toda la actividad. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Mirá los objetos y dónde está cada uno. 2. Girá despacio, con pasos cortos, de espaldas a la mesa. 3. Pelota al pecho: extendé los brazos adelante y volvé. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. ¿Qué cambió en la mesa? Memoria de objetos: observan 3 objetos en la mesa, se da vuelta y hace 10 extensiones de brazos mientras el acompañante saca o cambia uno; después dice qué cambió.
@@ -1429,7 +1429,7 @@ Una revisión científica publicada en 2024 en la revista European Journal of Tr
     1. Tené a mano: Cuatro marcas planas de colores, bien fijas, Silla firme con respaldo, sin ruedas, Alguien que acompañe toda la actividad, Calzado firme y antideslizante. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
     3. Elegir: ¿Cómo lo hacen hoy? Opciones: Sentado, en la mesa, De pie, ojos abiertos. Nota en pantalla: Con poco equilibrio, caídas o mareos: sentado.
-    4. El movimiento se muestra con un dibujo.
+    4. «Ver el video»: el video completo, con sonido.
     5. Así se hace. Los pasos: 1. Pasos cortos al girar. Que responda cuando ya no esté girando. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. ¿Qué color quedó al frente? De pie entre cuatro marcas de colores: las observa, se tapan, gira con pasos cortos y, ya quieto, dice qué color quedó al frente. Responde solo cuando esté quieto y estable. (Solo si eligieron esa opción.)
@@ -1467,7 +1467,7 @@ Además, al seguir una secuencia de colores, incorporamos un desafío de atenci�
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Silla firme con respaldo, contra la pared, Cuatro bolos o botellas: morado, celeste, rojo y verde, Una mesa firme, si cuesta alcanzar el suelo. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Los dos pies bien apoyados en el suelo. 2. Inclinate despacio desde la cadera y tocá el color. 3. Volvé derecho antes del siguiente color. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. La secuencia de colores. Secuencia de colores en pantalla (morado, celeste, rojo, verde): Tocá cada color con la punta de los dedos. Se muestra unos segundos y se tapa, para recordarla. Nota en pantalla: Primero con la mano derecha y después con la izquierda. Reto: recordar el orden sin mirar.
@@ -1507,7 +1507,7 @@ Detené el ejercicio si experimentás dolor, mareos, fatiga excesiva o inestabil
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Un globo inflado o una pelota de playa, Silla firme con respaldo, sin ruedas, Alguien que le pase el globo, Espacio libre de obstáculos. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Sentate con los dos pies bien apoyados. 2. Seguí el globo con la mirada mientras viene. 3. Devolvelo con un toque suave, con la mano que te digan. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. Los pases. Pases con el globo: la pantalla le indica al acompañante con qué mano devolver cada pase (derecha o izquierda, o «uno» y «dos»).
@@ -1543,7 +1543,7 @@ Detené el ejercicio si experimentás dolor, mareos, fatiga excesiva, ansiedad o
     1. Tené a mano: Dos barras fijas o un mostrador firme, Escalón bajo de ejercicio, que no se deslice, si lo tienen, Alguien que acompañe toda la actividad, Calzado firme y antideslizante. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
     3. Elegir: ¿En el suelo o con escalón? Opciones: En el suelo, Con escalón y barras. Nota en pantalla: El escalón, solo si ya sube gradas sin ayuda y con alguien al lado.
-    4. El movimiento se muestra con un dibujo.
+    4. «Ver el video»: el video completo, con sonido.
     5. Así se hace. Los pasos: 1. Las dos manos en el apoyo y los dos pies firmes. 2. Dá un paso corto al costado y volvé al centro. 3. Bajá un pie de lado hasta el suelo y volvé a subirlo. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 6 veces con cada pierna. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Paso al costado, Volvé al centro), 6 veces con la pierna derecha y después con la pierna izquierda. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -1582,7 +1582,7 @@ Mantener la fuerza de nuestras piernas es importante para realizar actividades c
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Silla firme con respaldo, sin ruedas, Aro de resistencia, pelota blanda o cojín. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Espalda en el respaldo y los dos pies apoyados. 2. Con el aro entre las rodillas, acercalas y apretá suave. 3. Aflojá despacio y relajá antes de la siguiente. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. 8 veces, apretando suave. Manos libres: el teléfono queda apoyado, cuenta en voz alta y marca el ritmo (Apretá suave, Aflojá despacio), 8 veces. Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla». Nota en pantalla: Apoyá el teléfono donde los dos lo vean. La app cuenta en voz alta; vos acompañás el movimiento.
@@ -1618,7 +1618,7 @@ Detené el ejercicio si experimentás dolor, mareos, dificultad para respirar, f
   - **Alistarse** (todo en una sola pantalla):
     1. Tené a mano: Silla firme con respaldo, sin ruedas, Pelota liviana y blanda, o medias enrolladas, Alguien que suelte la pelota. El teléfono: Apoyalo frente a la silla o al apoyo, donde los dos lo vean y lo escuchen. Subí el volumen.
     2. Pantalla «Cuándo parar», antes del ejercicio. Detené la actividad ante dolor nuevo, mareo, inestabilidad, fatiga inusual, falta de aire, confusión, angustia o rechazo. Dolor en el pecho, desmayo, dificultad respiratoria intensa o síntomas neurológicos súbitos requieren atención urgente. Una caída con lesión o pérdida nueva de capacidad requiere valoración; no se sustituye automáticamente por ejercicio sentado.
-    3. «Ver el movimiento»: el video, sin sonido, una vez.
+    3. «Ver el video»: el video completo, con sonido.
     4. Así se hace. Los pasos: 1. Manos abiertas frente al pecho, listas para recibir. 2. Quien acompaña la sostiene arriba de las manos, a la vista. 3. Cuando la suelte, atrapala con las dos manos. Nota en pantalla: Después se lo vas diciendo, paso a paso.
   - **Manos a la obra** (una sola cosa grande a la vez):
     1. A atrapar. Atrapar la pelota sentado: la pantalla le indica al acompañante cuándo soltarla (con aviso o sin aviso), y llevan la cuenta de los intentos.

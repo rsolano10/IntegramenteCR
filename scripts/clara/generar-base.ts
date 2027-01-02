@@ -100,8 +100,7 @@ function pantalla(e: Escena, g: Guion): string {
     return [lista && e.items.length ? `Tené a mano: ${e.items.map((i) => i.texto).join(", ")}.` : "", `El teléfono: ${e.telefono}`, consejo ? `Consejo: ${consejo.texto}` : ""].filter(Boolean).join(" ");
   }
   if (e.tipo === "video") {
-    if (g.codigo in SIN_VIDEO) return "El movimiento se muestra con un dibujo.";
-    return CLIPS[g.codigo] ? "«Ver el movimiento»: el video, sin sonido, una vez." : describirEscena(e, g, {});
+    return CLIPS[g.codigo] || g.codigo in SIN_VIDEO ? "«Ver el video»: el video completo, con sonido." : describirEscena(e, g, {});
   }
   if (e.tipo === "cierre") return "Cuentan si pudieron hacer la actividad: «Sí, la hicimos», «En parte» u «Hoy no».";
   return describirEscena(e, g, {}).replace("Las consignas del ejercicio, juntas:", "Los pasos:").replace("Se puede pausar o ir más despacio.", "Botones: «Pausa», «Más lento», «Voz» y «Prefiero contar yo, tocando la pantalla».");
@@ -188,7 +187,7 @@ Total: ${recursos.length} actividades en ${porModulo.size} categorías.
   2. **Manos a la obra**: una sola cosa grande a la vez, sea una pregunta, una lista o un paso. Debajo de una pregunta pueden estar **Si no responde** (qué hacer) y **Preguntar de otra forma**. Para avanzar, el botón dice **Otra pregunta**, **Lo que sigue** o **El que sigue**; el último dice **Terminamos**. No hace falta completar todo.
   3. **Cómo nos fue**: una sola pantalla para contar cómo salió. Ahí también se puede tocar **Guardar algo que contó en el álbum**; se guarda al terminar.
 - En **Vida diaria**, si hay que recordarle los pasos o hacerlos juntos, los pasos salen de a uno. Con **Ver todos los pasos** se ven juntos, y con **Ver los pasos de a uno** se vuelve.
-- En los **ejercicios con video**, Alistarse trae **Ver el movimiento**, los pasos y los cuidados. Al tocar **Empezar**, el video acompaña cada repetición, **siempre sin sonido**: la app dice qué hacer y lleva la cuenta. Hay botones de **Pausa**, **Más lento** y **Voz**; con **Prefiero contar yo, tocando la pantalla** la cuenta la lleva la familia, y **Terminar acá** lleva al final. Algunos ejercicios muestran un dibujo en lugar del video.
+- En los **ejercicios con video**, Alistarse empieza con **Ver el video**: el video completo, **con sonido**, que se puede pausar y ver de nuevo. Debajo están los pasos y los cuidados. Al tocar **Empezar**, partes del video acompañan cada repetición, **sin sonido**: la app dice qué hacer y lleva la cuenta. Hay botones de **Pausa**, **Más lento** y **Voz**; con **Prefiero contar yo, tocando la pantalla** la cuenta la lleva la familia, y **Terminar acá** lleva al final. Algunos ejercicios muestran un dibujo en lugar del video.
 - En todas las pantallas: arriba, la **X** para salir y **Escuchar**, que lee lo que se ve; abajo, la flecha para volver atrás y **Ayuda** (consejos de la actividad, cómo adaptarla y Clara).
 - En los ejercicios físicos hay un botón **Parar** arriba: muestra las señales para detenerse y permite terminar por hoy.
 - Para registrar, la última pantalla pregunta **¿Pudieron hacer la actividad?**. **Sí, la hicimos** guarda con ese toque; con **En parte** u **Hoy no** se puede contar por qué y se toca **Guardar y terminar**. En los ejercicios se pregunta también cómo se siente la persona. Un «Hoy no» no es un fracaso: queda registrado sin penalizar.

@@ -1,8 +1,8 @@
 import type { Respuestas } from "./tipos";
 
-// El video de cada ejercicio acompaña el movimiento: en vez de verse entero
-// antes, se repite el pedacito donde se ve la repetición, sin sonido, y la
-// app cuenta. Acá están los segundos de cada pedacito, revisados cuadro por
+// El video se ve entero, con su voz, al alistarse (VideoCompleto). Mientras lo
+// hacen, acompaña el movimiento: se repite el pedacito donde se ve la
+// repetición, sin sonido, y la app cuenta. Acá están los segundos de cada pedacito, revisados cuadro por
 // cuadro el 2026-12-30 sobre los videos gerontogimnasia/ger-0XX.mp4. Si se
 // cambia un video, hay que volver a marcar sus segundos.
 
@@ -37,7 +37,7 @@ export const CLIPS: Record<string, Clip> = {
   "GER-007": { ciclo: [10, 18.4], texto: "Rodeá las marcas, sin apuro", aviso: "En el video lleva una pelota y pesas. En casa, sin peso, y con su bastón o andador si lo usa." },
   "GER-008": { fases: [[[17.5, 19], [19.8, 20.9]]], texto: "Separá la pierna y volvé" },
   // Solo hasta que apoya el pie: después lo hace rodar en círculos.
-  "GER-009": { fases: [[[18.3, 19.9], [17.2, 18.2]]], texto: "Tocá la pelota y volvé", aviso: "En el video suelta la silla y apoya el pie en la pelota. En casa, bien agarrado y solo un toque: sin pisarla ni hacerla rodar." },
+  "GER-009": { fases: [[[18.3, 19.9], [17.2, 18.2]]], texto: "Tocá la pelota y volvé", aviso: "En el video suelta la silla y hace círculos con el pie sobre la pelota. En casa, bien agarrado y solo un toque: sin pisarla ni hacerla rodar." },
   "GER-011": { ciclo: [11.5, 17], texto: "Toques suaves, alternando las manos" },
   "GER-012": { fases: [[[8.4, 9.6], [9.6, 10.4]], [[11.6, 12.6], [12.6, 13.3]]], texto: "Tocá la marca y volvé", aviso: "En el video lo hace sin agarrarse. En casa, siempre con una mano en el apoyo." },
   "GER-013": { fases: [[[10, 11.7], [12, 13]], [[13, 14], [14.4, 15.5]]], texto: "Girá despacio y volvé", aviso: "En el video usa balón y pesa. En casa, en una silla firme, y empezá sin peso." },
@@ -53,7 +53,7 @@ export const CLIPS: Record<string, Clip> = {
   "GER-023": { fases: [[[10.5, 12], [15, 17]]], texto: "Paso adelante y volvé" },
   "GER-024": { ciclo: [20.5, 25.4], texto: "Extendé los brazos y volvé" },
   // Solo cuando mira los colores: después le vendan los ojos.
-  "GER-025": { ciclo: [9.5, 18.8], texto: "Mirá dónde está cada color", si: { clave: "forma", es: ["pie"] }, aviso: "En casa, siempre con los ojos abiertos y con alguien al lado." },
+  "GER-025": { ciclo: [9.5, 18.8], texto: "Mirá dónde está cada color", si: { clave: "forma", es: ["pie"] }, aviso: "En el video le vendan los ojos. En casa, siempre con los ojos abiertos y con alguien al lado." },
   "GER-026": { ciclo: [17, 24.2], texto: "Tocá cada color y volvé" },
   "GER-027": { ciclo: [20.4, 33.3], texto: "Un toque suave con cada mano" },
   "GER-028": { fases: [[[15.7, 17.5], [19.8, 21]], [[23.3, 25], [27.5, 29]]], texto: "Paso al costado y volvé", aviso: "En el video usa escalón y pesas, y suelta las barras. En casa, en el suelo o con escalón, las dos manos siempre en el apoyo y sin pesas." },
@@ -120,6 +120,13 @@ export function clipDe(codigo: string, url: string | null, r: Respuestas): Clip 
   if (c.si && !eligio(c.si)) return null;
   if (c.otra && eligio(c.otra.si)) return c.otra;
   return c;
+}
+
+// En qué se diferencia el video completo de cómo se hace en casa. También
+// cuando esa forma de hacerlo va con dibujos: el video entero se ve igual.
+export function avisoDe(codigo: string, url: string | null, r: Respuestas): string | undefined {
+  if (!url || !esElMarcado(codigo, url)) return undefined;
+  return (clipDe(codigo, url, r) ?? CLIPS[codigo])?.aviso;
 }
 
 // El pedazo de una fase; sin segundo lado marcado, el del primero.
