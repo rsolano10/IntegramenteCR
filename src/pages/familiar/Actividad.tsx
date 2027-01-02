@@ -4,7 +4,7 @@ import { origenDeActividad } from "../../lib/useVolver";
 import { BotonVolver } from "../../components/ui/BotonVolver";
 import { PanelActividad } from "../../components/actividad/PanelActividad";
 import { Cargando } from "../../components/ui/Cargando";
-import { Button } from "../../components/ui/Button";
+import { ActividadNoEsta } from "../../components/ui/ActividadNoEsta";
 import { ErrorDeCarga } from "../../components/ui/ErrorDeCarga";
 
 // La pantalla de una actividad, igual desde Hoy (/app/hoy/actividad/:id) y
@@ -15,14 +15,14 @@ export function Actividad() {
   const { pathname } = useLocation();
   const { taskId } = useParams();
   const origen = origenDeActividad(pathname);
-  const { days, planMeta, estado, reintentar, paciente: myPatient } = usePlanActual();
+  const { days, planMeta, estado, reintentar, paciente: myPatient } = usePlanActual(taskId);
   const guardarProgreso = useGuardarProgreso(myPatient?.id);
 
   const dia = days?.find((d) => d.tasks.some((t) => t.id === taskId)) ?? null;
   const task = dia?.tasks.find((t) => t.id === taskId) ?? null;
   const botonVolver = <BotonVolver respaldo={origen.ruta} texto={`Volver a ${origen.nombre}`} className="mb-1" />;
 
-  // «No encontramos esa actividad» solo si el plan ya llegó y no está.
+  // «Ya no está» solo si el plan ya llegó y no está.
   if (estado === "cargando") return <Cargando />;
   if (estado === "error") {
     return (
@@ -37,10 +37,7 @@ export function Actividad() {
     return (
       <div>
         {botonVolver}
-        <p className="m-0 mb-4 text-[16px] text-tinta-suave">No encontramos esa actividad.</p>
-        <Button variant="principal" onClick={reintentar}>
-          Reintentar
-        </Button>
+        <ActividadNoEsta ruta="/app/hoy" />
       </div>
     );
   }

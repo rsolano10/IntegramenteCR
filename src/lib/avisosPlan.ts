@@ -1,4 +1,5 @@
 import { weekDays } from "./planWeek";
+import { planDeFecha } from "../../supabase/functions/_shared/planVigente.ts";
 import { rutaNutricion } from "./areas";
 import type { EstadoDia } from "./menuNutricion";
 import { DIAS_AVISO_CITA, diasHasta, horaLegible, textoCita, type Cita as CitaNutricion } from "./cita";
@@ -116,7 +117,7 @@ export interface PersonaConPlanes {
   menuHoy?: EstadoDia;
   // La próxima cita con la nutricionista (con Nutrición activa).
   cita?: CitaNutricion | null;
-  planes: { id?: string; publish_at: string; family_reviewed_at?: string | null; plan_tasks: Tarea[] | null }[];
+  planes: { id?: string; publish_at: string; origen?: string | null; family_reviewed_at?: string | null; plan_tasks: Tarea[] | null }[];
 }
 
 // Un número estable por aviso (los avisos se identifican con enteros). El
@@ -221,7 +222,8 @@ export function construirAvisos(s: Servicios, prefs: Preferencias, todas: Person
       const dias = weekDays(new Date(pl.publish_at));
       for (const t of pl.plan_tasks ?? []) {
         const d = dias.find((x) => x.dia === t.dia)?.date;
-        if (d) porDia.set(claveDia(d), [...(porDia.get(claveDia(d)) ?? []), { p, t }]);
+        // Solo lo que la app muestra ese día (ver planVigente.ts).
+        if (d && planDeFecha(p.planes, claveDia(d), ahora) === pl) porDia.set(claveDia(d), [...(porDia.get(claveDia(d)) ?? []), { p, t }]);
       }
     }
   }
@@ -492,7 +494,7 @@ export function pendientesDeHoy(personas: PersonaConPlanes[], ahora: Date): numb
       const dias = weekDays(new Date(pl.publish_at));
       for (const t of pl.plan_tasks ?? []) {
         const d = dias.find((x) => x.dia === t.dia)?.date;
-        if (d && claveDia(d) === hoy && pendiente(t)) n++;
+        if (d && claveDia(d) === hoy && pendiente(t) && planDeFecha(p.planes, hoy, ahora) === pl) n++;
       }
     }
   }

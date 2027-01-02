@@ -6,7 +6,7 @@ import { usePlanActual, useGuardarProgreso } from "../../lib/usePlan";
 import { guionDe } from "../../lib/sesiones";
 import { PanelActividad } from "../../components/actividad/PanelActividad";
 import { Cargando } from "../../components/ui/Cargando";
-import { Button } from "../../components/ui/Button";
+import { ActividadNoEsta } from "../../components/ui/ActividadNoEsta";
 import { ErrorDeCarga } from "../../components/ui/ErrorDeCarga";
 import { BotonVolver } from "../../components/ui/BotonVolver";
 
@@ -16,10 +16,10 @@ import { BotonVolver } from "../../components/ui/BotonVolver";
 export function ParticipanteActividad() {
   const navigate = useNavigate();
   const { taskId } = useParams();
-  const { days, planMeta, estado, reintentar, paciente: myPatient } = usePlanActual();
+  const { days, planMeta, estado, reintentar, paciente: myPatient } = usePlanActual(taskId);
   const guardarProgreso = useGuardarProgreso(myPatient?.id);
 
-  const today = days?.find((d) => d.isToday);
+  const today = days?.find((d) => d.tasks.some((t) => t.id === taskId));
   const task = today?.tasks.find((t) => t.id === taskId) ?? null;
 
   const volver = (
@@ -40,10 +40,7 @@ export function ParticipanteActividad() {
     return (
       <>
         {volver}
-        <p className="m-0 mb-4 text-[20px] text-tinta-suave">No encontramos esa actividad.</p>
-        <Button variant="principal" onClick={reintentar}>
-          Reintentar
-        </Button>
+        <ActividadNoEsta ruta="/app/participante/hoy" large />
       </>
     );
   }

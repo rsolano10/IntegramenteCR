@@ -11,6 +11,7 @@
 //     app): un recordatorio por día, a la hora de la primera actividad.
 // Lo de la semana gratis, el mensaje del equipo y el pedido de ayuda van por
 // correo si la cuenta no tiene un teléfono con avisos.
+import { planDeFecha } from "../_shared/planVigente.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { avisar, CR_OFFSET_HOURS, entregar, MAX_INTENTOS, type AvisoServidor, type Fila } from "../_shared/avisar.ts";
 import { cuentasConWhatsapp } from "../_shared/avisosApp.ts";
@@ -274,7 +275,7 @@ Deno.serve(async (req) => {
       const propia = link.relation === "participante";
       const { data: plans } = await admin
         .from("plans")
-        .select("id, publish_at")
+        .select("id, publish_at, origen")
         .eq("patient_id", patientId)
         .eq("status", "published")
         .lte("publish_at", ahora.toISOString())
@@ -305,7 +306,8 @@ Deno.serve(async (req) => {
       const suyos = (telefonos ?? []).filter((t) => t.profile_id === profileId);
       const ultimaVez = Math.max(0, ...suyos.map((t) => new Date(t.actualizado_en as string).getTime()));
       if (!suyos.length || ctl.app_actividad === false || sinActividad.has(profileId) || ahora.getTime() - ultimaVez > 7 * DIA) continue;
-      const nuevos = plans.filter((pl) => !suyos.some((t) => ((t.planes as string[]) ?? []).includes(pl.id as string)));
+      const vigente = planDeFecha(plans as { id: string; publish_at: string; origen: string | null }[], hoy, ahora);
+      const nuevos = plans.filter((pl) => pl.id === vigente?.id && !suyos.some((t) => ((t.planes as string[]) ?? []).includes(pl.id as string)));
       if (!nuevos.length) continue;
       const { data: tareas } = await admin.from("plan_tasks").select("id, plan_id, dia, hora, titulo").in("plan_id", nuevos.map((p) => p.id)).in("estado", ["pendiente", "futuro"]);
       const deHoy = (tareas ?? [])

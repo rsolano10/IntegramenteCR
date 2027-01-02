@@ -176,7 +176,7 @@ async function calcular(): Promise<{ avisos: Aviso[] | null; pendientesHoy: numb
   for (const p of (personas ?? []) as { id: string; nombre: string; relation: string }[]) {
     const { data: planes } = await supabase
       .from("plans")
-      .select("id, publish_at, family_reviewed_at, plan_tasks(id, dia, hora, titulo, estado, duracion, media_resources(materiales))")
+      .select("id, publish_at, origen, family_reviewed_at, plan_tasks(id, dia, hora, titulo, estado, duracion, media_resources(materiales))")
       .eq("patient_id", p.id)
       .eq("status", "published")
       .gte("publish_at", new Date(ahora.getTime() - 9 * 86400_000).toISOString())

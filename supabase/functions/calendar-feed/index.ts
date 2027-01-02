@@ -13,6 +13,7 @@
 //
 // Costa Rica has no DST (always UTC-6), so times are converted to UTC with
 // a fixed offset — no VTIMEZONE block needed for correctness.
+import { planVigente } from "../_shared/planVigente.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -88,15 +89,15 @@ Deno.serve(async (req) => {
     return new Response("Enlace inválido o vencido.", { status: 404 });
   }
 
-  const { data: plan } = await admin
+  const { data: planes } = await admin
     .from("plans")
-    .select("id, publish_at")
+    .select("id, publish_at, origen")
     .eq("patient_id", patient.id)
     .eq("status", "published")
     .lte("publish_at", new Date().toISOString())
     .order("publish_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .limit(6);
+  const plan = planVigente((planes ?? []) as { id: string; publish_at: string; origen: string | null }[]);
 
   const events: string[] = [];
 

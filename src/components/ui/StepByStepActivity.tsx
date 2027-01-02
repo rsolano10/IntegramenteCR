@@ -5,6 +5,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { tableroDe } from "../../lib/useVolver";
 import { useParaMi } from "../../lib/useParaMi";
 import { usePlanActual, useMarkRegistro, useGuardarProgreso } from "../../lib/usePlan";
+import { ActividadNoEsta } from "./ActividadNoEsta";
 import { ErrorDeCarga } from "./ErrorDeCarga";
 import { guionDe } from "../../lib/sesiones";
 import { guionDeJuego } from "../../lib/sesiones/juego";
@@ -25,7 +26,6 @@ import { IconoActividad } from "../actividad/IconoActividad";
 import { RegistroJuegoContexto } from "../../lib/actividades/registroJuego";
 import type { PlanTask } from "../../lib/mockData";
 import { PistaSubtitulos, conSubtitulos } from "./PistaSubtitulos";
-import { Atras } from "./Atras";
 
 // Modo paso a paso: una cosa por pantalla, a pantalla completa (se llega
 // desde "Empezar" en Hoy, desde la actividad o desde el recordatorio de
@@ -63,7 +63,7 @@ export function StepByStepActivity({
     if (desdeTablero && ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0) navigate(-1);
     else navigate(tableroDe(pathname, backTo), { replace: true });
   };
-  const { days, estado: estadoPlan, reintentar, paciente: myPatient } = usePlanActual();
+  const { days, estado: estadoPlan, reintentar, paciente: myPatient } = usePlanActual(tarea === undefined ? taskId : undefined);
   const { data: perfil } = usePerfilRecursos();
   const markRegistro = useMarkRegistro(myPatient?.id);
   const guardarProgreso = useGuardarProgreso(myPatient?.id);
@@ -110,23 +110,13 @@ export function StepByStepActivity({
     </div>
   );
 
-  // «No encontramos esa actividad» solo cuando el plan ya llegó y no está.
+  // «Ya no está» solo cuando el plan ya llegó y no está.
   if (tarea === undefined && estadoPlan === "cargando") return shell(<div />);
   if (tarea === undefined && estadoPlan === "error") return shell(<ErrorDeCarga large={large} onReintentar={reintentar} onVolver={volver} />);
 
   if (!task) {
     return shell(
-      <div>
-        <p className={`m-0 ${large ? "text-2xl" : "text-lg"} text-tinta-suave`}>No encontramos esa actividad.</p>
-        <div className="flex flex-wrap gap-3 mt-6">
-          <Button variant="principal" onClick={reintentar}>
-            Reintentar
-          </Button>
-          <Button variant="secondary" onClick={volver}>
-            <Atras />
-          </Button>
-        </div>
-      </div>,
+      <ActividadNoEsta large={large} ruta={large ? "/app/participante/hoy" : "/app/hoy"} />,
     );
   }
 

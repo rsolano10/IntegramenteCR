@@ -234,7 +234,6 @@ export function ManosLibres({ e }: { e: De<"manosLibres"> }) {
             corriendo={corriendo && enFase}
             texto={textoAhora}
             cuenta={cuenta ? `${restan} s` : tramo.rep ? `${tramo.rep} de ${e.veces}` : undefined}
-            dosRenglones={clip.dosRenglones}
             alto={large ? "clamp(200px, 100dvh - 560px, 52dvh)" : undefined}
             icono={fase?.icono}
           />

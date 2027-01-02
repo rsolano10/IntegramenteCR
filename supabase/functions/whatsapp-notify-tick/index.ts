@@ -17,6 +17,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { cuentasConAppActiva } from "../_shared/avisosApp.ts";
 import { controlServicios } from "../_shared/control.ts";
+import { planDeFecha } from "../_shared/planVigente.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -249,7 +250,7 @@ Deno.serve(async (req) => {
     // prepara el domingo de la semana nueva, no el de la semana pasada).
     const { data: plans } = await admin
       .from("plans")
-      .select("id, publish_at, patients(nombre)")
+      .select("id, publish_at, origen, patients(nombre)")
       .eq("patient_id", patientId)
       .eq("status", "published")
       .lte("publish_at", new Date(nowUtc.getTime() + 2 * 86400 * 1000).toISOString())
@@ -271,7 +272,9 @@ Deno.serve(async (req) => {
       .select("id, plan_id, dia, hora, titulo, estado, duracion, media_resources(modulo, materiales)")
       .in("plan_id", [...publishPorPlan.keys()])
       .order("sort_order", { ascending: true });
-    const tasks = (tasksRaw ?? []).map((t) => ({ ...t, fecha: fechaDeTarea(publishPorPlan.get(t.plan_id as string)!, t.dia as string) }));
+    const tasks = (tasksRaw ?? []).map((t) => ({ ...t, fecha: fechaDeTarea(publishPorPlan.get(t.plan_id as string)!, t.dia as string) }))
+      // Solo lo que la app muestra ese día: el botón tiene que abrir.
+      .filter((t) => t.fecha !== null && planDeFecha(plans as { id: string; publish_at: string; origen: string | null }[], t.fecha, nowUtc)?.id === t.plan_id);
 
     // Diaria: cuánto se le ha enviado ya hoy a este destinatario.
     const { count: sentToday } = await admin

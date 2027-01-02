@@ -1,5 +1,6 @@
 import type { Ayuda } from "./desempeno";
 import type { Esfuerzo } from "./esfuerzo";
+import { useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { estadoDeCarga } from "./estadoCarga";
 import { supabase } from "./supabase";
@@ -12,6 +13,8 @@ import { tipoDe, type AdaptacionPorEtapa, type MediaResource, type ResourceExtra
 import type { ResourceModulo } from "./modulos";
 import type { Progreso } from "./sesiones/tipos";
 import { useMyPatient } from "./useMyPatient";
+import { planVigente } from "../../supabase/functions/_shared/planVigente.ts";
+import { elegirPacienteActivo } from "./pacienteActivo";
 import { hoyEnCostaRica, semanaTerminada, weekDays } from "./planWeek";
 
 const DIAS_BY_WEEKDAY = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -237,33 +240,42 @@ interface PlanCrudo {
 }
 const armarDias = (crudo: PlanCrudo) => groupIntoDays(crudo.rows, crudo.publishAt);
 
+// La semana que ve la familia: la misma regla que usan WhatsApp, los avisos y
+// el calendario (planVigente.ts). Se piden varias porque el orden por hora de
+// publicación solo no alcanza.
+async function pedirPlanVigente(patientId: string): Promise<PlanMeta | null> {
+  const { data, error } = await supabase
+    .from("plans")
+    .select(`${PLAN_META_COLUMNS}, origen`)
+    .eq("patient_id", patientId)
+    .eq("status", "published")
+    .lte("publish_at", new Date().toISOString())
+    .order("publish_at", { ascending: false })
+    .limit(6);
+  if (error) throw error;
+  return planVigente((data ?? []) as (PlanMeta & { origen: string | null })[]);
+}
+
+async function pedirTareas(planId: string): Promise<PlanTaskRow[]> {
+  const { data, error } = await supabase
+    .from("plan_tasks")
+    .select(
+      "id, dia, hora, titulo, tipo, estado, duracion, detalle, precaucion, pasos, por_que, comentario, nota_clinica, indicacion_individual, doble_tarea, nivel_interactivo, progreso, media_resource_id, sort_order, media_resources(media_kind, storage_path, external_url, materiales, adaptacion, ciencia, extras, modulo, codigo, poster_path, detalle, perfil, sabias_que, actividad, dosis, requiere_plan_individual, adaptacion_por_etapa, ayuda, ten_en_cuenta, para_cerrar, reto_cognitivo)",
+    )
+    .eq("plan_id", planId)
+    .order("sort_order", { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as PlanTaskRow[];
+}
+
 export function usePlan(patientId: string | undefined) {
   return useQuery({
     queryKey: ["plan", patientId],
     select: armarDias,
     queryFn: async () => {
-      const { data: plan, error: planError } = await supabase
-        .from("plans")
-        .select("id, publish_at")
-        .eq("patient_id", patientId!)
-        .eq("status", "published")
-        .lte("publish_at", new Date().toISOString())
-        .order("publish_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (planError) throw planError;
+      const plan = await pedirPlanVigente(patientId!);
       if (!plan) return { rows: [], publishAt: null } as PlanCrudo;
-
-      const { data: tasks, error: tasksError } = await supabase
-        .from("plan_tasks")
-        .select(
-          "id, dia, hora, titulo, tipo, estado, duracion, detalle, precaucion, pasos, por_que, comentario, nota_clinica, indicacion_individual, doble_tarea, nivel_interactivo, progreso, media_resource_id, sort_order, media_resources(media_kind, storage_path, external_url, materiales, adaptacion, ciencia, extras, modulo, codigo, poster_path, detalle, perfil, sabias_que, actividad, dosis, requiere_plan_individual, adaptacion_por_etapa, ayuda, ten_en_cuenta, para_cerrar, reto_cognitivo)",
-        )
-        .eq("plan_id", plan.id)
-        .order("sort_order", { ascending: true });
-      if (tasksError) throw tasksError;
-
-      return { rows: (tasks ?? []) as PlanTaskRow[], publishAt: plan.publish_at as string } as PlanCrudo;
+      return { rows: await pedirTareas(plan.id), publishAt: plan.publish_at } as PlanCrudo;
     },
     enabled: !!patientId,
     // supabase-js ya reintenta los cortes de red: un reintento más basta, y
@@ -293,17 +305,7 @@ export function useCurrentPlanMeta(patientId: string | undefined) {
   return useQuery({
     queryKey: ["plan-meta", patientId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("plans")
-        .select(PLAN_META_COLUMNS)
-        .eq("patient_id", patientId!)
-        .eq("status", "published")
-        .lte("publish_at", new Date().toISOString())
-        .order("publish_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (error) throw error;
-      return data as PlanMeta | null;
+      return pedirPlanVigente(patientId!);
     },
     enabled: !!patientId,
     retry: 1,
@@ -440,7 +442,13 @@ export function useSubmitWeekReview(patientId: string | undefined) {
 // (ver estadoCarga.ts): «cargando» también mientras llega el paciente.
 // También espera los datos de la semana (planMeta): sin ellos, Hoy saltaría
 // de las actividades a «Estamos preparando la próxima semana».
-export function usePlanActual() {
+// Con `taskId` (se abrió una actividad, quizás desde un aviso de hace días):
+// si no está en la semana vigente, se busca en la suya, y si es de otra
+// persona que acompaña la cuenta, la app pasa a esa persona. Un enlace
+// enviado tiene que abrir mientras la actividad exista.
+export function usePlanActual(taskId?: string) {
+  const session = useSession();
+  const uid = session.status === "authed" ? session.session.user.id : null;
   const paciente = useMyPatient();
   const plan = usePlan(paciente.data?.id);
   const meta = useCurrentPlanMeta(paciente.data?.id);
@@ -457,13 +465,40 @@ export function usePlanActual() {
     datosError: plan.isError || meta.isError,
     hayDatos: plan.data !== undefined && meta.data !== undefined && !guardadoDeOtroDia,
   });
+
+  const falta = !!taskId && estado === "listo" && !!paciente.data && !plan.data?.some((d) => d.tasks.some((t) => t.id === taskId));
+  const suya = useQuery({
+    // Bajo la clave del plan: al registrar, también se actualiza.
+    queryKey: ["plan", paciente.data?.id, "de-actividad", taskId],
+    enabled: falta,
+    retry: 1,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("plan_tasks").select(`plans!inner(${PLAN_META_COLUMNS}, patient_id)`).eq("id", taskId!).maybeSingle();
+      if (error) throw error;
+      const p = data?.plans as unknown as (PlanMeta & { patient_id: string }) | undefined;
+      if (!p || new Date(p.publish_at) > new Date()) return null;
+      return { meta: p, rows: await pedirTareas(p.id) };
+    },
+  });
+  const deOtra = falta && suya.data && suya.data.meta.patient_id !== paciente.data?.id ? suya.data.meta.patient_id : null;
+  const cambio = useRef<string | null>(null);
+  useEffect(() => {
+    if (!deOtra || !uid || cambio.current === deOtra) return;
+    cambio.current = deOtra;
+    elegirPacienteActivo(uid, deOtra);
+  }, [deOtra, uid]);
+
   const reintentar = () => {
     if (paciente.isError) void paciente.refetch();
     else {
       void plan.refetch();
       void meta.refetch();
+      if (falta) void suya.refetch();
     }
   };
+  if (falta && (suya.isPending || (deOtra && cambio.current !== deOtra))) return { days: undefined, planMeta: undefined, estado: "cargando" as const, reintentar, paciente: paciente.data };
+  if (falta && suya.isError) return { days: undefined, planMeta: undefined, estado: "error" as const, reintentar, paciente: paciente.data };
+  if (falta && suya.data && !deOtra) return { days: armarDias({ rows: suya.data.rows, publishAt: suya.data.meta.publish_at }), planMeta: suya.data.meta as PlanMeta, estado, reintentar, paciente: paciente.data };
   return { days: plan.data, planMeta: meta.data, estado, reintentar, paciente: paciente.data };
 }
 

@@ -7,7 +7,8 @@ import { useSesion } from "./contexto";
 // El video del ejercicio como guía del movimiento: siempre sin sonido (la
 // que habla es la app) y solo el pedazo donde se ve lo que hay que hacer.
 // Se ve el cuadro casi entero (los pies son lo que importa); la barra de
-// abajo dice la indicación y la cuenta, y el texto grabado va difuminado.
+// abajo dice la indicación y la cuenta. El texto grabado en el video queda a
+// la vista: taparlo con una franja borrosa molestaba más (2027-01-02).
 export function VideoMovimiento({
   par,
   clave,
@@ -16,7 +17,6 @@ export function VideoMovimiento({
   corriendo,
   texto,
   cuenta,
-  dosRenglones,
   icono,
   alto = "clamp(260px, 100dvh - 460px, 56dvh)",
   alLlegar,
@@ -33,7 +33,6 @@ export function VideoMovimiento({
   texto: string;
   // Por dónde van: «2 de 5», «14 s».
   cuenta?: string;
-  dosRenglones?: boolean;
   icono?: NombreIcono;
   alto?: string;
   alLlegar?: () => void;
@@ -44,6 +43,18 @@ export function VideoMovimiento({
   const ref = useRef<HTMLVideoElement>(null);
   const [listo, setListo] = useState(false);
   const [falla, setFalla] = useState(false);
+  // Ya hay un cuadro del video para mostrar (antes, la foto de la ficha).
+  const [visible, setVisible] = useState(false);
+  // El teléfono no lo deja arrancar solo (ahorro de batería): hay que tocar.
+  const [trabado, setTrabado] = useState(false);
+  const reproducir = () => {
+    ref.current
+      ?.play()
+      .then(() => setTrabado(false))
+      .catch((e: unknown) => {
+        if ((e as DOMException)?.name === "NotAllowedError") setTrabado(true);
+      });
+  };
   const llegar = useRef(alLlegar);
   llegar.current = alLlegar;
   const [desde, hasta] = par ?? [0, 0];
@@ -64,8 +75,7 @@ export function VideoMovimiento({
       return;
     }
     let fin = false;
-    // Si el teléfono no deja reproducir (ahorro de batería), queda el cuadro.
-    v.play().catch(() => {});
+    reproducir();
     const id = setInterval(() => {
       if (fin || v.seeking || v.currentTime < hasta) return;
       if (ciclo) v.currentTime = desde;
@@ -91,7 +101,13 @@ export function VideoMovimiento({
             preload="auto"
             disablePictureInPicture
             aria-label={`Video del movimiento, sin sonido: ${texto}`}
-            onLoadedData={() => setListo(true)}
+            poster={datos.posterUrl}
+            // Con los datos básicos alcanza: el iPhone (y el teléfono con
+            // datos móviles) no baja el primer cuadro hasta que se le pide
+            // reproducir, y esperar `loadeddata` lo dejaba en blanco.
+            onLoadedMetadata={() => setListo(true)}
+            onLoadedData={() => setVisible(true)}
+            onPlaying={() => setVisible(true)}
             onError={() => setFalla(true)}
             // El cuadro es un poco más alto que la ventana: se recorta arriba.
             className="absolute inset-x-0 top-0 w-full h-auto"
@@ -102,8 +118,15 @@ export function VideoMovimiento({
           <div className="absolute inset-0 flex items-center justify-center bg-white border-2 border-borde rounded-[24px]">
             <Icono nombre={icono ?? "figura-de-pie"} className="w-[60%] h-auto aspect-square text-tinta" relleno={tema.relleno} />
           </div>
+        ) : trabado ? (
+          <button type="button" onClick={reproducir} className="absolute inset-0 w-full border-0 bg-tinta/30 cursor-pointer flex items-center justify-center">
+            <span className={BOTON}>
+              <IconoVer />
+              Ver el video
+            </span>
+          </button>
         ) : (
-          <span aria-hidden="true" className="absolute inset-x-0 backdrop-blur-[9px]" style={dosRenglones ? { top: "79.5%", height: "11%" } : { top: "84%", height: "7%" }} />
+          !visible && corriendo && <span className="absolute inset-x-0 top-1/2 mx-auto w-fit rounded-full bg-white px-4 py-2 font-semibold text-base text-tinta">Cargando el video…</span>
         )}
       </div>
       <div className={`mt-2.5 min-h-[60px] flex items-center gap-3 rounded-[20px] bg-tinta px-5 py-2 font-semibold leading-tight text-white ${children || !cuenta ? "justify-center text-center" : "justify-between"} ${large ? "text-[24px]" : "text-[21px]"}`}>
@@ -133,7 +156,6 @@ export function VerMovimiento({ clip, textos }: { clip: Clip; textos: string[] }
       clave={`${k}`}
       corriendo={viendo}
       alto="42dvh"
-      dosRenglones={clip.dosRenglones}
       texto={(clip.ciclo ? null : textos[Math.max(0, k)]) ?? clip.texto}
       alLlegar={() => setK((x) => (x + 1 < pares.length ? x + 1 : -1))}
     >
@@ -160,8 +182,7 @@ export function MovimientoEnBucle({ clip }: { clip: Clip }) {
         ciclo={!!clip.ciclo}
         corriendo={!pausa}
         alto="36dvh"
-        dosRenglones={clip.dosRenglones}
-        texto={clip.texto}
+          texto={clip.texto}
         alLlegar={() => setK((x) => x + 1)}
       />
       <button type="button" onClick={() => setPausa(!pausa)} className="mt-1 border-0 bg-transparent p-0 min-h-11 inline-flex items-center font-semibold text-base text-verde-profundo underline decoration-dotted cursor-pointer">

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "./supabase";
 import { contarHechas } from "./estadoActividad";
 import { semanaTerminada } from "./planWeek";
+import { planVigente } from "../../supabase/functions/_shared/planVigente.ts";
 
 export interface SemanaConAvance {
   id: string;
@@ -16,6 +17,7 @@ export interface SemanaConAvance {
 interface Fila {
   id: string;
   publish_at: string;
+  origen: string | null;
   family_reviewed_at: string | null;
   plan_tasks: { estado: string }[] | null;
 }
@@ -28,13 +30,16 @@ export function useSemanas(patientId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("plans")
-        .select("id, publish_at, family_reviewed_at, plan_tasks(estado)")
+        .select("id, publish_at, origen, family_reviewed_at, plan_tasks(estado)")
         .eq("patient_id", patientId!)
         .eq("status", "published")
         .lte("publish_at", new Date().toISOString())
         .order("publish_at", { ascending: false });
       if (error) throw error;
-      return ((data ?? []) as Fila[]).map((p, i) => {
+      const filas = (data ?? []) as Fila[];
+      const vigente = planVigente(filas);
+      const orden = vigente ? [vigente, ...filas.filter((p) => p !== vigente)] : filas;
+      return orden.map((p) => {
         const tareas = p.plan_tasks ?? [];
         return {
           id: p.id,
@@ -42,7 +47,7 @@ export function useSemanas(patientId: string | undefined) {
           family_reviewed_at: p.family_reviewed_at,
           total: tareas.length,
           hechas: contarHechas(tareas),
-          enCurso: i === 0 && !semanaTerminada(p.publish_at),
+          enCurso: p === vigente && !semanaTerminada(p.publish_at),
         } satisfies SemanaConAvance;
       });
     },
