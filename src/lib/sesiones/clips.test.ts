@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CLIPS, SIN_VIDEO, clipDe, parDe } from "./clips.ts";
+import { CLIPS, SIN_VIDEO, clipDe, parDe, muestraVideo } from "./clips.ts";
 import { GUIONES, LISTA_GUIONES, escenasVisibles, prepararEnUna } from "./index.ts";
 import { lineaManosLibres } from "./manosLibres.ts";
 
@@ -59,4 +59,12 @@ test("series seguidas: sin contar «Uno», con el mínimo de la dosis y sus desc
   assert.equal(fases.length, 4, "2 series por 2 pies");
   assert.ok(fases.every((t) => t.segundos === 20 && !/^Uno/.test(t.voz!)));
   assert.equal(l.filter((t) => t.tipo === "descanso").length, 1);
+});
+
+test("«Con video» solo cuando el video se ve: los que van con dibujos no la llevan", () => {
+  assert.equal(muestraVideo("GER-005", "gerontogimnasia/ger-005.mp4"), false);
+  assert.equal(muestraVideo("GER-008", "gerontogimnasia/ger-008.mp4"), true);
+  // Si la clínica sube otro video, ese sí se ve.
+  assert.equal(muestraVideo("GER-005", "nuevo.mp4"), true);
+  assert.equal(muestraVideo("GER-008", null), false);
 });

@@ -102,7 +102,12 @@ export const SIN_VIDEO: Record<string, string> = {
 };
 
 // El video del recurso es el que se marcó (la clínica puede subir otro).
-const esElMarcado = (codigo: string, url: string) => url.split("?")[0].endsWith(`/gerontogimnasia/${codigo.toLowerCase()}.mp4`);
+const esElMarcado = (codigo: string, url: string) => `/${url.split("?")[0]}`.endsWith(`/gerontogimnasia/${codigo.toLowerCase()}.mp4`);
+
+// Si la familia va a ver el video, para la etiqueta «Con video»: los que van
+// con dibujos no la llevan, aunque el recurso tenga un video cargado.
+export const muestraVideo = (codigo: string | null | undefined, url: string | null | undefined) =>
+  !!url && !(codigo && codigo in SIN_VIDEO && esElMarcado(codigo, url));
 
 // Qué mostrar del video: el pedazo marcado; `null`, los dibujos; y
 // `undefined` si no hay nada marcado (el video es otro o no hay).

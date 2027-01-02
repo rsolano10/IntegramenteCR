@@ -1,3 +1,4 @@
+import { muestraVideo } from "../../lib/sesiones/clips";
 import { Link } from "react-router-dom";
 import type { PlanTask } from "../../lib/mockData";
 import { CHIP_ESTADO, ETIQUETA_ESTADO, estaRegistrada } from "../../lib/estadoActividad";
@@ -71,7 +72,7 @@ export function TarjetaActividad({
 }) {
   if (estaRegistrada(task)) return <FilaRegistrada task={task} to={to} large={large} suelta={suelta} />;
 
-  const conVideo = tieneVideo({ media_kind: task.mediaKind, storage_path: task.storagePath, external_url: task.externalUrl });
+  const conVideo = tieneVideo({ media_kind: task.mediaKind, storage_path: task.storagePath, external_url: task.externalUrl }) && muestraVideo(task.codigo, task.externalUrl || task.storagePath);
   const datos = [proxima || enLinea ? null : task.hora, tipoFamilia[tipoDe(task.tipo)], duracionCorta(task.duracion), conVideo ? "Con video" : null].filter(Boolean).join(" · ");
   const juego = task.extras?.modo === "interactiva";
   const nota = task.notaClinica && (

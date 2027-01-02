@@ -1,3 +1,4 @@
+import { muestraVideo } from "../../lib/sesiones/clips";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Modal } from "../ui/Modal";
@@ -166,7 +167,7 @@ export function PanelActividad({
               {task.duracion}
             </span>
           )}
-          {tieneVideo({ media_kind: task.mediaKind, storage_path: task.storagePath, external_url: task.externalUrl }) && (
+          {tieneVideo({ media_kind: task.mediaKind, storage_path: task.storagePath, external_url: task.externalUrl }) && muestraVideo(task.codigo, task.externalUrl || task.storagePath) && (
             <span className={`inline-flex items-center rounded-full bg-white/70 px-3 py-1 font-semibold text-tinta ${large ? "text-[17px]" : "text-[14px]"}`}>Con video</span>
           )}
         </span>
